@@ -1,0 +1,188 @@
+/* ---------------------------------------------------------------
+   Fonts — the original faces from the Figma file, self-hosted.
+   --------------------------------------------------------------- */
+@font-face {
+  font-family: "Moraic";
+  src: url("/fonts/moraic-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Moraic";
+  src: url("/fonts/moraic-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* "Cilati" is Swear Display's swash cut — a family of its own, not an oblique,
+   so it is registered as normal style to stop browsers synthesising a slant. */
+@font-face {
+  font-family: "Swear Display Cilati";
+  src: url("/fonts/swear-display-cilati.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Swear Display";
+  src: url("/fonts/swear-display-bolditalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------
+   Design tokens — from Figma "Port 2028"
+   Typefaces in the source file are Moraic + Swear Display Demo
+   (commercial). We substitute Instrument Sans / Instrument Serif.
+   To use the real fonts: drop the webfonts in /public/fonts,
+   add @font-face rules below and swap the two vars.
+   --------------------------------------------------------------- */
+:root {
+  --bg: #f1f1ef;
+  --purple: #770bdd;
+  --ink: #4c3c35;
+  --plum: #4e4259;
+  --pink: #e11768;
+  --cream: #f6e3a6;
+  --lime: #bdef9b;
+  --maroon: #7b2b4b;
+  --mute: #a19996;
+  --paper: #f9f9f8;
+
+  --font-sans: "Moraic", "Helvetica Neue", Arial, sans-serif;
+  --font-cilati: "Swear Display Cilati", Georgia, serif;
+  --font-swear: "Swear Display", Georgia, serif;
+
+  --s: 1;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+/* ---------- scaled 1440 stage ---------- */
+.stageWrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.stage {
+  position: relative;
+  width: 1440px;
+  height: 4959px;
+  transform-origin: top left;
+  transform: scale(var(--s));
+  overflow: hidden;
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 5829px;
+  pointer-events: none;
+}
+.sec { position: absolute; left: 0; width: 1440px; }
+.clip { overflow: hidden; }
+
+/* ---------- type ---------- */
+.t {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+.wrapText { white-space: normal; text-wrap: pretty; }
+
+.d140 { font-size: 140px; line-height: 1; letter-spacing: -7px; color: var(--purple); font-weight: 400; }
+.d160 { font-family: var(--font-cilati); font-style: normal; font-size: 160px; line-height: 1; letter-spacing: -8px; color: var(--purple); font-weight: 400; }
+.d60  { font-size: 60px; line-height: 1; letter-spacing: -3px; color: var(--plum); }
+.d60i { font-style: italic; }
+.h40  { font-size: 40px; line-height: 0.9; letter-spacing: -0.8px; }
+.b20  { font-size: 20px; line-height: 0.9; letter-spacing: -0.4px; color: var(--ink); }
+.b16  { font-size: 16px; line-height: 1; letter-spacing: -0.32px; }
+.cap12 { font-size: 12px; line-height: 0.7; letter-spacing: -0.6px; color: var(--ink); }
+.up12 { font-size: 12px; line-height: 0.8; letter-spacing: -0.6px; color: var(--ink); text-transform: uppercase; }
+.label {
+  font-family: var(--font-swear);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -0.8px;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.indent { text-indent: 120px; }
+
+.navRow { position: absolute; display: flex; gap: 10px; align-items: flex-start; }
+.navRow > span { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+
+a.label, a.navLink { transition: opacity .25s ease, transform .25s ease; }
+a.label:hover, a.navLink:hover { opacity: .55; }
+
+/* ---------- note cards ---------- */
+.card {
+  position: absolute;
+  width: 491px;
+  overflow: hidden;
+  color: var(--maroon);
+  transform-origin: center;
+}
+.card .cardLabel { position: absolute; left: 22.96px; top: 25.58px; font-size: 12px; line-height: 0.7; letter-spacing: -0.6px; }
+.card .cardBody { position: absolute; left: 171px; top: 26px; display: flex; flex-direction: column; gap: 32px; }
+
+/* ---------- mobile ---------- */
+.mobile { display: none; }
+@media (max-width: 899px) {
+  .stageWrap { display: none; }
+  .mobile { display: block; }
+}
+
+.m {
+  padding: 0 20px 64px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.mTop { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: -0.4px; padding: 20px 0 40px; color: var(--ink); }
+.mH {
+  margin: 0;
+  color: var(--purple);
+  font-weight: 400;
+  font-size: clamp(46px, 14vw, 90px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.mH em { font-family: var(--font-cilati); font-style: normal; }
+.mEyebrow { font-style: italic; color: var(--plum); font-size: clamp(22px, 6vw, 34px); letter-spacing: -0.03em; margin: 0 0 8px; }
+.mSection { padding: 72px 0 0; }
+.mKicker { font-size: 11px; letter-spacing: -0.4px; text-transform: uppercase; color: var(--ink); opacity: .65; margin: 0 0 12px; }
+.mP { font-size: 16px; line-height: 1.35; letter-spacing: -0.01em; color: var(--ink); margin: 20px 0 0; max-width: 42ch; }
+.mCard { border-radius: 2px; padding: 24px; color: var(--maroon); margin-top: 20px; }
+.mCard h3 { margin: 0 0 14px; font-size: 28px; line-height: 0.95; letter-spacing: -0.02em; }
+.mCard p { margin: 0; font-size: 15px; line-height: 1.35; }
+.mWork { display: flex; gap: 16px; align-items: center; padding: 20px 0; border-top: 1px solid rgba(76,60,53,.15); }
+.mWork img { width: 92px; height: 84px; object-fit: cover; }
+.mWork h3 { margin: 4px 0 0; font-size: 22px; letter-spacing: -0.02em; color: var(--ink); line-height: 1; }
+.mWork span { font-size: 11px; text-transform: uppercase; letter-spacing: -0.3px; opacity: .6; }
+.mSocials { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; }
+.mMascot { width: 120px; height: auto; margin: 28px 0 0; }
+.mPhoto { width: 100%; height: auto; margin-top: 28px; background: var(--paper); }
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .t { text-box: unset; }
+}
