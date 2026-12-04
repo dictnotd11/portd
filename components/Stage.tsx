@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { stageHeight } from "./sections";
 
 const DESIGN_W = 1440;
-const DESIGN_H = 4959;
 
 export default function Stage({ children }: { children: React.ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -16,7 +16,7 @@ export default function Stage({ children }: { children: React.ReactNode }) {
       const w = el.clientWidth || window.innerWidth;
       const s = Math.min(1, w / DESIGN_W);
       el.style.setProperty("--s", String(s));
-      el.style.height = `${DESIGN_H * s}px`;
+      el.style.height = `${stageHeight * s}px`;
     };
 
     fit();
@@ -31,7 +31,9 @@ export default function Stage({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={wrap} className="stageWrap">
-      <div className="stage">{children}</div>
+      <div className="stage" style={{ height: stageHeight }}>
+        {children}
+      </div>
     </div>
   );
 }
