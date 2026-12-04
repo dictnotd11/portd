@@ -6,7 +6,7 @@ Built from the Figma file **Port 2028** (`cVbckFhcWCpbe7Av3936lS`, node `1:2`).
 
 - Next.js 15 (App Router) + TypeScript
 - Plain CSS — no framework
-- Self-hosted fonts via `@fontsource` (no external requests)
+- The original Figma typefaces, self-hosted (no external requests)
 
 ## How the layout works
 
