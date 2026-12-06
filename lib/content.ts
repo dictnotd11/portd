@@ -3,10 +3,24 @@
 export const bio =
   "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.";
 
-export const nav = [
-  { label: "Home", href: "#home", muted: true },
-  { label: "archive", href: "#works" },
-  { label: "Works", href: "#works" },
+export const nav: { label: string; href: string; state: "active" | "inactive" }[] = [
+  { label: "Home", href: "#home", state: "active" },
+  { label: "archive", href: "#works", state: "inactive" },
+  { label: "Works", href: "#works", state: "inactive" },
+];
+
+/**
+ * What the flying posters in the hero carry. A poster picks up the next entry
+ * each time it comes back round, while it is off frame.
+ *
+ * The colours are the ones already in the Figma file, so the first frame of
+ * the page matches the design exactly. Drop artwork in /public/posters and set
+ * `image` to use real posters instead.
+ */
+export const posters: { color?: string; image?: string }[] = [
+  { color: "#1AE000" },
+  { color: "#BDEF9B" },
+  { color: "#F6E3A6" },
 ];
 
 export const socials = [
