@@ -39,6 +39,25 @@ browsers use the real swash cut instead of synthesising an oblique.
 machine. A desktop or demo licence does not usually cover webfont embedding —
 check the licence for Moraic and Swear Display before the site goes public.
 
+## Motion
+
+`lib/motion.ts` holds the timing tokens — every animation pulls from them, so
+the page keeps one rhythm. `lib/reveal.ts` builds the hero entrance: display
+type arrives word by word from behind a mask (GSAP SplitText), then eyebrows,
+mascot, body and micro type in order of how loud they are. Every tween is a
+`from`, so the design is always the resting state.
+
+`lib/posters.ts` + `components/Posters.tsx` are the flying posters. The two
+green shapes in the Figma hero share an identical path command sequence, so
+one is interpolated into the other point by point — that interpolation *is*
+the perspective change, and no morph plugin is needed. They ride a circular
+arc fitted through both design positions; a new poster enters every three
+seconds and picks up the next artwork while off frame. Artwork is set in
+`lib/content.ts`; drop files in `public/posters` to use real posters.
+
+With `prefers-reduced-motion` the posters hold the exact two positions the
+design draws and nothing animates.
+
 ## Editing content
 
 All copy lives in `lib/content.ts` — bio, nav, socials, services, works, notes.
