@@ -1,5 +1,7 @@
 /* ---------------------------------------------------------------
    Fonts — the original faces from the Figma file, self-hosted.
+   Inter is the single fallback; the site is English only, and
+   neither Moraic nor Swear Display carries Vietnamese diacritics.
    --------------------------------------------------------------- */
 @font-face {
   font-family: "Moraic";
@@ -32,13 +34,6 @@
   font-display: swap;
 }
 
-/* ---------------------------------------------------------------
-   Design tokens — from Figma "Port 2028"
-   Typefaces in the source file are Moraic + Swear Display Demo
-   (commercial). We substitute Instrument Sans / Instrument Serif.
-   To use the real fonts: drop the webfonts in /public/fonts,
-   add @font-face rules below and swap the two vars.
-   --------------------------------------------------------------- */
 :root {
   --bg: #f1f1ef;
   --purple: #770bdd;
@@ -51,9 +46,9 @@
   --mute: #a19996;
   --paper: #f9f9f8;
 
-  --font-sans: "Moraic", "Helvetica Neue", Arial, sans-serif;
-  --font-cilati: "Swear Display Cilati", Georgia, serif;
-  --font-swear: "Swear Display", Georgia, serif;
+  --font-sans: "Moraic", "Inter Variable", "Inter", sans-serif;
+  --font-cilati: "Swear Display Cilati", "Inter Variable", "Inter", serif;
+  --font-swear: "Swear Display", "Inter Variable", "Inter", serif;
 
   --s: 1;
 }
@@ -74,7 +69,7 @@ html, body {
 a { color: inherit; text-decoration: none; }
 img { display: block; }
 
-/* ---------- scaled 1440 stage ---------- */
+/* ---------- scaled stage ---------- */
 .stageWrap {
   position: relative;
   width: 100%;
@@ -82,8 +77,6 @@ img { display: block; }
 }
 .stage {
   position: relative;
-  width: 1440px;
-  height: 4959px;
   transform-origin: top left;
   transform: scale(var(--s));
   overflow: hidden;
@@ -98,9 +91,18 @@ img { display: block; }
 .sec { position: absolute; left: 0; width: 1440px; }
 .clip { overflow: hidden; }
 
+/* desktop stage above the breakpoint, mobile stage below it */
+.deskStage { display: block; }
+.mobStage { display: none; }
+@media (max-width: 767px) {
+  .deskStage { display: none; }
+  .mobStage { display: block; }
+}
+
 /* ---------- type ---------- */
-.t {
+.t, .mt {
   position: absolute;
+  z-index: 2;
   margin: 0;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
@@ -128,61 +130,44 @@ img { display: block; }
 }
 .indent { text-indent: 120px; }
 
+/* ---------- mobile type (390px board) ---------- */
+.msec { position: absolute; inset: 0; }
+.m78 { font-size: 78px; line-height: 1; letter-spacing: -3.9px; color: var(--purple); }
+.m90 { font-family: var(--font-cilati); font-size: 90px; line-height: 1; letter-spacing: -4.5px; color: var(--purple); }
+.mi36 { font-style: italic; font-size: 36px; line-height: 1; letter-spacing: -1.8px; color: var(--plum); text-align: center; transform: translateX(-50%); }
+.mcap10 { font-size: 10px; line-height: 0.7; letter-spacing: -0.5px; color: var(--ink); }
+.mbody16 { font-size: 16px; line-height: 0.9; letter-spacing: -0.32px; color: var(--ink); }
+.mnav .label { font-size: 12px; letter-spacing: -0.48px; }
+
+/* ---------- nav tabs ---------- */
 .navRow { position: absolute; display: flex; gap: 10px; align-items: flex-start; }
-.navRow > span { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.tab { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.tabLink { display: inline-block; transition: color .28s ease, opacity .28s ease; }
+.tabLink[data-state="active"] { color: var(--mute); cursor: default; }
+.tabLink[data-state="inactive"]:hover { opacity: .55; }
 
-a.label, a.navLink { transition: opacity .25s ease, transform .25s ease; }
-a.label:hover, a.navLink:hover { opacity: .55; }
-
-/* ---------- note cards ---------- */
-.card {
+/* ---------- posters ---------- */
+/* Posters pass over the body copy, as the design draws them, but never over
+   the display type — a sheet crossing the headline mid-flight reads as damage,
+   not depth. At rest neither poster is near the type, so the order is unseen. */
+.posters {
   position: absolute;
-  width: 491px;
-  overflow: hidden;
-  color: var(--maroon);
-  transform-origin: center;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
 }
-.card .cardLabel { position: absolute; left: 22.96px; top: 25.58px; font-size: 12px; line-height: 0.7; letter-spacing: -0.6px; }
-.card .cardBody { position: absolute; left: 171px; top: 26px; display: flex; flex-direction: column; gap: 32px; }
+[data-layer="under"] { z-index: 0; }
 
-/* ---------- mobile ---------- */
-.mobile { display: none; }
-@media (max-width: 899px) {
-  .stageWrap { display: none; }
-  .mobile { display: block; }
-}
+/* ---------- reveal ---------- */
+/* The mask SplitText builds clips at the text box; display type overshoots it,
+   so give the mask a little room and pull it back with a negative margin. */
+.revealWord { padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; }
 
-.m {
-  padding: 0 20px 64px;
-  max-width: 640px;
-  margin: 0 auto;
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-.mTop { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: -0.4px; padding: 20px 0 40px; color: var(--ink); }
-.mH {
-  margin: 0;
-  color: var(--purple);
-  font-weight: 400;
-  font-size: clamp(46px, 14vw, 90px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-.mH em { font-family: var(--font-cilati); font-style: normal; }
-.mEyebrow { font-style: italic; color: var(--plum); font-size: clamp(22px, 6vw, 34px); letter-spacing: -0.03em; margin: 0 0 8px; }
-.mSection { padding: 72px 0 0; }
-.mKicker { font-size: 11px; letter-spacing: -0.4px; text-transform: uppercase; color: var(--ink); opacity: .65; margin: 0 0 12px; }
-.mP { font-size: 16px; line-height: 1.35; letter-spacing: -0.01em; color: var(--ink); margin: 20px 0 0; max-width: 42ch; }
-.mCard { border-radius: 2px; padding: 24px; color: var(--maroon); margin-top: 20px; }
-.mCard h3 { margin: 0 0 14px; font-size: 28px; line-height: 0.95; letter-spacing: -0.02em; }
-.mCard p { margin: 0; font-size: 15px; line-height: 1.35; }
-.mWork { display: flex; gap: 16px; align-items: center; padding: 20px 0; border-top: 1px solid rgba(76,60,53,.15); }
-.mWork img { width: 92px; height: 84px; object-fit: cover; }
-.mWork h3 { margin: 4px 0 0; font-size: 22px; letter-spacing: -0.02em; color: var(--ink); line-height: 1; }
-.mWork span { font-size: 11px; text-transform: uppercase; letter-spacing: -0.3px; opacity: .6; }
-.mSocials { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; }
-.mMascot { width: 120px; height: auto; margin: 28px 0 0; }
-.mPhoto { width: 100%; height: auto; margin-top: 28px; background: var(--paper); }
 
 @supports not (text-box: trim-both cap alphabetic) {
-  .t { text-box: unset; }
+  .t, .mt { text-box: unset; }
 }
