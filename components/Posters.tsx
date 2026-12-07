@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { AT_A, AT_B, COUNT, CYCLE, OFFSETS, buildSheet, opacityAt } from "@/lib/posters";
+import { usePosterTuning } from "./PosterTuning";
 
 /**
  * The posters flying through the hero.
@@ -19,6 +20,9 @@ import { AT_A, AT_B, COUNT, CYCLE, OFFSETS, buildSheet, opacityAt } from "@/lib/
  * off frame, so a sheet is never seen swapping its own face.
  */
 export default function Posters() {
+  const tuning = usePosterTuning();
+  const tuningRef = useRef(tuning);
+  tuningRef.current = tuning;
   const groups = useRef<(SVGGElement | null)[]>([]);
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const rects = useRef<(SVGRectElement | null)[]>([]);
@@ -50,7 +54,7 @@ export default function Posters() {
       const path = paths.current[i];
       const group = groups.current[i];
       if (!path || !group) return;
-      const sheet = buildSheet(p, time, i * 2.1, alive);
+      const sheet = buildSheet(p, time, i * 2.1, alive, tuningRef.current);
       path.setAttribute("d", sheet.d);
       group.style.opacity = String(opacityAt(p));
       const img = images.current[i];
@@ -89,7 +93,8 @@ export default function Posters() {
           paint(i);
         }
         // The sheet only starts living once the design frame has been seen.
-        place(i, p, time, Math.min(1, time / 1.4));
+        const settle = tuningRef.current.settleIn;
+        place(i, p, time, settle <= 0 ? 1 : Math.min(1, time / settle));
       }
     };
 
