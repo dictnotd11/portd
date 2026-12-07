@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
-import { AT_A, AT_B, COUNT, CYCLE, OFFSETS, boxAt, gustAt, opacityAt, pathAt } from "@/lib/posters";
+import { AT_A, AT_B, COUNT, CYCLE, OFFSETS, buildSheet, opacityAt } from "@/lib/posters";
 
 /**
  * The posters flying through the hero.
@@ -46,19 +46,19 @@ export default function Posters() {
       }
     };
 
-    const place = (i: number, p: number, time: number, gust: number) => {
+    const place = (i: number, p: number, time: number, alive: number) => {
       const path = paths.current[i];
       const group = groups.current[i];
       if (!path || !group) return;
-      path.setAttribute("d", pathAt(p, time, i * 2.1, gust));
+      const sheet = buildSheet(p, time, i * 2.1, alive);
+      path.setAttribute("d", sheet.d);
       group.style.opacity = String(opacityAt(p));
       const img = images.current[i];
       if (img && img.style.display !== "none") {
-        const b = boxAt(p);
-        img.setAttribute("x", String(b.x));
-        img.setAttribute("y", String(b.y));
-        img.setAttribute("width", String(b.w));
-        img.setAttribute("height", String(b.h));
+        img.setAttribute("x", String(sheet.x));
+        img.setAttribute("y", String(sheet.y));
+        img.setAttribute("width", String(sheet.w));
+        img.setAttribute("height", String(sheet.h));
       }
     };
 
@@ -88,7 +88,8 @@ export default function Posters() {
           laps[i] = lap;
           paint(i);
         }
-        place(i, p, time, gustAt(p));
+        // The sheet only starts living once the design frame has been seen.
+        place(i, p, time, Math.min(1, time / 1.4));
       }
     };
 
