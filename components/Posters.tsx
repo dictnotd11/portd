@@ -4,17 +4,37 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
-import { AT_A, AT_B, COUNT, CYCLE, OFFSETS, buildSheet, opacityAt } from "@/lib/posters";
+import {
+  AT_A,
+  AT_B,
+  COUNT,
+  CYCLE,
+  OFFSETS,
+  STATIONS,
+  type Sheet,
+  buildSheet,
+  opacityAt,
+} from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
+
+/** The board the design is drawn on, in design pixels. */
+const BOARD_W = 1440;
+const BOARD_H = 800;
 
 /**
  * The posters flying through the hero.
  *
  * They ride a circular arc fitted through the two positions the design draws:
  * up from below the frame, over the top right, and out past the right edge.
- * The outline is interpolated between the two design shapes, so the
- * perspective warp the design already carries is what changes as a poster
- * travels — it is never scaled into a fake.
+ * The sheet is the silhouette measured off the Figma file, bending and
+ * rippling as an inextensible sheet does — see lib/posters.ts.
+ *
+ * Each poster carries a project thumbnail, and carries it *on* the sheet
+ * rather than behind a hole cut in its shape: the sheet is a ruled surface, so
+ * it comes with a mesh of cross-sections, and the artwork is drawn one strip
+ * per cross-section with the strip's own affine map. The picture therefore
+ * bends, foreshortens and flashes edge-on with the paper. That is what canvas
+ * is here for; an SVG image can only ever be clipped, never warped.
  *
  * A new poster enters every three seconds. Artwork changes while a poster is
  * off frame, so a sheet is never seen swapping its own face.
@@ -23,12 +43,157 @@ export default function Posters() {
   const tuning = usePosterTuning();
   const tuningRef = useRef(tuning);
   tuningRef.current = tuning;
-  const groups = useRef<(SVGGElement | null)[]>([]);
-  const paths = useRef<(SVGPathElement | null)[]>([]);
-  const rects = useRef<(SVGRectElement | null)[]>([]);
-  const images = useRef<(SVGImageElement | null)[]>([]);
+  const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const ctx = el.getContext("2d");
+    if (!ctx) return;
+
+    // --- artwork ----------------------------------------------------------
+    // Decoded once and kept. Until one is ready the sheet shows its paper
+    // colour, so a poster is never a hole in the page.
+    const art: (HTMLImageElement | null)[] = posters.map((c) => {
+      if (!c.image) return null;
+      const img = new Image();
+      img.decoding = "async";
+      img.src = c.image;
+      return img;
+    });
+
+    // --- the backing store ------------------------------------------------
+    // The board is laid out in rem, so its pixel size follows the viewport.
+    // Drawing stays in design units; this is the only place that knows about
+    // device pixels.
+    let scale = 1;
+    /** Returns true when the backing store changed, so the board needs a full wipe. */
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      if (!r.width) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(r.width * dpr);
+      const h = Math.round(r.height * dpr);
+      if (w === el.width && h === el.height) return false;
+      el.width = w;
+      el.height = h;
+      scale = w / BOARD_W;
+      return true;
+    };
+    fit();
+
+    const trace = (s: Sheet) => {
+      ctx.beginPath();
+      ctx.moveTo(s.lx[0], s.ly[0]);
+      for (let i = 1; i < STATIONS; i++) ctx.lineTo(s.lx[i], s.ly[i]);
+      for (let i = STATIONS - 1; i >= 0; i--) ctx.lineTo(s.rx[i], s.ry[i]);
+      ctx.closePath();
+    };
+
+    /**
+     * Lay the artwork over the mesh, one strip per pair of cross-sections.
+     *
+     * A strip is not quite a parallelogram, so each one is fitted rather than
+     * hung off a corner: the edge vectors are averaged across the strip and
+     * the origin placed so the parallelogram shares the strip's centre. The
+     * residual is a fraction of a pixel at this strip count, and the clip
+     * around the whole silhouette takes the overspill either way.
+     */
+    const dress = (s: Sheet, img: HTMLImageElement) => {
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      if (!iw || !ih) return;
+      const strip = iw / (STATIONS - 1);
+      for (let i = 0; i < STATIONS - 1; i++) {
+        // The artwork runs along the spine from the sheet's last station to
+        // its first. Laid the other way the basis is left handed and every
+        // poster comes out mirrored — legible until a word appears on it.
+        const j = STATIONS - 2 - i;
+        const ax = s.lx[i + 1], ay = s.ly[i + 1];
+        const bx = s.rx[i + 1], by = s.ry[i + 1];
+        const cx = s.lx[i], cy = s.ly[i];
+        const dx = s.rx[i], dy = s.ry[i];
+
+        const ux = ((cx - ax) + (dx - bx)) / 2;
+        const uy = ((cy - ay) + (dy - by)) / 2;
+        const vx = ((bx - ax) + (dx - cx)) / 2;
+        const vy = ((by - ay) + (dy - cy)) / 2;
+        const ox = (ax + bx + cx + dx) / 4 - (ux + vx) / 2;
+        const oy = (ay + by + cy + dy) / 4 - (uy + vy) / 2;
+
+        // Half a source pixel of overlap on each side; without it the strips
+        // show as hairlines wherever the sheet is stretched on screen.
+        const s0 = Math.max(0, j * strip - 0.5);
+        const s1 = Math.min(iw, (j + 1) * strip + 0.5);
+        const d0 = (s0 - j * strip) / strip;
+        const d1 = (s1 - j * strip) / strip;
+
+        ctx.save();
+        ctx.transform(ux, uy, vx, vy, ox, oy);
+        ctx.drawImage(img, s0, 0, s1 - s0, ih, d0, 0, d1 - d0, 1);
+        ctx.restore();
+      }
+    };
+
+    /**
+     * Where each poster was last drawn. Only those rectangles are cleared, not
+     * the whole board: at two device pixels per design pixel the board is some
+     * four million of them, and three poster-sized patches are a fraction of
+     * that. The sheet already reports its own bounds, so this is free.
+     */
+    type Box = { x: number; y: number; w: number; h: number };
+    const last: (Box | null)[] = new Array(COUNT).fill(null);
+
+    const draw = (i: number, carried: number, p: number, time: number, alive: number) => {
+      const alpha = opacityAt(p);
+      if (alpha <= 0) return null;
+      const sheet = buildSheet(p, time, i * 2.1, alive, tuningRef.current);
+      const content = posters[carried % posters.length];
+      const img = art[carried % posters.length];
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      trace(sheet);
+      ctx.clip();
+      if (content.color) {
+        ctx.fillStyle = content.color;
+        ctx.fill();
+      }
+      if (img && img.complete && img.naturalWidth) dress(sheet, img);
+      ctx.restore();
+      return { x: sheet.x, y: sheet.y, w: sheet.w, h: sheet.h };
+    };
+
+    const wipe = (all: boolean) => {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      if (all) {
+        ctx.clearRect(0, 0, BOARD_W, BOARD_H);
+        last.fill(null);
+        return;
+      }
+      for (let i = 0; i < COUNT; i++) {
+        const b = last[i];
+        if (b) ctx.clearRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4);
+        last[i] = null;
+      }
+    };
+
+    // Reduced motion: hold the exact composition the design draws.
+    if (prefersReducedMotion()) {
+      const still = () => {
+        fit();
+        wipe(true);
+        draw(0, 0, AT_A, 0, 0);
+        draw(1, 1, AT_B, 0, 0);
+      };
+      still();
+      // Artwork decodes after the first paint; redraw when it lands.
+      art.forEach((img) => img?.decode().then(still).catch(() => {}));
+      const ro = new ResizeObserver(still);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+
     const laps = new Array(COUNT).fill(-1);
     // Every poster starts on the first artwork, so the page opens on exactly
     // the composition the design draws. From then on each sheet picks up the
@@ -36,49 +201,10 @@ export default function Posters() {
     const carrying = new Array(COUNT).fill(0);
     let handedOut = 0;
 
-    const paint = (i: number) => {
-      const content = posters[carrying[i] % posters.length];
-      const rect = rects.current[i];
-      const img = images.current[i];
-      if (rect) {
-        rect.setAttribute("fill", content.color ?? "transparent");
-        rect.style.display = content.image ? "none" : "";
-      }
-      if (img) {
-        img.style.display = content.image ? "" : "none";
-        if (content.image) img.setAttribute("href", content.image);
-      }
-    };
-
-    const place = (i: number, p: number, time: number, alive: number) => {
-      const path = paths.current[i];
-      const group = groups.current[i];
-      if (!path || !group) return;
-      const sheet = buildSheet(p, time, i * 2.1, alive, tuningRef.current);
-      path.setAttribute("d", sheet.d);
-      group.style.opacity = String(opacityAt(p));
-      const img = images.current[i];
-      if (img && img.style.display !== "none") {
-        img.setAttribute("x", String(sheet.x));
-        img.setAttribute("y", String(sheet.y));
-        img.setAttribute("width", String(sheet.w));
-        img.setAttribute("height", String(sheet.h));
-      }
-    };
-
-    // Reduced motion: hold the exact composition the design draws.
-    if (prefersReducedMotion()) {
-      paint(0);
-      paint(1);
-      place(0, AT_A, 0, 0);
-      place(1, AT_B, 0, 0);
-      const spare = groups.current[2];
-      if (spare) spare.style.opacity = "0";
-      return;
-    }
-
     const started = performance.now();
     const tick = () => {
+      const resized = fit();
+      wipe(resized);
       const time = (performance.now() - started) / 1000;
       for (let i = 0; i < COUNT; i++) {
         const raw = time / CYCLE + OFFSETS[i];
@@ -90,11 +216,10 @@ export default function Posters() {
             carrying[i] = handedOut;
           }
           laps[i] = lap;
-          paint(i);
         }
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
-        place(i, p, time, settle <= 0 ? 1 : Math.min(1, time / settle));
+        last[i] = draw(i, carrying[i], p, time, settle <= 0 ? 1 : Math.min(1, time / settle));
       }
     };
 
@@ -105,39 +230,5 @@ export default function Posters() {
     };
   }, []);
 
-  return (
-    <svg
-      className="posters"
-      viewBox="0 0 1440 800"
-      aria-hidden
-      focusable="false"
-    >
-      <defs>
-        {Array.from({ length: COUNT }, (_, i) => (
-          <clipPath key={i} id={`poster-clip-${i}`}>
-            <path ref={(el) => { paths.current[i] = el; }} d="" />
-          </clipPath>
-        ))}
-      </defs>
-      {Array.from({ length: COUNT }, (_, i) => (
-        <g key={i} ref={(el) => { groups.current[i] = el; }} style={{ opacity: 0 }}>
-          <g clipPath={`url(#poster-clip-${i})`}>
-            <rect
-              ref={(el) => { rects.current[i] = el; }}
-              x={-700}
-              y={-500}
-              width={2900}
-              height={2100}
-              fill="transparent"
-            />
-            <image
-              ref={(el) => { images.current[i] = el; }}
-              preserveAspectRatio="xMidYMid slice"
-              style={{ display: "none" }}
-            />
-          </g>
-        </g>
-      ))}
-    </svg>
-  );
+  return <canvas className="posters" ref={canvas} aria-hidden />;
 }
