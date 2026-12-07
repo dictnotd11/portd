@@ -8,6 +8,7 @@ import Pinky from "../Pinky";
 import Posters from "../Posters";
 import Tab from "../Tab";
 import { HEIGHTS } from "./meta";
+import { r } from "@/lib/px";
 
 const HEIGHT = HEIGHTS.hero;
 
@@ -31,46 +32,46 @@ export default function Hero({ top }: { top: number }) {
   }, []);
 
   return (
-    <section ref={root} className="sec clip" style={{ top, height: HEIGHT }}>
-      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: 64, top: 41, color: "var(--purple)" }}>(dict)</p>
-      <h1 className="t d140" data-reveal="display" style={{ left: 252, top: 41 }}>Interface</h1>
-      <p className="t d160" data-reveal="display" style={{ left: 713, top: 44 }}>Designer</p>
+    <section ref={root} className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
+      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(64), top: r(41), color: "var(--purple)" }}>(dict)</p>
+      <h1 className="t d140" data-reveal="display" style={{ left: r(252), top: r(41) }}>Interface</h1>
+      <p className="t d160" data-reveal="display" style={{ left: r(713), top: r(44) }}>Designer</p>
 
-      <p className="t up12" data-reveal="micro" style={{ left: 260, top: 167 }}>Long for</p>
-      <div className="t up12" data-reveal="micro" style={{ left: 371, top: 167 }}>
+      <p className="t up12" data-reveal="micro" style={{ left: r(260), top: r(167) }}>Long for</p>
+      <div className="t up12" data-reveal="micro" style={{ left: r(371), top: r(167) }}>
         <span style={{ display: "block" }}>Super</span>
         <span style={{ display: "block" }}>Workaholic</span>
       </div>
 
-      <p className="t cap12" data-reveal="micro" style={{ left: 64, top: 309 }}>Go to</p>
-      <nav className="navRow" style={{ left: 175, top: 305, width: 426 }}>
+      <p className="t cap12" data-reveal="micro" style={{ left: r(64), top: r(309) }}>Go to</p>
+      <nav className="navRow" style={{ left: r(175), top: r(305), width: r(426) }}>
         {nav.map((n) => (
           <Tab key={n.label} label={n.label} href={n.href} state={n.state} />
         ))}
       </nav>
 
-      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: 938, top: 194 }}>(that)</p>
+      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(938), top: r(194) }}>(that)</p>
 
-      <h2 className="t d140" data-reveal="display" style={{ left: 64, top: 427 }}>Make</h2>
-      <p className="t d140" data-reveal="display" style={{ left: 359, top: 430, width: 323 }}>Your</p>
-      <p className="t d140" data-reveal="display" style={{ left: 329, top: 543 }}>Product</p>
-      <p className="t d160" data-reveal="display" style={{ left: 329, top: 659 }}>on</p>
-      <p className="t d160" data-reveal="display" style={{ left: 476, top: 659 }}>Brand</p>
+      <h2 className="t d140" data-reveal="display" style={{ left: r(64), top: r(427) }}>Make</h2>
+      <p className="t d140" data-reveal="display" style={{ left: r(359), top: r(430), width: r(323) }}>Your</p>
+      <p className="t d140" data-reveal="display" style={{ left: r(329), top: r(543) }}>Product</p>
+      <p className="t d160" data-reveal="display" style={{ left: r(329), top: r(659) }}>on</p>
+      <p className="t d160" data-reveal="display" style={{ left: r(476), top: r(659) }}>Brand</p>
 
-      <p className="t cap12" data-reveal="micro" data-layer="under" style={{ left: 933, top: 461 }}>About</p>
-      <p className="t b20 wrapText indent" data-reveal="body" data-layer="under" style={{ left: 933, top: 461, width: 332 }}>
+      <p className="t cap12" data-reveal="micro" data-layer="under" style={{ left: r(933), top: r(461) }}>About</p>
+      <p className="t b20 wrapText indent" data-reveal="body" data-layer="under" style={{ left: r(933), top: r(461), width: r(332) }}>
         Dict <span style={{ color: "rgba(76,60,53,0.5)" }}>(aka Ngan)</span> is an UIUX Designer with
         huge love for clean visual, micro-interaction and user-centric product for end-users.
       </p>
 
-      <p className="t up12" data-reveal="micro" style={{ left: 64, top: 624 }}>Dict</p>
-      <p className="t up12" data-reveal="micro" style={{ left: 154, top: 624 }}>/</p>
-      <div className="t up12" data-reveal="micro" style={{ left: 175, top: 624 }}>
+      <p className="t up12" data-reveal="micro" style={{ left: r(64), top: r(624) }}>Dict</p>
+      <p className="t up12" data-reveal="micro" style={{ left: r(154), top: r(624) }}>/</p>
+      <div className="t up12" data-reveal="micro" style={{ left: r(175), top: r(624) }}>
         <span style={{ display: "block" }}>Ngan</span>
         <span style={{ display: "block" }}>Nguyen</span>
       </div>
 
-      <a className="t d60 d60i" data-reveal="eyebrow" href={`mailto:${email}`} style={{ left: 1147, top: 713, color: "var(--ink)" }}>
+      <a className="t d60 d60i" data-reveal="eyebrow" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--ink)" }}>
         (say hola!)
       </a>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import RootScale from "@/components/RootScale";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portd.vercel.app"),
@@ -22,7 +23,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/moraic-regular.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/swear-display-cilati.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
-      <body>{children}</body>
+      <body>
+        <RootScale />
+        {children}
+      </body>
     </html>
   );
 }

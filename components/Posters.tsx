@@ -108,8 +108,6 @@ export default function Posters() {
   return (
     <svg
       className="posters"
-      width={1440}
-      height={800}
       viewBox="0 0 1440 800"
       aria-hidden
       focusable="false"

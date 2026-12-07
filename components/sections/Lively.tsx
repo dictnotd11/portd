@@ -1,11 +1,10 @@
 import { bio, notes } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
+import { r } from "@/lib/px";
 
 const HEIGHT = HEIGHTS.lively;
 
-
-const px = (n: number) => `${n}px`;
 
 /** A note card: Figma centres the rotated 491px card inside a bounding box. */
 function Note({
@@ -20,15 +19,15 @@ function Note({
     <div
       className="card"
       style={{
-        left: px(cx), top: px(cy), height: px(h),
+        left: r(cx), top: r(cy), height: r(h),
         background: tone === "lime" ? "var(--lime)" : "var(--cream)",
         transform: `translate(-50%, -50%) rotate(${rot}deg)`,
       }}
     >
       <p className="cardLabel">{label}</p>
-      <div className="cardBody" style={{ width: px(Math.max(bodyW, titleW)) }}>
-        <div className="h40" style={{ width: px(titleW), textWrap: "pretty" }}>{title}</div>
-        <p className="b16" style={{ width: px(bodyW), margin: 0, textWrap: "pretty" }}>{body}</p>
+      <div className="cardBody" style={{ width: r(Math.max(bodyW, titleW)) }}>
+        <div className="h40" style={{ width: r(titleW), textWrap: "pretty" }}>{title}</div>
+        <p className="b16" style={{ width: r(bodyW), margin: 0, textWrap: "pretty" }}>{body}</p>
       </div>
     </div>
   );
@@ -36,11 +35,11 @@ function Note({
 
 export default function Lively({ top }: { top: number }) {
   return (
-    <section className="sec" style={{ top, height: HEIGHT }}>
-      <h2 className="t d140" style={{ left: 325, top: 117 }}>Make</h2>
-      <p className="t d140" style={{ left: 632, top: 117 }}>It</p>
-      <p className="t d160" style={{ left: 541, top: 237, width: 323 }}>Lively</p>
-      <p className="t" style={{ left: 64, top: 657, fontSize: 20, lineHeight: 0.7, letterSpacing: "-1px", color: "#000" }}>
+    <section className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
+      <h2 className="t d140" style={{ left: r(325), top: r(117) }}>Make</h2>
+      <p className="t d140" style={{ left: r(632), top: r(117) }}>It</p>
+      <p className="t d160" style={{ left: r(541), top: r(237), width: r(323) }}>Lively</p>
+      <p className="t" style={{ left: r(64), top: r(657), fontSize: r(20), lineHeight: 0.7, letterSpacing: r(-1), color: "#000" }}>
         (creative builder)
       </p>
 
@@ -53,13 +52,13 @@ export default function Lively({ top }: { top: number }) {
       <Note cx={1258.7835} cy={579.5345} rot={-6.31} h={286.804} tone={notes[3].tone}
         label={notes[3].label} title={notes[3].title} body={notes[3].body} titleW={278.501} />
 
-      <p className="t cap12" style={{ left: 912, top: 176, color: "var(--maroon)" }}>My partner</p>
-      <div style={{ position: "absolute", left: 1060.04, top: 176.42, width: 278.501, display: "flex", flexDirection: "column", gap: 32, color: "var(--maroon)" }}>
+      <p className="t cap12" style={{ left: r(912), top: r(176), color: "var(--maroon)" }}>My partner</p>
+      <div style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--maroon)" }}>
         <div className="h40">
           <span style={{ display: "block", textWrap: "pretty" }}>The best is yet</span>
           <span style={{ display: "block", textWrap: "pretty" }}>to come.</span>
         </div>
-        <p className="b16" style={{ margin: 0, width: 260, textWrap: "pretty" }}>{bio}</p>
+        <p className="b16" style={{ margin: 0, width: r(260), textWrap: "pretty" }}>{bio}</p>
       </div>
     </section>
   );

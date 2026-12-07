@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Stage from "../Stage";
 import Hero from "../sections/Hero";
 import { PinkyTuningProvider, PosterTuningProvider } from "../PosterTuning";
@@ -82,6 +82,34 @@ export default function Lab() {
     [tuning, pinky],
   );
 
+  // The board is laid out in rem and so is exactly as wide as the viewport.
+  // The lab gives it a column narrower than that, so the preview alone is
+  // scaled down to fit — the page itself never is.
+  const board = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = board.current;
+    if (!el) return;
+    let lastW = -1;
+    const fit = () => {
+      const avail = el.clientWidth;
+      if (avail === lastW || !avail) return;
+      lastW = avail;
+      const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const inner = el.firstElementChild as HTMLElement | null;
+      const scale = Math.min(1, avail / (90 * root));
+      el.style.setProperty("--labS", String(scale));
+      el.style.height = inner ? `${inner.offsetHeight * scale}px` : "";
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [run]);
+
   return (
     <div className="lab">
       <div className="labStage">
@@ -90,6 +118,7 @@ export default function Lab() {
           <span>Live hero. Changes apply as you drag.</span>
           <button onClick={() => setRun((r) => r + 1)}>Replay from the design frame</button>
         </div>
+        <div className="labBoard" ref={board}>
         <PosterTuningProvider value={tuning}>
          <PinkyTuningProvider value={pinky}>
           <Stage key={run} width={1440} height={HEIGHTS.hero}>
@@ -99,6 +128,7 @@ export default function Lab() {
           </Stage>
          </PinkyTuningProvider>
         </PosterTuningProvider>
+        </div>
       </div>
 
       <aside className="labPanel">

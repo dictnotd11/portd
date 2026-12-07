@@ -25,7 +25,7 @@ export default function Mobile() {
 
   return (
     <div ref={root}>
-      <Stage width={WIDTH} height={HEIGHT} maxScale={1.35} className="mobStage">
+      <Stage width={WIDTH} height={HEIGHT} className="mobStage">
         <HeroMobile />
       </Stage>
     </div>

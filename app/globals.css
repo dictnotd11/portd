@@ -50,10 +50,30 @@
   --font-cilati: "Swear Display Cilati", "Inter Variable", "Inter", serif;
   --font-swear: "Swear Display", "Inter Variable", "Inter", serif;
 
-  --s: 1;
 }
 
 * { box-sizing: border-box; }
+
+/* ----------------------------------------------------------------
+   The design unit.
+
+   Every length in this project is a measurement off the Figma frame,
+   written in rem as that measurement / 16. The root font size is set so
+   one rem is 16 design pixels at any width: the desktop frame is 1440
+   wide (1440/16 = 90), the mobile frame 390 (390/16 = 24.375). The
+   composition therefore holds its proportions exactly as drawn at every
+   viewport width, with no transform and no raster scaling — the browser
+   lays out and hints real text at its real size.
+
+   100vw counts the scrollbar, which would push the board a few pixels
+   wider than the page; RootScale corrects this to the document's own
+   width as soon as it mounts. These two rules are what the first paint
+   uses, and they agree wherever the scrollbar is an overlay.
+   ---------------------------------------------------------------- */
+html { font-size: calc(100vw / 90); }
+@media (max-width: 767px) {
+  html { font-size: calc(100vw / 24.375); }
+}
 
 html, body {
   margin: 0;
@@ -69,7 +89,7 @@ html, body {
 a { color: inherit; text-decoration: none; }
 img { display: block; }
 
-/* ---------- scaled stage ---------- */
+/* ---------- the board ---------- */
 .stageWrap {
   position: relative;
   width: 100%;
@@ -77,18 +97,16 @@ img { display: block; }
 }
 .stage {
   position: relative;
-  transform-origin: top left;
-  transform: scale(var(--s));
   overflow: hidden;
 }
 .grid {
   position: absolute;
   inset: 0;
-  width: 1440px;
-  height: 5829px;
+  width: 90rem;
+  height: 364.3125rem;
   pointer-events: none;
 }
-.sec { position: absolute; left: 0; width: 1440px; }
+.sec { position: absolute; left: 0; width: 90rem; }
 .clip { overflow: hidden; }
 
 /* desktop stage above the breakpoint, mobile stage below it */
@@ -109,38 +127,38 @@ img { display: block; }
 }
 .wrapText { white-space: normal; text-wrap: pretty; }
 
-.d140 { font-size: 140px; line-height: 1; letter-spacing: -7px; color: var(--purple); font-weight: 400; }
-.d160 { font-family: var(--font-cilati); font-style: normal; font-size: 160px; line-height: 1; letter-spacing: -8px; color: var(--purple); font-weight: 400; }
-.d60  { font-size: 60px; line-height: 1; letter-spacing: -3px; color: var(--plum); }
+.d140 { font-size: 8.75rem; line-height: 1; letter-spacing: -0.4375rem; color: var(--purple); font-weight: 400; }
+.d160 { font-family: var(--font-cilati); font-style: normal; font-size: 10rem; line-height: 1; letter-spacing: -0.5rem; color: var(--purple); font-weight: 400; }
+.d60  { font-size: 3.75rem; line-height: 1; letter-spacing: -0.1875rem; color: var(--plum); }
 .d60i { font-style: italic; }
-.h40  { font-size: 40px; line-height: 0.9; letter-spacing: -0.8px; }
-.b20  { font-size: 20px; line-height: 0.9; letter-spacing: -0.4px; color: var(--ink); }
-.b16  { font-size: 16px; line-height: 1; letter-spacing: -0.32px; }
-.cap12 { font-size: 12px; line-height: 0.7; letter-spacing: -0.6px; color: var(--ink); }
-.up12 { font-size: 12px; line-height: 0.8; letter-spacing: -0.6px; color: var(--ink); text-transform: uppercase; }
+.h40  { font-size: 2.5rem; line-height: 0.9; letter-spacing: -0.05rem; }
+.b20  { font-size: 1.25rem; line-height: 0.9; letter-spacing: -0.025rem; color: var(--ink); }
+.b16  { font-size: 1rem; line-height: 1; letter-spacing: -0.02rem; }
+.cap12 { font-size: 0.75rem; line-height: 0.7; letter-spacing: -0.0375rem; color: var(--ink); }
+.up12 { font-size: 0.75rem; line-height: 0.8; letter-spacing: -0.0375rem; color: var(--ink); text-transform: uppercase; }
 .label {
   font-family: var(--font-swear);
   font-style: italic;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.05rem;
   text-transform: uppercase;
   color: var(--pink);
 }
-.indent { text-indent: 120px; }
+.indent { text-indent: 7.5rem; }
 
 /* ---------- mobile type (390px board) ---------- */
 .msec { position: absolute; inset: 0; }
-.m78 { font-size: 78px; line-height: 1; letter-spacing: -3.9px; color: var(--purple); }
-.m90 { font-family: var(--font-cilati); font-size: 90px; line-height: 1; letter-spacing: -4.5px; color: var(--purple); }
-.mi36 { font-style: italic; font-size: 36px; line-height: 1; letter-spacing: -1.8px; color: var(--plum); text-align: center; transform: translateX(-50%); }
-.mcap10 { font-size: 10px; line-height: 0.7; letter-spacing: -0.5px; color: var(--ink); }
-.mbody16 { font-size: 16px; line-height: 0.9; letter-spacing: -0.32px; color: var(--ink); }
-.mnav .label { font-size: 12px; letter-spacing: -0.48px; }
+.m78 { font-size: 4.875rem; line-height: 1; letter-spacing: -0.24375rem; color: var(--purple); }
+.m90 { font-family: var(--font-cilati); font-size: 5.625rem; line-height: 1; letter-spacing: -0.28125rem; color: var(--purple); }
+.mi36 { font-style: italic; font-size: 2.25rem; line-height: 1; letter-spacing: -0.1125rem; color: var(--plum); text-align: center; transform: translateX(-50%); }
+.mcap10 { font-size: 0.625rem; line-height: 0.7; letter-spacing: -0.03125rem; color: var(--ink); }
+.mbody16 { font-size: 1rem; line-height: 0.9; letter-spacing: -0.02rem; color: var(--ink); }
+.mnav .label { font-size: 0.75rem; letter-spacing: -0.03rem; }
 
 /* ---------- nav tabs ---------- */
-.navRow { position: absolute; display: flex; gap: 10px; align-items: flex-start; }
+.navRow { position: absolute; display: flex; gap: 0.625rem; align-items: flex-start; }
 .tab { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 .tabLink { display: inline-block; transition: color .28s ease, opacity .28s ease; }
 .tabLink[data-state="active"] { color: var(--mute); cursor: default; }
@@ -155,6 +173,8 @@ img { display: block; }
   left: 0;
   top: 0;
   z-index: 1;
+  width: 90rem;
+  height: 50rem;
   pointer-events: none;
 }
 [data-layer="under"] { z-index: 0; }

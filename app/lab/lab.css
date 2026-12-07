@@ -6,7 +6,7 @@
   align-items: start;
   background: #e9e9e6;
 }
-.labStage { position: sticky; top: 0; padding: 12px; }
+.labStage { position: sticky; top: 0; padding: 12px; min-width: 0; }
 .labBar {
   display: flex; align-items: center; gap: 14px;
   font: 400 13px/1.3 ui-sans-serif, system-ui, sans-serif;
@@ -20,6 +20,8 @@
 .labBar button:hover, .labActions button:hover:not(:disabled) { background: #4c3c35; color: #e9e9e6; }
 .labActions button:disabled { opacity: .35; cursor: default; }
 .labStage .stageWrap { outline: 1px solid rgba(76,60,53,.2); background: #f1f1ef; }
+.labBoard { position: relative; overflow: hidden; }
+.labBoard > * { width: 90rem; transform-origin: top left; transform: scale(var(--labS, 1)); }
 
 .labPanel {
   font: 400 13px/1.45 ui-sans-serif, system-ui, sans-serif;

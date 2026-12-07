@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ART, BODY, DESIGN_W, GROUND, RIVE_BODY, type PinkyTuning } from "@/lib/pinky";
+import { r } from "@/lib/px";
 import { prefersReducedMotion } from "@/lib/motion";
 import { usePinkyTuning } from "./PosterTuning";
 
@@ -51,10 +52,20 @@ export default function Pinky({
         canvas: canvas.current,
         artboard: "DICT_Artwork",
         stateMachines: "State Machine 1",
+        // The file drives its pointer interaction through data binding, not
+        // through state-machine inputs: ViewModel1 carries the isTouch and
+        // openMouth triggers its listeners fire. Without an instance bound,
+        // those listeners fire into nothing and Pinky never answers the
+        // pointer, which is what was happening.
+        autoBind: true,
         // Held on its rest pose until she has landed, so the swap lands on the
         // frame the drawn arrival ends on.
         autoplay: false,
-        layout: new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
+        // The canvas box is deliberately not the artboard's aspect ratio — it
+        // is sized so the body inside it lands exactly on the drawn arrival.
+        // Contain would letterbox that back to a uniform fit, drawing Pinky 4%
+        // small and 3px off, and taking her hit areas with her.
+        layout: new Layout({ fit: Fit.Fill, alignment: Alignment.Center }),
         onLoad: () => rive.current?.resizeDrawingSurfaceToCanvas?.(),
       }) as unknown as RiveLike;
     });
@@ -62,6 +73,16 @@ export default function Pinky({
       stop = true;
       rive.current?.cleanup?.();
     };
+  }, []);
+
+  // The board is laid out in rem, so a resize changes the canvas box without
+  // touching the drawing surface behind it.
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => rive.current?.resizeDrawingSurfaceToCanvas?.());
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   useEffect(() => {
@@ -131,10 +152,10 @@ export default function Pinky({
         ref={shadow}
         className="pinkyShadow"
         style={{
-          left: left + (GROUND.cx - GROUND.rx) * s,
-          top: top + (GROUND.cy - GROUND.ry) * s,
-          width: GROUND.rx * 2 * s,
-          height: GROUND.ry * 2 * s,
+          left: r(left + (GROUND.cx - GROUND.rx) * s),
+          top: r(top + (GROUND.cy - GROUND.ry) * s),
+          width: r(GROUND.rx * 2 * s),
+          height: r(GROUND.ry * 2 * s),
           opacity: 0,
         }}
         aria-hidden
@@ -146,7 +167,7 @@ export default function Pinky({
         src="/figma/pinky-body.svg"
         alt=""
         aria-hidden
-        style={{ left, top, width: BODY.w * s, height: BODY.h * s, opacity: 0 }}
+        style={{ left: r(left), top: r(top), width: r(BODY.w * s), height: r(BODY.h * s), opacity: 0 }}
       />
       <canvas
         ref={canvas}
@@ -154,10 +175,10 @@ export default function Pinky({
         width={ART.w}
         height={ART.h}
         style={{
-          left: left - RIVE_BODY.x * kx,
-          top: top - RIVE_BODY.y * ky,
-          width: ART.w * kx,
-          height: ART.h * ky,
+          left: r(left - RIVE_BODY.x * kx),
+          top: r(top - RIVE_BODY.y * ky),
+          width: r(ART.w * kx),
+          height: r(ART.h * ky),
           opacity: 0,
         }}
         aria-hidden
@@ -166,10 +187,10 @@ export default function Pinky({
         ref={hole}
         className="pinkyHole"
         style={{
-          left: left + GROUND.cx * s - holeW / 2,
-          top: top + GROUND.cy * s - holeH / 2,
-          width: holeW,
-          height: holeH,
+          left: r(left + GROUND.cx * s - holeW / 2),
+          top: r(top + GROUND.cy * s - holeH / 2),
+          width: r(holeW),
+          height: r(holeH),
         }}
         aria-hidden
       />
