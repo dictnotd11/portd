@@ -47,13 +47,39 @@ type arrives word by word from behind a mask (GSAP SplitText), then eyebrows,
 mascot, body and micro type in order of how loud they are. Every tween is a
 `from`, so the design is always the resting state.
 
-`lib/posters.ts` + `components/Posters.tsx` are the flying posters. The two
-green shapes in the Figma hero share an identical path command sequence, so
-one is interpolated into the other point by point — that interpolation *is*
-the perspective change, and no morph plugin is needed. They ride a circular
-arc fitted through both design positions; a new poster enters every three
-seconds and picks up the next artwork while off frame. Artwork is set in
-`lib/content.ts`; drop files in `public/posters` to use real posters.
+`lib/posters.ts` + `components/Posters.tsx` are the flying posters.
+
+The two green shapes in the Figma hero are **the same silhouette rotated by
+22.134 degrees** — identical to a thousandth of a pixel, identical in size. The
+file therefore captures one physical state of the sheet, shown twice; it is not
+two perspectives of one poster.
+
+Measured out of that silhouette: every cross-section is a straight segment and
+they are all near parallel, so the sheet is bent cylindrically rather than
+twisted. Centreline arc length 356.97, width 231.01, total bend 66.5 degrees.
+The rulings tilt about 14 degrees out of frame, which makes the true sheet 2:3
+— the standard portrait poster ratio.
+
+`posters.ts` stores that silhouette as a bending sheet: a segment length and a
+turn angle per cross-section, plus each cross-section's half width and
+direction. Rebuilding from those arrays reproduces the design to 0.0000 px.
+
+Flight then varies the turn profile and never the segment lengths, so the sheet
+is inextensible by construction — paper does not stretch. On top of the bend
+runs a convected wave, applied to the tangent angle rather than to the turn so
+it stays a ripple instead of integrating along the sheet and wrapping it. Its
+amplitude grows toward the trailing edge, which is how flutter on a sheet in a
+flow actually travels. Cross-sections that turn away from the viewer are
+foreshortened; that is what pinches the outline, and past edge-on the sheet
+shows its back and widens again. The whole sheet also spins, at the rate the
+design fixes: 22.134 degrees per three seconds of travel.
+
+Deformation ramps in from zero over the first 1.4 seconds, so the page opens on
+the design and the sheet only starts living afterwards.
+
+A new poster enters every three seconds and picks up the next artwork while off
+frame. Artwork is set in `lib/content.ts`; drop files in `public/posters` to use
+real posters.
 
 With `prefers-reduced-motion` the posters hold the exact two positions the
 design draws and nothing animates.
