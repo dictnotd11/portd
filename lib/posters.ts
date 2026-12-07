@@ -1,56 +1,49 @@
 /**
- * Poster geometry for the hero.
+ * The posters flying through the hero.
  *
- * The two green shapes in the Figma hero are the same poster at two moments of
- * its flight — already warped for perspective. Their path data has an
- * identical command sequence (M L C L C C Z = 12 points), so one can be
- * interpolated into the other point by point. That interpolation *is* the
- * perspective change; no morph plugin needed.
+ * WHAT THE DESIGN ACTUALLY DRAWS
+ * The two green shapes in the Figma hero are not two perspectives of the same
+ * poster. Fitted against each other they are the *same silhouette rotated by
+ * 22.134 degrees* — identical to a thousandth of a pixel, identical in size.
+ * So the file captures one physical state of the sheet, twice.
  *
- * Everything below lives in hero space (1440 x 800).
+ * Measured out of that silhouette:
+ *   · it is a ruled surface — every cross-section is a straight segment, all
+ *     of them near parallel, so the sheet is bent cylindrically, not twisted
+ *   · centreline arc length 356.97, width 231.01 → 1.545
+ *     (a portrait poster whose rulings tilt ~14 degrees out of frame; the true
+ *     sheet is 2:3, the standard poster ratio)
+ *   · total bend along its length: 66.5 degrees
+ *
+ * WHAT THIS MODULE DOES WITH IT
+ * The arrays below are that silhouette stored as a bending sheet: a segment
+ * length and a turn angle per cross-section, plus each cross-section's half
+ * width and direction. Rebuilding from them reproduces the design exactly.
+ *
+ * Flight then changes the *turn profile*, never the segment lengths — paper
+ * does not stretch, so the sheet is inextensible by construction. On top of
+ * that runs a convected wave: the flutter of a sheet in a flow is a wave that
+ * travels from the leading edge to the trailing one, growing as it goes, so
+ * the wave's amplitude is ramped toward the trailing edge. Cross-sections that
+ * turn away from the viewer are foreshortened, which is what pinches the
+ * outline and, at the extreme, flashes the sheet down to a sliver.
+ *
+ * At t = 0 every deformation is zero, so the page opens on the design.
  */
 
-type Pt = [number, number];
-
-/** Where the poster frame sits inside the hero. */
-const FRAME: Pt = [610, 70];
-
-/** Shape at the first design position (Figma "Vector 4"). */
-const SHAPE_A: Pt[] = [
-  [534.687, 214.462],
-  [319.452, 169.689],
-  [194.517, 243.623], [191.28, 417.001], [210.899, 483.436],
-  [436.945, 544.374],
-  [431.025, 523.233], [422.538, 469.816], [439.416, 379.891],
-  [456.388, 289.462], [511.918, 232.18], [534.687, 214.462],
-];
-/** Tight bounding-box centre of SHAPE_A, from Figma. */
-const CENTER_A: Pt = [404.057, 355.112];
-
-/** Shape at the second design position (Figma "Vector 3"). */
-const SHAPE_B: Pt[] = [
-  [972.228, 166.518],
-  [789.724, 43.9485],
-  [646.14, 65.3612], [577.816, 224.742], [570.958, 293.673],
-  [757.386, 435.29],
-  [759.867, 413.476], [772.132, 360.798], [821.648, 283.859],
-  [871.441, 206.489], [944.461, 174.352], [972.228, 166.518],
-];
-const CENTER_B: Pt = [932.293, 231.726];
-
-/** Both shapes moved so their bounding-box centre sits on the origin. */
-const LOCAL_A: Pt[] = SHAPE_A.map(([x, y]) => [x - CENTER_A[0], y - CENTER_A[1]]);
-const LOCAL_B: Pt[] = SHAPE_B.map(([x, y]) => [x - CENTER_B[0], y - CENTER_B[1]]);
+/** Cross-section spacing along the sheet. Fixed: paper does not stretch. */
+const SEG = [14.843,14.842,14.848,14.856,14.863,14.869,14.873,14.876,14.878,14.879,14.879,14.878,14.877,14.880,14.883,14.884,14.885,14.884,14.884,14.884,14.883,14.883,14.882,14.880];
+/** The bend the design holds, as a turn angle between cross-sections. */
+const TURN0 = [-0.072396,-0.064630,-0.061683,-0.059842,-0.058493,-0.057157,-0.055875,-0.054592,-0.053321,-0.052069,-0.050816,-0.049599,-0.040404,-0.033062,-0.033200,-0.033708,-0.034657,-0.036194,-0.038500,-0.041999,-0.047400,-0.056482,-0.074510];
+/** Half the width of each cross-section. */
+const HALFW = [109.921,110.636,111.441,112.227,112.949,113.589,114.145,114.624,115.043,115.422,115.784,116.152,116.548,116.988,117.369,117.609,117.731,117.760,117.717,117.624,117.502,117.367,117.237,117.126,117.058];
+/** Direction of each cross-section. */
+const RULE0 = [0.205094,0.212356,0.219237,0.225138,0.230000,0.233935,0.237105,0.239683,0.241827,0.243659,0.245264,0.246692,0.247954,0.249034,0.249987,0.250932,0.251927,0.253013,0.254212,0.255534,0.256971,0.258506,0.260110,0.261748,0.263322];
+const TANG0 = 2.500213;
+const N = HALFW.length;
 
 /** The circle the posters travel on, fitted through both design positions. */
-export const ARC = {
-  cx: 1448.6,
-  cy: 1093.05,
-  r: 796.85,
-  /** degrees; start is below the hero, end is past the right edge */
-  from: 183.2,
-  to: 302.63,
-} as const;
+export const ARC = { cx: 1448.6, cy: 1093.05, r: 796.85, from: 183.2, to: 302.63 } as const;
 
 /** Progress at which a poster sits exactly where the design puts it. */
 export const AT_A = 0.45;
@@ -64,32 +57,26 @@ export const CYCLE = INTERVAL * COUNT;
 
 export const OFFSETS = Array.from({ length: COUNT }, (_, i) => (AT_A + i / COUNT) % 1);
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+/**
+ * How far the sheet has spun, in radians, relative to the first design
+ * position. The design fixes this: 22.134 degrees over the third of the arc
+ * between its two captures, which is one INTERVAL of travel.
+ */
+const SPIN_PER_PROGRESS = (22.134 * Math.PI) / 180 / (AT_B - AT_A);
 
-/** Centre of the poster at progress p, in hero space. */
-export function pointAt(p: number): Pt {
-  const deg = lerp(ARC.from, ARC.to, p);
-  const rad = (deg * Math.PI) / 180;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export function pointAt(p: number): [number, number] {
+  const rad = (lerp(ARC.from, ARC.to, p) * Math.PI) / 180;
   return [ARC.cx + ARC.r * Math.cos(rad), ARC.cy + ARC.r * Math.sin(rad)];
 }
 
-/**
- * Size multiplier along the flight. It is exactly 1 at both design positions —
- * the size difference between them is carried by the shapes themselves — and
- * falls away behind and grows in front, which is what reads as distance.
- */
 export function scaleAt(p: number): number {
   if (p <= AT_A) return lerp(0.42, 1, p / AT_A);
   if (p <= AT_B) return 1;
   return lerp(1, 1.42, (p - AT_B) / (1 - AT_B));
 }
 
-/**
- * A poster is only in the air once it has cleared the headline, and it is gone
- * again before it reaches the right edge, so a sheet is never seen appearing
- * or vanishing mid-frame.
- */
 export function opacityAt(p: number): number {
   if (p < 0.14) return 0;
   if (p < 0.2) return (p - 0.14) / 0.06;
@@ -97,62 +84,88 @@ export function opacityAt(p: number): number {
   return 1;
 }
 
-/** The air catching the sheet as it rises into frame. */
-export function gustAt(p: number): number {
-  const d = (p - 0.24) / 0.1;
-  return Math.exp(-d * d);
-}
+export type Sheet = { d: string; x: number; y: number; w: number; h: number };
 
 /**
- * Build the poster outline at progress p.
+ * Build one poster.
  *
- * `flutter` is the running time in seconds; it ripples the outline so the
- * sheet reads as something thin moving through air. `gust` briefly multiplies
- * that ripple — used when a poster changes, so the swap lands as a flick of
- * the sheet rather than a cut.
+ * `alive` ramps the flight deformation in from zero, so the first frame of the
+ * page is the design and the sheet only starts living a moment later.
  */
-export function pathAt(p: number, flutter: number, seed: number, gust = 0): string {
-  const m = clamp((p - AT_A) / (AT_B - AT_A), 0, 1.3);
-  const s = scaleAt(p);
-  const [cx, cy] = pointAt(p);
-  const amp = 3.4 * (1 + gust * 2.2);
+export function buildSheet(p: number, time: number, seed: number, alive: number): Sheet {
+  // --- how this sheet is behaving right now -------------------------------
+  const bend = 1 + alive * 0.22 * Math.sin(0.62 * time + seed * 1.7);
+  const waveAmp = alive * 0.34 * (1 + 0.4 * Math.sin(0.37 * time + seed));
+  const waveK = 1.7 + 0.35 * Math.sin(0.21 * time + seed * 2.3);
+  const omega = 2.0 + 0.22 * seed;
+  const tilt = alive * 0.7 * Math.sin(0.44 * time + seed * 2.9);
 
-  const pts: Pt[] = LOCAL_A.map(([ax, ay], i) => {
-    const [bx, by] = LOCAL_B[i];
-    const wob = i * 0.9 + seed;
-    const x = lerp(ax, bx, m) + amp * Math.sin(flutter * 1.7 + wob);
-    const y = lerp(ay, by, m) + amp * Math.cos(flutter * 1.45 + wob * 0.8);
-    return [cx + x * s, cy + y * s];
-  });
+  /**
+   * The travelling wave is applied to the tangent angle, not to the turn
+   * between cross-sections. Added to the turn it would integrate along the
+   * sheet and wrap it around itself; added to the angle it stays a ripple.
+   * Amplitude grows toward the trailing edge, which is how a convected wave
+   * on a sheet in a flow actually behaves.
+   */
+  const ripple = (s: number) =>
+    waveAmp * Math.pow(s, 1.7) * Math.sin(2 * Math.PI * waveK * s - omega * time + seed * 2);
 
-  const n = (v: number) => Math.round(v * 100) / 100;
-  const P = (i: number) => `${n(pts[i][0])} ${n(pts[i][1])}`;
-  return (
-    `M${P(0)}L${P(1)}` +
-    `C${P(2)} ${P(3)} ${P(4)}` +
-    `L${P(5)}` +
-    `C${P(6)} ${P(7)} ${P(8)}` +
-    `C${P(9)} ${P(10)} ${P(11)}Z`
-  );
-}
+  // --- rebuild the bent sheet --------------------------------------------
+  const xs = new Float64Array(N);
+  const ys = new Float64Array(N);
+  let base = TANG0;
+  xs[0] = 0;
+  ys[0] = 0;
+  for (let i = 0; i < N - 1; i++) {
+    const s = (i + 0.5) / (N - 1);
+    const tang = base + ripple(s);
+    xs[i + 1] = xs[i] + SEG[i] * Math.cos(tang);
+    ys[i + 1] = ys[i] + SEG[i] * Math.sin(tang);
+    base += TURN0[i] * bend;
+  }
 
-/** Axis-aligned box of the outline, for placing poster artwork inside it. */
-export function boxAt(p: number): { x: number; y: number; w: number; h: number } {
-  const m = clamp((p - AT_A) / (AT_B - AT_A), 0, 1.3);
-  const s = scaleAt(p);
-  const [cx, cy] = pointAt(p);
+  // --- lay the cross-sections across it ----------------------------------
+  const lx = new Float64Array(N), ly = new Float64Array(N);
+  const rx = new Float64Array(N), ry = new Float64Array(N);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  LOCAL_A.forEach(([ax, ay], i) => {
-    const [bx, by] = LOCAL_B[i];
-    const x = cx + lerp(ax, bx, m) * s;
-    const y = cy + lerp(ay, by, m) * s;
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y < y0) y0 = y;
-    if (y > y1) y1 = y;
-  });
-  const pad = 24 * s;
-  return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 };
-}
+  for (let i = 0; i < N; i++) {
+    const s = i / (N - 1);
+    // A cross-section turning away from the viewer is foreshortened; past
+    // edge-on the sheet shows its back and widens again, so this is |cos|.
+    const local = tilt + alive * 0.34 * Math.sin(2 * Math.PI * waveK * s - omega * time + seed * 2 + 1.2);
+    const hw = HALFW[i] * Math.max(0.14, Math.abs(Math.cos(local)));
+    const dx = Math.cos(RULE0[i]) * hw;
+    const dy = Math.sin(RULE0[i]) * hw;
+    lx[i] = xs[i] - dx; ly[i] = ys[i] - dy;
+    rx[i] = xs[i] + dx; ry[i] = ys[i] + dy;
+    if (lx[i] < x0) x0 = lx[i]; if (lx[i] > x1) x1 = lx[i];
+    if (rx[i] < x0) x0 = rx[i]; if (rx[i] > x1) x1 = rx[i];
+    if (ly[i] < y0) y0 = ly[i]; if (ly[i] > y1) y1 = ly[i];
+    if (ry[i] < y0) y0 = ry[i]; if (ry[i] > y1) y1 = ry[i];
+  }
 
-export { FRAME };
+  // --- place it on the flight path ---------------------------------------
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const spin = (p - AT_A) * SPIN_PER_PROGRESS + alive * 0.035 * Math.sin(0.73 * time + seed);
+  const sc = scaleAt(p);
+  const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
+  const [cx, cy] = pointAt(p);
+
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+  const put = (x: number, y: number) => {
+    const ax = x - mx, ay = y - my;
+    const px = cx + ax * cs - ay * sn;
+    const py = cy + ax * sn + ay * cs;
+    if (px < bx0) bx0 = px; if (px > bx1) bx1 = px;
+    if (py < by0) by0 = py; if (py > by1) by1 = py;
+    return `${Math.round(px * 100) / 100} ${Math.round(py * 100) / 100}`;
+  };
+
+  const parts: string[] = [`M${put(lx[0], ly[0])}`];
+  for (let i = 1; i < N; i++) parts.push(`L${put(lx[i], ly[i])}`);
+  for (let i = N - 1; i >= 0; i--) parts.push(`L${put(rx[i], ry[i])}`);
+  parts.push("Z");
+
+  const pad = 24 * sc;
+  return { d: parts.join(""), x: bx0 - pad, y: by0 - pad, w: bx1 - bx0 + pad * 2, h: by1 - by0 + pad * 2 };
+}
