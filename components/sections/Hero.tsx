@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { email, nav } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
+import Pinky from "../Pinky";
 import Posters from "../Posters";
 import Tab from "../Tab";
 import { HEIGHTS } from "./meta";
@@ -73,14 +74,7 @@ export default function Hero({ top }: { top: number }) {
         (say hola!)
       </a>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/figma/mascot-eye.svg"
-        alt=""
-        aria-hidden
-        data-reveal="mascot"
-        style={{ position: "absolute", left: 639, top: 243, width: 163, height: 154.634 }}
-      />
+      <Pinky left={639} top={243} />
 
       <Posters />
     </section>

@@ -1,4 +1,5 @@
 import { email, nav } from "@/lib/content";
+import Pinky from "../Pinky";
 import Tab from "../Tab";
 
 /** The hero as drawn for 390px. Its own composition, not a reflow of desktop. */
@@ -14,14 +15,7 @@ export default function HeroMobile() {
 
       <p className="mt mi36" data-reveal="eyebrow" style={{ left: 61.5, top: 239 }}>(that)</p>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/figma/mascot-eye.svg"
-        alt=""
-        aria-hidden
-        data-reveal="mascot"
-        style={{ position: "absolute", left: 114, top: 194, width: 163, height: 154.634 }}
-      />
+      <Pinky left={114} top={194} />
 
       <p className="mt mcap10" data-reveal="micro" style={{ left: 24, top: 366 }}>Go to</p>
       <nav className="navRow mnav" style={{ left: 124, top: 366, width: 242 }}>
