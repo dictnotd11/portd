@@ -13,14 +13,17 @@ export const nav: { label: string; href: string; state: "active" | "inactive" }[
  * What the flying posters in the hero carry. A poster picks up the next entry
  * each time it comes back round, while it is off frame.
  *
- * The colours are the ones already in the Figma file, so the first frame of
- * the page matches the design exactly. Drop artwork in /public/posters and set
- * `image` to use real posters instead.
+ * Each one carries a project thumbnail from /public/posters, cropped to the
+ * sheet's own 1.545:1. The colour underneath is the Figma palette, and shows
+ * only in the moment before that poster's artwork has decoded.
  */
-export const posters: { color?: string; image?: string }[] = [
-  { color: "#1AE000" },
-  { color: "#BDEF9B" },
-  { color: "#F6E3A6" },
+export const posters: { title: string; color?: string; image?: string }[] = [
+  { title: "Mooni — web", color: "#1AE000", image: "/posters/mooni-web.webp" },
+  { title: "Corelia", color: "#BDEF9B", image: "/posters/corelia.webp" },
+  { title: "UpYouth", color: "#F6E3A6", image: "/posters/upyouth.webp" },
+  { title: "Phe La", color: "#1AE000", image: "/posters/phe-la.webp" },
+  { title: "OneApp", color: "#BDEF9B", image: "/posters/oneapp.webp" },
+  { title: "Mooni — app", color: "#F6E3A6", image: "/posters/mooni-app.webp" },
 ];
 
 export const socials = [

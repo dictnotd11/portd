@@ -11,8 +11,8 @@
  *   · it is a ruled surface — every cross-section is a straight segment, all
  *     of them near parallel, so the sheet is bent cylindrically, not twisted
  *   · centreline arc length 356.97, width 231.01 → 1.545
- *     (a portrait poster whose rulings tilt ~14 degrees out of frame; the true
- *     sheet is 2:3, the standard poster ratio)
+ *     (the rulings tilt ~14 degrees out of frame; the true sheet is 2:3, the
+ *     standard poster ratio)
  *   · total bend along its length: 66.5 degrees
  *
  * WHAT THIS MODULE DOES WITH IT
@@ -29,6 +29,14 @@
  * outline and, at the extreme, flashes the sheet down to a sliver.
  *
  * At t = 0 every deformation is zero, so the page opens on the design.
+ *
+ * PRESENTED LANDSCAPE
+ * The sheet is drawn with a quarter turn on it, so its long axis reads across
+ * the frame rather than down it. Nothing about the sheet changes: the
+ * silhouette, the bend, the wave and the flight path are all as measured. It
+ * is the same poster, held the other way up, which is what lets a project
+ * thumbnail sit on it the right way round — the flat sheet is 1.545:1, within
+ * a few per cent of every thumbnail in the set.
  */
 
 import { DEFAULT_TUNING, type PosterTuning } from "./posterTuning";
@@ -66,6 +74,12 @@ export const OFFSETS = Array.from({ length: COUNT }, (_, i) => (AT_A + i / COUNT
  */
 const SPIN_PER_PROGRESS = (22.134 * Math.PI) / 180 / (AT_B - AT_A);
 
+/** The quarter turn that presents the sheet landscape rather than portrait. */
+const PRESENT = Math.PI / 2;
+
+/** The flat sheet: arc length along the spine, and width across the rulings. */
+export const SHEET = { length: 356.97, width: 231.01 } as const;
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function pointAt(p: number): [number, number] {
@@ -86,7 +100,29 @@ export function opacityAt(p: number): number {
   return 1;
 }
 
-export type Sheet = { d: string; x: number; y: number; w: number; h: number };
+/**
+ * One poster, ready to draw.
+ *
+ * `d` is the silhouette. The four coordinate arrays are the same outline as a
+ * mesh: station i has an edge running from (lx, ly) to (rx, ry), and the strip
+ * between stations i and i+1 carries the slice of artwork from i/(N-1) to
+ * (i+1)/(N-1) along the image's width. That is what lets a thumbnail bend with
+ * the sheet instead of sitting flat behind a hole cut in its shape.
+ */
+export type Sheet = {
+  d: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  lx: Float64Array;
+  ly: Float64Array;
+  rx: Float64Array;
+  ry: Float64Array;
+};
+
+/** How many stations across the sheet, so a renderer can size its loops. */
+export const STATIONS = N;
 
 /**
  * Build one poster.
@@ -154,26 +190,40 @@ export function buildSheet(
 
   // --- place it on the flight path ---------------------------------------
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  const spin = (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed);
+  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed);
   const sc = scaleAt(p, T);
   const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
   const [cx, cy] = pointAt(p);
 
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
-  const put = (x: number, y: number) => {
+  const Lx = new Float64Array(N), Ly = new Float64Array(N);
+  const Rx = new Float64Array(N), Ry = new Float64Array(N);
+  const put = (x: number, y: number, into: Float64Array, intoY: Float64Array, i: number) => {
     const ax = x - mx, ay = y - my;
     const px = cx + ax * cs - ay * sn;
     const py = cy + ax * sn + ay * cs;
     if (px < bx0) bx0 = px; if (px > bx1) bx1 = px;
     if (py < by0) by0 = py; if (py > by1) by1 = py;
-    return `${Math.round(px * 100) / 100} ${Math.round(py * 100) / 100}`;
+    into[i] = px; intoY[i] = py;
   };
+  for (let i = 0; i < N; i++) {
+    put(lx[i], ly[i], Lx, Ly, i);
+    put(rx[i], ry[i], Rx, Ry, i);
+  }
 
-  const parts: string[] = [`M${put(lx[0], ly[0])}`];
-  for (let i = 1; i < N; i++) parts.push(`L${put(lx[i], ly[i])}`);
-  for (let i = N - 1; i >= 0; i--) parts.push(`L${put(rx[i], ry[i])}`);
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const parts: string[] = [`M${r2(Lx[0])} ${r2(Ly[0])}`];
+  for (let i = 1; i < N; i++) parts.push(`L${r2(Lx[i])} ${r2(Ly[i])}`);
+  for (let i = N - 1; i >= 0; i--) parts.push(`L${r2(Rx[i])} ${r2(Ry[i])}`);
   parts.push("Z");
 
   const pad = 24 * sc;
-  return { d: parts.join(""), x: bx0 - pad, y: by0 - pad, w: bx1 - bx0 + pad * 2, h: by1 - by0 + pad * 2 };
+  return {
+    d: parts.join(""),
+    x: bx0 - pad,
+    y: by0 - pad,
+    w: bx1 - bx0 + pad * 2,
+    h: by1 - by0 + pad * 2,
+    lx: Lx, ly: Ly, rx: Rx, ry: Ry,
+  };
 }
