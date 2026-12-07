@@ -37,6 +37,8 @@ const PINKY_LABELS: Record<keyof PinkyTuning, string> = {
   overshoot: "Spring in the jump",
   holeClose: "Hole closes over (s)",
   closeOverlap: "Hole closes this early",
+  squash: "Squash on landing",
+  handoff: "Handover to the Rive file (s)",
 };
 
 const KEYS = Object.keys(DEFAULT_TUNING) as (keyof PosterTuning)[];
