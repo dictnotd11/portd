@@ -35,18 +35,18 @@ export type PosterTuning = {
 };
 
 export const DEFAULT_TUNING: PosterTuning = {
-  waveAmp: 0.34,
-  waveK: 1.7,
-  waveSpeed: 2.0,
+  waveAmp: 0.9,
+  waveK: 0.5,
+  waveSpeed: 1.55,
   waveRamp: 1.7,
   bendBreath: 0.22,
   bendSpeed: 0.62,
   tiltAmp: 0.7,
   tiltSpeed: 0.44,
-  tiltRipple: 0.34,
-  spinWobble: 0.035,
+  tiltRipple: 0.03,
+  spinWobble: 0,
   settleIn: 1.4,
-  scaleBack: 0.42,
+  scaleBack: 0.35,
   scaleFront: 1.42,
 };
 
