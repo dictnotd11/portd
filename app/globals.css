@@ -159,6 +159,21 @@ img { display: block; }
 }
 [data-layer="under"] { z-index: 0; }
 
+/* ---------- Pinky ---------- */
+/* She sits under the posters, as the Figma layer order has her, and the hole
+   sits over her so she reads as coming up out of it rather than fading in. */
+.pinky { position: absolute; z-index: 0; }
+.pinky canvas { display: block; width: 100%; height: 100%; }
+.pinkyRig { width: 100%; height: 100%; transform-origin: 50% 86%; will-change: transform; }
+.pinkyHole {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--plum);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
 /* ---------- reveal ---------- */
 /* The mask SplitText builds clips at the text box; display type overshoots it,
    so give the mask a little room and pull it back with a negative margin. */
