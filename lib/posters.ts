@@ -31,6 +31,8 @@
  * At t = 0 every deformation is zero, so the page opens on the design.
  */
 
+import { DEFAULT_TUNING, type PosterTuning } from "./posterTuning";
+
 /** Cross-section spacing along the sheet. Fixed: paper does not stretch. */
 const SEG = [14.843,14.842,14.848,14.856,14.863,14.869,14.873,14.876,14.878,14.879,14.879,14.878,14.877,14.880,14.883,14.884,14.885,14.884,14.884,14.884,14.883,14.883,14.882,14.880];
 /** The bend the design holds, as a turn angle between cross-sections. */
@@ -71,10 +73,10 @@ export function pointAt(p: number): [number, number] {
   return [ARC.cx + ARC.r * Math.cos(rad), ARC.cy + ARC.r * Math.sin(rad)];
 }
 
-export function scaleAt(p: number): number {
-  if (p <= AT_A) return lerp(0.42, 1, p / AT_A);
+export function scaleAt(p: number, T: PosterTuning = DEFAULT_TUNING): number {
+  if (p <= AT_A) return lerp(T.scaleBack, 1, p / AT_A);
   if (p <= AT_B) return 1;
-  return lerp(1, 1.42, (p - AT_B) / (1 - AT_B));
+  return lerp(1, T.scaleFront, (p - AT_B) / (1 - AT_B));
 }
 
 export function opacityAt(p: number): number {
@@ -92,13 +94,19 @@ export type Sheet = { d: string; x: number; y: number; w: number; h: number };
  * `alive` ramps the flight deformation in from zero, so the first frame of the
  * page is the design and the sheet only starts living a moment later.
  */
-export function buildSheet(p: number, time: number, seed: number, alive: number): Sheet {
+export function buildSheet(
+  p: number,
+  time: number,
+  seed: number,
+  alive: number,
+  T: PosterTuning = DEFAULT_TUNING,
+): Sheet {
   // --- how this sheet is behaving right now -------------------------------
-  const bend = 1 + alive * 0.22 * Math.sin(0.62 * time + seed * 1.7);
-  const waveAmp = alive * 0.34 * (1 + 0.4 * Math.sin(0.37 * time + seed));
-  const waveK = 1.7 + 0.35 * Math.sin(0.21 * time + seed * 2.3);
-  const omega = 2.0 + 0.22 * seed;
-  const tilt = alive * 0.7 * Math.sin(0.44 * time + seed * 2.9);
+  const bend = 1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7);
+  const waveAmp = alive * T.waveAmp * (1 + 0.4 * Math.sin(0.37 * time + seed));
+  const waveK = T.waveK + 0.35 * Math.sin(0.21 * time + seed * 2.3);
+  const omega = T.waveSpeed + 0.22 * seed;
+  const tilt = alive * T.tiltAmp * Math.sin(T.tiltSpeed * time + seed * 2.9);
 
   /**
    * The travelling wave is applied to the tangent angle, not to the turn
@@ -108,7 +116,7 @@ export function buildSheet(p: number, time: number, seed: number, alive: number)
    * on a sheet in a flow actually behaves.
    */
   const ripple = (s: number) =>
-    waveAmp * Math.pow(s, 1.7) * Math.sin(2 * Math.PI * waveK * s - omega * time + seed * 2);
+    waveAmp * Math.pow(s, T.waveRamp) * Math.sin(2 * Math.PI * waveK * s - omega * time + seed * 2);
 
   // --- rebuild the bent sheet --------------------------------------------
   const xs = new Float64Array(N);
@@ -132,7 +140,7 @@ export function buildSheet(p: number, time: number, seed: number, alive: number)
     const s = i / (N - 1);
     // A cross-section turning away from the viewer is foreshortened; past
     // edge-on the sheet shows its back and widens again, so this is |cos|.
-    const local = tilt + alive * 0.34 * Math.sin(2 * Math.PI * waveK * s - omega * time + seed * 2 + 1.2);
+    const local = tilt + alive * T.tiltRipple * Math.sin(2 * Math.PI * waveK * s - omega * time + seed * 2 + 1.2);
     const hw = HALFW[i] * Math.max(0.14, Math.abs(Math.cos(local)));
     const dx = Math.cos(RULE0[i]) * hw;
     const dy = Math.sin(RULE0[i]) * hw;
@@ -146,8 +154,8 @@ export function buildSheet(p: number, time: number, seed: number, alive: number)
 
   // --- place it on the flight path ---------------------------------------
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  const spin = (p - AT_A) * SPIN_PER_PROGRESS + alive * 0.035 * Math.sin(0.73 * time + seed);
-  const sc = scaleAt(p);
+  const spin = (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed);
+  const sc = scaleAt(p, T);
   const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
   const [cx, cy] = pointAt(p);
 
