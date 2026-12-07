@@ -9,3 +9,6 @@ next-env.d.ts
 
 # Claude desktop drop folder
 Claude outputs/
+
+# generated from the installed Rive runtime by scripts/copy-rive-wasm.mjs
+public/rive/rive.wasm
