@@ -25,6 +25,7 @@ export default function Pinky({
   const tuning: PinkyTuning = usePinkyTuning();
   const canvas = useRef<HTMLCanvasElement>(null);
   const body = useRef<HTMLImageElement>(null);
+  const well = useRef<HTMLSpanElement>(null);
   const shadow = useRef<HTMLSpanElement>(null);
   const hole = useRef<HTMLSpanElement>(null);
   const rive = useRef<RiveLike | null>(null);
@@ -40,6 +41,18 @@ export default function Pinky({
 
   const holeW = GROUND.rx * 2 * s * tuning.holeScale;
   const holeH = GROUND.ry * 2 * s * tuning.holeScale;
+
+  // The well is what makes this an arrival rather than a fly-past: a box whose
+  // bottom edge is the ground, so anything still underground is simply not
+  // drawn. Without it Pinky is in plain sight below the hole the whole way up.
+  // It is roomy on three sides because the spring overshoots her resting size
+  // and position, and a clipped overshoot reads as a glitch.
+  const AIR = 48;
+  const wellW = BODY.w * s + AIR * 2;
+  const wellH = BODY.h * s + AIR;
+  // How much of the well sits below the ground line, as a percentage of its
+  // height — a percentage so it holds at every board width.
+  const underground = (((BODY.h - GROUND.cy) * s) / wellH) * 100;
 
   useEffect(() => {
     let stop = false;
@@ -90,11 +103,13 @@ export default function Pinky({
     const holeEl = hole.current;
     const shadowEl = shadow.current;
     const canvasEl = canvas.current;
-    if (!bodyEl || !holeEl || !shadowEl || !canvasEl) return;
+    const wellEl = well.current;
+    if (!bodyEl || !holeEl || !shadowEl || !canvasEl || !wellEl) return;
 
     // Nothing arrives: Pinky is simply there, and the file drives her.
     if (prefersReducedMotion()) {
       gsap.set([bodyEl, shadowEl, holeEl], { autoAlpha: 0 });
+      gsap.set(wellEl, { clipPath: "none" });
       gsap.set(canvasEl, { autoAlpha: 1 });
       rive.current?.play?.();
       return;
@@ -103,12 +118,17 @@ export default function Pinky({
     const t = tuning;
     const tl = gsap.timeline({ delay: t.delay });
 
+    gsap.set(wellEl, { clipPath: `inset(0% 0% ${underground.toFixed(3)}% 0%)` });
+
     tl.fromTo(holeEl, { scale: 0 }, { scale: 1, duration: t.holeOpen, ease: "power3.out" }, 0);
 
     const jumpAt = t.holeOpen * 0.55;
+    // She is opaque from the first frame. The well decides when she is seen,
+    // and that is the moment her head clears the ground — a fade would have
+    // her ghosting up through the floor instead of springing out of it.
     tl.fromTo(
       bodyEl,
-      { yPercent: t.riseFrom * 100, scale: t.startScale, autoAlpha: 0 },
+      { yPercent: t.riseFrom * 100, scale: t.startScale, autoAlpha: 1 },
       {
         yPercent: 0,
         scale: 1,
@@ -127,8 +147,12 @@ export default function Pinky({
       jumpAt + t.rise * 0.1,
     );
 
-    tl.to(holeEl, { scale: 0, duration: t.holeClose, ease: "power2.in" },
-      `>-${(t.rise * t.closeOverlap).toFixed(3)}`);
+    // Her feet finish a little below the ground line, so the well has to let go
+    // of them before the hole shuts. It does that while the hole is still at
+    // full size and covering exactly that band, so there is nothing to see.
+    const closeAt = jumpAt + t.rise * (1 - t.closeOverlap);
+    tl.set(wellEl, { clipPath: "inset(0% 0% 0% 0%)" }, closeAt);
+    tl.to(holeEl, { scale: 0, duration: t.holeClose, ease: "power2.in" }, closeAt);
 
     if (t.squash > 0) {
       tl.to(bodyEl, {
@@ -160,15 +184,27 @@ export default function Pinky({
         }}
         aria-hidden
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={body}
-        className="pinkyBody"
-        src="/figma/pinky-body.svg"
-        alt=""
+      <span
+        ref={well}
+        className="pinkyWell"
+        style={{
+          left: r(left - AIR),
+          top: r(top - AIR),
+          width: r(wellW),
+          height: r(wellH),
+        }}
         aria-hidden
-        style={{ left: r(left), top: r(top), width: r(BODY.w * s), height: r(BODY.h * s), opacity: 0 }}
-      />
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={body}
+          className="pinkyBody"
+          src="/figma/pinky-body.svg"
+          alt=""
+          aria-hidden
+          style={{ left: r(AIR), top: r(AIR), width: r(BODY.w * s), height: r(BODY.h * s), opacity: 0 }}
+        />
+      </span>
       <canvas
         ref={canvas}
         className="pinkyRive"
