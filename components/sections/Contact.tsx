@@ -16,17 +16,6 @@ export default function Contact({ top }: { top: number }) {
       <p className="t d140" style={{ left: r(677), top: r(490) }}>to say</p>
       <p className="t d60 d60i" style={{ left: r(1172), top: r(493) }}>(hola!)</p>
 
-      {/* small mascot */}
-      <div data-fig="mascot" style={{ position: "absolute", left: r(87), top: r(260), width: r(89), height: r(82.294), transform: "rotate(180deg) scaleY(-1)" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/mascot.svg" alt="" aria-hidden
-          style={{ position: "absolute", left: 0, top: 0, width: r(89), height: r(119.81) }} />
-      </div>
-      <div style={{ position: "absolute", left: r(117), top: r(267), width: r(40), height: r(46), transform: "rotate(180deg) scaleY(-1)" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/eye.svg" alt="" aria-hidden style={{ width: "100%", height: "100%" }} />
-      </div>
-
       {/* contact card */}
       <div data-card data-from="right" style={{
         position: "absolute", left: r(999.5175), top: r(312.9065), width: r(474),

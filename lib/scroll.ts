@@ -1,11 +1,18 @@
 "use client";
 
 import gsap from "gsap";
+import { Draggable } from "gsap/Draggable";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
+import { PITCH, SMALL } from "@/components/sections/Works";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
+
+/** Design pixels to CSS pixels: the board is laid out in rem. */
+const unit = () =>
+  (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
 
 /**
  * The scroll score.
@@ -43,7 +50,7 @@ function entrance(section: HTMLElement, kills: Kill[]) {
   });
 
   const display = [...section.querySelectorAll<HTMLElement>(".d140, .d160")].filter(
-    (el) => !el.closest("[data-row]"),
+    (el) => !el.closest("[data-rowitem]"),
   );
   if (display.length) {
     const split = SplitText.create(display, {
@@ -56,11 +63,11 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     tl.from(split.words, { yPercent: 115, duration: DUR.display, stagger: STAGGER.word }, 0);
   }
 
-  // Anything inside a row is left to the row's own stagger, or it would be
-  // animated twice and arrive out of step with the row it belongs to.
+  // The project rows are the reel's business: it shows one at a time and
+  // swaps them as the scroll moves, so the entrance must not touch them.
   const at = (sel: string, vars: gsap.TweenVars, time: number) => {
     const els = [...section.querySelectorAll<HTMLElement>(sel)].filter(
-      (el) => !el.closest("[data-row]"),
+      (el) => !el.closest("[data-rowitem]"),
     );
     if (els.length) tl.from(els, vars, time);
   };
@@ -115,72 +122,180 @@ function depth(section: HTMLElement, kills: Kill[]) {
   });
 }
 
-/** A horizontal run, for a band of images that is wider than the board. */
-function band(section: HTMLElement, kills: Kill[]) {
-  section.querySelectorAll<HTMLElement>("[data-band]").forEach((el) => {
-    const d = Number(el.dataset.band);
-    if (!d) return;
-    const tw = gsap.fromTo(
+/**
+ * The note cards.
+ *
+ * The annotation asks for them to come out of the bottom right corner,
+ * pushing one another up the diagonal they already sit on, and then to be
+ * draggable along that same diagonal while keeping the order they stack in.
+ *
+ * They all ride one rail, so dragging moves the row as a piece and nothing
+ * can slide out of its place in the queue. The rail is dragged on x alone and
+ * its y follows the slope between the first card and the last, which is what
+ * keeps the motion on the diagonal rather than wandering off it.
+ */
+function cardRail(section: HTMLElement, kills: Kill[]) {
+  const rail = section.querySelector<HTMLElement>("[data-cardrail]");
+  if (!rail) return;
+  const cards = [...rail.children] as HTMLElement[];
+  if (!cards.length) return;
+
+  // The diagonal, taken from where the design puts the first and last card.
+  const first = cards[0].getBoundingClientRect();
+  const last = cards[cards.length - 1].getBoundingClientRect();
+  const slope = (last.top - first.top) / (last.left - first.left || 1);
+
+  // Where they come from: past the bottom right corner of the section.
+  const u = unit();
+  const originX = (section.offsetWidth / u) * 0.72;
+  const originY = section.offsetHeight / u;
+
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: section, start: ENTER, once: true },
+  });
+  const sb = section.getBoundingClientRect();
+  cards.forEach((el, i) => {
+    const b = el.getBoundingClientRect();
+    const dx = sb.left + originX * u - b.left;
+    const dy = sb.top + originY * u - b.top;
+    tl.from(
       el,
-      { x: d / 2 },
       {
-        x: -d / 2,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 0.6 },
+        x: dx,
+        y: dy,
+        rotation: "+=6",
+        autoAlpha: 0,
+        duration: 1.15,
+        ease: "power3.out",
       },
+      i * 0.13,
     );
-    kills.push(() => {
-      tw.scrollTrigger?.kill();
-      tw.kill();
-    });
+  });
+
+  // Dragging the rail: x is what the pointer moves, y follows the diagonal.
+  const drag = Draggable.create(rail, {
+    type: "x",
+    inertia: true,
+    cursor: "grab",
+    activeCursor: "grabbing",
+    allowNativeTouchScrolling: true,
+    bounds: { minX: -460 * unit(), maxX: 460 * unit(), minY: 0, maxY: 0 },
+    edgeResistance: 0.82,
+    onDrag(this: Draggable) {
+      gsap.set(rail, { y: this.x * slope });
+    },
+    onThrowUpdate(this: Draggable) {
+      gsap.set(rail, { y: this.x * slope });
+    },
+  })[0];
+
+  kills.push(() => {
+    tl.scrollTrigger?.kill();
+    tl.kill();
+    drag?.kill();
   });
 }
 
 /**
- * The note cards, thrown in.
+ * The works reel.
  *
- * Each card leans one way in the design, so each one is thrown from the side
- * it leans towards and over-rotates a little on the way, the way a card
- * tossed onto a table does. They land on the exact angle Figma drew.
+ * Two things, kept on two elements so they never write the same transform.
+ *
+ * The flight is on the wrapper: the projects arrive from the left, low and
+ * behind the headline, then lift over it and settle — the same long, even
+ * glide the hero's posters have, because that is the physics the rest of the
+ * page has taught the reader to expect. The spread is each slot sliding out
+ * from under the middle one to the pitch the design draws.
+ *
+ * The carousel is on the reel itself: scrolling walks the line of projects
+ * past the middle slot, the slot in the middle grows to the size the design
+ * gives it, and the row of detail under the headline is whichever project is
+ * standing there.
  */
-function cards(section: HTMLElement, kills: Kill[]) {
-  const all = section.querySelectorAll<HTMLElement>("[data-card]");
-  if (!all.length) return;
+function reel(section: HTMLElement, kills: Kill[]) {
+  const fly = section.querySelector<HTMLElement>("[data-reelfly]");
+  const strip = section.querySelector<HTMLElement>("[data-reel]");
+  if (!fly || !strip) return;
+  const slots = [...strip.querySelectorAll<HTMLElement>("[data-slot]")];
+  const rowItems = [...section.querySelectorAll<HTMLElement>("[data-rowitem]")];
+  const n = rowItems.length;
+  if (!n || !slots.length) return;
+  /** A slot's place in the reel: the wrap-around copies sit at -1 and n. */
+  const idx = (el: HTMLElement) => Number(el.dataset.slot);
+
+  // --- where the scroll puts the reel -----------------------------------
+  const place = { at: 0 };
+  const render = () => {
+    const u = unit();
+    gsap.set(strip, { x: -place.at * PITCH * u });
+    slots.forEach((el) => {
+      const d = Math.min(1, Math.abs(idx(el) - place.at));
+      gsap.set(el, { scale: 1 - (1 - SMALL) * d });
+    });
+  };
+
+  gsap.set(rowItems, { autoAlpha: 0, yPercent: 30 });
+  let shown = -1;
+  const showRow = (k: number) => {
+    if (k === shown) return;
+    const prev = rowItems[shown];
+    shown = k;
+    if (prev) gsap.to(prev, { autoAlpha: 0, yPercent: -30, duration: DUR.micro, ease: EASE.out, overwrite: true });
+    const next = rowItems[k];
+    if (next) gsap.fromTo(next, { autoAlpha: 0, yPercent: 30 },
+      { autoAlpha: 1, yPercent: 0, duration: DUR.text, ease: EASE.out, overwrite: true });
+  };
+
+  const carousel = gsap.to(place, {
+    at: n - 1,
+    ease: "none",
+    scrollTrigger: {
+      // The range is the stretch of scroll over which the reel is actually on
+      // screen: it starts once the flight has landed and ends before the band
+      // leaves at the top, so every project is seen in the middle slot.
+      trigger: section,
+      start: "top 41%",
+      end: "bottom 72%",
+      scrub: 0.6,
+    },
+    // Both of these read the eased value rather than the raw scroll, so the
+    // row under the headline changes on the frame the reel actually arrives,
+    // not the frame the scrollbar did.
+    onUpdate: () => {
+      render();
+      showRow(gsap.utils.clamp(0, n - 1, Math.round(place.at)));
+    },
+  });
+  render();
+  showRow(0);
+
+  // --- the flight in ------------------------------------------------------
+  // Triggered off the middle slot, not the section: the reel sits well down the
+  // section, and on the section's own entrance it would fly in below the fold.
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: section, start: ENTER, once: true },
+    scrollTrigger: { trigger: slots[0], start: "top 96%", once: true },
   });
-  all.forEach((el, i) => {
-    const from = el.dataset.from === "right" ? 1 : -1;
-    tl.from(
-      el,
-      {
-        x: from * 180,
-        y: 60,
-        rotation: `-=${from * 9}`,
-        autoAlpha: 0,
-        duration: 1.05,
-        ease: "power3.out",
-      },
-      i * 0.11,
-    );
-  });
+  const u = unit();
+  tl.from(fly, { x: -620 * u, y: 150 * u, duration: 1.5, ease: "power3.out" }, 0)
+    // Over the headline for the lift, then back behind it, which is where the
+    // design leaves it: the big type reads in front of the middle project.
+    .set(fly, { zIndex: 3 }, 0)
+    .set(fly, { zIndex: "" }, 1.45)
+    // Stacked on the middle slot to begin with, then dealt outwards: the
+    // "trai ra" of the brief.
+    .from(slots, {
+      x: (_i: number, el: HTMLElement) => -idx(el) * PITCH * u,
+      duration: 1.25,
+      ease: "power3.out",
+      stagger: 0.07,
+    }, 0.42)
+    .from(fly, { autoAlpha: 0, duration: 0.5, ease: "none" }, 0);
+
   kills.push(() => {
+    carousel.scrollTrigger?.kill();
+    carousel.kill();
     tl.scrollTrigger?.kill();
     tl.kill();
-  });
-}
-
-/** A card lifts a little when the pointer is on it. */
-function cardHover(section: HTMLElement, kills: Kill[]) {
-  section.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
-    const enter = () => gsap.to(el, { y: "-=10", duration: DUR.react, ease: EASE.settle, overwrite: "auto" });
-    const leave = () => gsap.to(el, { y: "+=10", duration: DUR.react, ease: EASE.settle, overwrite: "auto" });
-    el.addEventListener("pointerenter", enter);
-    el.addEventListener("pointerleave", leave);
-    kills.push(() => {
-      el.removeEventListener("pointerenter", enter);
-      el.removeEventListener("pointerleave", leave);
-    });
   });
 }
 
@@ -202,24 +317,6 @@ function echo(section: HTMLElement, kills: Kill[]) {
   });
 }
 
-/** The rows of the works list come up one after another. */
-function rows(section: HTMLElement, kills: Kill[]) {
-  const all = section.querySelectorAll<HTMLElement>("[data-row]");
-  if (!all.length) return;
-  const tw = gsap.from(all, {
-    y: 36,
-    autoAlpha: 0,
-    duration: DUR.text,
-    ease: EASE.out,
-    stagger: STAGGER.line,
-    scrollTrigger: { trigger: all[0], start: "top 88%", once: true },
-  });
-  kills.push(() => {
-    tw.scrollTrigger?.kill();
-    tw.kill();
-  });
-}
-
 /**
  * Wire the whole board. The hero is left alone: it plays on load, not on
  * scroll, and it already has its own entrance.
@@ -230,13 +327,11 @@ export function wireBoard(root: HTMLElement): Kill {
   root.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
     if (section.dataset.section !== "hero") {
       entrance(section, kills);
-      cards(section, kills);
+      cardRail(section, kills);
+      reel(section, kills);
       echo(section, kills);
-      rows(section, kills);
     }
     depth(section, kills);
-    band(section, kills);
-    cardHover(section, kills);
   });
 
   ScrollTrigger.refresh();

@@ -5,6 +5,21 @@ import { r } from "@/lib/px";
 
 const HEIGHT = HEIGHTS.about;
 
+/**
+ * The photo card: 491 x 371, centred on (349.2935, 446.3945), tilted -8.14deg.
+ * The bitmap is that card already rendered, so what the page needs is the
+ * tilted card's bounding box.
+ */
+const CARD = { w: 491, h: 371, deg: 8.14, cx: 349.2935, cy: 446.3945 };
+const COS = Math.cos((CARD.deg * Math.PI) / 180);
+const SIN = Math.sin((CARD.deg * Math.PI) / 180);
+const PHOTO = {
+  cx: CARD.cx,
+  cy: CARD.cy,
+  w: CARD.w * COS + CARD.h * SIN,
+  h: CARD.w * SIN + CARD.h * COS,
+};
+
 export default function About({ top }: { top: number }) {
   return (
     <section data-section="about" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
@@ -19,29 +34,21 @@ export default function About({ top }: { top: number }) {
       <p className="t d160" style={{ left: r(1165), top: r(189) }}>Me</p>
       <p className="t d140" style={{ left: r(602), top: r(292) }}>just graduated,</p>
 
-      {/* photo */}
+      {/*
+        The photo. The export is the finished card - the tilt, the white border
+        and the shadow are all baked into the bitmap - so it is drawn flat at
+        the size of the tilted card's bounding box. Rotating it again here was
+        tilting the picture twice, which is what pulled the faces out of place.
+      */}
       <span className="depthLayer" data-depth="-0.05">
       <div data-fig="photo" style={{
-        position: "absolute", left: r(349.2935), top: r(446.3945), width: r(491), height: r(371),
-        transform: "translate(-50%, -50%) rotate(-8.14deg)", background: "var(--paper)", overflow: "hidden",
+        position: "absolute",
+        left: r(PHOTO.cx - PHOTO.w / 2), top: r(PHOTO.cy - PHOTO.h / 2),
+        width: r(PHOTO.w), height: r(PHOTO.h),
       }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/figma/photo.png" alt="Ngan with family on graduation day"
-          // The export is already the crop Figma renders: 510 x 414, centred in
-          // the 491 x 371 window. Forcing it into a 510 square was scaling the
-          // picture up by a quarter and losing two of the four faces.
-          style={{ position: "absolute", left: "50%", top: "50%", width: r(510), height: r(414), transform: "translate(-50%, -50%)" }} />
-      </div>
-      </span>
-
-      {/* mascot */}
-      <span className="depthLayer" data-depth="0.07">
-      <div data-fig="mascot" style={{
-        position: "absolute", left: r(463.701), top: r(626.557), width: r(279.868), height: r(275.806),
-        transform: "translate(-50%, -50%) rotate(-176.77deg) scaleY(-1)",
-      }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/mascot.svg" alt="" aria-hidden style={{ width: "100%", height: "100%" }} />
+          style={{ width: "100%", height: "100%", display: "block" }} />
       </div>
       </span>
 

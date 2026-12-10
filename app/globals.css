@@ -187,6 +187,36 @@ img { display: block; }
 }
 [data-layer="under"] { z-index: 0; }
 
+/* ---------- the works reel ---------- */
+/* One line of projects at the design pitch. The reel itself is what moves;
+   each slot stays where the frame puts it and only changes size, so the
+   middle one is always the big one the design draws. */
+.reel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform;
+}
+.reelSlot {
+  position: absolute;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+/* The reel's flight in is kept on its own wrapper so the carousel underneath
+   can own the reel's position without the two writing the same transform. */
+.reelFly { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.reelSlot img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Each row of project detail sits in the same place; one is shown at a time. */
+.workRow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
 /* ---------- parallax layers ---------- */
 /* A plain box over the whole section that carries nothing but the drift.
    Depth is never animated on the artwork itself: several pieces are placed
@@ -201,6 +231,18 @@ img { display: block; }
 .depthLayer > * { pointer-events: auto; }
 
 /* ---------- note cards ---------- */
+/* The four cards ride one rail, which is what the pointer drags: they keep
+   their order and their spacing, and the stack reads the same at every
+   position along it. */
+.cardRail {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  will-change: transform;
+}
+.cardRail:active { cursor: grabbing; }
+
 /* The same block the contact card is drawn from: a small label on the left, a
    column of title and body on the right, on a 491px sheet of colour. Lively
    rotates four of them and fixes their heights, so the block clips. */
@@ -227,7 +269,9 @@ img { display: block; }
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  /* 24, measured off the frame: the body sits closer under the title here
+     than it does on the contact card. */
+  gap: 1.5rem;
 }
 .cardBody .h40, .cardBody .b16 { color: var(--maroon); }
 

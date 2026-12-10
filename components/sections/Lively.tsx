@@ -6,7 +6,23 @@ import { r } from "@/lib/px";
 const HEIGHT = HEIGHTS.lively;
 
 
-/** A note card: Figma centres the rotated 491px card inside a bounding box. */
+/** The card is 491 wide in the design; Figma gives its centre, not its corner. */
+const CARD_W = 491;
+/**
+ * Where the title and body column starts inside the card, measured off the
+ * frame: 171.2 from the card's left edge on all four notes. The label takes
+ * whatever is left, so the column's width is what fixes it.
+ */
+const COL_X = 171.2;
+const COL_W = CARD_W - 23 - COL_X;
+
+/**
+ * A note card.
+ *
+ * Positioned by its corner rather than with translate(-50%, -50%): the rail
+ * these sit on is dragged, and a transform tween on top of a percentage
+ * translate loses the centring and drops the card half its own size.
+ */
 function Note({
   cx, cy, rot, h, tone, label, title, body, bodyW = 260, titleW = 260,
 }: {
@@ -23,13 +39,13 @@ function Note({
       // came in from the left, one tilted the other way from the right.
       data-from={rot < 0 ? "left" : "right"}
       style={{
-        left: r(cx), top: r(cy), height: r(h),
+        left: r(cx - CARD_W / 2), top: r(cy - h / 2), height: r(h),
         background: tone === "lime" ? "var(--lime)" : "var(--cream)",
-        transform: `translate(-50%, -50%) rotate(${rot}deg)`,
+        transform: `rotate(${rot}deg)`,
       }}
     >
       <p className="cardLabel">{label}</p>
-      <div className="cardBody" style={{ width: r(Math.max(bodyW, titleW)) }}>
+      <div className="cardBody" style={{ width: r(COL_W) }}>
         <div className="h40" style={{ width: r(titleW), textWrap: "pretty" }}>{title}</div>
         <p className="b16" style={{ width: r(bodyW), margin: 0, textWrap: "pretty" }}>{body}</p>
       </div>
@@ -47,6 +63,7 @@ export default function Lively({ top }: { top: number }) {
         (creative builder)
       </p>
 
+      <div className="cardRail" data-cardrail>
       <Note cx={-21.064} cy={257.792} rot={-6.74} h={291.983} tone={notes[0].tone}
         label={notes[0].label} title={<>Website, Apps<br />Responsive</>} body={notes[0].body} />
       <Note cx={353.0925} cy={362.3425} rot={-9.98} h={291.983} tone={notes[1].tone}
@@ -55,6 +72,7 @@ export default function Lively({ top }: { top: number }) {
         label={notes[2].label} title={notes[2].title} body={notes[2].body} titleW={278.501} />
       <Note cx={1258.7835} cy={579.5345} rot={-6.31} h={286.804} tone={notes[3].tone}
         label={notes[3].label} title={notes[3].title} body={notes[3].body} titleW={278.501} />
+      </div>
 
       <p className="t cap12" style={{ left: r(912), top: r(176), color: "var(--maroon)" }}>My partner</p>
       <div style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--maroon)" }}>

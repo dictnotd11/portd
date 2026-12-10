@@ -42,14 +42,33 @@ export const services = [
   },
 ];
 
-export const works = [
-  {
-    year: "2026",
-    kind: "UI/UX",
-    title: "Mooni Mobile Application",
-    href: "#",
-    image: "/figma/work-small.png",
-  },
+/**
+ * The projects the Works section runs through.
+ *
+ * TO FILL THIS IN: edit the three strings on each line below — `year`, `kind`
+ * and `title`. Nothing else needs touching. The section reads the length of
+ * this array, so adding or removing a project changes how far the carousel
+ * runs, which image sits in which slot and what the row under the headline
+ * says, with no other edit anywhere.
+ *
+ * `(year)` and `(type)` are placeholders standing in until you have the real
+ * copy — they are deliberately conspicuous so none of them ships by accident.
+ * `image` points at the thumbnails already in /public/posters; `href` is where
+ * VIEW goes, and `#` keeps it inert until there is a case study to link to.
+ */
+export const works: {
+  year: string;
+  kind: string;
+  title: string;
+  href: string;
+  image: string;
+}[] = [
+  { year: "2026",   kind: "(type)", title: "Mooni Mobile Application", href: "#", image: "/posters/mooni-app.webp" },
+  { year: "2026",   kind: "(type)", title: "Mooni Website",            href: "#", image: "/posters/mooni-web.webp" },
+  { year: "2026",   kind: "(type)", title: "Corelia",                  href: "#", image: "/posters/corelia.webp" },
+  { year: "2025",   kind: "(type)", title: "Phe La",                   href: "#", image: "/posters/phe-la.webp" },
+  { year: "(year)", kind: "(type)", title: "OneApp",                   href: "#", image: "/posters/oneapp.webp" },
+  { year: "(year)", kind: "(type)", title: "UpYouth",                  href: "#", image: "/posters/upyouth.webp" },
 ];
 
 export const notes = [

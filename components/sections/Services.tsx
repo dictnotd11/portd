@@ -29,16 +29,6 @@ export default function Services({ top }: { top: number }) {
       </div>
       </span>
 
-      <span className="depthLayer" data-depth="0.06">
-      <div data-fig="mascot" style={{
-        position: "absolute", left: r(271), top: r(612.403), width: r(280), height: r(264.806),
-        transform: "translate(-50%, -50%) rotate(180deg) scaleY(-1)",
-      }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/mascot.svg" alt="" aria-hidden style={{ width: "100%", height: "100%" }} />
-      </div>
-      </span>
-
       <p className="t cap12" style={{ left: r(728), top: r(681) }}>Currently,</p>
       <p className="t b20 wrapText indent" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
     </section>
