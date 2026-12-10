@@ -183,8 +183,12 @@ img { display: block; }
 /* ---------- Pinky ---------- */
 /* She sits under the posters, as the Figma layer order has her, and the hole
    sits over her so she reads as coming up out of it rather than fading in. */
-.pinkyBody, .pinkyRive, .pinkyShadow { position: absolute; z-index: 0; }
-.pinkyBody { transform-origin: 50% 100%; will-change: transform, opacity; }
+.pinkyWell, .pinkyRive, .pinkyShadow { position: absolute; z-index: 0; }
+/* The ground. Everything below its lower edge is underground, so it is not
+   drawn — that is what makes Pinky come up out of the hole rather than fly
+   past it. The edge is given as a percentage so it holds at any board width. */
+.pinkyWell { display: block; pointer-events: none; }
+.pinkyBody { position: absolute; transform-origin: 50% 100%; will-change: transform, opacity; }
 .pinkyRive { display: block; }
 .pinkyShadow {
   border-radius: 50%;
