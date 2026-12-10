@@ -87,6 +87,13 @@ html, body {
 }
 
 a { color: inherit; text-decoration: none; }
+a.label { transition: opacity .28s ease; }
+a.label:hover { opacity: .55; }
+
+/* The nav points at sections of this one long board, so the jump is a glide. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 img { display: block; }
 
 /* ---------- the board ---------- */
@@ -179,6 +186,50 @@ img { display: block; }
   pointer-events: none;
 }
 [data-layer="under"] { z-index: 0; }
+
+/* ---------- parallax layers ---------- */
+/* A plain box over the whole section that carries nothing but the drift.
+   Depth is never animated on the artwork itself: several pieces are placed
+   with translate(-50%, -50%), and a transform tween on top of that loses the
+   centring and drops the piece half its own height down the page. */
+.depthLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.depthLayer > * { pointer-events: auto; }
+
+/* ---------- note cards ---------- */
+/* The same block the contact card is drawn from: a small label on the left, a
+   column of title and body on the right, on a 491px sheet of colour. Lively
+   rotates four of them and fixes their heights, so the block clips. */
+.card {
+  position: absolute;
+  width: 30.6875rem;
+  display: flex;
+  gap: 5.0625rem;
+  align-items: flex-start;
+  padding: 1.625rem 1.4375rem;
+  overflow: hidden;
+  color: var(--maroon);
+}
+.cardLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 0.7;
+  letter-spacing: -0.0375rem;
+  color: var(--maroon);
+}
+.cardBody {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.cardBody .h40, .cardBody .b16 { color: var(--maroon); }
 
 /* ---------- Pinky ---------- */
 /* She sits under the posters, as the Figma layer order has her. */
