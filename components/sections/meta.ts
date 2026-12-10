@@ -17,14 +17,16 @@ export const HEIGHTS = {
 export type SectionId = keyof typeof HEIGHTS;
 
 /**
- * The sections that actually ship.
- *
- * Everything else stays in components/sections/ — fully built, just not
- * mounted. Re-enable one by adding its id back to this list, in order; the
- * stage height and the vertical offsets follow automatically.
- *
- * Archived for now: about, services, works, lively, contact.
+ * The sections that ship, in order. The stage height and every vertical
+ * offset follow from this list.
  */
-export const ACTIVE: SectionId[] = ["hero"];
+export const ACTIVE: SectionId[] = [
+  "hero",
+  "about",
+  "services",
+  "works",
+  "lively",
+  "contact",
+];
 
 export const stageHeight = ACTIVE.reduce((h, id) => h + HEIGHTS[id], 0);

@@ -18,6 +18,10 @@ function Note({
   return (
     <div
       className="card"
+      data-card
+      // Thrown in from the side it leans towards: a card tilted anticlockwise
+      // came in from the left, one tilted the other way from the right.
+      data-from={rot < 0 ? "left" : "right"}
       style={{
         left: r(cx), top: r(cy), height: r(h),
         background: tone === "lime" ? "var(--lime)" : "var(--cream)",
@@ -35,7 +39,7 @@ function Note({
 
 export default function Lively({ top }: { top: number }) {
   return (
-    <section className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
+    <section data-section="lively" className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
       <h2 className="t d140" style={{ left: r(325), top: r(117) }}>Make</h2>
       <p className="t d140" style={{ left: r(632), top: r(117) }}>It</p>
       <p className="t d160" style={{ left: r(541), top: r(237), width: r(323) }}>Lively</p>

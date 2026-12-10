@@ -7,7 +7,7 @@ const HEIGHT = HEIGHTS.works;
 
 export default function Works({ top }: { top: number }) {
   return (
-    <section id="works" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
+    <section id="works" data-section="works" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
       <p className="t d60 d60i" style={{ left: r(64), top: r(176) }}>(works)</p>
       <h2 className="t d140" style={{ left: r(506), top: r(176) }}>8+ Projects</h2>
       <p className="t d140" style={{ left: r(361), top: r(292) }}>Most</p>
@@ -17,7 +17,7 @@ export default function Works({ top }: { top: number }) {
       <p className="t d160" style={{ left: r(287), top: r(524) }}>and</p>
       <p className="t d140" style={{ left: r(521), top: r(521) }}>Mobile Apps</p>
 
-      <div style={{
+      <div data-band="70" style={{
         position: "absolute", left: r(720.25), top: r(326), transform: "translateX(-50%)",
         display: "flex", gap: r(420), alignItems: "center",
       }}>
@@ -34,7 +34,7 @@ export default function Works({ top }: { top: number }) {
       </div>
 
       {works.map((w, i) => (
-        <div key={i} style={{ position: "absolute", left: r(287), top: r(697 + i * 140), display: "flex", gap: r(98), alignItems: "center" }}>
+        <div key={i} data-row style={{ position: "absolute", left: r(287), top: r(697 + i * 140), display: "flex", gap: r(98), alignItems: "center" }}>
           <p className="cap12" style={{ margin: 0, fontSize: r(20), letterSpacing: r(-1), color: "#000" }}>{w.year}</p>
           <div style={{ width: r(311), display: "flex", flexDirection: "column", gap: r(10) }}>
             <p style={{ margin: 0, fontSize: r(20), lineHeight: 0.7, letterSpacing: r(-1), color: "#000" }}>{w.kind}</p>

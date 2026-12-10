@@ -7,7 +7,7 @@ const HEIGHT = HEIGHTS.contact;
 
 export default function Contact({ top }: { top: number }) {
   return (
-    <section id="contact" className="sec" style={{ top: r(top), height: r(HEIGHT), left: r(-1), width: r(1441) }}>
+    <section id="contact" data-section="contact" className="sec" style={{ top: r(top), height: r(HEIGHT), left: r(-1), width: r(1441) }}>
       <h2 className="t d140" style={{ left: r(65), top: r(134) }}>This could be a</h2>
       <p className="t d160" style={{ left: r(315), top: r(253) }}>GoodBye</p>
       <p className="t d140" style={{ left: r(206), top: r(370) }}>A Chance</p>
@@ -17,7 +17,7 @@ export default function Contact({ top }: { top: number }) {
       <p className="t d60 d60i" style={{ left: r(1172), top: r(493) }}>(hola!)</p>
 
       {/* small mascot */}
-      <div style={{ position: "absolute", left: r(87), top: r(260), width: r(89), height: r(82.294), transform: "rotate(180deg) scaleY(-1)" }}>
+      <div data-fig="mascot" style={{ position: "absolute", left: r(87), top: r(260), width: r(89), height: r(82.294), transform: "rotate(180deg) scaleY(-1)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/figma/mascot.svg" alt="" aria-hidden
           style={{ position: "absolute", left: 0, top: 0, width: r(89), height: r(119.81) }} />
@@ -28,7 +28,7 @@ export default function Contact({ top }: { top: number }) {
       </div>
 
       {/* contact card */}
-      <div style={{
+      <div data-card data-from="right" style={{
         position: "absolute", left: r(999.5175), top: r(312.9065), width: r(474),
         transform: "translate(-50%, -50%) rotate(3.3deg)",
         display: "flex", flexDirection: "column", gap: r(24), alignItems: "flex-end",
