@@ -7,6 +7,8 @@ import { r } from "@/lib/px";
 type RiveLike = {
   cleanup?: () => void;
   resizeDrawingSurfaceToCanvas?: () => void;
+  play?: () => void;
+  pause?: () => void;
 };
 
 /**
@@ -79,6 +81,20 @@ export default function Pinky({
     const ro = new ResizeObserver(() => rive.current?.resizeDrawingSurfaceToCanvas?.());
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  // She idles and blinks on her own, which is work worth doing only while she
+  // is on screen. The state machine keeps its pose across the pause, so she
+  // picks up where she left off rather than restarting.
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? rive.current?.play?.() : rive.current?.pause?.()),
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (

@@ -201,8 +201,18 @@ export default function Posters() {
     const carrying = new Array(COUNT).fill(0);
     let handedOut = 0;
 
+    // With the whole page live the hero is the top sixth of it, and there is
+    // no reason to keep redrawing a canvas nobody can see.
+    let onScreen = true;
+    const io = new IntersectionObserver(
+      ([e]) => { onScreen = e.isIntersecting; },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+
     const started = performance.now();
     const tick = () => {
+      if (!onScreen) return;
       const resized = fit();
       wipe(resized);
       const time = (performance.now() - started) / 1000;
@@ -226,6 +236,7 @@ export default function Posters() {
     tick();
     gsap.ticker.add(tick);
     return () => {
+      io.disconnect();
       gsap.ticker.remove(tick);
     };
   }, []);

@@ -1,16 +1,25 @@
+"use client";
+
+import { useRef } from "react";
 import { layout, stageHeight } from "./sections";
+import ScrollMotion from "./ScrollMotion";
 import Stage from "./Stage";
 
 export default function Desktop() {
-  return (
-    <Stage width={1440} height={stageHeight} className="deskStage">
-      {/* column rules */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="grid" src="/figma/grid.svg" alt="" aria-hidden />
+  const root = useRef<HTMLDivElement>(null);
 
-      {layout().map(({ id, top, Component }) => (
-        <Component key={id} top={top} />
-      ))}
-    </Stage>
+  return (
+    <div ref={root}>
+      <Stage width={1440} height={stageHeight} className="deskStage">
+        {/* column rules */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="grid" src="/figma/grid.svg" alt="" aria-hidden />
+
+        {layout().map(({ id, top, Component }) => (
+          <Component key={id} top={top} />
+        ))}
+      </Stage>
+      <ScrollMotion root={root} />
+    </div>
   );
 }
