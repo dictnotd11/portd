@@ -15,49 +15,52 @@ gsap.registerPlugin(SplitText);
  */
 export function intro(root: HTMLElement) {
   const splits: SplitText[] = [];
-  const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+  const tl = gsap.timeline({
+    defaults: { ease: EASE.out },
+    // The split is scaffolding. Taking it down afterwards puts the hero's own
+    // markup back, so nothing is left wrapped in a mask that could clip the
+    // tail of a swash once the entrance is over.
+    onComplete: () => splits.forEach((sp) => sp.revert()),
+  });
 
-  const display = root.querySelectorAll<HTMLElement>('[data-reveal="display"]');
-  if (display.length) {
-    const split = SplitText.create(display, {
-      type: "words",
-      mask: "words",
+  /** A reveal: cut the text up, mask each piece, bring it up from behind. */
+  const reveal = (
+    sel: string,
+    kind: "words" | "lines",
+    time: number,
+    stagger: number,
+    duration: number,
+  ) => {
+    const els = [...root.querySelectorAll<HTMLElement>(sel)];
+    if (!els.length) return;
+    const split = SplitText.create(els, {
+      type: kind,
+      mask: kind,
       wordsClass: "revealWord",
-      autoSplit: true,
+      linesClass: "revealWord",
     });
     splits.push(split);
-    tl.from(split.words, {
-      yPercent: 115,
-      duration: DUR.display,
-      stagger: STAGGER.word,
-    }, 0);
-  }
+    const pieces = kind === "words" ? split.words : split.lines;
+    if (pieces.length) tl.from(pieces, { yPercent: 115, duration, stagger }, time);
+  };
 
   const at = (sel: string, vars: gsap.TweenVars, time: number) => {
     const els = root.querySelectorAll<HTMLElement>(sel);
     if (els.length) tl.from(els, vars, time);
   };
 
-  at('[data-reveal="eyebrow"]', {
-    autoAlpha: 0, y: 20, duration: DUR.text, stagger: STAGGER.group,
-  }, BEAT * 2.4);
+  reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
+  reveal('[data-reveal="eyebrow"]', "lines", BEAT * 2.4, STAGGER.group, DUR.text);
 
+  // The character is not type: she pops in, as a character should.
   at('[data-reveal="mascot"]', {
     autoAlpha: 0, scale: 0.68, transformOrigin: "50% 88%",
     duration: 0.9, ease: "back.out(1.6)",
   }, BEAT * 3.2);
 
-  at('[data-reveal="body"]', {
-    autoAlpha: 0, y: 16, duration: DUR.text,
-  }, BEAT * 3.8);
-
-  at('[data-reveal="micro"]', {
-    autoAlpha: 0, y: 12, duration: DUR.micro, stagger: 0.045,
-  }, BEAT * 4.1);
-
-  at(".tab", {
-    autoAlpha: 0, y: 12, duration: DUR.micro, stagger: 0.07,
-  }, BEAT * 4.4);
+  reveal('[data-reveal="body"]', "lines", BEAT * 3.8, STAGGER.line, DUR.text);
+  reveal('[data-reveal="micro"]', "lines", BEAT * 4.1, 0.045, DUR.micro);
+  reveal(".tab", "lines", BEAT * 4.4, 0.07, DUR.micro);
 
   at(".posters", {
     autoAlpha: 0, duration: 1.2, ease: EASE.glide,

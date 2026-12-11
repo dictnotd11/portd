@@ -61,44 +61,73 @@ function entrance(section: HTMLElement, kills: Kill[]) {
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
     scrollTrigger: { trigger: section, start: ENTER, once: true },
+    // The split is scaffolding for the entrance, not part of the page. Taking
+    // it down afterwards puts the original markup back, so what the reader is
+    // left looking at is the frame's own text with nothing wrapped round it.
+    onComplete: () => splits.forEach((sp) => sp.revert()),
   });
 
-  const display = [...section.querySelectorAll<HTMLElement>(".d140, .d160")].filter(
-    (el) => !el.closest("[data-rowitem]"),
-  );
-  if (display.length) {
-    const split = SplitText.create(display, {
-      type: "words",
-      mask: "words",
+  /**
+   * Everything the reel owns is the reel's business, and the rail's repeat
+   * copies are not read by anyone, so the entrance leaves both alone.
+   */
+  const pick = (sel: string) =>
+    [...section.querySelectorAll<HTMLElement>(sel)].filter(
+      (el) => !el.closest("[data-rowitem]") && !el.closest('[data-cardslot][aria-hidden="true"]'),
+    );
+
+  /**
+   * One reveal, for type: cut the text into pieces, give each piece a mask,
+   * and bring it up from behind the edge. Nothing fades - a line arrives by
+   * being uncovered, which is the house move for this page.
+   */
+  const reveal = (
+    sel: string,
+    kind: "words" | "lines",
+    time: number,
+    stagger: number,
+    duration: number,
+  ) => {
+    const els = pick(sel);
+    if (!els.length) return;
+    const split = SplitText.create(els, {
+      type: kind,
+      mask: kind,
       wordsClass: "revealWord",
-      autoSplit: true,
+      linesClass: "revealWord",
     });
     splits.push(split);
-    tl.from(split.words, { yPercent: 115, duration: DUR.display, stagger: STAGGER.word }, 0);
-  }
-
-  // The project rows are the reel's business: it shows one at a time and
-  // swaps them as the scroll moves, so the entrance must not touch them.
-  const at = (sel: string, vars: gsap.TweenVars, time: number) => {
-    const els = [...section.querySelectorAll<HTMLElement>(sel)].filter(
-      (el) => !el.closest("[data-rowitem]"),
-    );
-    if (els.length) tl.from(els, vars, time);
+    const pieces = kind === "words" ? split.words : split.lines;
+    if (pieces.length) tl.from(pieces, { yPercent: 112, duration, stagger }, time);
   };
 
-  at(".d60", { autoAlpha: 0, y: 24, duration: DUR.text, stagger: STAGGER.group }, BEAT * 1.6);
-  at("[data-fig]", {
-    autoAlpha: 0, scale: 0.9, transformOrigin: "50% 70%",
-    duration: 0.9, ease: "back.out(1.4)", stagger: STAGGER.group,
-  }, BEAT * 2);
-  at(".h40", { autoAlpha: 0, y: 18, duration: DUR.text, stagger: STAGGER.line }, BEAT * 2.6);
-  at(".b20, .b16", { autoAlpha: 0, y: 16, duration: DUR.text, stagger: STAGGER.group }, BEAT * 3);
-  at(".cap12, .up12, .label", { autoAlpha: 0, y: 12, duration: DUR.micro, stagger: 0.045 }, BEAT * 3.4);
+  reveal(".d140, .d160", "words", 0, STAGGER.word, DUR.display);
+  reveal(".d60", "words", BEAT * 1.6, STAGGER.word, DUR.text);
+
+  // Figures are uncovered the same way, by an edge travelling across them
+  // rather than by a fade. The wipe goes on whatever sits inside the figure,
+  // so a figure that already carries a clip of its own keeps it.
+  const figs = pick("[data-fig]")
+    .map((f) => f.firstElementChild as HTMLElement | null)
+    .filter((el): el is HTMLElement => !!el);
+  if (figs.length) {
+    tl.from(figs, {
+      clipPath: "inset(0% 0% 100% 0%)",
+      duration: 0.95,
+      ease: "power3.inOut",
+      stagger: STAGGER.group,
+      clearProps: "clipPath",
+    }, BEAT * 2);
+  }
+
+  reveal(".h40", "lines", BEAT * 2.6, STAGGER.line, DUR.text);
+  reveal(".b20, .b16", "lines", BEAT * 3, STAGGER.line, DUR.text);
+  reveal(".cap12, .up12, .label", "lines", BEAT * 3.4, 0.045, DUR.micro);
 
   kills.push(() => {
     tl.scrollTrigger?.kill();
     tl.kill();
-    splits.forEach((s) => s.revert());
+    splits.forEach((sp) => sp.revert());
   });
 }
 
