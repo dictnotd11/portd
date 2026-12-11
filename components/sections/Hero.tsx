@@ -58,8 +58,8 @@ export default function Hero({ top }: { top: number }) {
       <p className="t d160" data-reveal="display" style={{ left: r(329), top: r(659) }}>on</p>
       <p className="t d160" data-reveal="display" style={{ left: r(476), top: r(659) }}>Brand</p>
 
-      <p className="t cap12" data-reveal="micro" data-layer="under" style={{ left: r(933), top: r(461) }}>About</p>
-      <p className="t b20 wrapText indent" data-reveal="body" data-layer="under" style={{ left: r(933), top: r(461), width: r(332) }}>
+      <p className="t cap12" data-reveal="micro" style={{ left: r(933), top: r(461) }}>About</p>
+      <p className="t b20 wrapText indent" data-reveal="body" style={{ left: r(933), top: r(461), width: r(332) }}>
         Dict <span style={{ color: "rgba(76,60,53,0.5)" }}>(aka Ngan)</span> is an UIUX Designer with
         huge love for clean visual, micro-interaction and user-centric product for end-users.
       </p>

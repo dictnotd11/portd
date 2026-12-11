@@ -254,7 +254,7 @@ function reel(section: HTMLElement, kills: Kill[]) {
       // screen: it starts once the flight has landed and ends before the band
       // leaves at the top, so every project is seen in the middle slot.
       trigger: section,
-      start: "top 41%",
+      start: "top 36%",
       end: "bottom 72%",
       scrub: 0.6,
     },
@@ -270,17 +270,20 @@ function reel(section: HTMLElement, kills: Kill[]) {
   showRow(0);
 
   // --- the flight in ------------------------------------------------------
-  // Triggered off the middle slot, not the section: the reel sits well down the
-  // section, and on the section's own entrance it would fly in below the fold.
+  // Half a viewport into the section, which is where the reel's band comes
+  // over the bottom edge. Measuring a slot instead would read its pre-flight
+  // offset and move the trigger with it.
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: slots[0], start: "top 96%", once: true },
+    scrollTrigger: { trigger: section, start: "top 50%", once: true },
   });
   const u = unit();
   tl.from(fly, { x: -620 * u, y: 150 * u, duration: 1.5, ease: "power3.out" }, 0)
     // Over the headline for the lift, then back behind it, which is where the
     // design leaves it: the big type reads in front of the middle project.
-    .set(fly, { zIndex: 3 }, 0)
-    .set(fly, { zIndex: "" }, 1.45)
+    // Under the type on the way in, over it from the lift onwards, which is
+    // where it stays: pictures sit above the type everywhere on this board.
+    .set(fly, { zIndex: 0 }, 0)
+    .set(fly, { zIndex: "" }, 0.42)
     // Stacked on the middle slot to begin with, then dealt outwards: the
     // "trai ra" of the brief.
     .from(slots, {

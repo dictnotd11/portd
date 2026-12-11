@@ -127,7 +127,7 @@ img { display: block; }
 /* ---------- type ---------- */
 .t, .mt {
   position: absolute;
-  z-index: 2;
+  z-index: 1;
   margin: 0;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
@@ -171,21 +171,36 @@ img { display: block; }
 .tabLink[data-state="active"] { color: var(--mute); cursor: default; }
 .tabLink[data-state="inactive"]:hover { opacity: .55; }
 
+/* ---------- stacking ----------
+   Three layers, all the way down the board: the type lies underneath, every
+   picture and card sits on top of it, and the Rive character — the one thing
+   on the page that answers the pointer — sits above them both. Anything that
+   gets a transform (the parallax layers, the rail, the reel's flight) needs
+   its own z-index, because a transform makes a stacking context and would
+   otherwise trap its contents at the parent's level. */
+.posters,
+.reel,
+.reelFly,
+.reelSlot,
+.cardRail,
+.depthLayer,
+[data-fig],
+[data-card],
+[data-rows] {
+  z-index: 2;
+}
+.pinkyRive { z-index: 3; }
+
 /* ---------- posters ---------- */
-/* Posters pass over the body copy, as the design draws them, but never over
-   the display type — a sheet crossing the headline mid-flight reads as damage,
-   not depth. At rest neither poster is near the type, so the order is unseen. */
 .posters {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 1;
   display: block;
   width: 90rem;
   height: 50rem;
   pointer-events: none;
 }
-[data-layer="under"] { z-index: 0; }
 
 /* ---------- the works reel ---------- */
 /* One line of projects at the design pitch. The reel itself is what moves;
@@ -194,7 +209,6 @@ img { display: block; }
 .reel {
   position: absolute;
   inset: 0;
-  z-index: 1;
   pointer-events: none;
   will-change: transform;
 }
@@ -277,7 +291,7 @@ img { display: block; }
 
 /* ---------- Pinky ---------- */
 /* She sits under the posters, as the Figma layer order has her. */
-.pinkyRive { position: absolute; z-index: 0; display: block; }
+.pinkyRive { position: absolute; display: block; }
 
 /* ---------- reveal ---------- */
 /* The mask SplitText builds clips at the text box; display type overshoots it,
