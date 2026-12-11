@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import Anchors from "@/components/Anchors";
 import RootScale from "@/components/RootScale";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <RootScale />
+        <Anchors />
         {children}
       </body>
     </html>

@@ -50,7 +50,7 @@ export default function Pinky({
         src: "/rive/hero-character.riv",
         canvas: canvas.current,
         artboard: "DICT_Artwork",
-        stateMachines: "State Machine 1",
+        stateMachine: "State Machine 1",
         // The file drives its pointer interaction through data binding, not
         // through state-machine inputs: ViewModel1 carries the isTouch and
         // openMouth triggers its listeners fire. Without an instance bound,

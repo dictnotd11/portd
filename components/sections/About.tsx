@@ -35,7 +35,7 @@ const CLIP = `polygon(0.0% 15.917%, 90.247% 0.0%, 100.0% 84.083%, 9.753% 100.0%)
 
 export default function About({ top }: { top: number }) {
   return (
-    <section data-section="about" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
+    <section id="about" data-section="about" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
       <div style={{ position: "absolute", left: r(64), top: r(42), width: r(1312), display: "flex", justifyContent: "space-between" }}>
         <p className="cap12" style={{ margin: 0 }}>(DictnotD)</p>
         <p className="cap12" style={{ margin: 0, textAlign: "right" }}>(aka NganNguyen)</p>

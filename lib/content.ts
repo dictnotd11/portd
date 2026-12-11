@@ -1,5 +1,12 @@
 // All copy for the site lives here — edit this file to change the page.
 
+/** The hero's own line. The About section's longer bio is `bio`. */
+export const intro = {
+  lead: "Dict ",
+  quiet: "(aka Ngan)",
+  rest: " is an UIUX Designer with huge love for clean visual, micro-interaction and user-centric product for end-users.",
+};
+
 export const bio =
   "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.";
 

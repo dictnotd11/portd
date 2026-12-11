@@ -146,7 +146,11 @@ export default function Works({ top }: { top: number }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={w.image} alt="" aria-hidden style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
-            <a className="label" href={w.href}>VIEW</a>
+            {/* A project with no case study yet is not a link: an href of "#"
+                would send the reader back to the top of the page. */}
+            {w.href && w.href !== "#"
+              ? <a className="label" href={w.href}>VIEW</a>
+              : <span className="label" aria-hidden>VIEW</span>}
           </div>
         ))}
       </div>
