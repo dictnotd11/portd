@@ -6,19 +6,32 @@ import { r } from "@/lib/px";
 const HEIGHT = HEIGHTS.about;
 
 /**
- * The photo card: 491 x 371, centred on (349.2935, 446.3945), tilted -8.14deg.
- * The bitmap is that card already rendered, so what the page needs is the
- * tilted card's bounding box.
+ * The photo. The frame holds it in a 491 x 371 window centred on
+ * (349.2935, 446.3945) and tilted -8.14 degrees, with the picture itself a
+ * little larger than the window so the tilt never shows an edge. Measured
+ * back off the frame: the card really is 491 x 371 at that angle.
+ *
+ * Positioned by its corner rather than with translate(-50%, -50%): a
+ * transform tween on top of a percentage translate loses the centring and
+ * drops the card half its own size.
  */
 const CARD = { w: 491, h: 371, deg: 8.14, cx: 349.2935, cy: 446.3945 };
 const COS = Math.cos((CARD.deg * Math.PI) / 180);
 const SIN = Math.sin((CARD.deg * Math.PI) / 180);
-const PHOTO = {
-  cx: CARD.cx,
-  cy: CARD.cy,
-  w: CARD.w * COS + CARD.h * SIN,
-  h: CARD.w * SIN + CARD.h * COS,
-};
+/**
+ * The export already holds the tilt: its opaque area is a leaning
+ * parallelogram with transparent wedges at the sides, not a plain rectangle.
+ * So the page draws it flat, at the size of the tilted card's bounding box -
+ * rotating it again here tilts the picture twice.
+ */
+const SHOT = { w: CARD.w * COS + CARD.h * SIN, h: CARD.w * SIN + CARD.h * COS };
+/**
+ * The frame's own outline: the four corners of the 491 x 371 card at -8.14
+ * degrees, as a share of that bounding box. The export's transparent wedges
+ * are cut a little wider than the frame cuts them, so the page clips to the
+ * frame rather than trusting the bitmap's alpha.
+ */
+const CLIP = `polygon(0.0% 15.917%, 90.247% 0.0%, 100.0% 84.083%, 9.753% 100.0%)`;
 
 export default function About({ top }: { top: number }) {
   return (
@@ -34,17 +47,12 @@ export default function About({ top }: { top: number }) {
       <p className="t d160" style={{ left: r(1165), top: r(189) }}>Me</p>
       <p className="t d140" style={{ left: r(602), top: r(292) }}>just graduated,</p>
 
-      {/*
-        The photo. The export is the finished card - the tilt, the white border
-        and the shadow are all baked into the bitmap - so it is drawn flat at
-        the size of the tilted card's bounding box. Rotating it again here was
-        tilting the picture twice, which is what pulled the faces out of place.
-      */}
       <span className="depthLayer" data-depth="-0.05">
       <div data-fig="photo" style={{
         position: "absolute",
-        left: r(PHOTO.cx - PHOTO.w / 2), top: r(PHOTO.cy - PHOTO.h / 2),
-        width: r(PHOTO.w), height: r(PHOTO.h),
+        left: r(CARD.cx - SHOT.w / 2), top: r(CARD.cy - SHOT.h / 2),
+        width: r(SHOT.w), height: r(SHOT.h),
+        clipPath: CLIP,
       }}>
         {/* The plane the pointer tilts. Its own layer so the parallax above
             can keep writing y without touching the rotation. */}

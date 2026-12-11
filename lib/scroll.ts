@@ -407,7 +407,7 @@ function echo(section: HTMLElement, kills: Kill[]) {
  * card leans into whichever corner the hand is in, then springs flat when the
  * hand leaves. Nothing moves at rest, so the frame is still the frame.
  */
-const TILT = { perspective: 850, degX: 6.4, degY: 4, sink: 19, ease: 0.55 };
+const TILT = { perspective: 850, degX: 6.4, degY: 4, sink: 19, ease: 0.55, swell: 0.055 };
 
 function photoTilt(section: HTMLElement, kills: Kill[]) {
   const plane = section.querySelector<HTMLElement>("[data-tilt]");
@@ -418,6 +418,10 @@ function photoTilt(section: HTMLElement, kills: Kill[]) {
   const rx = to("rotationX");
   const ry = to("rotationY");
   const rz = to("z");
+  // The frame clips the picture to its own outline, so a plane that leans away
+  // would show a sliver of page at the edge. It swells just enough to cover
+  // the lean, and only while it is leaning.
+  const sc = to("scale");
 
   const aim = (e: PointerEvent) => {
     const b = plane.getBoundingClientRect();
@@ -425,9 +429,11 @@ function photoTilt(section: HTMLElement, kills: Kill[]) {
     const ny = clamp((e.clientY - (b.top + b.height / 2)) / (b.height / 2));
     rx(-TILT.degX * ny);
     ry(TILT.degY * nx);
-    rz(-TILT.sink * Math.min(1.4, Math.hypot(nx, ny)));
+    const r = Math.min(1.4, Math.hypot(nx, ny));
+    rz(-TILT.sink * r);
+    sc(1 + TILT.swell * Math.min(1, r));
   };
-  const rest = () => { rx(0); ry(0); rz(0); };
+  const rest = () => { rx(0); ry(0); rz(0); sc(1); };
   const clamp = (v: number) => Math.max(-1.4, Math.min(1.4, v));
 
   section.addEventListener("pointermove", aim);
