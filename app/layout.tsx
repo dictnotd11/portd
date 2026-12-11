@@ -22,6 +22,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preload" href="/fonts/moraic-regular.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/swear-display-cilati.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/*
+          The board's unit, set before the first paint. The stylesheet's rule
+          uses 100vw, which counts the scrollbar; on a platform with classic
+          scrollbars that draws the board about a per cent wider than the page
+          and the right edge of it is cut off until RootScale mounts. This runs
+          first and measures the page itself.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var e=document.documentElement,w=e.clientWidth;" +
+              "if(w)e.style.fontSize=(w/(w<768?24.375:90))+'px';})();",
+          }}
+        />
       </head>
       <body>
         <RootScale />

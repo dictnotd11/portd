@@ -323,9 +323,12 @@ img { display: block; }
 .pinkyRive { position: absolute; display: block; }
 
 /* ---------- reveal ---------- */
-/* The mask SplitText builds clips at the text box; display type overshoots it,
-   so give the mask a little room and pull it back with a negative margin. */
-.revealWord { padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; }
+/* The mask SplitText builds clips at the text box on every side, and display
+   type overshoots it on every side: ascenders and descenders above and below,
+   and on the swash italic a tail that reaches well past the last letter. The
+   mask gets room all round and the negative margin puts the layout back, so
+   nothing moves and nothing is cut. */
+.revealWord { padding: 0.08em 0.3em 0.16em; margin: -0.08em -0.3em -0.16em; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
