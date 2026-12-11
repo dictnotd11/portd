@@ -197,7 +197,9 @@ img { display: block; }
 .depthLayer,
 [data-fig],
 [data-card],
-[data-rows] {
+[data-rows],
+.svcCard,
+.svcShot {
   z-index: 2;
 }
 .pinkyRive { z-index: 3; }
@@ -357,4 +359,30 @@ img { display: block; }
 
 @supports not (text-box: trim-both cap alphabetic) {
   .t, .mt { text-box: unset; }
+}
+
+
+/* ---------- services ----------
+   The section holds the page still while a track of service columns runs
+   past it. Everything here is laid out at its resting position; the track
+   only ever translates, so with no script running this is the frame. */
+.svcStick { position: absolute; left: 0; top: 0; width: 90rem; }
+.svcTrack { position: absolute; left: 0; top: 0; width: 90rem; height: 100%; }
+.svcCol { position: absolute; top: 0; width: 0; height: 100%; }
+.svcCard {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  color: #000;
+}
+/* The picture is a window, not a picture: the window opens downward and the
+   photograph fills whatever is open. */
+.svcShot { position: absolute; overflow: hidden; }
+.svcShot > img { width: 100%; height: 100%; object-fit: cover; }
+/* A hairline that draws down the left of every column but the first. */
+.svcRule {
+  position: absolute;
+  display: block;
+  background: rgba(76, 60, 53, 0.12);
+  z-index: 1;
 }

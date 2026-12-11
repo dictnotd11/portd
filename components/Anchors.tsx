@@ -21,8 +21,9 @@ export default function Anchors() {
       const target = document.getElementById(href.slice(1));
       if (!target) return;
       e.preventDefault();
-      let top = 0;
-      for (let n: HTMLElement | null = target; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+      // Measured, not summed: Services holds the page by pushing everything
+      // below it down with a transform, which offsetTop does not see.
+      const top = target.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({
         top: Math.max(0, Math.round(top)),
         behavior: prefersReducedMotion() ? "auto" : "smooth",

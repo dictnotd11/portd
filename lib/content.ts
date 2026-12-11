@@ -42,10 +42,41 @@ export const socials = [
 export const email = "ngannguyen11.design@gmail.com";
 export const zalo = "or Zalo (0966554446)";
 
-export const services = [
+/**
+ * The services the section runs through, left to right.
+ *
+ * TO FILL THIS IN: edit `title` and `body` on each entry, and point `image`
+ * at the picture that belongs with it. The first one is the service the frame
+ * is drawn with, so it is the one you see before the section starts moving.
+ *
+ * The section reads the length of this list and nothing else: the track, how
+ * far it travels, how long it holds the page, and which column carries a rule
+ * down its left side all follow from it. Three is what the storyboard draws —
+ * the first in place, two arriving. A fourth adds one more pitch of travel and
+ * walks the first one off the left edge, which is the point of the thing.
+ *
+ * `(service two)` and `(service three)` are placeholders standing in until you
+ * have the real copy; they are deliberately conspicuous so neither of them
+ * ships by accident.
+ */
+export const services: { title: string; body: string; image: string; alt: string }[] = [
   {
     title: "E-commerce Platforms",
     body: "Combining creativity with data-driven insights to develop engaging digital products. Passionate about integrating user feedback into iterative design processes.",
+    image: "/figma/work-tall.png",
+    alt: "Mooni billboard campaign",
+  },
+  {
+    title: "(service two)",
+    body: "Combining creativity with data-driven insights to develop engaging digital products. Passionate about integrating user feedback into iterative design processes.",
+    image: "/figma/work-tall.png",
+    alt: "",
+  },
+  {
+    title: "(service three)",
+    body: "Combining creativity with data-driven insights to develop engaging digital products. Passionate about integrating user feedback into iterative design processes.",
+    image: "/figma/work-tall.png",
+    alt: "",
   },
 ];
 

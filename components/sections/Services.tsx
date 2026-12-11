@@ -5,32 +5,166 @@ import { r } from "@/lib/px";
 
 const HEIGHT = HEIGHTS.services;
 
+/**
+ * The service track.
+ *
+ * Every number here is measured off the frame. A service is one column: a
+ * rule down its left side, a title and a paragraph at the top, a picture
+ * below. The columns sit one pitch apart on a track that runs the width of
+ * the board, and the frame catches that track at one moment — the first
+ * column in the middle of the page, the second showing through at a fifth of
+ * its weight off the right edge, the third still off the board.
+ *
+ * `home` is where a column comes to rest at the far left, and the whole
+ * motion is the track sliding until the first column reaches it. That is
+ * 664 design pixels, which is also exactly what carries the eyebrow from
+ * where the frame draws it, at 728, to the left margin at 64 — the two
+ * measurements agreeing is what says the reading of the storyboard is right.
+ *
+ * `u` below is how many pitches a column still has to travel. The frame's
+ * own column sits at u = 1.5, so every resting value in this file is that
+ * column's arrival curve read at 1.5 — which is why the section can move
+ * without the design moving: at a standstill the curves give back the frame.
+ */
+export const SVC = {
+  /** the first column's left edge, and the pitch between columns */
+  x0: 839.04,
+  pitch: 443,
+  /** where a column comes to rest at the far left */
+  home: 175,
+  /** the eyebrow, which rides the track a fixed distance ahead of column one */
+  eyebrowX: 728,
+  eyebrowY: 74.58,
+  eyebrowHome: 64,
+  /** the card */
+  cardTop: 75,
+  cardW: 260,
+  cardGap: 32,
+  /** the picture, which unrolls downward from a fixed top */
+  shotX: -0.04,
+  shotTop: 360.99,
+  shotW: 279,
+  shotMax: 399,
+  /** design pixels of height the picture gives up per pitch still to travel */
+  shotFall: 104.74,
+  /** the rule, which draws downward from the same top as the card */
+  ruleX: -73,
+  ruleTop: 75,
+  ruleMin: 235,
+  ruleMax: 650,
+  /** the scroll, in design pixels: the intro leaving, the track, the settle */
+  lead: 300,
+  tail: 170,
+} as const;
+
+/** How far the track runs: enough to bring the last three columns on board. */
+export const SVC_TRAVEL =
+  SVC.x0 - SVC.home + Math.max(0, services.length - 3) * SVC.pitch;
+
+/** How much of the page's scroll the section holds on to. */
+export const SVC_RUN = SVC.lead + SVC_TRAVEL + SVC.tail;
+
+/** How many pitches column `i` has left to travel, with the track at `t`. */
+export const pitchesOut = (i: number, t = 0) =>
+  (SVC.x0 + i * SVC.pitch - t - SVC.home) / SVC.pitch;
+
+/**
+ * A column's arrival: nothing at two and a half pitches out, everything at
+ * one and a half. The frame's own column sits at 1.4978, so it reads 1 —
+ * fully arrived — and the second, at 2.4978, reads 0, which is the faded
+ * title the frame draws off the right edge.
+ */
+export const arrival = (u: number) => {
+  const v = Math.min(1, Math.max(0, 2.5 - u));
+  // The frame's second column lands two thousandths above nothing. Rounding
+  // that away is what lets the resting markup ask a plain yes-or-no question
+  // of it — a hairline of picture is still a picture.
+  return v < 0.01 ? 0 : v;
+};
+
+/** The picture's height: it keeps growing after the column has arrived. */
+export const shotHeight = (u: number, fill: number) =>
+  Math.max(0, fill * (SVC.shotMax - SVC.shotFall * u));
+
 export default function Services({ top }: { top: number }) {
   return (
-    <section id="services" data-section="services" className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
-      <p className="t cap12" style={{ left: r(728), top: r(74.58), color: "#000" }}>Service</p>
-      <h2 className="t d140" style={{ left: r(64), top: r(75) }}>Clients find</h2>
-      <p className="t d160" style={{ left: r(265), top: r(203) }}>Me For</p>
-      <p className="t d140" style={{ left: r(185), top: r(322) }}>Services</p>
-      <p className="t d60 d60i" style={{ left: r(443), top: r(561) }}>(such as)</p>
+    <section
+      id="services"
+      data-section="services"
+      className="sec"
+      style={{ top: r(top), height: r(HEIGHT) }}
+    >
+      <div data-stick className="svcStick" style={{ height: r(HEIGHT) }}>
+        {/* The headline and the note at the foot: they sink away behind their
+            own edges as the track takes the stage. */}
+        <div data-intro>
+          <h2 className="t d140" data-exit="1" style={{ left: r(64), top: r(75) }}>Clients find</h2>
+          <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }}>Me For</p>
+          <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }}>Services</p>
+          <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }}>(such as)</p>
+          <p className="t cap12" data-exit="4" style={{ left: r(728), top: r(681) }}>Currently,</p>
+          <p className="t b20 wrapText indent" data-exit="4" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
+        </div>
 
-      <div style={{ position: "absolute", left: r(839.04), top: r(75), width: r(260), display: "flex", flexDirection: "column", gap: r(32), color: "#000" }}>
-        <p className="h40" style={{ margin: 0, textWrap: "pretty" }}>{services[0].title}</p>
-        <p className="b16" style={{ margin: 0, textWrap: "pretty" }}>{services[0].body}</p>
-      </div>
-      <div data-echo style={{ position: "absolute", left: r(1282.04), top: r(75), width: r(260), opacity: 0.2, color: "#000" }}>
-        <p className="h40" style={{ margin: 0, textWrap: "pretty" }}>{services[0].title}</p>
-      </div>
+        <div data-track className="svcTrack">
+          <p className="t cap12" data-eyebrow style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "#000" }}>
+            Service
+          </p>
 
-      <span className="depthLayer" data-depth="-0.045">
-      <div data-fig="shot" style={{ position: "absolute", left: r(839), top: r(360.99), width: r(279), height: r(242), overflow: "hidden" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/work-tall.png" alt="Mooni billboard campaign" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      </div>
-      </span>
+          {services.map((s, i) => {
+            // The resting state, worked out the same way the motion works it
+            // out, so that a page with no script in it is the frame exactly.
+            const u = pitchesOut(i);
+            const fill = arrival(u);
+            const shotH = shotHeight(u, fill);
 
-      <p className="t cap12" style={{ left: r(728), top: r(681) }}>Currently,</p>
-      <p className="t b20 wrapText indent" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
+            return (
+              <div
+                key={`${s.title}-${i}`}
+                className="svcCol"
+                data-col={i}
+                {...(i > 0 ? { "data-queue": "" } : {})}
+                style={{ left: r(SVC.x0 + i * SVC.pitch) }}
+              >
+                {i > 0 && (
+                  <span
+                    className="svcRule"
+                    data-rule
+                    aria-hidden
+                    style={{ left: r(SVC.ruleX), top: r(SVC.ruleTop), width: r(1), height: 0 }}
+                  />
+                )}
+
+                <div
+                  className="svcCard"
+                  style={{ left: 0, top: r(SVC.cardTop), width: r(SVC.cardW), gap: r(SVC.cardGap) }}
+                >
+                  <p className="h40" data-title style={{ margin: 0, textWrap: "pretty", opacity: 0.2 + 0.8 * fill }}>
+                    {s.title}
+                  </p>
+                  <div
+                    className="svcBody"
+                    data-body
+                    style={fill ? undefined : { clipPath: "inset(0 0 100% 0)" }}
+                  >
+                    <p className="b16" style={{ margin: 0, textWrap: "pretty" }}>{s.body}</p>
+                  </div>
+                </div>
+
+                <div
+                  className="svcShot"
+                  data-shot
+                  {...(i === 0 ? { "data-fig": "shot" } : {})}
+                  style={{ left: r(SVC.shotX), top: r(SVC.shotTop), width: r(SVC.shotW), height: r(shotH) }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.image} alt={s.alt} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

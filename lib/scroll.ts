@@ -1,7 +1,7 @@
 "use client";
 
 import gsap from "gsap";
-import { maskUp } from "./maskup";
+import { maskUp, type Unmask } from "./maskup";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +9,7 @@ import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { PITCH, SMALL } from "@/components/sections/Works";
 import { RAIL_PERIOD } from "@/components/sections/Lively";
+import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight } from "@/components/sections/Services";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 
@@ -60,13 +61,22 @@ type Kill = () => void;
 function entrance(section: HTMLElement, kills: Kill[]) {
   const splits: SplitText[] = [];
   const undoMasks: (() => void)[] = [];
+  // The split is scaffolding for the entrance, not part of the page. Taking
+  // it down afterwards puts the original markup back, so what the reader is
+  // left looking at is the frame's own text with nothing wrapped round it.
+  // Something else may need it down early — Services masks the same type a
+  // second time on its way out — so it is a named step that runs once.
+  let settled = false;
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    splits.forEach((sp) => sp.revert());
+    undoMasks.forEach((u) => u());
+  };
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
     scrollTrigger: { trigger: section, start: ENTER, once: true },
-    // The split is scaffolding for the entrance, not part of the page. Taking
-    // it down afterwards puts the original markup back, so what the reader is
-    // left looking at is the frame's own text with nothing wrapped round it.
-    onComplete: () => { splits.forEach((sp) => sp.revert()); undoMasks.forEach((u) => u()); },
+    onComplete: settle,
   });
 
   /**
@@ -75,7 +85,10 @@ function entrance(section: HTMLElement, kills: Kill[]) {
    */
   const pick = (sel: string) =>
     [...section.querySelectorAll<HTMLElement>(sel)].filter(
-      (el) => !el.closest("[data-rowitem]") && !el.closest('[data-cardslot][aria-hidden="true"]'),
+      (el) =>
+        !el.closest("[data-rowitem]") &&
+        !el.closest("[data-queue]") &&
+        !el.closest('[data-cardslot][aria-hidden="true"]'),
     );
 
   /**
@@ -137,9 +150,14 @@ function entrance(section: HTMLElement, kills: Kill[]) {
   kills.push(() => {
     tl.scrollTrigger?.kill();
     tl.kill();
-    splits.forEach((sp) => sp.revert());
-    undoMasks.forEach((u) => u());
+    settle();
   });
+
+  /** Put the entrance to bed now, wherever it had got to. */
+  return () => {
+    tl.progress(1);
+    settle();
+  };
 }
 
 /**
@@ -478,22 +496,226 @@ function reel(section: HTMLElement, kills: Kill[]) {
   });
 }
 
-/** The second, faded title in Services arrives a beat behind the first. */
-function echo(section: HTMLElement, kills: Kill[]) {
-  const el = section.querySelector<HTMLElement>("[data-echo]");
-  if (!el) return;
-  const tw = gsap.from(el, {
-    x: 90,
-    autoAlpha: 0,
-    duration: 1,
-    ease: EASE.out,
-    delay: 0.35,
-    scrollTrigger: { trigger: section, start: ENTER, once: true },
+/**
+ * Services: the page stops, and the services run past it.
+ *
+ * The board is one sheet of absolutely positioned sections, so there is
+ * nothing for a pinned element to push against — a pin that reserved its own
+ * space would reserve it underneath everything. The section makes its room
+ * instead: the board grows by the length of the run and everything below
+ * Services moves down by the same amount, so the hold is a real stretch of
+ * page rather than a trick played on the layout. While the page scrolls
+ * through it the section is pushed down at exactly the rate the page goes up,
+ * which is what holding still is.
+ *
+ * Three things happen in that stretch, in this order:
+ *
+ *   the intro   the headline and the note at the foot sink away behind their
+ *               own bottom edges, smallest type first, and the rules that
+ *               divide the services draw in behind them
+ *   the track   the columns slide left a pitch at a time; as each one comes
+ *               in its title comes up to full weight, its paragraph rises
+ *               from behind its edge and its picture unrolls downward
+ *   the settle  the track stops and the columns that are still filling catch
+ *               up, which is the last pair of frames of the storyboard
+ *
+ * Nothing in here is a tween against the scrollbar. Every column chases its
+ * own target at its own rate, so a column that has just arrived is still
+ * filling while the one before it has finished — the lag is the softness, and
+ * it is the same integrator the note cards are dragged on.
+ */
+const SVC_LAG = { track: 0.12, fill: 0.44, spread: 0.1 } as const;
+
+/** The mask's bottom edge sits a quarter em below the box; the type clears it. */
+const SVC_BLEED = 0.26;
+/**
+ * Far enough to carry a line past that lowered edge.
+ *
+ * The type is trimmed to cap height and baseline, so a line's box is smaller
+ * than the ink in it: an ascender starts above the box and the edge now sits
+ * a quarter em below it, and the smaller the type the larger both are as a
+ * share of the box. This is the travel that clears the smallest line on the
+ * page; on the biggest it is a long way past gone, which costs nothing.
+ */
+const SVC_SINK = 180;
+
+/** When each piece of the intro starts leaving, as a share of the intro. */
+const SVC_EXIT = [0, 0.08, 0.15, 0.22, 0.46] as const;
+
+function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: Kill[]) {
+  const stick = section.querySelector<HTMLElement>("[data-stick]");
+  const track = section.querySelector<HTMLElement>("[data-track]");
+  const eyebrow = section.querySelector<HTMLElement>("[data-eyebrow]");
+  if (!stick || !track || !eyebrow) return;
+
+  const cols = [...section.querySelectorAll<HTMLElement>("[data-col]")].map((el) => {
+    const i = Number(el.dataset.col);
+    return {
+      i,
+      lag: SVC_LAG.fill + (i % 3) * SVC_LAG.spread,
+      rule: el.querySelector<HTMLElement>("[data-rule]"),
+      title: el.querySelector<HTMLElement>("[data-title]"),
+      shot: el.querySelector<HTMLElement>("[data-shot]"),
+      body: el.querySelector<HTMLElement>("[data-body]"),
+      mask: null as { shift: HTMLElement; done: Unmask } | null,
+      fill: arrival(pitchesOut(i)),
+    };
   });
+  const exits = [...section.querySelectorAll<HTMLElement>("[data-exit]")].map((el) => ({
+    at: SVC_EXIT[Math.min(SVC_EXIT.length - 1, Number(el.dataset.exit) || 0)],
+    el,
+    mask: null as { shift: HTMLElement; done: Unmask } | null,
+  }));
+
+  const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const leave = gsap.parseEase("power2.in");
+  const rem = () => unit() * 16;
+  const hairless = (h: number) => (h * unit() < 1.5 ? "0rem" : h / 16 + "rem");
+
+  /** Where the run is read from: how far the section has been held. */
+  let held = 0;
+  /** The track's own position, which trails the scroll a little. */
+  let at = 0;
+
+  /**
+   * The masks are only made once the section is actually moving, because the
+   * entrance masks the same paragraphs on the way in and takes its own
+   * wrappers down again when it finishes. Putting the entrance to bed first
+   * means the two never nest.
+   */
+  let armed = false;
+  const arm = () => {
+    if (armed) return;
+    armed = true;
+    finishEntrance();
+    exits.forEach((e) => { e.mask = maskUp(e.el, SVC_BLEED); });
+    cols.forEach((c) => {
+      if (!c.body) return;
+      c.body.style.clipPath = "";
+      c.mask = maskUp(c.body, SVC_BLEED);
+      gsap.set(c.mask.shift, { yPercent: (1 - c.fill) * SVC_SINK });
+    });
+  };
+
+  const paint = (intro: number) => {
+    gsap.set(track, { x: -at * rem() / 16 });
+    gsap.set(eyebrow, { x: Math.max(0, at - (SVC.x0 - SVC.home)) * rem() / 16 });
+
+    exits.forEach((e) => {
+      if (!e.mask) return;
+      gsap.set(e.mask.shift, { yPercent: SVC_SINK * (leave(clamp01((intro - e.at) / (1 - e.at))) as number) });
+    });
+
+    cols.forEach((c) => {
+      const u = pitchesOut(c.i, at);
+      if (c.title) gsap.set(c.title, { opacity: 0.2 + 0.8 * c.fill });
+      if (c.mask) gsap.set(c.mask.shift, { yPercent: (1 - c.fill) * SVC_SINK });
+      // Below half a pixel a picture is not a picture and a rule is not a
+      // rule — it is one row of grey the frame does not have. The chase can
+      // take a second or two to give back its last thousandth, so anything
+      // thinner than that is closed now rather than then.
+      if (c.shot) gsap.set(c.shot, { height: hairless(shotHeight(u, c.fill)) });
+      if (c.rule)
+        gsap.set(c.rule, {
+          height: hairless(intro * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.fill)),
+        });
+    });
+  };
+
+  /**
+   * One step of the chase. Position and fill both ease towards where the
+   * scroll says they should be rather than snapping to it, which is what
+   * keeps a fast flick from reading as a cut.
+   */
+  /** Set when the scroll moves, so a frame is painted for the new reading. */
+  let moved = false;
+
+  const step = () => {
+    if (!armed) return;
+    const want = clamp01((held - SVC.lead) / SVC_TRAVEL) * SVC_TRAVEL;
+    const done = clamp01((held - SVC.lead - SVC_TRAVEL) / SVC.tail);
+
+    // A chase that is asked to stop short of its mark leaves a thousandth of
+    // a column behind, and a thousandth of a picture is still a line of
+    // pixels. Inside the last thousandth the value is simply given its mark,
+    // which is what lets the section come to a complete standstill.
+    let chasing = false;
+    if (Math.abs(want - at) > 0.02) chasing = true;
+    else if (at !== want) { at = want; moved = true; }
+
+    const aims = cols.map((c) => Math.max(arrival(pitchesOut(c.i, at)), done));
+    cols.forEach((c, k) => {
+      if (Math.abs(aims[k] - c.fill) > 0.0015) chasing = true;
+      else if (c.fill !== aims[k]) { c.fill = aims[k]; moved = true; }
+    });
+    if (!chasing && !moved) return;
+    moved = false;
+
+    const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
+    paint(clamp01(held / SVC.lead));
+    if (!chasing) return;
+    at += (want - at) * (1 - Math.exp(-dt / SVC_LAG.track));
+    cols.forEach((c, k) => {
+      c.fill += (aims[k] - c.fill) * (1 - Math.exp(-dt / c.lag));
+    });
+  };
+
+  const hold = (p: number) => {
+    held = p * SVC_RUN;
+    moved = true;
+    gsap.set(stick, { y: (p * SVC_RUN) / 16 + "rem" });
+    if (held > 0) arm();
+  };
+
+  const pin = ScrollTrigger.create({
+    trigger: section,
+    // Short viewports take the section from the top; tall ones centre it, so
+    // the next section never looks in over the bottom edge while it runs.
+    start: () => `top top+=${Math.max(0, (window.innerHeight - section.offsetHeight) / 2)}`,
+    end: () => `+=${SVC_RUN * unit()}`,
+    invalidateOnRefresh: true,
+    onUpdate: (self) => hold(self.progress),
+    onRefresh: (self) => hold(self.progress),
+  });
+
+  gsap.ticker.add(step);
+
   kills.push(() => {
-    tw.scrollTrigger?.kill();
-    tw.kill();
+    gsap.ticker.remove(step);
+    pin.kill();
+    exits.forEach((e) => e.mask?.done());
+    cols.forEach((c) => c.mask?.done());
+    gsap.set([stick, track, eyebrow], { clearProps: "transform" });
   });
+}
+
+/**
+ * The room Services holds on to.
+ *
+ * The board is laid out in rem, so the stretch is written in rem too and
+ * survives a resize without being recomputed.
+ */
+function makeRoom(root: HTMLElement, run: number): Kill {
+  const stage = root.querySelector<HTMLElement>(".stage");
+  const section = root.querySelector<HTMLElement>('[data-section="services"]');
+  if (!stage || !section || run <= 0) return () => {};
+
+  const all = [...root.querySelectorAll<HTMLElement>("[data-section]")];
+  const after = all.slice(all.indexOf(section) + 1);
+  const grid = root.querySelector<HTMLElement>(".grid");
+  const wasStage = stage.style.height;
+  const wasGrid = grid?.style.height ?? "";
+  const tall = `${(parseFloat(wasStage) || 0) + run / 16}rem`;
+
+  stage.style.height = tall;
+  if (grid) grid.style.height = tall;
+  gsap.set(after, { y: `${run / 16}rem` });
+
+  return () => {
+    stage.style.height = wasStage;
+    if (grid) grid.style.height = wasGrid;
+    gsap.set(after, { clearProps: "transform" });
+  };
 }
 
 /**
@@ -550,12 +772,16 @@ function photoTilt(section: HTMLElement, kills: Kill[]) {
 export function wireBoard(root: HTMLElement): Kill {
   const kills: Kill[] = [];
 
+  // The board grows before anything is measured, so every trigger below is
+  // built against the layout the page will actually have.
+  kills.push(makeRoom(root, SVC_RUN));
+
   root.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
     if (section.dataset.section !== "hero") {
-      entrance(section, kills);
+      const finishEntrance = entrance(section, kills);
       cardRail(section, kills);
       reel(section, kills);
-      echo(section, kills);
+      serviceTrack(section, finishEntrance, kills);
       photoTilt(section, kills);
     }
     depth(section, kills);

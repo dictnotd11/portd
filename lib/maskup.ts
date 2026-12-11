@@ -15,7 +15,18 @@ import gsap from "gsap";
  */
 export type Unmask = () => void;
 
-export function maskUp(el: HTMLElement): { shift: HTMLElement; done: Unmask } {
+/**
+ * `bleed`, in em, drops the bottom edge below the box.
+ *
+ * The type on this board is trimmed to its baseline, so an edge laid on the
+ * box bottom shaves the descenders. An entrance can close it flat because it
+ * takes the mask down again at the end and leaves the frame untouched. A mask
+ * that stays up all the way to a standstill — Services keeps one on every
+ * paragraph it moves — cannot: it would sit on the resting page as a row of
+ * clipped tails. Dropping the edge a quarter of an em clears them, and the
+ * line simply goes behind it a few pixels lower down.
+ */
+export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: Unmask } {
   const shift = document.createElement("span");
   shift.style.display = "block";
   shift.className = "revealShift";
@@ -23,7 +34,7 @@ export function maskUp(el: HTMLElement): { shift: HTMLElement; done: Unmask } {
   el.appendChild(shift);
   // Open at the top for ascenders and at the sides for the swash italic's
   // tail; closed at the bottom, which is the edge the line comes up behind.
-  gsap.set(el, { clipPath: "inset(-45% -0.45em 0% -0.45em)" });
+  gsap.set(el, { clipPath: `inset(-45% -0.45em ${-bleed}em -0.45em)` });
   return {
     shift,
     done: () => {
