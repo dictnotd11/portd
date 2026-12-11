@@ -156,6 +156,9 @@ img { display: block; }
 .indent { text-indent: 7.5rem; }
 
 /* ---------- mobile type (390px board) ---------- */
+/* h1 and h2 carry the browser's bold by default, and there is no bold cut of
+   the sans, so the board was asking for one the browser had to fake. */
+.mt { font-weight: 400; }
 .msec { position: absolute; inset: 0; }
 .m78 { font-size: 4.875rem; line-height: 1; letter-spacing: -0.24375rem; color: var(--purple); }
 .m90 { font-family: var(--font-cilati); font-size: 5.625rem; line-height: 1; letter-spacing: -0.28125rem; color: var(--purple); }
