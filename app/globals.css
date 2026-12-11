@@ -229,6 +229,9 @@ img { display: block; }
 /* Each row of project detail sits in the same place; one is shown at a time. */
 .workRow {
   position: absolute;
+  /* Full band height, so one step of translateY(100%) is exactly one row out
+     of the mask however tall the title inside happens to set it. */
+  height: 100%;
   left: 0;
   top: 0;
   width: 100%;
@@ -251,6 +254,10 @@ img { display: block; }
 /* The four cards ride one rail, which is what the pointer drags: they keep
    their order and their spacing, and the stack reads the same at every
    position along it. */
+/* The slot carries the note's place on the rail, so the wrap can write x and y
+   there while the card itself keeps its lean and its entrance. */
+.cardSlot { position: absolute; width: 30.6875rem; }
+.cardSlot > .card { position: absolute; left: 0; top: 0; }
 .cardRail {
   position: absolute;
   inset: 0;

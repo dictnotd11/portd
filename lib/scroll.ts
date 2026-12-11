@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { PITCH, SMALL } from "@/components/sections/Works";
+import { RAIL_PERIOD } from "@/components/sections/Lively";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 
@@ -137,62 +138,75 @@ function depth(section: HTMLElement, kills: Kill[]) {
 function cardRail(section: HTMLElement, kills: Kill[]) {
   const rail = section.querySelector<HTMLElement>("[data-cardrail]");
   if (!rail) return;
-  const cards = [...rail.children] as HTMLElement[];
-  if (!cards.length) return;
+  const slots = [...rail.querySelectorAll<HTMLElement>("[data-cardslot]")];
+  if (!slots.length) return;
 
-  // The diagonal, taken from where the design puts the first and last card.
-  const first = cards[0].getBoundingClientRect();
-  const last = cards[cards.length - 1].getBoundingClientRect();
-  const slope = (last.top - first.top) / (last.left - first.left || 1);
-
-  // Where they come from: past the bottom right corner of the section.
   const u = unit();
-  const originX = (section.offsetWidth / u) * 0.72;
-  const originY = section.offsetHeight / u;
+  // Two laps of the rail are on the board, so the chain repeats every two
+  // periods. Wrapping over that span puts every seam off the board.
+  const span = { x: RAIL_PERIOD.x * 2 * u, y: RAIL_PERIOD.y * 2 * u };
+  const base = slots.map((el) => ({ x: el.offsetLeft, y: el.offsetTop }));
+  // The window the chain is wrapped into, centred on the board.
+  const lo = section.offsetWidth / 2 - span.x / 2;
 
+  // The chain slides along its own diagonal, so y follows x; a lap adds a
+  // whole period of both, which lands the card back on the same line.
+  const slope = RAIL_PERIOD.y / RAIL_PERIOD.x;
+  const place = (drag: number) => {
+    slots.forEach((el, i) => {
+      const laps = Math.floor((lo - (base[i].x + drag)) / span.x) + 1;
+      gsap.set(el, { x: drag + laps * span.x, y: drag * slope + laps * span.y });
+    });
+  };
+
+  // --- the throw in ---------------------------------------------------------
+  // Cards, not slots: the slot owns the rail's position, the card owns its
+  // lean and its entrance, so the two never write the same transform.
   const tl = gsap.timeline({
     scrollTrigger: { trigger: section, start: ENTER, once: true },
   });
+  const originX = (section.offsetWidth / u) * 0.72;
+  const originY = section.offsetHeight / u;
   const sb = section.getBoundingClientRect();
-  cards.forEach((el, i) => {
-    const b = el.getBoundingClientRect();
-    const dx = sb.left + originX * u - b.left;
-    const dy = sb.top + originY * u - b.top;
+  slots.forEach((slot, i) => {
+    const card = slot.firstElementChild as HTMLElement | null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
     tl.from(
-      el,
+      card,
       {
-        x: dx,
-        y: dy,
+        x: sb.left + originX * u - b.left,
+        y: sb.top + originY * u - b.top,
         rotation: "+=6",
         autoAlpha: 0,
         duration: 1.15,
         ease: "power3.out",
       },
-      i * 0.13,
+      (i % 4) * 0.13,
     );
   });
 
-  // Dragging the rail: x is what the pointer moves, y follows the diagonal.
-  const drag = Draggable.create(rail, {
+  // --- the drag -------------------------------------------------------------
+  // Draggable drives a proxy rather than the rail: what moves is each slot's
+  // own offset, wrapped, so the chain has no end to run into.
+  const proxy = document.createElement("div");
+  place(0);
+  const drag = Draggable.create(proxy, {
+    trigger: rail,
     type: "x",
     inertia: true,
     cursor: "grab",
     activeCursor: "grabbing",
     allowNativeTouchScrolling: true,
-    bounds: { minX: -460 * unit(), maxX: 460 * unit(), minY: 0, maxY: 0 },
-    edgeResistance: 0.82,
-    onDrag(this: Draggable) {
-      gsap.set(rail, { y: this.x * slope });
-    },
-    onThrowUpdate(this: Draggable) {
-      gsap.set(rail, { y: this.x * slope });
-    },
+    onDrag(this: Draggable) { place(this.x); },
+    onThrowUpdate(this: Draggable) { place(this.x); },
   })[0];
 
   kills.push(() => {
     tl.scrollTrigger?.kill();
     tl.kill();
     drag?.kill();
+    gsap.set(slots, { clearProps: "transform" });
   });
 }
 
@@ -234,17 +248,28 @@ function reel(section: HTMLElement, kills: Kill[]) {
     });
   };
 
-  gsap.set(rowItems, { autoAlpha: 0, yPercent: 30 });
-  let shown = -1;
-  const showRow = (k: number) => {
-    if (k === shown) return;
-    const prev = rowItems[shown];
-    shown = k;
-    if (prev) gsap.to(prev, { autoAlpha: 0, yPercent: -30, duration: DUR.micro, ease: EASE.out, overwrite: true });
-    const next = rowItems[k];
-    if (next) gsap.fromTo(next, { autoAlpha: 0, yPercent: 30 },
-      { autoAlpha: 1, yPercent: 0, duration: DUR.text, ease: EASE.out, overwrite: true });
+  // The row under the headline is a mask reveal driven straight off the reel:
+  // each line sits one band-height away per project, clamped, so the one
+  // belonging to the middle slot stands in the band and its neighbours are
+  // just behind the edges. No state, so it can never fall out of step.
+  // The markup parks the waiting rows with translateY(100%) so the page is
+  // right without script; GSAP would keep that percentage and stack its own
+  // offset on top of it, so it is cleared before the reveal takes over.
+  gsap.set(rowItems, { clearProps: "transform" });
+  const rollRows = (at: number) => {
+    rowItems.forEach((el, i) => {
+      gsap.set(el, { yPercent: gsap.utils.clamp(-100, 100, (i - at) * 100) });
+    });
   };
+  // The reel's position is continuous, the line underneath is not: it settles
+  // on whichever project is nearest the middle and rolls there, so the reader
+  // never has two half lines in the band at rest.
+  const row = { k: 0 };
+  const rollTo = gsap.quickTo(row, "k", {
+    duration: 0.42,
+    ease: "power3.out",
+    onUpdate: () => rollRows(row.k),
+  });
 
   const carousel = gsap.to(place, {
     at: n - 1,
@@ -263,11 +288,11 @@ function reel(section: HTMLElement, kills: Kill[]) {
     // not the frame the scrollbar did.
     onUpdate: () => {
       render();
-      showRow(gsap.utils.clamp(0, n - 1, Math.round(place.at)));
+      rollTo(Math.round(place.at));
     },
   });
   render();
-  showRow(0);
+  rollRows(0);
 
   // --- the flight in ------------------------------------------------------
   // Half a viewport into the section, which is where the reel's band comes

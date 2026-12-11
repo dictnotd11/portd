@@ -81,13 +81,16 @@ export default function Works({ top }: { top: number }) {
       </div>
 
       {/* The line under the headline: whichever project is in the middle slot. */}
-      <div data-rows style={{ position: "absolute", left: r(287), top: r(697), width: r(796), height: r(96) }}>
+      {/* The band is the mask: one row stands in it, the rest wait below the
+          edge, so with motion off the frame still shows exactly one project. */}
+      <div data-rows style={{ position: "absolute", left: r(287), top: r(697), width: r(796), height: r(96), overflow: "hidden" }}>
         {works.map((w, i) => (
           <div
             key={i}
             className="workRow"
             data-rowitem={i}
-            style={{ display: "flex", gap: r(98), alignItems: "center" }}
+            style={{ display: "flex", gap: r(98), alignItems: "center",
+                     transform: i === 0 ? undefined : "translateY(100%)" }}
           >
             <p className="cap12" style={{ margin: 0, fontSize: r(20), letterSpacing: r(-1), color: "#000" }}>{w.year}</p>
             <div style={{ width: r(311), display: "flex", flexDirection: "column", gap: r(10) }}>
