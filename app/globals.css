@@ -221,6 +221,25 @@ img { display: block; }
   transform-origin: 50% 50%;
   will-change: transform;
 }
+/* The shuffle that crosses the frame before the reel settles. Its own
+   perspective, so the cards really do pass in front of and behind the plane
+   of the page rather than just growing. */
+.dealer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  perspective: 68.75rem;
+  transform-style: preserve-3d;
+}
+.dealCard {
+  position: absolute;
+  overflow: hidden;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.dealCard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
 /* The reel's flight in is kept on its own wrapper so the carousel underneath
    can own the reel's position without the two writing the same transform. */
 .reelFly { position: absolute; inset: 0; pointer-events: none; will-change: transform; }

@@ -41,6 +41,19 @@ const unit = () =>
 /** Where a section's entrance fires: its top at this much of the viewport. */
 const ENTER = "top 82%";
 
+/** How each card of the shuffle flies; the markup sizes them to match. */
+const SHUFFLE = [
+  { lift: -176, dip: 232, spin: -24, yaw: 38, mid: -260, near: 340 },
+  { lift: 96, dip: -118, spin: 17, yaw: -30, mid: 310, near: 180 },
+  { lift: -42, dip: 300, spin: -9, yaw: 25, mid: -60, near: 430 },
+  { lift: 214, dip: -64, spin: 29, yaw: -41, mid: 440, near: 120 },
+  { lift: -232, dip: 150, spin: -16, yaw: 18, mid: -380, near: 300 },
+  { lift: 44, dip: -196, spin: 23, yaw: -22, mid: 180, near: 240 },
+  { lift: -110, dip: 268, spin: -31, yaw: 44, mid: -160, near: 390 },
+  { lift: 168, dip: -30, spin: 11, yaw: -16, mid: 380, near: 150 },
+  { lift: -68, dip: 196, spin: -20, yaw: 33, mid: 40, near: 280 },
+] as const;
+
 type Kill = () => void;
 
 function entrance(section: HTMLElement, kills: Kill[]) {
@@ -236,6 +249,7 @@ function reel(section: HTMLElement, kills: Kill[]) {
   if (!n || !slots.length) return;
   /** A slot's place in the reel: the wrap-around copies sit at -1 and n. */
   const idx = (el: HTMLElement) => Number(el.dataset.slot);
+  const u = unit();
 
   // --- where the scroll puts the reel -----------------------------------
   const place = { at: 0 };
@@ -294,6 +308,42 @@ function reel(section: HTMLElement, kills: Kill[]) {
   render();
   rollRows(0);
 
+  // --- the shuffle ----------------------------------------------------------
+  // The crowd of thumbnails the storyboard draws, crossing the frame once
+  // before the reel settles. Each card comes in from the left well behind the
+  // plane of the page, swells as it passes close, and leaves low to the right.
+  // They start behind the type and cross in front of it on the way through,
+  // which is the order the brief asks for.
+  const dealer = section.querySelector<HTMLElement>("[data-dealer]");
+  const hand = dealer ? [...dealer.querySelectorAll<HTMLElement>("[data-deal]")] : [];
+  if (dealer && hand.length) {
+    const deal = gsap.timeline({
+      scrollTrigger: { trigger: section, start: "top 50%", once: true },
+      onComplete: () => gsap.set(dealer, { display: "none" }),
+    });
+    deal.set(dealer, { zIndex: 0 }, 0).set(dealer, { zIndex: "" }, 0.34);
+    hand.forEach((card, i) => {
+      const a = SHUFFLE[i % SHUFFLE.length];
+      const at = i * 0.085;
+      deal
+        .fromTo(card,
+          { x: -980 * u, y: a.lift * u, z: -620 * u, rotateZ: a.spin, rotateY: a.yaw, autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.14, ease: "none" }, at)
+        .to(card,
+          { x: a.mid * u, y: a.lift * 0.2 * u, z: a.near * u, rotateZ: a.spin * 0.3, rotateY: a.yaw * -0.25,
+            duration: 0.52, ease: "sine.inOut" }, at)
+        .to(card,
+          { x: 1500 * u, y: a.dip * u, z: -420 * u, rotateZ: a.spin * -1.4, rotateY: a.yaw * -1.2,
+            autoAlpha: 0, duration: 0.58, ease: "sine.in" }, at + 0.52);
+    });
+    kills.push(() => {
+      deal.scrollTrigger?.kill();
+      deal.kill();
+      gsap.set(dealer, { clearProps: "display,zIndex" });
+      gsap.set(hand, { clearProps: "transform,opacity,visibility" });
+    });
+  }
+
   // --- the flight in ------------------------------------------------------
   // Half a viewport into the section, which is where the reel's band comes
   // over the bottom edge. Measuring a slot instead would read its pre-flight
@@ -301,7 +351,6 @@ function reel(section: HTMLElement, kills: Kill[]) {
   const tl = gsap.timeline({
     scrollTrigger: { trigger: section, start: "top 50%", once: true },
   });
-  const u = unit();
   tl.from(fly, { x: -620 * u, y: 150 * u, duration: 1.5, ease: "power3.out" }, 0)
     // Over the headline for the lift, then back behind it, which is where the
     // design leaves it: the big type reads in front of the middle project.
