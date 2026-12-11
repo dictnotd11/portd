@@ -324,6 +324,47 @@ function echo(section: HTMLElement, kills: Kill[]) {
  * Wire the whole board. The hero is left alone: it plays on load, not on
  * scroll, and it already has its own entrance.
  */
+/**
+ * The photograph tilts towards the pointer.
+ *
+ * Measured off the Framer site the brief points at: a plane under an 850px
+ * perspective, turning about four degrees across and six and a half degrees up
+ * and down as the pointer crosses it, and receding a little as it goes — the
+ * card leans into whichever corner the hand is in, then springs flat when the
+ * hand leaves. Nothing moves at rest, so the frame is still the frame.
+ */
+const TILT = { perspective: 850, degX: 6.4, degY: 4, sink: 19, ease: 0.55 };
+
+function photoTilt(section: HTMLElement, kills: Kill[]) {
+  const plane = section.querySelector<HTMLElement>("[data-tilt]");
+  if (!plane) return;
+
+  gsap.set(plane, { transformPerspective: TILT.perspective, transformStyle: "preserve-3d" });
+  const to = (p: string) => gsap.quickTo(plane, p, { duration: TILT.ease, ease: "power3.out" });
+  const rx = to("rotationX");
+  const ry = to("rotationY");
+  const rz = to("z");
+
+  const aim = (e: PointerEvent) => {
+    const b = plane.getBoundingClientRect();
+    const nx = clamp((e.clientX - (b.left + b.width / 2)) / (b.width / 2));
+    const ny = clamp((e.clientY - (b.top + b.height / 2)) / (b.height / 2));
+    rx(-TILT.degX * ny);
+    ry(TILT.degY * nx);
+    rz(-TILT.sink * Math.min(1.4, Math.hypot(nx, ny)));
+  };
+  const rest = () => { rx(0); ry(0); rz(0); };
+  const clamp = (v: number) => Math.max(-1.4, Math.min(1.4, v));
+
+  section.addEventListener("pointermove", aim);
+  section.addEventListener("pointerleave", rest);
+  kills.push(() => {
+    section.removeEventListener("pointermove", aim);
+    section.removeEventListener("pointerleave", rest);
+    gsap.set(plane, { clearProps: "transform,transformPerspective,transformStyle" });
+  });
+}
+
 export function wireBoard(root: HTMLElement): Kill {
   const kills: Kill[] = [];
 
@@ -333,6 +374,7 @@ export function wireBoard(root: HTMLElement): Kill {
       cardRail(section, kills);
       reel(section, kills);
       echo(section, kills);
+      photoTilt(section, kills);
     }
     depth(section, kills);
   });

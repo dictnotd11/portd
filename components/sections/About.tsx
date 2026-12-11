@@ -46,9 +46,13 @@ export default function About({ top }: { top: number }) {
         left: r(PHOTO.cx - PHOTO.w / 2), top: r(PHOTO.cy - PHOTO.h / 2),
         width: r(PHOTO.w), height: r(PHOTO.h),
       }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/photo.png" alt="Ngan with family on graduation day"
-          style={{ width: "100%", height: "100%", display: "block" }} />
+        {/* The plane the pointer tilts. Its own layer so the parallax above
+            can keep writing y without touching the rotation. */}
+        <div data-tilt style={{ width: "100%", height: "100%" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/figma/photo.png" alt="Ngan with family on graduation day"
+            style={{ width: "100%", height: "100%", display: "block" }} />
+        </div>
       </div>
       </span>
 
