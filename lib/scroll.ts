@@ -194,12 +194,54 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   // The chain slides along its own diagonal, so y follows x; a lap adds a
   // whole period of both, which lands the card back on the same line.
   const slope = RAIL_PERIOD.y / RAIL_PERIOD.x;
-  const place = (drag: number) => {
-    slots.forEach((el, i) => {
-      const laps = Math.floor((lo - (base[i].x + drag)) / span.x) + 1;
-      gsap.set(el, { x: drag + laps * span.x, y: drag * slope + laps * span.y });
+
+  /** Put one slot where the given rail offset says. */
+  const put = (el: HTMLElement, i: number, drag: number, lean: number) => {
+    const laps = Math.floor((lo - (base[i].x + drag)) / span.x) + 1;
+    gsap.set(el, {
+      x: drag + laps * span.x,
+      y: drag * slope + laps * span.y,
+      rotation: lean,
     });
   };
+
+  /**
+   * The rail has give.
+   *
+   * A row of cards on a table does not move as one block: the one under your
+   * hand goes first and the rest take up the slack, and while they are taking
+   * it up they lean into the pull. So each slot chases the rail's position on
+   * its own short time constant rather than being set to it, and leans by how
+   * far behind it is. Standing still the lag is nothing and the lean is
+   * nothing, which is the frame again.
+   */
+  const CATCH = { base: 0.07, spread: 0.04, lean: 0.02, maxLean: 2.4 };
+  const lag = slots.map((_, i) => CATCH.base + ((i % 4) / 3) * CATCH.spread);
+  const cur = slots.map(() => 0);
+  let target = 0;
+  let resting = true;
+
+  const settle = (dtMs: number) => {
+    const dt = Math.min(0.05, dtMs / 1000);
+    let moving = false;
+    slots.forEach((el, i) => {
+      const behind = target - cur[i];
+      if (Math.abs(behind) > 0.01) {
+        cur[i] += behind * (1 - Math.exp(-dt / lag[i]));
+        moving = true;
+      } else if (cur[i] !== target) {
+        cur[i] = target;
+        moving = true;
+      }
+      put(el, i, cur[i], gsap.utils.clamp(-CATCH.maxLean, CATCH.maxLean, (target - cur[i]) * CATCH.lean));
+    });
+    resting = !moving;
+  };
+
+  const place = (drag: number) => { target = drag; resting = false; };
+  const tick = (_t: number, dt: number) => { if (!resting) settle(dt); };
+  gsap.ticker.add(tick);
+  kills.push(() => gsap.ticker.remove(tick));
 
   // --- the throw in ---------------------------------------------------------
   // Cards, not slots: the slot owns the rail's position, the card owns its
@@ -232,14 +274,20 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   // Draggable drives a proxy rather than the rail: what moves is each slot's
   // own offset, wrapped, so the chain has no end to run into.
   const proxy = document.createElement("div");
-  place(0);
+  slots.forEach((el, i) => put(el, i, 0, 0));
   const drag = Draggable.create(proxy, {
     trigger: rail,
     type: "x",
-    inertia: true,
     cursor: "grab",
     activeCursor: "grabbing",
     allowNativeTouchScrolling: true,
+    // Paper on a table: a little weight under the hand, and when it is let go
+    // it keeps going and rubs to a stop rather than halting with the pointer.
+    inertia: true,
+    dragResistance: 0.09,
+    throwResistance: 900,
+    minDuration: 0.5,
+    maxDuration: 2.6,
     onDrag(this: Draggable) { place(this.x); },
     onThrowUpdate(this: Draggable) { place(this.x); },
   })[0];
@@ -281,12 +329,19 @@ function reel(section: HTMLElement, kills: Kill[]) {
   const u = unit();
 
   // --- where the scroll puts the reel -----------------------------------
+  // The section runs two motions and they take the stage one after the other:
+  // the shuffle and the flight are the entrance, and only when those have
+  // finished does the scroll start moving the reel. Until then the reel holds
+  // the first project, however far the page has been scrolled.
+  const gate = { open: 0 };
   const place = { at: 0 };
+  const where = () => place.at * gate.open;
   const render = () => {
     const u = unit();
-    gsap.set(strip, { x: -place.at * PITCH * u });
+    const at = where();
+    gsap.set(strip, { x: -at * PITCH * u });
     slots.forEach((el) => {
-      const d = Math.min(1, Math.abs(idx(el) - place.at));
+      const d = Math.min(1, Math.abs(idx(el) - at));
       gsap.set(el, { scale: 1 - (1 - SMALL) * d });
     });
   };
@@ -331,7 +386,7 @@ function reel(section: HTMLElement, kills: Kill[]) {
     // not the frame the scrollbar did.
     onUpdate: () => {
       render();
-      rollTo(Math.round(place.at));
+      rollTo(Math.round(where()));
     },
   });
   render();
@@ -345,11 +400,22 @@ function reel(section: HTMLElement, kills: Kill[]) {
   // which is the order the brief asks for.
   const dealer = section.querySelector<HTMLElement>("[data-dealer]");
   const hand = dealer ? [...dealer.querySelectorAll<HTMLElement>("[data-deal]")] : [];
+  const deal = gsap.timeline({
+    scrollTrigger: { trigger: section, start: "top 50%", once: true },
+    onComplete: () => {
+      if (dealer) gsap.set(dealer, { display: "none" });
+      // The entrance is over. The scroll takes the reel over on a short
+      // glide rather than a cut, in case the page is already well past the
+      // first project by the time the crowd has gone.
+      gsap.to(gate, {
+        open: 1,
+        duration: 0.7,
+        ease: "power2.inOut",
+        onUpdate: () => { render(); rollTo(Math.round(where())); },
+      });
+    },
+  });
   if (dealer && hand.length) {
-    const deal = gsap.timeline({
-      scrollTrigger: { trigger: section, start: "top 50%", once: true },
-      onComplete: () => gsap.set(dealer, { display: "none" }),
-    });
     deal.set(dealer, { zIndex: 0 }, 0).set(dealer, { zIndex: "" }, 0.34);
     hand.forEach((card, i) => {
       const a = SHUFFLE[i % SHUFFLE.length];
@@ -366,27 +432,23 @@ function reel(section: HTMLElement, kills: Kill[]) {
             autoAlpha: 0, duration: 0.58, ease: "sine.in" }, at + 0.52);
     });
     kills.push(() => {
-      deal.scrollTrigger?.kill();
-      deal.kill();
       gsap.set(dealer, { clearProps: "display,zIndex" });
       gsap.set(hand, { clearProps: "transform,opacity,visibility" });
     });
   }
 
   // --- the flight in ------------------------------------------------------
-  // Half a viewport into the section, which is where the reel's band comes
-  // over the bottom edge. Measuring a slot instead would read its pre-flight
-  // offset and move the trigger with it.
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: section, start: "top 50%", once: true },
-  });
-  tl.from(fly, { x: -620 * u, y: 150 * u, duration: 1.5, ease: "power3.out" }, 0)
+  // On the same timeline as the shuffle, a beat behind it: the crowd is
+  // crossing while the reel lifts, and the reel is in place by the time the
+  // crowd has gone.
+  const tl = deal;
+  tl.from(fly, { x: -620 * u, y: 150 * u, duration: 1.5, ease: "power3.out" }, 0.3)
     // Over the headline for the lift, then back behind it, which is where the
     // design leaves it: the big type reads in front of the middle project.
     // Under the type on the way in, over it from the lift onwards, which is
     // where it stays: pictures sit above the type everywhere on this board.
-    .set(fly, { zIndex: 0 }, 0)
-    .set(fly, { zIndex: "" }, 0.42)
+    .set(fly, { zIndex: 0 }, 0.3)
+    .set(fly, { zIndex: "" }, 0.72)
     // Stacked on the middle slot to begin with, then dealt outwards: the
     // "trai ra" of the brief.
     .from(slots, {
@@ -394,8 +456,8 @@ function reel(section: HTMLElement, kills: Kill[]) {
       duration: 1.25,
       ease: "power3.out",
       stagger: 0.07,
-    }, 0.42)
-    .from(fly, { autoAlpha: 0, duration: 0.5, ease: "none" }, 0);
+    }, 0.72)
+    .from(fly, { autoAlpha: 0, duration: 0.5, ease: "none" }, 0.3);
 
   kills.push(() => {
     carousel.scrollTrigger?.kill();

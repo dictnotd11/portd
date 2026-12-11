@@ -62,9 +62,11 @@ export function intro(root: HTMLElement) {
   reveal('[data-reveal="micro"]', "lines", BEAT * 4.1, 0.045, DUR.micro);
   reveal(".tab", "lines", BEAT * 4.4, 0.07, DUR.micro);
 
+  // The board comes up only once the type has finished rising: the hero's
+  // two motions take the stage one after the other, never together.
   at(".posters", {
-    autoAlpha: 0, duration: 1.2, ease: EASE.glide,
-  }, BEAT * 1.6);
+    autoAlpha: 0, duration: 0.5, ease: EASE.glide,
+  }, BEAT * 5);
 
   return () => {
     tl.kill();

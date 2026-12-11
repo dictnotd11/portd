@@ -30,9 +30,41 @@ const BOARD_H = 800;
  * block. They fade out over the last stretch and are then gone for good: this
  * is an entrance, not part of the loop.
  */
+/**
+ * The hero runs two motions, and they are not allowed to share the stage.
+ *
+ *   0.00s  the type rises from behind its masks
+ *   1.15s  the board is dealt: the deck goes round the circle several times
+ *          the steady pace, fanning as it flies
+ *   3.35s  the deck has slowed to the steady pace and three sheets are left
+ *          going round for as long as the page is open
+ *
+ * The second is the first, slowed down: one clock, warped, so the pace comes
+ * off the rush and settles onto the loop with nothing starting twice. The
+ * three that stay never appear from nowhere - they are three of the cards
+ * that were dealt.
+ */
+const OPEN = {
+  /** Seconds before the deck is dealt; the type has the stage until then. */
+  delay: 1.15,
+  /** How many times the steady pace the deal opens at. */
+  rush: 3.4,
+  /** Seconds it takes to come down to the steady pace. */
+  span: 2.2,
+};
+
+/** The warped clock: fast at the open, easing onto the steady pace. */
+const warp = (d: number) => {
+  if (d <= 0) return 0;
+  const extra = ((OPEN.rush - 1) * OPEN.span) / 3;
+  if (d >= OPEN.span) return OPEN.span + extra + (d - OPEN.span);
+  const k = 1 - d / OPEN.span;
+  return d + extra * (1 - k * k * k);
+};
+
 const DEAL = {
   count: 6,
-  /** Seconds the shuffle lasts. */
+  /** Seconds of the shuffle, in warped time; it ends with OPEN.span. */
   span: 2.2,
   /** Seconds of fade at the end of it. */
   out: 0.7,
@@ -245,7 +277,10 @@ export default function Posters() {
       if (!onScreen) return;
       const resized = fit();
       wipe(resized);
-      const time = (performance.now() - started) / 1000;
+      const d = (performance.now() - started) / 1000 - OPEN.delay;
+      if (d <= 0) return;
+      // One clock for both motions: warped at the open, plain ever after.
+      const time = warp(d);
       for (let i = 0; i < COUNT; i++) {
         const raw = time / CYCLE + OFFSETS[i];
         const p = raw % 1;
@@ -266,10 +301,10 @@ export default function Posters() {
       // several times the steady pace and all out of one place, so they fan as
       // they fly and are gone by the time the three that stay have settled.
       if (dealing) {
-        if (time >= DEAL.span) {
+        if (d >= DEAL.span) {
           dealing = false;
         } else {
-          const fade = Math.min(1, (DEAL.span - time) / DEAL.out);
+          const fade = Math.min(1, (DEAL.span - d) / DEAL.out);
           for (let j = 0; j < DEAL.count; j++) {
             const p = (DEAL.from + (time * DEAL.speeds[j]) / CYCLE) % 1;
             last[COUNT + j] = draw(COUNT + j, (j + 1) % posters.length, p, time, 1, fade, DEAL.step);
