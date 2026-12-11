@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import { maskUp } from "./maskup";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -58,13 +59,14 @@ type Kill = () => void;
 
 function entrance(section: HTMLElement, kills: Kill[]) {
   const splits: SplitText[] = [];
+  const undoMasks: (() => void)[] = [];
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
     scrollTrigger: { trigger: section, start: ENTER, once: true },
     // The split is scaffolding for the entrance, not part of the page. Taking
     // it down afterwards puts the original markup back, so what the reader is
     // left looking at is the frame's own text with nothing wrapped round it.
-    onComplete: () => splits.forEach((sp) => sp.revert()),
+    onComplete: () => { splits.forEach((sp) => sp.revert()); undoMasks.forEach((u) => u()); },
   });
 
   /**
@@ -81,9 +83,18 @@ function entrance(section: HTMLElement, kills: Kill[]) {
    * and bring it up from behind the edge. Nothing fades - a line arrives by
    * being uncovered, which is the house move for this page.
    */
+  /** Type that is one box per line's worth: lifted behind its own edge. */
+  const lift = (sel: string, time: number, stagger: number, duration: number) => {
+    const els = pick(sel);
+    if (!els.length) return;
+    const masks = els.map((el) => maskUp(el));
+    undoMasks.push(() => masks.forEach((m) => m.done()));
+    tl.from(masks.map((m) => m.shift), { yPercent: 112, duration, stagger }, time);
+  };
+
   const reveal = (
     sel: string,
-    kind: "words" | "lines",
+    kind: "words",
     time: number,
     stagger: number,
     duration: number,
@@ -94,10 +105,9 @@ function entrance(section: HTMLElement, kills: Kill[]) {
       type: kind,
       mask: kind,
       wordsClass: "revealWord",
-      linesClass: "revealWord",
     });
     splits.push(split);
-    const pieces = kind === "words" ? split.words : split.lines;
+    const pieces = split.words;
     if (pieces.length) tl.from(pieces, { yPercent: 112, duration, stagger }, time);
   };
 
@@ -120,14 +130,15 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     }, BEAT * 2);
   }
 
-  reveal(".h40", "lines", BEAT * 2.6, STAGGER.line, DUR.text);
-  reveal(".b20, .b16", "lines", BEAT * 3, STAGGER.line, DUR.text);
-  reveal(".cap12, .up12, .label", "lines", BEAT * 3.4, 0.045, DUR.micro);
+  lift(".h40", BEAT * 2.6, STAGGER.line, DUR.text);
+  lift(".b20, .b16", BEAT * 3, STAGGER.line, DUR.text);
+  lift(".cap12, .up12, .label", BEAT * 3.4, 0.045, DUR.micro);
 
   kills.push(() => {
     tl.scrollTrigger?.kill();
     tl.kill();
     splits.forEach((sp) => sp.revert());
+    undoMasks.forEach((u) => u());
   });
 }
 

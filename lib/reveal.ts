@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import { maskUp } from "./maskup";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 
@@ -15,18 +16,28 @@ gsap.registerPlugin(SplitText);
  */
 export function intro(root: HTMLElement) {
   const splits: SplitText[] = [];
+  const undoMasks: (() => void)[] = [];
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
     // The split is scaffolding. Taking it down afterwards puts the hero's own
     // markup back, so nothing is left wrapped in a mask that could clip the
     // tail of a swash once the entrance is over.
-    onComplete: () => splits.forEach((sp) => sp.revert()),
+    onComplete: () => { splits.forEach((sp) => sp.revert()); undoMasks.forEach((u) => u()); },
   });
 
   /** A reveal: cut the text up, mask each piece, bring it up from behind. */
+  /** Type that is one box per line's worth: lifted behind its own edge. */
+  const lift = (sel: string, time: number, stagger: number, duration: number) => {
+    const els = [...root.querySelectorAll<HTMLElement>(sel)];
+    if (!els.length) return;
+    const masks = els.map((el) => maskUp(el));
+    undoMasks.push(() => masks.forEach((m) => m.done()));
+    tl.from(masks.map((m) => m.shift), { yPercent: 112, duration, stagger }, time);
+  };
+
   const reveal = (
     sel: string,
-    kind: "words" | "lines",
+    kind: "words",
     time: number,
     stagger: number,
     duration: number,
@@ -37,10 +48,9 @@ export function intro(root: HTMLElement) {
       type: kind,
       mask: kind,
       wordsClass: "revealWord",
-      linesClass: "revealWord",
     });
     splits.push(split);
-    const pieces = kind === "words" ? split.words : split.lines;
+    const pieces = split.words;
     if (pieces.length) tl.from(pieces, { yPercent: 115, duration, stagger }, time);
   };
 
@@ -50,7 +60,7 @@ export function intro(root: HTMLElement) {
   };
 
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
-  reveal('[data-reveal="eyebrow"]', "lines", BEAT * 2.4, STAGGER.group, DUR.text);
+  lift('[data-reveal="eyebrow"]', BEAT * 2.4, STAGGER.group, DUR.text);
 
   // The character is not type: she pops in, as a character should.
   at('[data-reveal="mascot"]', {
@@ -58,9 +68,9 @@ export function intro(root: HTMLElement) {
     duration: 0.9, ease: "back.out(1.6)",
   }, BEAT * 3.2);
 
-  reveal('[data-reveal="body"]', "lines", BEAT * 3.8, STAGGER.line, DUR.text);
-  reveal('[data-reveal="micro"]', "lines", BEAT * 4.1, 0.045, DUR.micro);
-  reveal(".tab", "lines", BEAT * 4.4, 0.07, DUR.micro);
+  lift('[data-reveal="body"]', BEAT * 3.8, STAGGER.line, DUR.text);
+  lift('[data-reveal="micro"]', BEAT * 4.1, 0.045, DUR.micro);
+  lift(".tab", BEAT * 4.4, 0.07, DUR.micro);
 
   // The board comes up only once the type has finished rising: the hero's
   // two motions take the stage one after the other, never together.
@@ -71,5 +81,6 @@ export function intro(root: HTMLElement) {
   return () => {
     tl.kill();
     splits.forEach((s) => s.revert());
+    undoMasks.forEach((u) => u());
   };
 }

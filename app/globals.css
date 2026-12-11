@@ -336,7 +336,20 @@ img { display: block; }
    and on the swash italic a tail that reaches well past the last letter. The
    mask gets room all round and the negative margin puts the layout back, so
    nothing moves and nothing is cut. */
+/* A word's mask gets room on every side: the swash italic reaches well past
+   its last letter and would otherwise be cut. */
 .revealWord { padding: 0.08em 0.3em 0.16em; margin: -0.08em -0.3em -0.16em; }
+/* A line's must not get room at the sides. A line box is already as wide as
+   the text it holds, so padding there pushes the text past the end of the
+   line and the browser breaks it again - which is what was shattering the
+   body copy into one word per line while a section came in. */
+.revealLine { padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; }
+/* A split turns one paragraph into a stack of blocks, and every one of them
+   inherits the paragraph's first-line indent - twice over, since each line
+   sits inside a mask. That was pushing the body copy into a narrow column
+   while a section came in. The indent belongs to the first line alone. */
+.revealLine-mask, .revealLine { text-indent: 0; }
+.indent > .revealLine-mask:first-child > .revealLine { text-indent: 7.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
