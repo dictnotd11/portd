@@ -375,14 +375,32 @@ img { display: block; }
   flex-direction: column;
   color: #000;
 }
-/* The picture is a window, not a picture: the window opens downward and the
-   photograph fills whatever is open. */
+/* The picture is a window, not a picture: the window stays at its full height
+   and is closed from the bottom, and the photograph is scaled from its top
+   edge. Both are things the compositor can do without laying anything out,
+   which is what keeps the section from juddering while it runs. */
 .svcShot { position: absolute; overflow: hidden; }
-.svcShot > img { width: 100%; height: 100%; object-fit: cover; }
-/* A hairline that draws down the left of every column but the first. */
+.svcShotIn { position: absolute; inset: 0; display: block; }
+.svcShot img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+/* A hairline that draws down the left of every column but the first: drawn at
+   its full length and scaled from the top, for the same reason. */
 .svcRule {
   position: absolute;
   display: block;
   background: rgba(76, 60, 53, 0.12);
+  transform-origin: 50% 0;
+  will-change: transform;
   z-index: 1;
 }
+/* While the section is held it is fixed to the viewport, which takes it out
+   of the board's clip — so it carries its own. */
+.svcStick { overflow: hidden; }
+.svcTrack { will-change: transform; }

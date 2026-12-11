@@ -44,7 +44,10 @@ export const SVC = {
   shotX: -0.04,
   shotTop: 360.99,
   shotW: 279,
+  /** the window is always the full grown height; what changes is the clip */
   shotMax: 399,
+  /** the height the frame draws, which is also the picture's own height */
+  shotRest: 242,
   /** design pixels of height the picture gives up per pitch still to travel */
   shotFall: 104.74,
   /** the rule, which draws downward from the same top as the card */
@@ -85,6 +88,20 @@ export const arrival = (u: number) => {
 /** The picture's height: it keeps growing after the column has arrived. */
 export const shotHeight = (u: number, fill: number) =>
   Math.max(0, fill * (SVC.shotMax - SVC.shotFall * u));
+
+/**
+ * The picture, said as two things a compositor can do on its own.
+ *
+ * Giving the window a height every frame makes the browser lay the box out
+ * and resample the photograph into it, sixty times a second, three times
+ * over. The window is instead left at its full height and closed from the
+ * bottom with a clip, and the photograph — which is drawn at exactly the
+ * height the frame gives it — is scaled from its top edge once the window
+ * opens past that. At rest the clip reads 39.35% and the scale reads 1, so
+ * the two together are the frame's own picture, untouched.
+ */
+export const shotShut = (h: number) => 100 * (1 - Math.min(1, h / SVC.shotMax));
+export const shotZoom = (h: number) => Math.max(1, h / SVC.shotRest);
 
 export default function Services({ top }: { top: number }) {
   return (
@@ -131,7 +148,13 @@ export default function Services({ top }: { top: number }) {
                     className="svcRule"
                     data-rule
                     aria-hidden
-                    style={{ left: r(SVC.ruleX), top: r(SVC.ruleTop), width: r(1), height: 0 }}
+                    style={{
+                      left: r(SVC.ruleX),
+                      top: r(SVC.ruleTop),
+                      width: r(1),
+                      height: r(SVC.ruleMax),
+                      transform: "scaleY(0)",
+                    }}
                   />
                 )}
 
@@ -154,11 +177,23 @@ export default function Services({ top }: { top: number }) {
                 <div
                   className="svcShot"
                   data-shot
-                  {...(i === 0 ? { "data-fig": "shot" } : {})}
-                  style={{ left: r(SVC.shotX), top: r(SVC.shotTop), width: r(SVC.shotW), height: r(shotH) }}
+                  style={{
+                    left: r(SVC.shotX),
+                    top: r(SVC.shotTop),
+                    width: r(SVC.shotW),
+                    height: r(SVC.shotMax),
+                    clipPath: `inset(0 0 ${shotShut(shotH)}% 0)`,
+                  }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.image} alt={s.alt} />
+                  <span className="svcShotIn" {...(i === 0 ? { "data-fig": "shot" } : {})}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={s.image}
+                      alt={s.alt}
+                      data-img
+                      style={shotZoom(shotH) === 1 ? undefined : { transform: `scale(${shotZoom(shotH)})` }}
+                    />
+                  </span>
                 </div>
               </div>
             );

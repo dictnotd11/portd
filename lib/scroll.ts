@@ -9,7 +9,7 @@ import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { PITCH, SMALL } from "@/components/sections/Works";
 import { RAIL_PERIOD } from "@/components/sections/Lively";
-import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight } from "@/components/sections/Services";
+import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight, shotShut, shotZoom } from "@/components/sections/Services";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 
@@ -556,6 +556,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       rule: el.querySelector<HTMLElement>("[data-rule]"),
       title: el.querySelector<HTMLElement>("[data-title]"),
       shot: el.querySelector<HTMLElement>("[data-shot]"),
+      img: el.querySelector<HTMLElement>("[data-img]"),
       body: el.querySelector<HTMLElement>("[data-body]"),
       mask: null as { shift: HTMLElement; done: Unmask } | null,
       fill: arrival(pitchesOut(i)),
@@ -570,7 +571,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const leave = gsap.parseEase("power2.in");
   const rem = () => unit() * 16;
-  const hairless = (h: number) => (h * unit() < 1.5 ? "0rem" : h / 16 + "rem");
+  const hairless = (h: number) => (h * unit() < 1.5 ? 0 : h);
 
   /** Where the run is read from: how far the section has been held. */
   let held = 0;
@@ -610,14 +611,16 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       const u = pitchesOut(c.i, at);
       if (c.title) gsap.set(c.title, { opacity: 0.2 + 0.8 * c.fill });
       if (c.mask) gsap.set(c.mask.shift, { yPercent: (1 - c.fill) * SVC_SINK });
-      // Below half a pixel a picture is not a picture and a rule is not a
-      // rule — it is one row of grey the frame does not have. The chase can
-      // take a second or two to give back its last thousandth, so anything
-      // thinner than that is closed now rather than then.
-      if (c.shot) gsap.set(c.shot, { height: hairless(shotHeight(u, c.fill)) });
+      // Below a pixel and a half a picture is not a picture and a rule is not
+      // a rule — it is one row of grey the frame does not have. The chase can
+      // take a second to give back its last thousandth, so anything thinner
+      // than that is closed now rather than then.
+      const h = hairless(shotHeight(u, c.fill));
+      if (c.shot) gsap.set(c.shot, { clipPath: `inset(0 0 ${shotShut(h)}% 0)` });
+      if (c.img) gsap.set(c.img, { scale: shotZoom(h) });
       if (c.rule)
         gsap.set(c.rule, {
-          height: hairless(intro * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.fill)),
+          scaleY: hairless(intro * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.fill)) / SVC.ruleMax,
         });
     });
   };
@@ -632,6 +635,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   const step = () => {
     if (!armed) return;
+    settle();
     const want = clamp01((held - SVC.lead) / SVC_TRAVEL) * SVC_TRAVEL;
     const done = clamp01((held - SVC.lead - SVC_TRAVEL) / SVC.tail);
 
@@ -660,31 +664,93 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     });
   };
 
+  /**
+   * How the section is held.
+   *
+   * Pushing it down by however far the page has scrolled is a hold that only
+   * exists after the browser has told this script the page moved, and the
+   * page moves on the compositor without waiting to be asked. On any flick
+   * the transform lands a frame behind the scroll, and a frame behind at a
+   * hundred pixels a frame is a hundred pixels of the section bouncing up and
+   * down against everything around it.
+   *
+   * So while it is held the section is simply fixed to the viewport, and the
+   * browser composites it: there is no per-frame number to be late with, and
+   * it cannot move vertically at all. Before and after, it goes back to
+   * sitting in the board, parked at either end of the room it made. Both ends
+   * land on the same pixel the fixed one did, so neither crossing shows.
+   */
+  let pad = 0;
+  let lead = 0;
+  const measure = () => {
+    pad = Math.max(0, (window.innerHeight - section.offsetHeight) / 2);
+    lead = section.getBoundingClientRect().left;
+  };
+  const latch = () => {
+    gsap.set(stick, { clearProps: "transform" });
+    stick.style.position = "fixed";
+    stick.style.left = `${lead}px`;
+    stick.style.top = `${pad}px`;
+    stick.style.width = "90rem";
+  };
+  const park = (p: number) => {
+    stick.style.position = "";
+    stick.style.left = "";
+    stick.style.top = "";
+    stick.style.width = "";
+    gsap.set(stick, { y: (p >= 1 ? SVC_RUN : 0) / 16 + "rem" });
+  };
+  /**
+   * Which of the three states the section should be in, asked of the scroll
+   * position rather than of the trigger's progress — a jump from past the
+   * end to above the start never makes the trigger active, so there is no
+   * toggle to listen for and the progress it reports is a moment behind.
+   * Asked every frame, and it only touches the page when the answer changes.
+   */
+  let mode = "";
+  // The trigger calls back while it is still being built, so this waits for it.
+  let pin: ScrollTrigger | undefined;
+  const settle = () => {
+    if (!pin) return;
+    const want = pin.isActive ? "held" : pin.scroll() >= pin.end ? "after" : "before";
+    if (want === mode) return;
+    mode = want;
+    if (want === "held") return latch();
+    held = want === "after" ? SVC_RUN : 0;
+    moved = true;
+    park(want === "after" ? 1 : 0);
+  };
+
   const hold = (p: number) => {
     held = p * SVC_RUN;
     moved = true;
-    gsap.set(stick, { y: (p * SVC_RUN) / 16 + "rem" });
     if (held > 0) arm();
   };
 
-  const pin = ScrollTrigger.create({
+  measure();
+  pin = ScrollTrigger.create({
     trigger: section,
     // Short viewports take the section from the top; tall ones centre it, so
     // the next section never looks in over the bottom edge while it runs.
-    start: () => `top top+=${Math.max(0, (window.innerHeight - section.offsetHeight) / 2)}`,
+    start: () => `top top+=${pad}`,
     end: () => `+=${SVC_RUN * unit()}`,
     invalidateOnRefresh: true,
-    onUpdate: (self) => hold(self.progress),
-    onRefresh: (self) => hold(self.progress),
+    onRefreshInit: () => { measure(); mode = ""; },
+    onToggle: settle,
+    onUpdate: (self) => { hold(self.progress); settle(); },
+    onRefresh: (self) => { hold(self.progress); settle(); },
   });
 
+  settle();
   gsap.ticker.add(step);
 
   kills.push(() => {
     gsap.ticker.remove(step);
-    pin.kill();
+    pin?.kill();
     exits.forEach((e) => e.mask?.done());
     cols.forEach((c) => c.mask?.done());
+    mode = "";
+    park(0);
     gsap.set([stick, track, eyebrow], { clearProps: "transform" });
   });
 }
