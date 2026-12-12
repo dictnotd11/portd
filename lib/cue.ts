@@ -17,26 +17,43 @@
  * it is let go. Raised after the fact, it lets its caller go immediately, so
  * nothing can arrive too late to hear it.
  */
-let raised = false;
-const waiting: (() => void)[] = [];
-
-/** The entrance is over; the stage is free. */
-export function typeset() {
-  if (raised) return;
-  raised = true;
-  const go = waiting.splice(0);
-  go.forEach((f) => f());
-}
-
-/** Run `then` once the entrance is over, or now if it already is. */
-export function onTypeset(then: () => void): () => void {
-  if (raised) {
-    then();
-    return () => {};
-  }
-  waiting.push(then);
-  return () => {
-    const i = waiting.indexOf(then);
-    if (i >= 0) waiting.splice(i, 1);
+function signal() {
+  let raised = false;
+  const waiting: (() => void)[] = [];
+  return {
+    /** It has happened; let anything waiting go. */
+    raise() {
+      if (raised) return;
+      raised = true;
+      waiting.splice(0).forEach((f) => f());
+    },
+    /** Run `then` when it happens, or now if it already has. */
+    on(then: () => void): () => void {
+      if (raised) {
+        then();
+        return () => {};
+      }
+      waiting.push(then);
+      return () => {
+        const i = waiting.indexOf(then);
+        if (i >= 0) waiting.splice(i, 1);
+      };
+    },
   };
 }
+
+/** The hero's entrance is over; the board may have the stage. */
+const type = signal();
+export const typeset = type.raise;
+export const onTypeset = type.on;
+
+/**
+ * The Works thumbnails have finished their flight and are in the row.
+ *
+ * The flight is drawn on a canvas and the row it lands in is the page's own
+ * markup, so the two have to agree on the moment the one becomes the other —
+ * and the scroll must not start moving the reel before it has arrived.
+ */
+const works = signal();
+export const worksLanded = works.raise;
+export const onWorksLanded = works.on;

@@ -1,5 +1,7 @@
 import { works } from "@/lib/content";
 
+import WorksFlight from "../WorksFlight";
+
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
 
@@ -25,7 +27,7 @@ export const SMALL = 215.232 / SLOT.w;
  * project bleeding off the left edge while the first one sits in the middle, so
  * those two copies are what keeps both edges filled wherever the reel stops.
  */
-function slotList() {
+export function slotList() {
   const n = works.length;
   return [
     { i: -1, w: works[n - 1] },
@@ -33,28 +35,6 @@ function slotList() {
     { i: n, w: works[0] },
   ];
 }
-
-/**
- * The hand that gets dealt before the reel settles.
- *
- * The storyboard draws three beats: a crowd of thumbnails crossing the frame
- * at all sizes and angles, then two of them swelling as they sweep low and
- * close, then only the three the frame keeps. These are that crowd - cards
- * that exist for a second and a half and are never part of the resting page.
- * The numbers are fixed rather than random so the server and the browser
- * draw the same thing.
- */
-const HAND = [
-  { size: 1.22, lift: -176, dip: 232, spin: -24, yaw: 38, lead: 0.00 },
-  { size: 0.78, lift: 96, dip: -118, spin: 17, yaw: -30, lead: 0.07 },
-  { size: 1.05, lift: -42, dip: 300, spin: -9, yaw: 25, lead: 0.13 },
-  { size: 0.69, lift: 214, dip: -64, spin: 29, yaw: -41, lead: 0.19 },
-  { size: 1.35, lift: -232, dip: 150, spin: -16, yaw: 18, lead: 0.26 },
-  { size: 0.86, lift: 44, dip: -196, spin: 23, yaw: -22, lead: 0.32 },
-  { size: 1.12, lift: -110, dip: 268, spin: -31, yaw: 44, lead: 0.39 },
-  { size: 0.74, lift: 168, dip: -30, spin: 11, yaw: -16, lead: 0.45 },
-  { size: 0.96, lift: -68, dip: 196, spin: -20, yaw: 33, lead: 0.52 },
-] as const;
 
 export default function Works({ top }: { top: number }) {
   const slots = slotList();
@@ -72,9 +52,8 @@ export default function Works({ top }: { top: number }) {
       {/*
         The reel. Every project is laid out on one line at the design pitch,
         and the line is slid so that whichever project the section is on sits
-        in the middle slot. The whole thing starts off to the left and behind
-        the type; the scroll score flies it in, lifts it over the headline and
-        spreads it out — see lib/scroll.ts.
+        in the middle slot. It is put away while the flight is on and comes
+        back when the flight lands on it — see components/WorksFlight.tsx.
       */}
       <div className="reelFly" data-reelfly>
         <div className="reel" data-reel>
@@ -102,27 +81,10 @@ export default function Works({ top }: { top: number }) {
         </div>
       </div>
 
-      {/* The line under the headline: whichever project is in the middle slot. */}
-      {/* The shuffle. Hidden until the reel is wired, and gone again the moment
-          it has passed, so the frame at rest is the frame. */}
-      <div className="dealer" data-dealer aria-hidden>
-        {HAND.map((card, i) => (
-          <div
-            key={i}
-            className="dealCard"
-            data-deal={i}
-            style={{
-              left: r(720.25 - (SLOT.w * card.size) / 2),
-              top: r(326 + (SLOT.h - SLOT.h * card.size) / 2),
-              width: r(SLOT.w * card.size),
-              height: r(SLOT.h * card.size),
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={works[i % works.length].image} alt="" />
-          </div>
-        ))}
-      </div>
+      {/* The arrival. A canvas, because a thumbnail on the way in is a sheet
+          of paper rather than a rectangle; it holds the reel's place while it
+          flies and hands it back at the landing. */}
+      <WorksFlight />
 
       {/* The band is the mask: one row stands in it, the rest wait below the
           edge, so with motion off the frame still shows exactly one project. */}
