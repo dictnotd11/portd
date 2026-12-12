@@ -11,7 +11,7 @@ import {
   AT_B,
   COUNT,
   CYCLE,
-  OFFSETS,
+  INTERVAL,
   STATIONS,
   type Sheet,
   buildSheet,
@@ -55,9 +55,7 @@ const OPEN = {
    * page would be counting from a different instant than the one this was
    * measured against; see lib/cue.ts.
    */
-  delay: 0.25,
-  /** Seconds the three that stay take to come up, so they do not pop in. */
-  lift: 0.5,
+  delay: 0.22,
 };
 
 /**
@@ -272,8 +270,10 @@ export default function Posters() {
     // Every poster starts on the first artwork, so the page opens on exactly
     // the composition the design draws. From then on each sheet picks up the
     // next one as it comes back round — one change every INTERVAL seconds.
-    const carrying = new Array(COUNT).fill(0);
-    let handedOut = 0;
+    // Each sheet opens with a different poster on it; the deck carries on
+    // from there as they lap.
+    const carrying = Array.from({ length: COUNT }, (_, i) => i % posters.length);
+    let handedOut = COUNT - 1;
 
     // With the whole page live the hero is the top sixth of it, and there is
     // no reason to keep redrawing a canvas nobody can see.
@@ -290,7 +290,16 @@ export default function Posters() {
     // fonts have landed, because the entrance is waiting on those too and a
     // timer that could beat them would be the very thing this is here to
     // prevent.
-    /** How far the hero has been scrolled past: 0 holding, 1 gone. */
+    /**
+     * How far the hero has been scrolled past: 0 holding, 1 gone.
+     *
+     * `leaving` is what the scroll says; `gone` is what the deck does about
+     * it, which trails by a tenth of a second. Taken raw, the deck inherits
+     * the scroll's own velocity the instant the range is crossed — it is
+     * drifting one frame and flung the next — and that step change is the
+     * jolt. Through the lag it takes the scroll up and puts it down.
+     */
+    let leaving = 0;
     let gone = 0;
     let blank = false;
     const section = el.closest<HTMLElement>("[data-section]");
@@ -300,8 +309,8 @@ export default function Posters() {
           start: LEAVE.from,
           end: LEAVE.to,
           scrub: true,
-          onUpdate: (self) => { gone = self.progress; },
-          onRefresh: (self) => { gone = self.progress; },
+          onUpdate: (self) => { leaving = self.progress; },
+          onRefresh: (self) => { leaving = self.progress; },
         })
       : null;
 
@@ -324,6 +333,10 @@ export default function Posters() {
       // did was sweep them across the frame right behind the shuffle, and
       // the hero dealt twice. They simply drift now; the shuffle is the
       // only thing that goes fast.
+      const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
+      gone += (leaving - gone) * (1 - Math.exp(-dt / 0.1));
+      if (gone < 0.0015) gone = 0;
+      if (leaving >= 1 && gone > 0.9985) gone = 1;
       // Gone means gone: the canvas is cleared once and left alone until
       // the reader brings the hero back.
       if (gone >= 1) {
@@ -334,9 +347,17 @@ export default function Posters() {
       // The sweep rides on top of the clock, so the deck accelerates away
       // along the circle it already travels rather than sliding off sideways.
       const time = d + gone * LEAVE.sweep * CYCLE;
-      const up = Math.min(1, d / OPEN.lift) * (1 - gone);
+      const up = 1 - gone;
       for (let i = 0; i < COUNT; i++) {
-        const raw = time / CYCLE + OFFSETS[i];
+        // The three that stay are not standing on the circle waiting for the
+        // page to start — they fly onto it, one every INTERVAL, from the same
+        // place the shuffle leaves from. Before that each one simply is not
+        // there. Started from their resting offsets instead, two of them sat
+        // in the middle of the frame from the first frame drawn, and the hero
+        // had posters in the air before it had an entrance.
+        const own = time - i * INTERVAL;
+        if (own < 0) { last[i] = null; continue; }
+        const raw = own / CYCLE;
         const p = raw % 1;
         const lap = Math.floor(raw);
         if (laps[i] !== lap) {

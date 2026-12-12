@@ -76,9 +76,14 @@ export function intro(root: HTMLElement) {
   // two motions take the stage one after the other, never together. Asked of
   // the timeline rather than counted out by hand, so adding a word to the
   // hero moves it along with everything else.
+  // Nothing is drawn on it until the deal, so the canvas coming up is not a
+  // motion anybody sees — it used to be placed after the type and charged the
+  // hero four tenths of a second of nothing for the privilege. It now ends
+  // where the type ends, which leaves the timeline the same length it would
+  // have been and the deal a quarter of a second behind the last word.
   at(".posters", {
     autoAlpha: 0, duration: 0.4, ease: EASE.glide,
-  }, tl.duration());
+  }, Math.max(0, tl.duration() - 0.4));
 
   return () => {
     tl.kill();

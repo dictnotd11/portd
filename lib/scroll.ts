@@ -493,7 +493,7 @@ function reel(section: HTMLElement, kills: Kill[]) {
  * filling while the one before it has finished — the lag is the softness, and
  * it is the same integrator the note cards are dragged on.
  */
-const SVC_LAG = { track: 0.12, fill: 0.44, spread: 0.1 } as const;
+const SVC_LAG = { hold: 0.09, track: 0.12, fill: 0.44, spread: 0.1 } as const;
 
 /** The mask's bottom edge sits a quarter em below the box; the type clears it. */
 const SVC_BLEED = 0.26;
@@ -542,7 +542,17 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const rem = () => unit() * 16;
   const hairless = (h: number) => (h * unit() < 1.5 ? 0 : h);
 
-  /** Where the run is read from: how far the section has been held. */
+  /**
+   * How far the section has been held.
+   *
+   * `reach` is what the scrollbar says and `held` is what the section makes
+   * of it, a tenth of a second behind. The track and the columns were
+   * already chasing their own marks, but the headline leaving was read
+   * straight off the bar — so on a flick the type jumped while everything
+   * around it slid, which is the seam. Everything is on the same lag now.
+   * The section itself cannot move either way: while it is held it is fixed.
+   */
+  let reach = 0;
   let held = 0;
   /** The track's own position, which trails the scroll a little. */
   let at = 0;
@@ -605,14 +615,16 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const step = () => {
     if (!armed) return;
     settle();
-    const want = clamp01((held - SVC.lead) / SVC_TRAVEL) * SVC_TRAVEL;
-    const done = clamp01((held - SVC.lead - SVC_TRAVEL) / SVC.tail);
-
     // A chase that is asked to stop short of its mark leaves a thousandth of
     // a column behind, and a thousandth of a picture is still a line of
     // pixels. Inside the last thousandth the value is simply given its mark,
     // which is what lets the section come to a complete standstill.
     let chasing = false;
+    if (Math.abs(reach - held) > 0.1) chasing = true;
+    else if (held !== reach) { held = reach; moved = true; }
+
+    const want = clamp01((held - SVC.lead) / SVC_TRAVEL) * SVC_TRAVEL;
+    const done = clamp01((held - SVC.lead - SVC_TRAVEL) / SVC.tail);
     if (Math.abs(want - at) > 0.02) chasing = true;
     else if (at !== want) { at = want; moved = true; }
 
@@ -627,6 +639,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
     paint(clamp01(held / SVC.lead));
     if (!chasing) return;
+    held += (reach - held) * (1 - Math.exp(-dt / SVC_LAG.hold));
     at += (want - at) * (1 - Math.exp(-dt / SVC_LAG.track));
     cols.forEach((c, k) => {
       c.fill += (aims[k] - c.fill) * (1 - Math.exp(-dt / c.lag));
@@ -685,15 +698,16 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     if (want === mode) return;
     mode = want;
     if (want === "held") return latch();
-    held = want === "after" ? SVC_RUN : 0;
+    reach = want === "after" ? SVC_RUN : 0;
+    held = reach;
     moved = true;
     park(want === "after" ? 1 : 0);
   };
 
   const hold = (p: number) => {
-    held = p * SVC_RUN;
+    reach = p * SVC_RUN;
     moved = true;
-    if (held > 0) arm();
+    if (reach > 0) arm();
   };
 
   measure();

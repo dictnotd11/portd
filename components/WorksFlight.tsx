@@ -188,11 +188,16 @@ export default function WorksFlight() {
       }
     };
 
-    // The row is the page's own markup and is right from the first paint;
-    // it is only put away once there is a flight to put it away for.
+    // The row is the page's own markup, so it is right from the first paint
+    // and right with no script at all. It is put away as soon as there is a
+    // script to put it away — on mount, a whole page above the fold away from
+    // being looked at — rather than on the trigger: taking it off the screen
+    // at the trigger meant the reader watched a row of thumbnails blink out
+    // and a flight start in the same frame, which is the hardest cut on the
+    // page. Hidden this early, the flight is simply how the row arrives.
+    gsap.set(reel, { opacity: 0 });
     const begin = () => {
       if (started) return;
-      gsap.set(reel, { opacity: 0 });
       started = performance.now();
     };
 
