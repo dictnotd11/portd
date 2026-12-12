@@ -56,6 +56,16 @@ const OPEN = {
    * measured against; see lib/cue.ts.
    */
   delay: 0.22,
+  /**
+   * The head start the loop is given, in seconds.
+   *
+   * The hand is thrown and gone inside a second, and the first sheet of the
+   * loop would otherwise still be below the frame — a half second of empty
+   * hero between the two. Started this far along, it comes up the arc as the
+   * hand fans out, so the one hands over to the other. It is still below the
+   * frame at the open: a sheet is invisible for the first eighth of its lap.
+   */
+  head: 0.8,
 };
 
 /**
@@ -73,20 +83,45 @@ const OPEN = {
  */
 const LEAVE = { from: "bottom 45%", to: "bottom -15%", sweep: 0.62 } as const;
 
+/**
+ * The shuffle, as a throw rather than six races.
+ *
+ * Six cards each given a pace of its own and let go at the same instant have
+ * no deck in them: they are six things leaving one point at six speeds, and
+ * what they draw is a spray. A hand of cards dealt has one spine — the hand
+ * travels, and the cards come off it one after another and fan behind it.
+ *
+ * So all six share one journey. `throwAt` is that journey: a hard release at
+ * `fast` settling onto `slow` over `ease`, which is what a thrown thing does
+ * and which no constant pace can imitate. On top of it, and only once the
+ * hand is on its way, the fan opens — a fixed interval of arc between card
+ * and card, taken to its full width over half a second. Before that the six
+ * are stacked exactly, so the deck enters as one body and splits in flight.
+ */
 const DEAL = {
   count: 6,
   /** Seconds of the shuffle. */
-  span: 2.2,
+  span: 1.6,
   /** Seconds of fade at the end of it. */
-  out: 0.7,
+  out: 0.45,
   /** Where on the arc the deck sits when the page opens. */
   from: 0.03,
-  /** Each card's pace, as a multiple of the steady one. */
-  speeds: [4.7, 4.3, 3.95, 3.6, 3.3, 3.0],
+  /** The throw: paces at the release and after it, and the settle between. */
+  fast: 11,
+  slow: 5,
+  ease: 0.45,
+  /** The fan: arc between card and card, in laps, and when it opens. */
+  fan: 0.042,
+  opens: 0.14,
+  over: 0.46,
   /** Mesh stations per drawn quad: the shuffle is too quick to read, so it
    *  is dressed coarsely and costs a sixth of what a settled sheet does. */
   step: 6,
 } as const;
+
+/** How far the hand has travelled, in laps of the steady pace. */
+const throwAt = (t: number) =>
+  t <= 0 ? 0 : DEAL.slow * t + (DEAL.fast - DEAL.slow) * DEAL.ease * (1 - Math.exp(-t / DEAL.ease));
 
 /**
  * The posters flying through the hero.
@@ -216,7 +251,7 @@ export default function Posters() {
     type Box = { x: number; y: number; w: number; h: number };
     const last: (Box | null)[] = new Array(COUNT + DEAL.count).fill(null);
 
-    const draw = (i: number, carried: number, p: number, time: number, alive: number, fade = 1, step = 1) => {
+    const draw = (i: number, carried: number, p: number, time: number, alive: number, fade = 1, step = 1, seed = i * 2.1) => {
       const alpha = opacityAt(p) * fade;
       if (alpha <= 0) return null;
       const img = art[carried % posters.length];
@@ -224,7 +259,7 @@ export default function Posters() {
       // carries is a note asking for a picture, not a state to fall back on,
       // so a sheet with no picture to put on it is not drawn at all.
       if (!img || !img.complete || !img.naturalWidth) return null;
-      const sheet = buildSheet(p, time, i * 2.1, alive, tuningRef.current);
+      const sheet = buildSheet(p, time, seed, alive, tuningRef.current);
 
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -355,7 +390,7 @@ export default function Posters() {
         // there. Started from their resting offsets instead, two of them sat
         // in the middle of the frame from the first frame drawn, and the hero
         // had posters in the air before it had an entrance.
-        const own = time - i * INTERVAL;
+        const own = time + OPEN.head - i * INTERVAL;
         if (own < 0) { last[i] = null; continue; }
         const raw = own / CYCLE;
         const p = raw % 1;
@@ -380,9 +415,16 @@ export default function Posters() {
           dealing = false;
         } else {
           const fade = Math.min(1, (DEAL.span - d) / DEAL.out);
+          // One hand, one spine: every card is on the same journey, and what
+          // separates them is the fan opening behind the leader.
+          const hand = throwAt(time) / CYCLE;
+          const open = Math.min(1, Math.max(0, (time - DEAL.opens) / DEAL.over));
+          const fan = open * open * (3 - 2 * open) * DEAL.fan;
           for (let j = 0; j < DEAL.count; j++) {
-            const p = (DEAL.from + (time * DEAL.speeds[j]) / CYCLE) % 1;
-            last[COUNT + j] = draw(COUNT + j, (j + 1) % posters.length, p, time, 1, fade * (1 - gone), DEAL.step);
+            const p = (DEAL.from + hand + (DEAL.count - 1 - j) * fan) % 1;
+            // Cards out of one deck bend like one deck: the seeds sit close
+            // together, so the hand reads as a hand and not as six strangers.
+            last[COUNT + j] = draw(COUNT + j, (j + 1) % posters.length, p, time, 1, fade * (1 - gone), DEAL.step, 7 + j * 0.4);
           }
         }
       }
