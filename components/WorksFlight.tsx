@@ -196,9 +196,12 @@ export default function WorksFlight() {
       started = performance.now();
     };
 
+    // The same moment the section's entrance is told it has been reached:
+    // the two must not straddle a stretch of scroll, or the reel would be
+    // sitting there to be seen and then taken away again.
     const trigger = ScrollTrigger.create({
       trigger: section,
-      start: "top 60%",
+      start: "top 55%",
       once: true,
       onEnter: begin,
     });

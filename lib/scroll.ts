@@ -43,6 +43,15 @@ const unit = () =>
 
 /** Where a section's entrance fires: its top at this much of the viewport. */
 const ENTER = "top 82%";
+/**
+ * Works holds its type back.
+ *
+ * The thumbnails fly in first and the words follow them, so the section waits
+ * until more of itself is on screen than the others do — there is no point
+ * starting a flight across a section that is an inch into view — and then its
+ * entrance waits again, on the flight itself.
+ */
+const WORKS_ENTER = "top 55%";
 
 /** How each card of the shuffle flies; the markup sizes them to match. */
 
@@ -63,9 +72,10 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     splits.forEach((sp) => sp.revert());
     undoMasks.forEach((u) => u());
   };
+  const held = section.dataset.section === "works";
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
-    scrollTrigger: { trigger: section, start: ENTER, once: true },
+    paused: true,
     onComplete: settle,
   });
 
@@ -137,9 +147,29 @@ function entrance(section: HTMLElement, kills: Kill[]) {
   lift(".b20, .b16", BEAT * 3, STAGGER.line, DUR.text);
   lift(".cap12, .up12, .label", BEAT * 3.4, 0.045, DUR.micro);
 
+  // In Works the thumbnails arrive before the words do: the trigger only
+  // says the section has been reached, and the flight landing says go. A
+  // flight that never reports in would otherwise leave the section wordless,
+  // so the type lets itself in after a while regardless.
+  let waiting: Kill = () => {};
+  let latest = 0;
+  const begin = () => {
+    if (!held) return tl.play();
+    waiting = onWorksLanded(() => tl.play());
+    latest = window.setTimeout(() => tl.play(), 8000);
+  };
+  const st = ScrollTrigger.create({
+    trigger: section,
+    start: held ? WORKS_ENTER : ENTER,
+    once: true,
+    onEnter: begin,
+  });
+
   kills.push(() => {
-    tl.scrollTrigger?.kill();
+    st.kill();
     tl.kill();
+    waiting();
+    clearTimeout(latest);
     settle();
   });
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { onTypeset } from "@/lib/cue";
@@ -17,6 +18,8 @@ import {
   opacityAt,
 } from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /** The board the design is drawn on, in design pixels. */
 const BOARD_W = 1440;
@@ -56,6 +59,21 @@ const OPEN = {
   /** Seconds the three that stay take to come up, so they do not pop in. */
   lift: 0.5,
 };
+
+/**
+ * Leaving the hero.
+ *
+ * The deck does not simply stop being on screen when the page moves past it:
+ * it is swept off, and it is swept off the same way it will arrive in Works —
+ * which is the whole point of giving it an exit at all. `sweep` is how far
+ * along the circle it is carried as the hero goes, in laps, on top of
+ * whatever the clock was doing; by the end of the range it is round the far
+ * side and faded out.
+ *
+ * It is read straight off the scroll rather than played, so scrolling back up
+ * brings it back, and a reader who stops halfway finds it halfway.
+ */
+const LEAVE = { from: "bottom 45%", to: "bottom -15%", sweep: 0.62 } as const;
 
 const DEAL = {
   count: 6,
@@ -273,6 +291,21 @@ export default function Posters() {
     // fonts have landed, because the entrance is waiting on those too and a
     // timer that could beat them would be the very thing this is here to
     // prevent.
+    /** How far the hero has been scrolled past: 0 holding, 1 gone. */
+    let gone = 0;
+    let blank = false;
+    const section = el.closest<HTMLElement>("[data-section]");
+    const exit = section
+      ? ScrollTrigger.create({
+          trigger: section,
+          start: LEAVE.from,
+          end: LEAVE.to,
+          scrub: true,
+          onUpdate: (self) => { gone = self.progress; },
+          onRefresh: (self) => { gone = self.progress; },
+        })
+      : null;
+
     let started = 0;
     let latest = 0;
     const begin = () => { if (!started) started = performance.now(); };
@@ -292,8 +325,17 @@ export default function Posters() {
       // did was sweep them across the frame right behind the shuffle, and
       // the hero dealt twice. They simply drift now; the shuffle is the
       // only thing that goes fast.
-      const time = d;
-      const up = Math.min(1, d / OPEN.lift);
+      // Gone means gone: the canvas is cleared once and left alone until
+      // the reader brings the hero back.
+      if (gone >= 1) {
+        if (!blank) { wipe(true); blank = true; }
+        return;
+      }
+      blank = false;
+      // The sweep rides on top of the clock, so the deck accelerates away
+      // along the circle it already travels rather than sliding off sideways.
+      const time = d + gone * LEAVE.sweep * CYCLE;
+      const up = Math.min(1, d / OPEN.lift) * (1 - gone);
       for (let i = 0; i < COUNT; i++) {
         const raw = time / CYCLE + OFFSETS[i];
         const p = raw % 1;
@@ -320,7 +362,7 @@ export default function Posters() {
           const fade = Math.min(1, (DEAL.span - d) / DEAL.out);
           for (let j = 0; j < DEAL.count; j++) {
             const p = (DEAL.from + (time * DEAL.speeds[j]) / CYCLE) % 1;
-            last[COUNT + j] = draw(COUNT + j, (j + 1) % posters.length, p, time, 1, fade, DEAL.step);
+            last[COUNT + j] = draw(COUNT + j, (j + 1) % posters.length, p, time, 1, fade * (1 - gone), DEAL.step);
           }
         }
       }
@@ -330,6 +372,7 @@ export default function Posters() {
     gsap.ticker.add(tick);
     return () => {
       io.disconnect();
+      exit?.kill();
       gsap.ticker.remove(tick);
       clearTimeout(latest);
       heard();
