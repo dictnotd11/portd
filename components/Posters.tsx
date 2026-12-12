@@ -221,19 +221,18 @@ export default function Posters() {
     const draw = (i: number, carried: number, p: number, time: number, alive: number, fade = 1, step = 1) => {
       const alpha = opacityAt(p) * fade;
       if (alpha <= 0) return null;
-      const sheet = buildSheet(p, time, i * 2.1, alive, tuningRef.current);
-      const content = posters[carried % posters.length];
       const img = art[carried % posters.length];
+      // A poster is its artwork and nothing else. The flat green the frame
+      // carries is a note asking for a picture, not a state to fall back on,
+      // so a sheet with no picture to put on it is not drawn at all.
+      if (!img || !img.complete || !img.naturalWidth) return null;
+      const sheet = buildSheet(p, time, i * 2.1, alive, tuningRef.current);
 
       ctx.save();
       ctx.globalAlpha = alpha;
       trace(sheet);
       ctx.clip();
-      if (content.color) {
-        ctx.fillStyle = content.color;
-        ctx.fill();
-      }
-      if (img && img.complete && img.naturalWidth) dress(sheet, img, step);
+      dress(sheet, img, step);
       ctx.restore();
       return { x: sheet.x, y: sheet.y, w: sheet.w, h: sheet.h };
     };

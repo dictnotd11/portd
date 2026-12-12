@@ -24,13 +24,20 @@ export const nav: { label: string; href: string; state: "active" | "inactive" }[
  * sheet's own 1.545:1. The colour underneath is the Figma palette, and shows
  * only in the moment before that poster's artwork has decoded.
  */
-export const posters: { title: string; color?: string; image?: string }[] = [
-  { title: "Mooni — web", color: "#1AE000", image: "/posters/mooni-web.webp" },
-  { title: "Corelia", color: "#BDEF9B", image: "/posters/corelia.webp" },
-  { title: "UpYouth", color: "#F6E3A6", image: "/posters/upyouth.webp" },
-  { title: "Phe La", color: "#1AE000", image: "/posters/phe-la.webp" },
-  { title: "OneApp", color: "#BDEF9B", image: "/posters/oneapp.webp" },
-  { title: "Mooni — app", color: "#F6E3A6", image: "/posters/mooni-app.webp" },
+/**
+ * The deck that flies through the hero.
+ *
+ * A poster is its artwork. The flat green the frame carries is the designer
+ * asking for a picture, not a colour to show when there is none — a sheet
+ * with nothing on it is simply not drawn.
+ */
+export const posters: { title: string; image: string }[] = [
+  { title: "Mooni — web", image: "/posters/mooni-web.webp" },
+  { title: "Corelia", image: "/posters/corelia.webp" },
+  { title: "UpYouth", image: "/posters/upyouth.webp" },
+  { title: "Phe La", image: "/posters/phe-la.webp" },
+  { title: "OneApp", image: "/posters/oneapp.webp" },
+  { title: "Mooni — app", image: "/posters/mooni-app.webp" },
 ];
 
 export const socials = [
