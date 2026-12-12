@@ -17,7 +17,11 @@ export default function Hero({ top }: { top: number }) {
 
   useEffect(() => {
     const el = root.current;
-    if (!el || prefersReducedMotion()) return;
+    // Both heroes are in the page at every width; only one of them is shown.
+    // Animating the hidden one costs a timeline nobody sees and, worse, it
+    // finishes on its own schedule and would hand the stage to the board
+    // while the hero on screen is still writing itself.
+    if (!el || prefersReducedMotion() || el.offsetParent === null) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     // Split after the real faces are in, or the word boxes are measured

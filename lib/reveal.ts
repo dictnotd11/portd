@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { maskUp } from "./maskup";
+import { typeset } from "./cue";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 
@@ -21,8 +22,13 @@ export function intro(root: HTMLElement) {
     defaults: { ease: EASE.out },
     // The split is scaffolding. Taking it down afterwards puts the hero's own
     // markup back, so nothing is left wrapped in a mask that could clip the
-    // tail of a swash once the entrance is over.
-    onComplete: () => { splits.forEach((sp) => sp.revert()); undoMasks.forEach((u) => u()); },
+    // tail of a swash once the entrance is over. Raising the signal is the
+    // last thing it does: the board is waiting on it.
+    onComplete: () => {
+      splits.forEach((sp) => sp.revert());
+      undoMasks.forEach((u) => u());
+      typeset();
+    },
   });
 
   /** A reveal: cut the text up, mask each piece, bring it up from behind. */
@@ -73,10 +79,12 @@ export function intro(root: HTMLElement) {
   lift(".tab", BEAT * 4.4, 0.07, DUR.micro);
 
   // The board comes up only once the type has finished rising: the hero's
-  // two motions take the stage one after the other, never together.
+  // two motions take the stage one after the other, never together. Asked of
+  // the timeline rather than counted out by hand, so adding a word to the
+  // hero moves it along with everything else.
   at(".posters", {
-    autoAlpha: 0, duration: 0.5, ease: EASE.glide,
-  }, BEAT * 5);
+    autoAlpha: 0, duration: 0.4, ease: EASE.glide,
+  }, tl.duration());
 
   return () => {
     tl.kill();

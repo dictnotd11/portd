@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
+import { onTypeset } from "@/lib/cue";
 import {
   AT_A,
   AT_B,
@@ -45,8 +46,13 @@ const BOARD_H = 800;
  * that were dealt.
  */
 const OPEN = {
-  /** Seconds before the deck is dealt; the type has the stage until then. */
-  delay: 1.15,
+  /**
+   * Seconds between the type finishing and the deck being dealt — not from
+   * the page opening. The entrance waits on the fonts, so counting from the
+   * page would be counting from a different instant than the one this was
+   * measured against; see lib/cue.ts.
+   */
+  delay: 0.25,
   /** How many times the steady pace the deal opens at. */
   rush: 3.4,
   /** Seconds it takes to come down to the steady pace. */
@@ -272,11 +278,23 @@ export default function Posters() {
     );
     io.observe(el);
 
-    const started = performance.now();
+    // Nothing is drawn until the hero's type has finished and the signal is
+    // raised. A page that somehow never raises it is still a page with a
+    // hero, so the deck lets itself out in the end — but only well after the
+    // fonts have landed, because the entrance is waiting on those too and a
+    // timer that could beat them would be the very thing this is here to
+    // prevent.
+    let started = 0;
+    let latest = 0;
+    const begin = () => { if (!started) started = performance.now(); };
+    const heard = onTypeset(begin);
+    document.fonts.ready.then(() => { latest = window.setTimeout(begin, 5000); });
+
     const tick = () => {
       if (!onScreen) return;
       const resized = fit();
       wipe(resized);
+      if (!started) return;
       const d = (performance.now() - started) / 1000 - OPEN.delay;
       if (d <= 0) return;
       // One clock for both motions: warped at the open, plain ever after.
@@ -318,6 +336,8 @@ export default function Posters() {
     return () => {
       io.disconnect();
       gsap.ticker.remove(tick);
+      clearTimeout(latest);
+      heard();
     };
   }, []);
 
