@@ -53,24 +53,13 @@ const OPEN = {
    * measured against; see lib/cue.ts.
    */
   delay: 0.25,
-  /** How many times the steady pace the deal opens at. */
-  rush: 3.4,
-  /** Seconds it takes to come down to the steady pace. */
-  span: 2.2,
-};
-
-/** The warped clock: fast at the open, easing onto the steady pace. */
-const warp = (d: number) => {
-  if (d <= 0) return 0;
-  const extra = ((OPEN.rush - 1) * OPEN.span) / 3;
-  if (d >= OPEN.span) return OPEN.span + extra + (d - OPEN.span);
-  const k = 1 - d / OPEN.span;
-  return d + extra * (1 - k * k * k);
+  /** Seconds the three that stay take to come up, so they do not pop in. */
+  lift: 0.5,
 };
 
 const DEAL = {
   count: 6,
-  /** Seconds of the shuffle, in warped time; it ends with OPEN.span. */
+  /** Seconds of the shuffle. */
   span: 2.2,
   /** Seconds of fade at the end of it. */
   out: 0.7,
@@ -297,8 +286,14 @@ export default function Posters() {
       if (!started) return;
       const d = (performance.now() - started) / 1000 - OPEN.delay;
       if (d <= 0) return;
-      // One clock for both motions: warped at the open, plain ever after.
-      const time = warp(d);
+      // One clock, one pace. The three that stay used to be run fast at the
+      // open too, on the idea that they were catching up to their places —
+      // but their places are where they already start, so all the rushing
+      // did was sweep them across the frame right behind the shuffle, and
+      // the hero dealt twice. They simply drift now; the shuffle is the
+      // only thing that goes fast.
+      const time = d;
+      const up = Math.min(1, d / OPEN.lift);
       for (let i = 0; i < COUNT; i++) {
         const raw = time / CYCLE + OFFSETS[i];
         const p = raw % 1;
@@ -312,7 +307,7 @@ export default function Posters() {
         }
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
-        last[i] = draw(i, carrying[i], p, time, settle <= 0 ? 1 : Math.min(1, time / settle));
+        last[i] = draw(i, carrying[i], p, time, settle <= 0 ? 1 : Math.min(1, time / settle), up);
       }
 
       // The opening shuffle: the rest of the deck goes round the same circle,

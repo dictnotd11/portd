@@ -68,12 +68,6 @@ export function intro(root: HTMLElement) {
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
   lift('[data-reveal="eyebrow"]', BEAT * 2.4, STAGGER.group, DUR.text);
 
-  // The character is not type: she pops in, as a character should.
-  at('[data-reveal="mascot"]', {
-    autoAlpha: 0, scale: 0.68, transformOrigin: "50% 88%",
-    duration: 0.9, ease: "back.out(1.6)",
-  }, BEAT * 3.2);
-
   lift('[data-reveal="body"]', BEAT * 3.8, STAGGER.line, DUR.text);
   lift('[data-reveal="micro"]', BEAT * 4.1, 0.045, DUR.micro);
   lift(".tab", BEAT * 4.4, 0.07, DUR.micro);
