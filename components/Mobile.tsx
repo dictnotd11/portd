@@ -1,11 +1,34 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import HeroMobile, { HEIGHT, WIDTH } from "./sections/HeroMobile";
+import HeroMobile from "./sections/HeroMobile";
+import AboutMobile from "./sections/mobile/AboutMobile";
+import ServicesMobile from "./sections/mobile/ServicesMobile";
+import ProjectsMobile from "./sections/mobile/ProjectsMobile";
+import ShowcaseMobile from "./sections/mobile/ShowcaseMobile";
+import SkillMobile from "./sections/mobile/SkillMobile";
+import FooterMobile from "./sections/mobile/FooterMobile";
+import { M_WIDTH, mLayout, mStageHeight } from "./sections/mobile/meta";
 import Stage from "./Stage";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 
+const PARTS = {
+  hero: HeroMobile,
+  about: AboutMobile,
+  services: ServicesMobile,
+  projects: ProjectsMobile,
+  showcase: ShowcaseMobile,
+  skill: SkillMobile,
+  footer: FooterMobile,
+} as const;
+
+/**
+ * The board as drawn for 390.
+ *
+ * Seven sections of its own composition — not a reflow of the desktop one —
+ * laid out at the frame's own offsets on a stage as tall as the frame.
+ */
 export default function Mobile() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -29,8 +52,11 @@ export default function Mobile() {
 
   return (
     <div ref={root}>
-      <Stage width={WIDTH} height={HEIGHT} className="mobStage">
-        <HeroMobile />
+      <Stage width={M_WIDTH} height={mStageHeight} className="mobStage">
+        {mLayout().map(({ id, top }) => {
+          const Part = PARTS[id];
+          return id === "hero" ? <HeroMobile key={id} /> : <Part key={id} top={top} />;
+        })}
       </Stage>
     </div>
   );

@@ -159,9 +159,14 @@ img { display: block; }
 /* h1 and h2 carry the browser's bold by default, and there is no bold cut of
    the sans, so the board was asking for one the browser had to fake. */
 .mt { font-weight: 400; }
-.msec { position: absolute; inset: 0; }
+/* One section of the mobile board: the frame's own width, placed at the
+   frame's own offset, as tall as the frame draws it. */
+.msec { position: absolute; left: 0; width: 24.375rem; overflow: hidden; }
 .m78 { font-size: 4.875rem; line-height: 1; letter-spacing: -0.24375rem; color: var(--purple); }
-.m90 { font-family: var(--font-cilati); font-size: 5.625rem; line-height: 1; letter-spacing: -0.28125rem; color: var(--purple); }
+/* Solved across every Cilati line on the mobile board at once — the hero's
+   three and the eight below it — by measuring each string at two letter
+   spacings and fitting the size and the spacing that fit them all. */
+.m90 { font-family: var(--font-cilati); font-size: 5.925rem; line-height: 1; letter-spacing: -0.0304em; color: var(--purple); }
 /* Sizes solved against the frame: each is the size at which the string
    measures exactly what the frame measures it at. */
 .mi37 { font-style: italic; font-size: 2.3125rem; line-height: 1; letter-spacing: -0.115625rem; color: var(--plum); }
@@ -398,3 +403,48 @@ img { display: block; }
    of the board's clip — so it carries its own. */
 .svcStick { overflow: hidden; }
 .svcTrack { will-change: transform; }
+
+
+/* ---------- the mobile board ----------
+   Sizes solved against frame 17:178 the same way the hero's were: each is the
+   size at which the string measures exactly what the frame measures it at. */
+/* The parentheticals and the one upright line beside them are all one size:
+   solved, every one of them lands within a per cent of 36.8. */
+.m37 { font-size: 2.3rem; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
+.m37i { font-style: italic; font-size: 2.3rem; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
+.m24 { font-size: 1.755rem; line-height: 1.12; letter-spacing: -0.0225em; color: var(--ink); }
+.mbody16 { font-size: 1.01625rem; line-height: 1.17; letter-spacing: -0.0125em; color: var(--ink); }
+.mbody14 { font-size: 0.89rem; line-height: 1.17; letter-spacing: -0.0125em; color: var(--ink); }
+.mbody21 { font-size: 1.325rem; line-height: 1.18; letter-spacing: -0.0125em; color: var(--purple); }
+.mpurple { color: var(--purple); }
+.mproj {
+  font-family: var(--font-swear);
+  font-style: italic;
+  font-size: 1.0225rem;
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  color: var(--pink);
+}
+
+/* The notes that lie across the foot of the board. Each leans on its own and
+   the outer ones hang off the screen, which is how the frame draws them.
+   What is in them is placed, not stacked: the frame sets a wide gap between
+   the name at the top and the address below it that no flow would give. */
+.mnote { position: absolute; z-index: 2; }
+.mnote > p { position: absolute; left: 1.5rem; margin: 0; }
+.mnoteFrom { }
+.mnoteAddr {
+  position: static;
+  font-size: 1.794rem;
+  line-height: 1.08;
+  letter-spacing: -0.03rem;
+  color: var(--ink);
+}
+.mnoteBody {
+  position: static;
+  font-size: 0.89rem;
+  line-height: 1.16;
+  letter-spacing: -0.01875rem;
+  color: var(--ink);
+  text-wrap: pretty;
+}

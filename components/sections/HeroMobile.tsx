@@ -15,14 +15,14 @@ export const HEIGHT = 780;
 const ROW = { left: 92.4, width: 273.6 } as const;
 
 const PLACES = [
-  { label: "ABOUT", href: "#about" },
-  { label: "ARCHIVES", href: "#works" },
-  { label: "WORKS", href: "#works" },
+  { label: "ABOUT", href: "#m-about" },
+  { label: "ARCHIVES", href: "#m-works" },
+  { label: "WORKS", href: "#m-works" },
 ];
 
 export default function HeroMobile() {
   return (
-    <section id="home" className="msec">
+    <section id="m-home" data-msection="hero" className="msec" style={{ top: 0, height: r(HEIGHT) }}>
       <p className="mt mi37" data-reveal="eyebrow" style={{ left: r(24), top: r(24) }}>(dict)</p>
       <h1 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(80) }}>Interface</h1>
       <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(138.8) }}>Designer</p>
