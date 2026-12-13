@@ -19,12 +19,17 @@ const NOTES: Note[] = [
 export default function SkillMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 3841.91);
   return (
-    <section id="m-lively" data-msection="skill" className="msec" style={{ top: r(top), height: r(800) }}>
+    <section id="m-lively" data-section="m-skill" className="msec" style={{ top: r(top), height: r(800) }}>
       <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }}>Make It</h2>
       <p className="mt m90" style={{ left: r(107.92), top: y(3980.7) }}>Lively</p>
 
+      {/* The notes drift against the type as they do on the desktop board,
+          each at its own rate, so the row reads as something lying over the
+          page rather than printed on it. */}
       {NOTES.map((n, i) => (
-        <NoteCard key={i} note={n} top={3841.91} />
+        <span className="depthLayer" data-depth={[-0.05, -0.035, -0.06][i]} key={i}>
+          <NoteCard note={n} top={3841.91} />
+        </span>
       ))}
 
       <p className="mt mcap11" style={{ left: r(24), top: y(4399.03) }}>My partner</p>

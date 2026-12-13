@@ -124,8 +124,12 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     if (pieces.length) tl.from(pieces, { yPercent: 112, duration, stagger }, time);
   };
 
-  reveal(".d140, .d160", "words", 0, STAGGER.word, DUR.display);
-  reveal(".d60", "words", BEAT * 1.6, STAGGER.word, DUR.text);
+  // The mobile board is the same score read at its own size: its display
+  // faces rise word by word like the desktop's, its parentheticals follow,
+  // and everything smaller is lifted from behind an edge. One set of beats,
+  // two sets of type.
+  reveal(".d140, .d160, .m78, .m90", "words", 0, STAGGER.word, DUR.display);
+  reveal(".d60, .m37, .m37i", "words", BEAT * 1.6, STAGGER.word, DUR.text);
 
   // Figures are uncovered the same way, by an edge travelling across them
   // rather than by a fade. The wipe goes on whatever sits inside the figure,
@@ -143,9 +147,9 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     }, BEAT * 2);
   }
 
-  lift(".h40", BEAT * 2.6, STAGGER.line, DUR.text);
-  lift(".b20, .b16", BEAT * 3, STAGGER.line, DUR.text);
-  lift(".cap12, .up12, .label", BEAT * 3.4, 0.045, DUR.micro);
+  lift(".h40, .m24, .mnoteAddr", BEAT * 2.6, STAGGER.line, DUR.text);
+  lift(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
+  lift(".cap12, .up12, .label, .mcap11, .mproj", BEAT * 3.4, 0.045, DUR.micro);
 
   // In Works the thumbnails arrive before the words do: the trigger only
   // says the section has been reached, and the flight landing says go. A

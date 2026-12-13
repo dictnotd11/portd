@@ -4,7 +4,7 @@ import { r } from "@/lib/px";
 export default function ServicesMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 1560);
   return (
-    <section id="m-services" data-msection="services" className="msec" style={{ top: r(top), height: r(780) }}>
+    <section id="m-services" data-section="m-services" className="msec" style={{ top: r(top), height: r(780) }}>
       <h2 className="mt m78" style={{ left: r(24), top: y(1584) }}>Client finds</h2>
       <p className="mt mcap11 wrapText" style={{ left: r(24), top: y(1643.8), width: r(44) }}>Freelance from 2024</p>
       <p className="mt m90" style={{ left: r(71.33), top: y(1646.8) }}>Me For</p>

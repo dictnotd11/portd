@@ -9,6 +9,7 @@ import ShowcaseMobile from "./sections/mobile/ShowcaseMobile";
 import SkillMobile from "./sections/mobile/SkillMobile";
 import FooterMobile from "./sections/mobile/FooterMobile";
 import { M_WIDTH, mLayout, mStageHeight } from "./sections/mobile/meta";
+import ScrollMotion from "./ScrollMotion";
 import Stage from "./Stage";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
@@ -52,6 +53,7 @@ export default function Mobile() {
 
   return (
     <div ref={root}>
+      <ScrollMotion root={root} />
       <Stage width={M_WIDTH} height={mStageHeight} className="mobStage">
         {mLayout().map(({ id, top }) => {
           const Part = PARTS[id];

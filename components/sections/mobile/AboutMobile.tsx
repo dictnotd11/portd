@@ -24,7 +24,7 @@ const SHOT = {
 export default function AboutMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 780);
   return (
-    <section id="m-about" data-msection="about" className="msec" style={{ top: r(top), height: r(780) }}>
+    <section id="m-about" data-section="m-about" className="msec" style={{ top: r(top), height: r(780) }}>
       <p className="mt mcap11" style={{ left: r(24), top: y(844) }}>(DictnotD)</p>
       <p className="mt mcap11" style={{ left: r(288.14), top: y(844) }}>(aka NganNguyen)</p>
 
@@ -36,6 +36,7 @@ export default function AboutMobile({ top }: { top: number }) {
       <p className="mt m78" style={{ left: r(266.16), top: y(1134.83) }}>just</p>
       <p className="mt m78" style={{ left: r(66.39), top: y(1205.63) }}>graduated</p>
 
+      <span className="depthLayer" data-depth="-0.035">
       <div
         data-fig="mphoto"
         style={{ position: "absolute", left: r(SHOT.x), top: r(SHOT.y), width: r(SHOT.w), height: r(SHOT.h), overflow: "hidden" }}
@@ -47,6 +48,7 @@ export default function AboutMobile({ top }: { top: number }) {
           style={{ position: "absolute", left: r(SHOT.ix), top: r(SHOT.iy), width: r(SHOT.iw), height: r(SHOT.ih), display: "block" }}
         />
       </div>
+      </span>
 
       <p className="mt mcap11" style={{ left: r(114), top: y(1300.42) }}>Currently,</p>
       <p className="mt mbody16 wrapText" style={{ left: r(114), top: y(1296.4), width: r(251.9), textIndent: r(100) }}>
