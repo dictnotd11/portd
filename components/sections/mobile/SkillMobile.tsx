@@ -38,7 +38,7 @@ export default function SkillMobile({ top }: { top: number }) {
   return (
     <section id="m-lively" data-section="m-skill" className="msec" style={{ top: r(top), height: r(800) }}>
       <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }}>Make It</h2>
-      <p className="mt m90" style={{ left: r(107.92), top: y(3980.7) }}>Lively</p>
+      <p className="mt m90" style={{ left: r(107.92), top: y(3980.9) }}>Lively</p>
 
       {/* The notes are dragged along their own diagonal, as they are on the
           desktop board, and the row pulls itself along every two seconds so a
@@ -69,7 +69,7 @@ export default function SkillMobile({ top }: { top: number }) {
         </div>
       </span>
 
-      <p className="mt mcap11" style={{ left: r(24), top: y(4399.03) }}>My partner</p>
+      <p className="mt mcap11" style={{ left: r(24), top: y(4402.73) }}>My partner</p>
       <p className="mt m24 wrapText" style={{ left: r(112.3), top: y(4390.9), width: r(254) }}>
         The best is yet to come.
       </p>

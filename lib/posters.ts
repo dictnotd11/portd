@@ -55,6 +55,29 @@ const N = HALFW.length;
 /** The circle the posters travel on, fitted through both design positions. */
 export const ARC = { cx: 1448.6, cy: 1093.05, r: 796.85, from: 183.2, to: 302.63 } as const;
 
+export type Arc = { cx: number; cy: number; r: number; from: number; to: number };
+
+/**
+ * Where a deck flies: the board it flies over, the circle it rides, and how
+ * big a sheet is on that board.
+ *
+ * The desktop's is the one measured off the frame. The phone's is fitted to
+ * the same idea on a 390 board: up from below the bottom edge, over the
+ * middle of the hero to the right of the character, and out past the top
+ * right — searched for, not guessed, so that a sheet is still off the board
+ * at the start of its lap and off it again at the end, which is what lets it
+ * arrive and leave at full strength with no fade to hide a pop. The sheet is
+ * drawn at a little under half its desktop size: the same share of the board.
+ */
+export type PosterPath = { board: { w: number; h: number }; arc: Arc; scale: number };
+
+export const DESK_PATH: PosterPath = { board: { w: 1440, h: 800 }, arc: ARC, scale: 1 };
+export const PHONE_PATH: PosterPath = {
+  board: { w: 390, h: 860 },
+  arc: { cx: 1080, cy: 700, r: 875, from: 164, to: 238 },
+  scale: 0.46,
+};
+
 /** Progress at which a poster sits exactly where the design puts it. */
 export const AT_A = 0.45;
 export const AT_B = AT_A + 1 / 3;
@@ -82,29 +105,15 @@ export const SHEET = { length: 356.97, width: 231.01 } as const;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function pointAt(p: number): [number, number] {
-  const rad = (lerp(ARC.from, ARC.to, p) * Math.PI) / 180;
-  return [ARC.cx + ARC.r * Math.cos(rad), ARC.cy + ARC.r * Math.sin(rad)];
+export function pointAt(p: number, arc: Arc = ARC): [number, number] {
+  const rad = (lerp(arc.from, arc.to, p) * Math.PI) / 180;
+  return [arc.cx + arc.r * Math.cos(rad), arc.cy + arc.r * Math.sin(rad)];
 }
 
 export function scaleAt(p: number, T: PosterTuning = DEFAULT_TUNING): number {
   if (p <= AT_A) return lerp(T.scaleBack, 1, p / AT_A);
   if (p <= AT_B) return 1;
   return lerp(1, T.scaleFront, (p - AT_B) / (1 - AT_B));
-}
-
-/**
- * Whether any of the sheet is on the board at this point of its lap.
- *
- * The deck does not fade any more: a poster is at full strength from the
- * moment a corner of it crosses an edge of the board until the last of it has
- * gone, and off the board it is not drawn at all. The two marks are measured
- * off the sheet's own bounds — it first touches the board at p = 0.10 and is
- * clear of it again by p = 0.855 — with enough margin either side that the
- * flutter cannot push an edge back in on the frame the cull switches.
- */
-export function onBoardAt(p: number): boolean {
-  return p >= 0.085 && p <= 0.875;
 }
 
 /**
@@ -143,6 +152,7 @@ export function buildSheet(
   seed: number,
   alive: number,
   T: PosterTuning = DEFAULT_TUNING,
+  path: PosterPath = DESK_PATH,
 ): Sheet {
   // --- how this sheet is behaving right now -------------------------------
   const bend = 1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7);
@@ -198,9 +208,9 @@ export function buildSheet(
   // --- place it on the flight path ---------------------------------------
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed);
-  const sc = scaleAt(p, T);
+  const sc = scaleAt(p, T) * path.scale;
   const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
-  const [cx, cy] = pointAt(p);
+  const [cx, cy] = pointAt(p, path.arc);
 
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
   const Lx = new Float64Array(N), Ly = new Float64Array(N);

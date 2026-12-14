@@ -2,6 +2,7 @@ import { bio, services } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
+import { type TrackGeo, arrival, pitchesOut, run, shotHeight, shotShut, shotZoom } from "@/lib/track";
 
 const HEIGHT = HEIGHTS.services;
 
@@ -60,71 +61,42 @@ export const SVC = {
   tail: 170,
 } as const;
 
-/** How far the track runs: enough to bring the last three columns on board. */
-export const SVC_TRAVEL =
-  SVC.x0 - SVC.home + Math.max(0, services.length - 3) * SVC.pitch;
-
-/** How much of the page's scroll the section holds on to. */
-export const SVC_RUN = SVC.lead + SVC_TRAVEL + SVC.tail;
-
-/** How many pitches column `i` has left to travel, with the track at `t`. */
-export const pitchesOut = (i: number, t = 0) =>
-  (SVC.x0 + i * SVC.pitch - t - SVC.home) / SVC.pitch;
-
 /**
- * A column's arrival: nothing at two and a half pitches out, everything at
- * one and a half. The frame's own column sits at 1.4978, so it reads 1 —
- * fully arrived — and the second, at 2.4978, reads 0, which is the faded
- * title the frame draws off the right edge.
+ * The track as the score reads it. The layout numbers above place the pieces
+ * of a column; these say how the line of columns moves, and they are written
+ * into the section's markup so the one piece of motion code that drives this
+ * board drives the phone's as well. See lib/track.ts.
  */
-export const arrival = (u: number) => {
-  const v = Math.min(1, Math.max(0, 2.5 - u));
-  // The frame's second column lands two thousandths above nothing. Rounding
-  // that away is what lets the resting markup ask a plain yes-or-no question
-  // of it — a hairline of picture is still a picture.
-  return v < 0.01 ? 0 : v;
+export const SVC_GEO: TrackGeo = {
+  x0: SVC.x0,
+  pitch: SVC.pitch,
+  home: SVC.home,
+  count: services.length,
+  // Three columns side by side: the first home, two beside it.
+  visible: 3,
+  // Nothing at two and a half pitches out, everything at one and a half. The
+  // frame's own column sits at 1.4978, so it reads fully arrived, and the
+  // second, at 2.4978, reads nothing — the faded title off the right edge.
+  arrive: [2.5, 1.5],
+  shotMax: SVC.shotMax,
+  shotRest: SVC.shotRest,
+  shotFall: SVC.shotFall,
+  ruleMin: SVC.ruleMin,
+  ruleMax: SVC.ruleMax,
+  lead: SVC.lead,
+  tail: SVC.tail,
 };
 
-/**
- * The picture's window.
- *
- * It used to be opened by the arrival itself — the window grew out of nothing
- * in step with the column's travel, so a column still on its way showed a
- * band of photograph an inch high and every cluster but the first was read as
- * a sliver rather than as a picture. The window is now either shut or at the
- * height the frame gives it, and the uncovering is a mask wipe across the
- * picture inside it, which is the move the first cluster has always made.
- *
- * Past arrival it goes on growing exactly as it did: at the frame's own
- * column, one and a half pitches out, it is the 242 the design draws, and by
- * the time a column reaches the far left it has opened to its full height.
- *
- * `done` is the settle, and it pulls every column up to that full height
- * whatever pitch it stopped at — which is the storyboard's last frame, three
- * columns standing side by side with nothing to tell between them.
- */
-export const shotHeight = (u: number, fill: number, done = 0) =>
-  fill <= 0 ? 0 : Math.max(SVC.shotRest, SVC.shotMax - SVC.shotFall * u * (1 - done));
-
-/**
- * The picture, said as two things a compositor can do on its own.
- *
- * Giving the window a height every frame makes the browser lay the box out
- * and resample the photograph into it, sixty times a second, three times
- * over. The window is instead left at its full height and closed from the
- * bottom with a clip, and the photograph — which is drawn at exactly the
- * height the frame gives it — is scaled from its top edge once the window
- * opens past that. At rest the clip reads 39.35% and the scale reads 1, so
- * the two together are the frame's own picture, untouched.
- */
-export const shotShut = (h: number) => 100 * (1 - Math.min(1, h / SVC.shotMax));
-export const shotZoom = (h: number) => Math.max(1, h / SVC.shotRest);
+/** How much of the page's scroll the section holds on to. */
+export const SVC_RUN = run(SVC_GEO);
 
 export default function Services({ top }: { top: number }) {
   return (
     <section
       id="services"
       data-section="services"
+      data-svc={JSON.stringify(SVC_GEO)}
+      data-run={SVC_RUN}
       className="sec"
       style={{ top: r(top), height: r(HEIGHT) }}
     >
@@ -136,7 +108,7 @@ export default function Services({ top }: { top: number }) {
           <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }}>Me For</p>
           <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }}>Services</p>
           <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }}>(such as)</p>
-          <p className="t cap12" data-exit="4" style={{ left: r(728), top: r(681) }}>Currently,</p>
+          <p className="t cap12" data-exit="4" style={{ left: r(728), top: r(686.6) }}>Currently,</p>
           <p className="t b20 wrapText indent" data-exit="4" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
         </div>
 
@@ -148,9 +120,9 @@ export default function Services({ top }: { top: number }) {
           {services.map((s, i) => {
             // The resting state, worked out the same way the motion works it
             // out, so that a page with no script in it is the frame exactly.
-            const u = pitchesOut(i);
-            const fill = arrival(u);
-            const shotH = shotHeight(u, fill);
+            const u = pitchesOut(SVC_GEO, i);
+            const fill = arrival(SVC_GEO, u);
+            const shotH = shotHeight(SVC_GEO, u, fill);
 
             return (
               <div
@@ -199,7 +171,7 @@ export default function Services({ top }: { top: number }) {
                     top: r(SVC.shotTop),
                     width: r(SVC.shotW),
                     height: r(SVC.shotMax),
-                    clipPath: `inset(0 0 ${shotShut(shotH)}% 0)`,
+                    clipPath: `inset(0 0 ${shotShut(SVC_GEO, shotH)}% 0)`,
                   }}
                 >
                   {/* The first cluster is uncovered by the section's own
@@ -216,7 +188,7 @@ export default function Services({ top }: { top: number }) {
                       src={s.image}
                       alt={s.alt}
                       data-img
-                      style={shotZoom(shotH) === 1 ? undefined : { transform: `scale(${shotZoom(shotH)})` }}
+                      style={shotZoom(SVC_GEO, shotH) === 1 ? undefined : { transform: `scale(${shotZoom(SVC_GEO, shotH)})` }}
                     />
                   </span>
                 </div>

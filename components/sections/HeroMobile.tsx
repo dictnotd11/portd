@@ -1,11 +1,20 @@
 import { email, intro, socials } from "@/lib/content";
+import { PHONE_PATH } from "@/lib/posters";
 import Pinky from "../Pinky";
+import Posters from "../Posters";
+import RedButton from "../RedButton";
 import Tab from "../Tab";
 import { r } from "@/lib/px";
 
 /** The hero as drawn for 390px. Its own composition, not a reflow of desktop. */
 export const WIDTH = 390;
-export const HEIGHT = 780;
+/**
+ * The frame draws the hero 780 tall and the bio running past its bottom edge,
+ * and the section clips — so the last line of the bio was simply not on the
+ * page. The hero is as tall as its bio now, with the same air under it as the
+ * other sections leave, and the board moves down to make room.
+ */
+export const HEIGHT = PHONE_PATH.board.h;
 
 /**
  * The two rows of links. The frame gives each a slot 84.5 wide with 10 between
@@ -25,11 +34,16 @@ export default function HeroMobile() {
     <section id="m-home" data-section="hero" className="msec" style={{ top: 0, height: r(HEIGHT) }}>
       <p className="mt mi37" data-reveal="eyebrow" style={{ left: r(24), top: r(24) }}>(dict)</p>
       <h1 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(80) }}>Interface</h1>
-      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(138.8) }}>Designer</p>
+      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(139) }}>Designer</p>
 
-      {/* Where to go. The character stands between the two rows. */}
-      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(235.1) }}>Go to</p>
-      <nav className="navRow mnav" data-reveal="micro" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
+      {/* Where to go. The character stands between the two rows.
+          The rows are not masked as a whole: a mask moves a row's children
+          into one block, which takes them out of the row's flex layout and
+          stacks them in a column for as long as the entrance lasts — the
+          nav visibly collapsed and snapped back. Each tab is lifted on its
+          own instead, the same way the desktop's are. */}
+      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(236.9) }}>Go to</p>
+      <nav className="navRow mnav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
         {PLACES.map((n) => (
           <Tab key={n.label} label={n.label} href={n.href} />
         ))}
@@ -37,18 +51,22 @@ export default function HeroMobile() {
 
       <Pinky left={127} top={278} width={138.2} />
 
-      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(446.2) }}>(Others)</p>
-      <nav className="navRow mnav" data-reveal="micro" style={{ left: r(ROW.left), top: r(443.9), width: r(ROW.width) }}>
+      {/* The deck flies through the phone's hero too, on a path fitted to it:
+          see PHONE_PATH in lib/posters.ts. */}
+      <Posters path={PHONE_PATH} className="posters mposters" />
+
+      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(448) }}>(Others)</p>
+      <nav className="navRow mnav" style={{ left: r(ROW.left), top: r(443.9), width: r(ROW.width) }}>
         {socials.map((s) => (
           <span className="tab" key={s.label}>
-            <a className="label tabLink" href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
+            <RedButton href={s.href} external className="tabLink">{s.label}</RedButton>
           </span>
         ))}
       </nav>
 
       <h2 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(519.05) }}>Make Your</h2>
-      <p className="mt m78" data-reveal="display" style={{ left: r(24), top: r(585.84) }}>Product</p>
-      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(644.64) }}>on Brand</p>
+      <p className="mt m78" data-reveal="display" style={{ left: r(24), top: r(587.14) }}>Product</p>
+      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(646.14) }}>on Brand</p>
 
       {/* The bio runs past the bottom of the hero frame, as the design draws it. */}
       <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(738.64) }}>About</p>

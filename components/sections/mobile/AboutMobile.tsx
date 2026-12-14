@@ -1,3 +1,4 @@
+import RedButton from "@/components/RedButton";
 import { r } from "@/lib/px";
 
 /**
@@ -32,9 +33,9 @@ export default function AboutMobile({ top }: { top: number }) {
       <p className="mt m37i" style={{ left: r(186.02), top: y(892.8) }}>(hello)</p>
 
       <h2 className="mt m78" style={{ left: r(24), top: y(952.8) }}>This is</h2>
-      <p className="mt m90" style={{ left: r(24), top: y(1015.59) }}>Me</p>
+      <p className="mt m90" style={{ left: r(24), top: y(1011.79) }}>Me</p>
       <p className="mt m78" style={{ left: r(266.16), top: y(1134.83) }}>just</p>
-      <p className="mt m78" style={{ left: r(66.39), top: y(1205.63) }}>graduated</p>
+      <p className="mt m78" style={{ left: r(66.39), top: y(1202.83) }}>graduated</p>
 
       <span className="depthLayer" data-depth="-0.035">
       <div
@@ -51,16 +52,16 @@ export default function AboutMobile({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="mt mcap11" style={{ left: r(114), top: y(1300.42) }}>Currently,</p>
+      <p className="mt mcap11" style={{ left: r(114), top: y(1299.82) }}>Currently,</p>
       <p className="mt mbody16 wrapText" style={{ left: r(114), top: y(1296.4), width: r(251.9), textIndent: r(100) }}>
         I am pursuing a Master&apos;s degree in Applied Fine Arts at Van Lang University, right
         after graduation. Based in Graphic Design, loving tech solution so much that bridge me
         to an UI/UX Designer.
       </p>
 
-      <p className="mt mcap11" style={{ left: r(24), top: y(1446.86) }}>View detail</p>
-      <p className="mt mproj" style={{ left: r(107.66), top: y(1443.6), width: r(95) }}>GRADUATION PROJECT</p>
-      <p className="mt mcap11" style={{ left: r(304.77), top: y(1454.86) }}>(Grade 3.48/4)</p>
+      <p className="mt mcap11" style={{ left: r(24), top: y(1445.46) }}>View detail</p>
+      <RedButton className="mt" style={{ left: r(107.66), top: y(1444.3) }}>GRADUATION PROJECT</RedButton>
+      <p className="mt mcap11" style={{ left: r(304.77), top: y(1445.46) }}>(Grade 3.48/4)</p>
     </section>
   );
 }

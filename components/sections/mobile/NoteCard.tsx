@@ -29,6 +29,7 @@ export default function NoteCard({ note, top }: { note: Note; top: number }) {
   return (
     <div
       className="mnote"
+      data-card
       style={{
         left: r(note.x),
         top: r(note.y - top),

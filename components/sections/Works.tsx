@@ -1,9 +1,10 @@
 import { works } from "@/lib/content";
 
-import Roll from "../Roll";
+import RedButton from "../RedButton";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
+import { type ReelGeo, reelRun } from "@/lib/track";
 
 const HEIGHT = HEIGHTS.works;
 
@@ -33,7 +34,7 @@ const SLOT = { w: 266.68, h: 148.755 } as const;
 export const WORKS = { lead: 160, step: 400, tail: 220 } as const;
 
 /** How much of the page's scroll the section holds on to. */
-export const WORKS_RUN = WORKS.lead + (works.length - 1) * WORKS.step + WORKS.tail;
+export const WORKS_RUN = reelRun({ ...WORKS, count: works.length } as ReelGeo);
 
 /**
  * How the thumbnails arrive, in seconds.
@@ -47,10 +48,25 @@ export const WORKS_RUN = WORKS.lead + (works.length - 1) * WORKS.step + WORKS.ta
  * reel start to walk.
  */
 export const WORKS_IN = { hold: 0.55, spread: 0.95, stagger: 0.06 } as const;
+
+
 /** Centre-to-centre distance between slots: half of each outer slot, plus the gaps. */
 export const PITCH = 215.232 / 2 + 420 + SLOT.w / 2;
 /** The small slots are this much of the big one. */
 export const SMALL = 215.232 / SLOT.w;
+
+/** The reel as the score reads it, written into the section's markup. */
+export const WORKS_GEO: ReelGeo = {
+  pitch: PITCH,
+  small: SMALL,
+  count: works.length,
+  lead: WORKS.lead,
+  step: WORKS.step,
+  tail: WORKS.tail,
+  hold: WORKS_IN.hold,
+  spread: WORKS_IN.spread,
+  stagger: WORKS_IN.stagger,
+};
 
 /**
  * The slots the reel draws: every project, plus a wrap-around copy of the last
@@ -74,7 +90,14 @@ export default function Works({ top }: { top: number }) {
   // long way outside the section's own box — a clip on the section would take
   // the whole of Works off the page the moment it let go.
   return (
-    <section id="works" data-section="works" className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
+    <section
+      id="works"
+      data-section="works"
+      data-reelgeo={JSON.stringify(WORKS_GEO)}
+      data-run={WORKS_RUN}
+      className="sec"
+      style={{ top: r(top), height: r(HEIGHT) }}
+    >
       {/* Everything the section draws rides one layer, because while the page
           is held that layer is what is fixed to the viewport. */}
       <div data-stick className="worksStick" style={{ height: r(HEIGHT) }}>
@@ -143,9 +166,7 @@ export default function Works({ top }: { top: number }) {
             </div>
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}
-            {w.href && w.href !== "#"
-              ? <a className="label" href={w.href}><Roll>VIEW</Roll></a>
-              : <span className="label" aria-hidden>VIEW</span>}
+            <RedButton href={w.href}>VIEW</RedButton>
           </div>
         ))}
       </div>

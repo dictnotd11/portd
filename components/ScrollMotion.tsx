@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { wireBoard } from "@/lib/scroll";
+import { onScreen } from "@/lib/onscreen";
 
 /**
  * Mounts the scroll score over a board.
@@ -27,7 +28,7 @@ export default function ScrollMotion({ root }: { root: React.RefObject<HTMLEleme
       cleanup?.();
       cleanup = undefined;
       const el = root.current;
-      if (cancelled || !el || el.offsetParent === null) return;
+      if (cancelled || !el || !onScreen(el)) return;
       cleanup = wireBoard(el);
     };
 

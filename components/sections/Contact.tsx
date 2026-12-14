@@ -1,6 +1,6 @@
 import { bio, email, socials, zalo } from "@/lib/content";
 
-import Roll from "../Roll";
+import RedButton from "../RedButton";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
@@ -56,15 +56,15 @@ export default function Contact({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="t cap12" style={{ left: r(65), top: r(640) }}>Go to</p>
+      <p className="t cap12" style={{ left: r(65), top: r(643.5) }}>Go to</p>
       <div className="navRow" style={{ left: r(286), top: r(636), width: r(537) }}>
         {socials.map((s) => (
           <span key={s.label} style={{ flex: "none", width: r(171) }}>
-            <a className="label" href={s.href} target="_blank" rel="noreferrer"><Roll>{s.label}</Roll></a>
+            <RedButton href={s.href} external>{s.label}</RedButton>
           </span>
         ))}
       </div>
-      <p className="t cap12" style={{ left: r(1062), top: r(640) }}>{zalo}</p>
+      <p className="t cap12" style={{ left: r(1062), top: r(643.5) }}>{zalo}</p>
     </section>
   );
 }

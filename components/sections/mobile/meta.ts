@@ -5,6 +5,7 @@
  * reflow of the desktop one. The heights are the frame's own, so the stage
  * is exactly as tall as the design and every section sits where it is drawn.
  */
+import { HEIGHT as M_HERO_H } from "../HeroMobile";
 import { M_PROJECTS_H } from "./ProjectsMobile";
 import { M_SERVICES_H } from "./ServicesMobile";
 
@@ -16,7 +17,7 @@ import { M_SERVICES_H } from "./ServicesMobile";
  * moves down, because the layout is cumulative.
  */
 export const M_HEIGHTS = {
-  hero: 780,
+  hero: M_HERO_H,
   about: 780,
   services: M_SERVICES_H,
   projects: M_PROJECTS_H,

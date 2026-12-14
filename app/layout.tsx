@@ -19,7 +19,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The inline script below writes the board's unit and the first-paint
+    // hold onto <html> before React arrives; those two attributes are meant
+    // to differ from the server's markup.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/moraic-regular.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/swear-display-cilati.woff2" as="font" type="font/woff2" crossOrigin="" />
@@ -34,7 +37,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{
             __html:
               "(function(){var e=document.documentElement,w=e.clientWidth;" +
-              "if(w)e.style.fontSize=(w/(w<768?24.375:90))+'px';})();",
+              "if(w)e.style.fontSize=(w/(w<768?24.375:90))+'px';" +
+              // The type that is going to arrive is kept off the first paint.
+              // Painted, it was on screen in its final place for the half a
+              // second the fonts take, and then the entrance hid it and
+              // brought it up again: the words appeared, vanished and
+              // appeared. Each section lets its own type be seen once its
+              // entrance has put it behind its masks (data-armed). With
+              // motion off nothing is hidden, and if the script never runs
+              // the page lets everything be seen after three seconds.
+              "if(matchMedia('(prefers-reduced-motion: no-preference)').matches){" +
+              "e.classList.add('mwait');setTimeout(function(){e.classList.remove('mwait')},3000);}})();",
           }}
         />
       </head>

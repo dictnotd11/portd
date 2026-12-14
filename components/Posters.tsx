@@ -13,17 +13,15 @@ import {
   INTERVAL,
   OFFSETS,
   STATIONS,
+  DESK_PATH,
+  type PosterPath,
   type Sheet,
   buildSheet,
-  onBoardAt,
 } from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** The board the design is drawn on, in design pixels. */
-const BOARD_W = 1440;
-const BOARD_H = 800;
 
 /**
  * The opening.
@@ -71,7 +69,7 @@ const LEAVE = { from: "top top", to: "bottom top", sweep: 1.15 } as const;
  * A new poster enters every three seconds. Artwork changes while a poster is
  * off frame, so a sheet is never seen swapping its own face.
  */
-export default function Posters() {
+export default function Posters({ path = DESK_PATH, className = "posters" }: { path?: PosterPath; className?: string }) {
   const tuning = usePosterTuning();
   const tuningRef = useRef(tuning);
   tuningRef.current = tuning;
@@ -82,6 +80,9 @@ export default function Posters() {
     if (!el) return;
     const ctx = el.getContext("2d");
     if (!ctx) return;
+    // The board this deck flies over, in that board's own design pixels.
+    const BOARD_W = path.board.w;
+    const BOARD_H = path.board.h;
 
     // --- artwork ----------------------------------------------------------
     // Decoded once and kept. Until one is ready the sheet shows its paper
@@ -182,13 +183,17 @@ export default function Posters() {
     const last: (Box | null)[] = new Array(COUNT).fill(null);
 
     const draw = (i: number, carried: number, p: number, time: number, alive: number, step = 1, seed = i * 2.1) => {
-      if (!onBoardAt(p)) return null;
       const img = art[carried % posters.length];
       // A poster is its artwork and nothing else. The flat green the frame
       // carries is a note asking for a picture, not a state to fall back on,
       // so a sheet with no picture to put on it is not drawn at all.
       if (!img || !img.complete || !img.naturalWidth) return null;
-      const sheet = buildSheet(p, time, seed, alive, tuningRef.current);
+      const sheet = buildSheet(p, time, seed, alive, tuningRef.current, path);
+      // Off the board, it is not drawn at all — and on it, it is drawn at full
+      // strength. Nothing fades: a sheet arrives by crossing an edge and
+      // leaves the same way, and the path is fitted so that both happen at
+      // the edge rather than in the middle of the hero.
+      if (sheet.x > BOARD_W || sheet.x + sheet.w < 0 || sheet.y > BOARD_H || sheet.y + sheet.h < 0) return null;
 
       ctx.save();
       trace(sheet);
@@ -324,7 +329,7 @@ export default function Posters() {
       exit?.kill();
       gsap.ticker.remove(tick);
     };
-  }, []);
+  }, [path]);
 
-  return <canvas className="posters" ref={canvas} aria-hidden />;
+  return <canvas className={className} ref={canvas} aria-hidden />;
 }

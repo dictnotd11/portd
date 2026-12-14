@@ -1,61 +1,136 @@
 "use client";
 
-import { SplitText } from "gsap/SplitText";
-
 /**
  * A paragraph, cut into lines, each behind a mask of its own.
  *
  * The house move for a block of copy is one line at a time: the lines come up
- * from behind their own edges in reading order — the same move the display
- * type makes word by word, read at paragraph speed.
+ * from behind their own edges in reading order — the move the display type
+ * makes word by word, read at paragraph speed.
  *
- * The indent is the whole difficulty. A first-line indent is a property of
- * the block, and the split turns one block into a stack of them, each nested
- * two deep inside a mask: the browser then applies the paragraph's indent to
- * the mask and to the line as well as to the paragraph, which leaves a third
- * of the measure for the words and shatters the copy into two words a line.
- * It is not something a class on the pieces can fix either, because the
- * damage is done while the line breaks are being measured, before anything
- * is a line.
+ * The lines are read off the browser's own layout, not worked out again. The
+ * splitter this replaced measured line breaks with every word wrapped in a box
+ * of its own, and a word in a box cannot be broken: "user-centric" went to the
+ * next line whole while the paragraph itself broke it after the hyphen, so the
+ * last two lines were different lines during the entrance than after it, and
+ * the copy visibly re-flowed the moment the masks came down. Here every
+ * character is asked which line box it is in, and each line is built from
+ * exactly the characters the browser put on it — so the split paragraph is the
+ * paragraph, and taking the split down changes nothing anyone can see.
  *
- * So for as long as the split is up the indent is not an indent. It is a
- * piece of content: an empty box exactly as wide, sitting at the head of the
- * paragraph, with the indent itself turned off. The browser breaks the lines
- * at precisely the same words it broke them at before — the first line still
- * has that much less room, and now for a reason the split cannot lose — and
- * the box travels into the first line with the words it was pushing along.
- * Both are put back when the entrance takes its scaffolding down.
+ * Inline styling survives: a run of text inside a coloured span is rebuilt
+ * inside a copy of that span on whichever lines it reaches. The first-line
+ * indent is put on the first line alone.
  */
-export function lineSplit(els: HTMLElement[]): { split: SplitText; done: () => void } {
-  const padded: { el: HTMLElement; was: string }[] = [];
+export type LineSplit = {
+  lines: HTMLElement[];
+  /** Put the paragraph's own markup back. */
+  revert: () => void;
+};
+
+type Run = { node: Text; from: number; to: number; line: number };
+
+/** Every text node under `root`, in document order. */
+function textNodes(root: HTMLElement): Text[] {
+  const out: Text[] = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) out.push(n as Text);
+  return out;
+}
+
+/** Which line each run of characters sits on, read off the layout. */
+function measure(el: HTMLElement): Run[] {
+  const em = parseFloat(getComputedStyle(el).fontSize) || 16;
+  const range = document.createRange();
+  const runs: Run[] = [];
+  let line = 0;
+  let top: number | null = null;
+  for (const node of textNodes(el)) {
+    const text = node.data;
+    let from = 0;
+    for (let i = 0; i < text.length; i++) {
+      // White space belongs to the line it follows: a space at the end of a
+      // line has no box worth trusting, so only ink decides where lines break.
+      if (/\s/.test(text[i])) continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const r = [...range.getClientRects()].find((b) => b.width > 0 || b.height > 0);
+      if (!r) continue;
+      if (top === null) { top = r.top; continue; }
+      if (r.top > top + em * 0.5) {
+        if (i > from) runs.push({ node, from, to: i, line });
+        from = i;
+        line += 1;
+        top = r.top;
+      }
+    }
+    if (text.length > from) runs.push({ node, from, to: text.length, line });
+  }
+  range.detach();
+  return runs;
+}
+
+/** The chain of inline elements between a text node and the paragraph. */
+function chain(node: Node, root: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  for (let p = node.parentElement; p && p !== root; p = p.parentElement) out.unshift(p);
+  return out;
+}
+
+export function lineSplit(els: HTMLElement[]): LineSplit {
+  const lines: HTMLElement[] = [];
+  const undo: (() => void)[] = [];
+
   els.forEach((el) => {
-    const indent = parseFloat(getComputedStyle(el).textIndent);
-    if (!indent) return;
-    padded.push({ el, was: el.style.textIndent });
-    el.style.textIndent = "0";
-    const pad = document.createElement("span");
-    pad.setAttribute("data-linepad", "");
-    pad.setAttribute("aria-hidden", "true");
-    pad.style.cssText = `display:inline-block;width:${indent}px;height:0`;
-    el.insertBefore(pad, el.firstChild);
+    const runs = measure(el);
+    if (!runs.length) return;
+    const count = runs[runs.length - 1].line + 1;
+    const indent = getComputedStyle(el).textIndent;
+    const label = el.getAttribute("aria-label");
+
+    // Build each line from its runs, each run inside copies of the inline
+    // elements it was nested in.
+    const built: HTMLElement[] = [];
+    for (let k = 0; k < count; k++) {
+      const mask = document.createElement("div");
+      mask.className = "revealLine-mask";
+      mask.setAttribute("aria-hidden", "true");
+      const lineEl = document.createElement("div");
+      lineEl.className = "revealLine";
+      lineEl.style.textIndent = k === 0 ? indent : "0px";
+      mask.appendChild(lineEl);
+      built.push(lineEl);
+    }
+    for (const run of runs) {
+      let host: HTMLElement = built[run.line];
+      for (const anc of chain(run.node, el)) {
+        const copy = anc.cloneNode(false) as HTMLElement;
+        host.appendChild(copy);
+        host = copy;
+      }
+      host.appendChild(document.createTextNode(run.node.data.slice(run.from, run.to)));
+    }
+
+    // Swap the paragraph's own contents out for the lines, and keep them.
+    const kept = document.createDocumentFragment();
+    while (el.firstChild) kept.appendChild(el.firstChild);
+    built.forEach((l) => el.appendChild(l.parentElement as HTMLElement));
+    if (!label) el.setAttribute("aria-label", kept.textContent?.replace(/\s+/g, " ").trim() ?? "");
+    lines.push(...built);
+
+    undo.push(() => {
+      while (el.firstChild) el.removeChild(el.firstChild);
+      el.appendChild(kept);
+      if (!label) el.removeAttribute("aria-label");
+    });
   });
 
-  const split = SplitText.create(els, {
-    type: "lines",
-    mask: "lines",
-    linesClass: "revealLine",
-  });
-
+  let reverted = false;
   return {
-    split,
-    // Run after the split has been reverted: the revert puts the paragraph's
-    // own markup back, and the spacer was part of that markup when it was
-    // taken, so it comes back with it.
-    done: () => {
-      padded.forEach(({ el, was }) => {
-        el.querySelectorAll("[data-linepad]").forEach((n) => n.remove());
-        el.style.textIndent = was;
-      });
+    lines,
+    revert: () => {
+      if (reverted) return;
+      reverted = true;
+      undo.forEach((u) => u());
     },
   };
 }

@@ -47,7 +47,7 @@ export default function Hero({ top }: { top: number }) {
         <span style={{ display: "block" }}>Workaholic</span>
       </div>
 
-      <p className="t cap12" data-reveal="micro" style={{ left: r(64), top: r(309) }}>Go to</p>
+      <p className="t cap12" data-reveal="micro" style={{ left: r(64), top: r(312.5) }}>Go to</p>
       <nav className="navRow" style={{ left: r(175), top: r(305), width: r(426) }}>
         {nav.map((n) => (
           <Tab key={n.label} label={n.label} href={n.href} state={n.state} />
@@ -62,7 +62,7 @@ export default function Hero({ top }: { top: number }) {
       <p className="t d160" data-reveal="display" style={{ left: r(329), top: r(659) }}>on</p>
       <p className="t d160" data-reveal="display" style={{ left: r(476), top: r(659) }}>Brand</p>
 
-      <p className="t cap12" data-reveal="micro" style={{ left: r(933), top: r(461) }}>About</p>
+      <p className="t cap12" data-reveal="micro" style={{ left: r(933), top: r(466.6) }}>About</p>
       <p className="t b20 wrapText indent" data-reveal="body" style={{ left: r(933), top: r(461), width: r(332) }}>
         Dict <span style={{ color: "rgba(76,60,53,0.5)" }}>(aka Ngan)</span> is an UIUX Designer with
         huge love for clean visual, micro-interaction and user-centric product for end-users.

@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { maskUp } from "./maskup";
 import { lineSplit } from "./lines";
 import { SplitText } from "gsap/SplitText";
-import { BEAT, DUR, EASE, STAGGER } from "./motion";
+import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
 
 gsap.registerPlugin(SplitText);
 
@@ -15,7 +15,13 @@ gsap.registerPlugin(SplitText);
  * follows in order of how loud it is. The design is the resting state, so
  * every tween here is a `from` — nothing is left displaced once it finishes.
  */
-export function intro(root: HTMLElement) {
+export function intro(board: HTMLElement) {
+  // The intro is the hero's. The phone hands over its whole board, and its
+  // footer has tabs of its own, which the footer's entrance lifts: picked up
+  // here as well, they were masked twice and the second unmask had nothing
+  // left to put back.
+  const root =
+    (board.matches("[data-section]") ? board : board.querySelector<HTMLElement>('[data-section="hero"]')) ?? board;
   const splits: SplitText[] = [];
   const undoMasks: (() => void)[] = [];
   const tl = gsap.timeline({
@@ -35,19 +41,21 @@ export function intro(root: HTMLElement) {
   const lift = (sel: string, time: number, stagger: number, duration: number) => {
     const els = [...root.querySelectorAll<HTMLElement>(sel)];
     if (!els.length) return;
-    const masks = els.map((el) => maskUp(el));
+    // The lower edge is let down half an em, for the brackets and descenders
+    // that hang below a trimmed baseline: clipped at the box, they were cut
+    // off for the whole lift and appeared at the end of it.
+    const masks = els.map((el) => maskUp(el, 0.5));
     undoMasks.push(() => masks.forEach((m) => m.done()));
-    tl.from(masks.map((m) => m.shift), { yPercent: 112, duration, stagger }, time);
+    tl.from(masks.map((m) => m.shift), { yPercent: CLEAR_LIFT, duration, stagger }, time);
   };
 
   /** Copy: one line at a time, each from behind its own edge. */
   const lines = (sel: string, time: number, stagger: number, duration: number) => {
     const els = [...root.querySelectorAll<HTMLElement>(sel)];
     if (!els.length) return;
-    const { split, done } = lineSplit(els);
-    splits.push(split);
-    undoMasks.push(done);
-    if (split.lines.length) tl.from(split.lines, { yPercent: 112, duration, stagger }, time);
+    const split = lineSplit(els);
+    undoMasks.push(split.revert);
+    if (split.lines.length) tl.from(split.lines, { yPercent: CLEAR, duration, stagger }, time);
   };
 
   const reveal = (
@@ -66,7 +74,7 @@ export function intro(root: HTMLElement) {
     });
     splits.push(split);
     const pieces = split.words;
-    if (pieces.length) tl.from(pieces, { yPercent: 115, duration, stagger }, time);
+    if (pieces.length) tl.from(pieces, { yPercent: CLEAR, duration, stagger }, time);
   };
 
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
@@ -74,7 +82,15 @@ export function intro(root: HTMLElement) {
 
   lines('[data-reveal="body"]', BEAT * 3.8, STAGGER.line, DUR.text);
   lift('[data-reveal="micro"]', BEAT * 4.1, 0.045, DUR.micro);
-  lift(".tab", BEAT * 4.4, 0.07, DUR.micro);
+  // The link inside each tab, not the tab: a tab is a flex box that centres
+  // its link, and a mask moves the tab's contents into one block — which took
+  // the link out of the centring and dropped it a few pixels for as long as
+  // the lift lasted, then snapped it back.
+  lift(".tab > a", BEAT * 4.4, 0.07, DUR.micro);
+
+  // Every piece of the hero's type is behind its mask now, so the hero may be
+  // painted: until this it was kept off the first paint (app/layout.tsx).
+  root.setAttribute("data-armed", "");
 
   return () => {
     tl.kill();

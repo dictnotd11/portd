@@ -1,4 +1,5 @@
 import { bio } from "@/lib/content";
+import RedButton from "../RedButton";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
@@ -84,13 +85,13 @@ export default function About({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="t cap12" style={{ left: r(839), top: r(483) }}>Currently,</p>
+      <p className="t cap12" style={{ left: r(839), top: r(488.6) }}>Currently,</p>
       <p className="t b20 wrapText indent" style={{ left: r(839), top: r(483), width: r(357) }}>{bio}</p>
 
-      <div className="t label" style={{ left: r(839), top: r(665) }}>
+      <RedButton className="t" style={{ left: r(839), top: r(665) }}>
         <span style={{ display: "block" }}>graduation</span>
         <span style={{ display: "block" }}>project</span>
-      </div>
+      </RedButton>
       <p className="t cap12" style={{ left: r(728), top: r(669) }}>View detail</p>
       <p className="t cap12" style={{ left: r(1171), top: r(669) }}>(Grade 3.48/4)</p>
     </section>

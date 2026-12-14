@@ -1,69 +1,114 @@
 import { works } from "@/lib/content";
 
-import Roll from "@/components/Roll";
+import RedButton from "@/components/RedButton";
 import { r } from "@/lib/px";
+import { type ReelGeo, reelRun } from "@/lib/track";
 
 /**
- * Projects, as drawn for 390 — and then the projects themselves.
+ * Projects, as drawn for 390 — and then the same reel the desktop runs.
  *
- * The frame stops at the headline. The desktop board answers it with a reel
- * of six running past a fixed slot, which is a gesture for a pointer and a
- * wide screen: on a phone the same six are a list you scroll, which is the
- * thing the phone is already doing. So the reel is transposed rather than
- * shrunk — each project keeps exactly what the desktop row gives it (the
- * year, what it is, its name, its picture and the way in) in the order a
- * narrow column reads them.
+ * The frame stops at the headline; the desktop answers it with a reel of the
+ * projects that the page holds still for while the scroll walks it past the
+ * middle slot, and so does the phone. The middle slot is as wide as the
+ * column allows, its neighbours are smaller and show their inner edges at
+ * both sides of the screen, and the row under the reel says which project is
+ * standing in the middle. It opens the way the desktop's does: one project
+ * uncovered in the middle, then the rest of the reel out from behind it with
+ * the headline coming up at the same moment, then the hold.
+ *
+ * The motion is read from the geometry below; see reel() in lib/scroll.ts.
  */
-const LIST = {
-  /** where the list starts under the headline, inside the section */
-  top: 372,
-  left: 24,
-  width: 342,
-  /** the picture that leads each row */
-  shot: { w: 110, h: 96 },
-  gap: 18,
-  /** one row, and the air after it */
-  row: 108,
-  step: 138,
-} as const;
+const SLOT = { w: 300, h: 168, top: 356, cx: 195 } as const;
+/** The neighbours are this much of the middle slot. */
+const SMALL = 0.72;
+/** Centre to centre: a neighbour's inner edge sits 20 inside the screen. */
+const PITCH = 390 - 20 - SLOT.cx + (SLOT.w * SMALL) / 2;
 
-const TEXT = LIST.width - LIST.shot.w - LIST.gap;
+export const M_REEL_GEO: ReelGeo = {
+  pitch: PITCH,
+  small: SMALL,
+  count: works.length,
+  lead: 120,
+  step: 300,
+  tail: 160,
+  hold: 0.55,
+  spread: 0.95,
+  stagger: 0.06,
+};
 
-/** The section is as tall as its headline plus the list it now carries. */
-export const M_PROJECTS_H =
-  LIST.top + works.length * LIST.step - (LIST.step - LIST.row) + 64;
+export const M_REEL_RUN = reelRun(M_REEL_GEO);
+
+/** The section is the frame's own height; the run is room made below it. */
+export const M_PROJECTS_H = 701.91;
+
+const BAND = { left: 24, top: 548, width: 342, height: 88 } as const;
+
+/** Every project, plus a copy of the last before the first and the first after the last. */
+const SLOTS = [
+  { i: -1, w: works[works.length - 1] },
+  ...works.map((w, i) => ({ i, w })),
+  { i: works.length, w: works[0] },
+];
 
 export default function ProjectsMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 2340);
   return (
-    <section id="m-works" data-section="m-projects" className="msec" style={{ top: r(top), height: r(M_PROJECTS_H) }}>
-      <p className="mt m37i" style={{ left: r(24), top: y(2359) }}>(works)</p>
-      <h2 className="mt m78" style={{ left: r(24), top: y(2432) }}>8+ Projects</h2>
-      <p className="mt m78" style={{ left: r(24), top: y(2506.8) }}>Websites</p>
-      <p className="mt m90" style={{ left: r(24), top: y(2571.59) }}>and</p>
-      <p className="mt m78" style={{ left: r(164.3), top: y(2580) }}>Apps</p>
+    <section
+      id="m-works"
+      data-section="m-projects"
+      data-reelgeo={JSON.stringify(M_REEL_GEO)}
+      data-run={M_REEL_RUN}
+      className="msec held"
+      style={{ top: r(top), height: r(M_PROJECTS_H) }}
+    >
+      <div data-stick className="worksStick" style={{ height: r(M_PROJECTS_H) }}>
+        <p className="mt m37i" style={{ left: r(24), top: y(2359) }}>(works)</p>
+        <h2 className="mt m78" style={{ left: r(24), top: y(2432) }}>8+ Projects</h2>
+        <p className="mt m78" style={{ left: r(24), top: y(2500) }}>Websites</p>
+        <p className="mt m90" style={{ left: r(24), top: y(2558.99) }}>and</p>
+        <p className="mt m78" style={{ left: r(164.3), top: y(2567.4) }}>Apps</p>
 
-      {works.map((w, i) => (
-        <div
-          key={w.title}
-          className="mrow"
-          style={{ left: r(LIST.left), top: r(LIST.top + i * LIST.step), width: r(LIST.width), height: r(LIST.row) }}
-        >
-          <div data-fig={`mwork-${i}`} style={{ width: r(LIST.shot.w), height: r(LIST.shot.h), flex: "none", overflow: "hidden" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={w.image} alt={w.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          </div>
-          <div style={{ width: r(TEXT), display: "flex", flexDirection: "column", gap: r(7) }}>
-            <p className="mcap11" style={{ margin: 0 }}>{w.year} · {w.kind}</p>
-            <p className="m24 wrapText" style={{ margin: 0, width: r(TEXT) }}>{w.title}</p>
-            {/* A project with no case study yet is not a link: an href of "#"
-                would send the reader back to the top of the board. */}
-            {w.href && w.href !== "#"
-              ? <a className="mproj" href={w.href}><Roll>VIEW</Roll></a>
-              : <span className="mproj" aria-hidden>VIEW</span>}
+        <div className="reelFly" data-reelfly>
+          <div className="reel" data-reel>
+            {SLOTS.map(({ i, w }, k) => (
+              <div
+                key={k}
+                className="reelSlot"
+                data-slot={i}
+                style={{
+                  left: r(SLOT.cx + i * PITCH - SLOT.w / 2),
+                  top: r(SLOT.top),
+                  width: r(SLOT.w),
+                  height: r(SLOT.h),
+                  transform: i === 0 ? undefined : `scale(${SMALL})`,
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} />
+              </div>
+            ))}
           </div>
         </div>
-      ))}
+
+        {/* The band is the mask: one row stands in it, the rest wait below. */}
+        <div data-rows style={{ position: "absolute", left: r(BAND.left), top: r(BAND.top), width: r(BAND.width), height: r(BAND.height), overflow: "hidden" }}>
+          {works.map((w, i) => (
+            <div
+              key={w.title}
+              className="workRow"
+              data-rowitem={i}
+              style={{ display: "flex", gap: r(18), alignItems: "center", transform: i === 0 ? undefined : "translateY(100%)" }}
+            >
+              <p className="mcap11" style={{ margin: 0, width: r(44), flex: "none" }}>{w.year}</p>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: r(6) }}>
+                <p className="mcap11" style={{ margin: 0 }}>{w.kind}</p>
+                <p className="m24 wrapText" style={{ margin: 0 }}>{w.title}</p>
+              </div>
+              <RedButton href={w.href}>VIEW</RedButton>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

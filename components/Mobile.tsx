@@ -13,6 +13,7 @@ import ScrollMotion from "./ScrollMotion";
 import Stage from "./Stage";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
+import { onScreen } from "@/lib/onscreen";
 
 const PARTS = {
   hero: HeroMobile,
@@ -39,7 +40,7 @@ export default function Mobile() {
     // Animating the hidden one costs a timeline nobody sees and, worse, it
     // finishes on its own schedule and would hand the stage to the board
     // while the hero on screen is still writing itself.
-    if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    if (!el || prefersReducedMotion() || !onScreen(el)) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     document.fonts.ready.then(() => {

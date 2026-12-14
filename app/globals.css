@@ -115,8 +115,10 @@ a.label:hover:not(:has(.roll)) { opacity: .55; }
 /* Hung below the first rather than set after it: the box is then as tall as
    one word, whatever the type does inside it. */
 .rollNext { position: absolute; left: 0; top: 100%; width: 100%; }
-a.label:hover .rollIn,
+.label:hover .rollIn,
 a.label:focus-visible .rollIn { transform: translateY(-100%); }
+/* A red button with nowhere to go yet still rolls, but it is not a link. */
+.label[aria-disabled="true"] { cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
   .rollIn { transition: none; }
@@ -194,7 +196,19 @@ img { display: block; }
 /* One section of the mobile board: the frame's own width, placed at the
    frame's own offset, as tall as the frame draws it. */
 .msec { position: absolute; left: 0; width: 24.375rem; overflow: hidden; }
+/* A section that holds the page clips on its held layer instead: the layer is
+   parked a long way outside the section's own box once its run is over, and
+   a clip on the section would take the whole of it off the page. */
+.msec.held { overflow: visible; }
 .m78 { font-size: 4.875rem; line-height: 1; letter-spacing: -0.24375rem; color: var(--purple); }
+/* The phone board's lines were placed from the frame's own numbers, and two
+   of its faces come out of the trim a different distance from where the
+   frame measures them: matched glyph for glyph against the frame, every m78
+   line sat 7px low and every m37 line 3px high, while the Cilati lines beside
+   them were right. That is what put "and" and "Apps", "Make" and "Your", "on"
+   and "Brand" on two baselines. Corrected once, here, for every line. */
+.mt.m78 { margin-top: -0.4375rem; }
+.mt.m37, .mt.m37i, .mt.mi37 { margin-top: 0.1875rem; }
 /* Solved across every Cilati line on the mobile board at once — the hero's
    three and the eight below it — by measuring each string at two letter
    spacings and fitting the size and the spacing that fit them all. */
@@ -204,7 +218,8 @@ img { display: block; }
 .mi37 { font-style: italic; font-size: 2.3125rem; line-height: 1; letter-spacing: -0.115625rem; color: var(--plum); }
 .mcap11 { font-size: 0.70625rem; line-height: 0.8; letter-spacing: -0.0353125rem; color: var(--ink); }
 .mbody18 { font-size: 1.11125rem; line-height: 1.15; letter-spacing: -0.022225rem; color: var(--ink); }
-.mnav .label { font-size: 0.946875rem; line-height: 1; letter-spacing: -0.03787rem; }
+/* On the phone every red button is one size — the nav's — wherever it sits. */
+.mobStage .label { font-size: 0.946875rem; line-height: 1; letter-spacing: -0.03787rem; }
 
 /* For a link that must exist for a reader but is not drawn on the board. */
 .sr-only {
@@ -252,12 +267,15 @@ img { display: block; }
   pointer-events: none;
 }
 
+/* The phone's deck: the same canvas over the phone's hero. */
+.mposters { width: 24.375rem; height: 53.75rem; }
+
 /* ---------- the works reel ---------- */
 /* The layer the section is held by: it is fixed to the viewport while the
    reader scrolls through the room the section made, so it carries the board's
    width and the clip the section would otherwise do — a fixed element is not
    clipped by an ancestor's overflow. */
-.worksStick { position: absolute; left: 0; top: 0; width: 90rem; overflow: hidden; }
+.worksStick { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
 
 /* One line of projects at the design pitch. The reel itself is what moves;
    each slot stays where the frame puts it and only changes size, so the
@@ -361,31 +379,31 @@ img { display: block; }
 .pinkyRive { position: absolute; display: block; }
 
 /* ---------- reveal ---------- */
-/* The mask SplitText builds clips at the text box on every side, and display
-   type overshoots it on every side: ascenders and descenders above and below,
-   and on the swash italic a tail that reaches well past the last letter. The
-   mask gets room all round and the negative margin puts the layout back, so
-   nothing moves and nothing is cut. */
-/* A word's mask gets room on every side: the swash italic reaches well past
-   its last letter and would otherwise be cut. */
-.revealWord { padding: 0.08em 0.3em 0.16em; margin: -0.08em -0.3em -0.16em; }
-/* A line's must not get room at the sides. A line box is already as wide as
-   the text it holds, so padding there pushes the text past the end of the
-   line and the browser breaks it again - which is what was shattering the
-   body copy into one word per line while a section came in.
-   Nor may a line be broken a second time. Each of these blocks holds exactly
-   the words the paragraph had put on that line, but it is a paragraph in its
-   own right while the split is up, and text-wrap: pretty will happily move
-   the last word of a short one down a row to avoid leaving it alone - which
-   reads as the copy re-flowing the moment it is uncovered. It is one line;
-   it stays one line. */
-.revealLine { padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; white-space: nowrap; }
-/* A split turns one paragraph into a stack of blocks, and every one of them
-   inherits the paragraph's first-line indent - twice over, since each line
-   sits inside a mask. That was pushing the body copy into a narrow column
-   while a section came in. The indent belongs to the first line alone. */
-.revealLine-mask, .revealLine { text-indent: 0; }
-.indent > .revealLine-mask:first-child > .revealLine { text-indent: 7.5rem; }
+/* Until a section's entrance has taken hold of its type, the type is not
+   painted — see the head script in app/layout.tsx. */
+html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibility: hidden; }
+
+/* The masks the entrances build.
+   SplitText clips each word and each line at its own box, and the type on
+   this board overshoots its box on every side: ascenders and swash heads
+   above, descenders and tails below, and an italic that leans past its last
+   letter. Clipped at the box, those parts were missing for the whole of the
+   entrance and then appeared all at once when the masks came down — the
+   tails of "Designer" and "Brand" and the brackets of "(dict)" visibly
+   jumped on at the end. The room used to be made with padding and a negative
+   margin, which on a stack of line blocks collapses and moved the lines.
+   Now the box is left exactly as it is and only the clip is moved outwards,
+   with a clip-path that reaches past it. The entrance carries each piece far
+   enough down to clear that lower edge. */
+.revealWord-mask,
+.revealLine-mask {
+  overflow: visible !important;
+  clip-path: inset(-0.34em -0.5em -0.48em -0.5em);
+}
+/* A line is one line: it holds exactly the words the paragraph put on it, and
+   text-wrap: pretty would otherwise move the last word of a short one down a
+   row the moment it is uncovered. */
+.revealLine { white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -400,8 +418,8 @@ img { display: block; }
    The section holds the page still while a track of service columns runs
    past it. Everything here is laid out at its resting position; the track
    only ever translates, so with no script running this is the frame. */
-.svcStick { position: absolute; left: 0; top: 0; width: 90rem; }
-.svcTrack { position: absolute; left: 0; top: 0; width: 90rem; height: 100%; }
+.svcStick { position: absolute; left: 0; top: 0; width: 100%; }
+.svcTrack { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .svcCol { position: absolute; top: 0; width: 0; height: 100%; }
 .svcCard {
   position: absolute;
@@ -452,36 +470,6 @@ img { display: block; }
 .mbody14 { font-size: 0.89rem; line-height: 1.17; letter-spacing: -0.0125em; color: var(--ink); }
 .mbody21 { font-size: 1.325rem; line-height: 1.18; letter-spacing: -0.0125em; color: var(--purple); }
 .mpurple { color: var(--purple); }
-/* One service of the mobile list: name, what it means, its picture. */
-.msvc {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  z-index: 2;
-}
-
-/* One project of the mobile list: its picture, then everything the desktop
-   row says about it, in the order a narrow column reads them.
-   Its text carries the type classes but not .mt — .mt takes a line out of the
-   flow and on to the board's own grid, which is right for a composed frame
-   and wrong inside a row that lays itself out. */
-.mrow {
-  position: absolute;
-  display: flex;
-  gap: 1.125rem;
-  align-items: flex-start;
-  z-index: 2;
-}
-
-.mproj {
-  font-family: var(--font-swear);
-  font-style: italic;
-  font-size: 1.0225rem;
-  line-height: 1.07;
-  letter-spacing: -0.02em;
-  color: var(--pink);
-}
 
 /* The notes that lie across the foot of the board. Each leans on its own and
    the outer ones hang off the screen, which is how the frame draws them.

@@ -31,6 +31,22 @@ export const STAGGER = {
 /** How long after the previous group a reveal group starts. */
 export const BEAT = 0.18;
 
+/**
+ * How far below its mask a split word or line starts, as a share of its own
+ * height. The masks reach about half an em past the box — the brackets of the
+ * italic parentheticals hang that far below the baseline — so the type is never
+ * clipped at rest (see .revealWord-mask in globals.css), so a piece has to
+ * start further down than its own height to be out of sight.
+ */
+export const CLEAR = 155;
+
+/**
+ * The same for a block lifted whole from behind its own lower edge, whose
+ * mask is let down half an em below a baseline-trimmed box — which on the
+ * smallest type is most of the box again.
+ */
+export const CLEAR_LIFT = 185;
+
 export function prefersReducedMotion() {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -7,9 +7,21 @@ import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { BEAT, DUR, EASE, STAGGER } from "./motion";
-import { PITCH, SMALL, WORKS, WORKS_IN, WORKS_RUN } from "@/components/sections/Works";
-import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight, shotShut, shotZoom } from "@/components/sections/Services";
+import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
+import {
+  type ReelGeo,
+  type TrackGeo,
+  arrival as arrivalOf,
+  pitchesOut as pitchesOutOf,
+  readGeo,
+  reelRun,
+  run as runOf,
+  shotHeight as shotHeightOf,
+  shotShut as shotShutOf,
+  shotZoom as shotZoomOf,
+  travel as travelOf,
+  setOff,
+} from "./track";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 
@@ -70,12 +82,20 @@ function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; fin
    * Everything the reel owns is the reel's business, and the rail's repeat
    * copies are not read by anyone, so the entrance leaves both alone.
    */
+  /**
+   * A card is one object: it arrives whole, and the words on it ride with it.
+   * Lifting the type inside a card that is itself being thrown in or wiped
+   * open is two entrances on one thing — the card lands and then its words
+   * start moving about on it — so nothing inside a card is picked here.
+   */
+  const inCard = (el: HTMLElement) => !!el.parentElement?.closest(".card, [data-card], .mnote");
   const pick = (sel: string) =>
     [...section.querySelectorAll<HTMLElement>(sel)].filter(
       (el) =>
         !el.closest("[data-rowitem]") &&
         !el.closest("[data-queue]") &&
-        !el.closest('[data-cardslot][aria-hidden="true"]'),
+        !el.closest('[data-cardslot][aria-hidden="true"]') &&
+        !inCard(el),
     );
 
   /**
@@ -87,19 +107,21 @@ function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; fin
   const lift = (sel: string, time: number, stagger: number, duration: number) => {
     const els = pick(sel);
     if (!els.length) return;
-    const masks = els.map((el) => maskUp(el));
+    // The lower edge is let down half an em, for the brackets and descenders
+    // that hang below a trimmed baseline: clipped at the box, they were cut
+    // off for the whole lift and appeared at the end of it.
+    const masks = els.map((el) => maskUp(el, 0.5));
     undoMasks.push(() => masks.forEach((m) => m.done()));
-    tl.from(masks.map((m) => m.shift), { yPercent: 112, duration, stagger }, time);
+    tl.from(masks.map((m) => m.shift), { yPercent: CLEAR_LIFT, duration, stagger }, time);
   };
 
   /** Copy: one line at a time, each from behind its own edge. */
   const lines = (sel: string, time: number, stagger: number, duration: number) => {
     const els = pick(sel);
     if (!els.length) return;
-    const { split, done } = lineSplit(els);
-    splits.push(split);
-    undoMasks.push(done);
-    if (split.lines.length) tl.from(split.lines, { yPercent: 112, duration, stagger }, time);
+    const split = lineSplit(els);
+    undoMasks.push(split.revert);
+    if (split.lines.length) tl.from(split.lines, { yPercent: CLEAR, duration, stagger }, time);
   };
 
   const reveal = (
@@ -118,7 +140,7 @@ function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; fin
     });
     splits.push(split);
     const pieces = split.words;
-    if (pieces.length) tl.from(pieces, { yPercent: 112, duration, stagger }, time);
+    if (pieces.length) tl.from(pieces, { yPercent: CLEAR, duration, stagger }, time);
   };
 
   // The mobile board is the same score read at its own size: its display
@@ -146,17 +168,37 @@ function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; fin
     }, BEAT * 2);
   }
 
+  // Cards are uncovered whole, by the same edge as the figures. A card on a
+  // rail is not: the rail throws it in, and that is its entrance.
+  const cards = [...section.querySelectorAll<HTMLElement>("[data-card]")].filter(
+    (c) => !c.closest("[data-cardslot]") && !c.closest("[data-queue]"),
+  );
+  if (cards.length) {
+    tl.from(cards, {
+      clipPath: "inset(0% 0% 100% 0%)",
+      duration: 1,
+      ease: "power3.inOut",
+      stagger: STAGGER.group,
+      clearProps: "clipPath",
+    }, BEAT * 2.2);
+  }
+
   lines(".h40, .m24, .mnoteAddr", BEAT * 2.6, STAGGER.line, DUR.text);
   // Copy is the one thing on the page long enough to have lines of its own,
   // so it is uncovered line by line rather than as one block.
   lines(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
-  lift(".cap12, .up12, .label, .mcap11, .mproj", BEAT * 3.4, 0.045, DUR.micro);
+  lift(".cap12, .up12, .label, .mcap11", BEAT * 3.4, 0.045, DUR.micro);
 
   // Works is the one section that does not let itself in. Its words come up
   // with the rest of its reel, which happens when the section takes hold of
   // the page — a long way past the line every other section is let in at, and
   // a moment only the reel knows. So it hands its start over; see reel().
-  const own = section.dataset.section !== "works";
+  // The masks are up and every piece of type is at its starting place: the
+  // section's type may be painted now. See the head script in app/layout.tsx.
+  section.setAttribute("data-armed", "");
+
+  // Whichever board it is on, a section with a reel hands its words over.
+  const own = !section.dataset.reelgeo;
   const st = own
     ? ScrollTrigger.create({ trigger: section, start: ENTER, once: true, onEnter: () => tl.play() })
     : null;
@@ -465,7 +507,15 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
 function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   const fly = section.querySelector<HTMLElement>("[data-reelfly]");
   const strip = section.querySelector<HTMLElement>("[data-reel]");
-  if (!fly || !strip) return;
+  // The reel's shape is the section's to say: the desktop board and the
+  // phone's each declare their own, and this reads whichever it is given.
+  const geo = readGeo<ReelGeo>(section, "reelgeo");
+  if (!fly || !strip || !geo) return;
+  const PITCH = geo.pitch;
+  const SMALL = geo.small;
+  const WORKS = geo;
+  const WORKS_IN = geo;
+  const WORKS_RUN = reelRun(geo);
   const slots = [...strip.querySelectorAll<HTMLElement>("[data-slot]")];
   const rowItems = [...section.querySelectorAll<HTMLElement>("[data-rowitem]")];
   const n = rowItems.length;
@@ -513,7 +563,10 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   });
 
   render();
-  rollRows(0);
+  // The row under the reel arrives with the words, not before them: until the
+  // reel opens every row waits below the band's edge.
+  row.k = -1;
+  rollRows(row.k);
 
   // --- the thumbnails arrive ------------------------------------------------
   /**
@@ -560,6 +613,8 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   // nothing to see in the switch — and nothing to see before it either, which
   // is the point: until then the board holds one project and no more.
   show.set(wings, { autoAlpha: 1 }, WORKS_IN.hold);
+  // The first project's row comes up into the band as the words do.
+  show.to(row, { k: 0, duration: 0.8, ease: "power3.out", onUpdate: () => rollRows(row.k) }, WORKS_IN.hold);
   show.to(wings, {
     x: 0,
     duration: WORKS_IN.spread,
@@ -582,15 +637,33 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
    * is not an arrival. See seat() below, which calls this.
    */
   let opened = false;
+  let peek: gsap.core.Tween | null = null;
   const open = () => {
     if (opened) return;
     opened = true;
+    peek?.kill();
+    peek = null;
     show.play();
+  };
+  /**
+   * The one project is uncovered as it comes into view, not when the page
+   * stops. Held back until then, the section came up the screen empty — on
+   * the phone for most of a screen's worth of scroll — and the first thing in
+   * it appeared only once it had stopped moving. Now the middle slot opens as
+   * its foot comes over the bottom of the screen, rides up into place on its
+   * own, and the row spreads from it when the page takes hold: the two steps
+   * of the arrival, one on the way in and one at rest.
+   */
+  const lookIn = () => {
+    if (opened || peek) return;
+    peek = show.tweenTo(Math.max(0, WORKS_IN.hold - 0.01));
   };
   /** For a reader who lands below the section: no arrival, just the room. */
   const opened_already = () => {
     if (opened) return;
     opened = true;
+    peek?.kill();
+    peek = null;
     show.progress(1);
     ready = true;
   };
@@ -639,7 +712,7 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
     stick.style.position = "fixed";
     stick.style.left = `${edge}px`;
     stick.style.top = `${pad}px`;
-    stick.style.width = "90rem";
+    stick.style.width = `${section.getBoundingClientRect().width}px`;
   };
   const park = (p: number) => {
     stick.style.position = "";
@@ -671,11 +744,23 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
     shown = reach;
     place.at = shown;
     render();
-    rollTo(Math.round(shown));
+    if (opened) rollTo(Math.round(shown));
     park(want === "after" ? 1 : 0);
   };
 
   measure();
+  /** How far down the section the middle slot's foot is, in CSS pixels. */
+  const foot = () => {
+    if (!middle) return 0;
+    return middle.getBoundingClientRect().bottom - stick.getBoundingClientRect().top;
+  };
+  const near = ScrollTrigger.create({
+    trigger: section,
+    start: () => `top bottom-=${foot()}`,
+    invalidateOnRefresh: true,
+    onEnter: lookIn,
+  });
+  kills.push(() => { near.kill(); peek?.kill(); });
   pin = ScrollTrigger.create({
     trigger: section,
     start: () => `top top+=${pad}`,
@@ -761,7 +846,55 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const stick = section.querySelector<HTMLElement>("[data-stick]");
   const track = section.querySelector<HTMLElement>("[data-track]");
   const eyebrow = section.querySelector<HTMLElement>("[data-eyebrow]");
-  if (!stick || !track || !eyebrow) return;
+  // As with the reel: the track's shape is declared by the section, so the
+  // same motion runs the desktop's three columns and the phone's.
+  const G = readGeo<TrackGeo>(section, "svc");
+  if (!stick || !track || !eyebrow || !G) return;
+  const SVC = G;
+  const SVC_TRAVEL = travelOf(G);
+  const SVC_RUN = runOf(G);
+  /** Held scroll at which the track sets off. */
+  const SVC_OFF = setOff(G);
+  const pitchesOut = (i: number, t = 0) => pitchesOutOf(G, i, t);
+  const arrival = (u: number) => arrivalOf(G, u);
+  const shotHeight = (u: number, fill: number, done = 0) => shotHeightOf(G, u, fill, done);
+  const shotShut = (h: number) => shotShutOf(G, h);
+  const shotZoom = (h: number) => shotZoomOf(G, h);
+  /** Scroll per pixel of track: the phone gives each column more of it. */
+  const pace = G.pace ?? 1;
+  /**
+   * Where the track stands for a given reading of the scroll.
+   *
+   * On the desktop the track runs straight off the scroll: three columns are
+   * on the board at once, and one arriving while another settles is the
+   * point. A phone shows one column at a time, and a column that never stops
+   * cannot be read — so there the track comes to rest with each column at
+   * home for a part of every column's worth of scroll (`dwell`), and eases
+   * from one resting place to the next in between.
+   */
+  const rests = [0, ...Array.from({ length: G.count }, (_, i) => G.x0 - G.home + i * G.pitch)]
+    .filter((v) => v <= SVC_TRAVEL + 0.5);
+  const dwell = G.dwell ?? 0;
+  const stepped = (t: number) => {
+    if (dwell <= 0) return t;
+    for (let k = 1; k < rests.length; k++) {
+      const a = rests[k - 1];
+      const b = rests[k];
+      if (t <= b || k === rests.length - 1) {
+        const f = clamp01((t - a) / Math.max(1, b - a));
+        // The first leg starts from the track's own rest, not from a column
+        // standing at home, so there is nothing to stand still for: it sets
+        // off moving and only slows into the first column's resting place.
+        if (k === 1) {
+          const g = clamp01(f / (1 - dwell / 2));
+          return a + (b - a) * (1 - (1 - g) * (1 - g));
+        }
+        const g = clamp01((f - dwell / 2) / (1 - dwell));
+        return a + (b - a) * g * g * (3 - 2 * g);
+      }
+    }
+    return t;
+  };
 
   const cols = [...section.querySelectorAll<HTMLElement>("[data-col]")].map((el) => {
     const i = Number(el.dataset.col);
@@ -832,14 +965,14 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // cluster is still waiting off the right edge, where the frame draws it
       // faded, and the paragraph is simply not there until it arrives.
       if (c.title) {
-        const { split, done } = lineSplit([c.title]);
-        c.heads = split.lines as HTMLElement[];
-        c.undo.push(() => { split.revert(); done(); });
+        const split = lineSplit([c.title]);
+        c.heads = split.lines;
+        c.undo.push(split.revert);
       }
       if (c.copy) {
-        const { split, done } = lineSplit([c.copy]);
-        c.lines = split.lines as HTMLElement[];
-        c.undo.push(() => { split.revert(); done(); });
+        const split = lineSplit([c.copy]);
+        c.lines = split.lines;
+        c.undo.push(split.revert);
       }
     });
   };
@@ -868,7 +1001,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // the way the rest of the intro does and comes back up with the
       // cluster. The paragraph was never there to leave.
       c.heads.forEach((line, k) => {
-        gsap.set(line, { yPercent: SVC_SINK * (1 - up(k)) * sunk });
+        gsap.set(line, { yPercent: SVC_SINK * (1 - up(k)) * (G.offstage ? 1 : sunk) });
       });
       c.lines.forEach((line, k) => {
         gsap.set(line, { yPercent: SVC_SINK * (1 - up(c.heads.length + k)) });
@@ -878,7 +1011,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // entrance gives the first cluster. Taken back off the reader who
       // scrolls away before it has arrived, so the cluster still has its
       // reveal to make when they come down again.
-      if (c.i > 0 && c.shotIn) {
+      // Any picture the section's entrance does not uncover is this track's
+      // to uncover: on the desktop that is every column but the first, on the
+      // phone — where no column is on the board at rest — all of them.
+      if (c.shotIn && !c.shotIn.hasAttribute("data-fig")) {
         if (c.fill > 0 && !c.wipe) {
           c.wipe = gsap.to(c.shotIn, {
             clipPath: "inset(0% 0% 0% 0%)",
@@ -924,8 +1060,8 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     if (Math.abs(reach - held) > 0.1) chasing = true;
     else if (held !== reach) { held = reach; moved = true; }
 
-    const want = clamp01((held - SVC.lead) / SVC_TRAVEL) * SVC_TRAVEL;
-    const done = clamp01((held - SVC.lead - SVC_TRAVEL) / SVC.tail);
+    const want = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
+    const done = clamp01((held - SVC_OFF - SVC_TRAVEL * pace) / SVC.tail);
     if (Math.abs(want - at) > 0.02) chasing = true;
     else if (at !== want) { at = want; moved = true; }
 
@@ -974,7 +1110,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     stick.style.position = "fixed";
     stick.style.left = `${lead}px`;
     stick.style.top = `${pad}px`;
-    stick.style.width = "90rem";
+    stick.style.width = `${section.getBoundingClientRect().width}px`;
   };
   const park = (p: number) => {
     stick.style.position = "";
@@ -1040,7 +1176,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     cols.forEach((c) => {
       c.undo.forEach((u) => u());
       c.wipe?.kill();
-      if (c.i > 0 && c.shotIn) gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
+      if (c.shotIn && !c.shotIn.hasAttribute("data-fig")) gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
     });
     mode = "";
     park(0);
@@ -1070,7 +1206,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
  * with the page. Nothing here animates, so there is nothing to be gained by
  * the compositor and everything to be lost.
  */
-function makeRoom(root: HTMLElement, runs: { id: string; run: number }[]): Kill {
+function makeRoom(root: HTMLElement): Kill {
   const stage = root.querySelector<HTMLElement>(".stage");
   if (!stage) return () => {};
 
@@ -1087,8 +1223,10 @@ function makeRoom(root: HTMLElement, runs: { id: string; run: number }[]): Kill 
       moved.push({ el: section, was });
       section.style.top = `${(parseFloat(was) || 0) + spent / 16}rem`;
     }
-    const own = runs.find((r) => r.id === section.dataset.section);
-    if (own && own.run > 0) spent += own.run;
+    // A held section says how much scroll it holds on to; any section that
+    // says nothing holds none.
+    const own = Number(section.dataset.run) || 0;
+    if (own > 0) spent += own;
   });
   if (spent <= 0) return () => {};
 
@@ -1154,10 +1292,7 @@ export function wireBoard(root: HTMLElement): Kill {
 
   // The board grows before anything is measured, so every trigger below is
   // built against the layout the page will actually have.
-  kills.push(makeRoom(root, [
-    { id: "services", run: SVC_RUN },
-    { id: "works", run: WORKS_RUN },
-  ]));
+  kills.push(makeRoom(root));
 
   root.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
     if (section.dataset.section !== "hero") {
