@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ART, BODY, DESIGN_W, RIVE_BODY } from "@/lib/pinky";
 import { r } from "@/lib/px";
+import { useShown } from "@/lib/useShown";
 
 type RiveLike = {
   cleanup?: () => void;
@@ -40,7 +41,10 @@ export default function Pinky({
   const kx = (BODY.w * s) / RIVE_BODY.w;
   const ky = (BODY.h * s) / RIVE_BODY.h;
 
+  const shown = useShown(canvas);
+
   useEffect(() => {
+    if (!shown) return;
     let stop = false;
     import("@rive-app/canvas").then(({ Rive, Layout, Fit, Alignment, RuntimeLoader }) => {
       if (stop || !canvas.current) return;
@@ -70,8 +74,9 @@ export default function Pinky({
     return () => {
       stop = true;
       rive.current?.cleanup?.();
+      rive.current = null;
     };
-  }, []);
+  }, [shown]);
 
   // The board is laid out in rem, so a resize changes the canvas box without
   // touching the drawing surface behind it.

@@ -68,7 +68,7 @@ export default function About({ top }: { top: number }) {
             the frame's outline so the outline turns with it. */}
         <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/photo.png" alt="Ngan with family on graduation day"
+          <img decoding="async" src="/figma/photo.png" alt="Ngan with family on graduation day"
             style={{ width: "100%", height: "100%", display: "block" }} />
         </div>
       </div>
@@ -81,7 +81,7 @@ export default function About({ top }: { top: number }) {
         transform: "translate(-50%, -50%) rotate(-145.93deg) scaleY(-1)",
       }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/arrow.svg" alt="" aria-hidden style={{ width: "100%", height: "100%" }} />
+        <img decoding="async" src="/figma/arrow.svg" alt="" aria-hidden style={{ width: "100%", height: "100%" }} />
       </div>
       </span>
 

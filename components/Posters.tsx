@@ -19,6 +19,7 @@ import {
   buildSheet,
 } from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
+import { useShown } from "@/lib/useShown";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,10 +75,11 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
   const tuningRef = useRef(tuning);
   tuningRef.current = tuning;
   const canvas = useRef<HTMLCanvasElement>(null);
+  const shown = useShown(canvas);
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el) return;
+    if (!el || !shown) return;
     const ctx = el.getContext("2d");
     if (!ctx) return;
     // The board this deck flies over, in that board's own design pixels.
@@ -329,7 +331,7 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       exit?.kill();
       gsap.ticker.remove(tick);
     };
-  }, [path]);
+  }, [path, shown]);
 
   return <canvas className={className} ref={canvas} aria-hidden />;
 }

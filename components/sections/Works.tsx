@@ -23,9 +23,10 @@ const SLOT = { w: 266.68, h: 148.755 } as const;
  *
  * Works is a reel of projects and a reader cannot see a reel go past while
  * the page is also going past: one of the two has to stand still. So the
- * section holds the page the way Services does — it makes its own room in the
- * board, is fixed to the viewport while the reader scrolls through that room,
- * and lets go only once the last project has stood in the middle slot.
+ * section holds the page the way Services does — it is taller than what it
+ * draws by this much, its layer sticks while the reader scrolls through the
+ * difference, and it lets go only once the last project has stood in the
+ * middle slot.
  *
  * `lead` is the pause before the reel starts moving, so the section settles
  * before anything in it does; `step` is a project's worth of scroll; `tail`
@@ -85,21 +86,20 @@ export function slotList() {
 
 export default function Works({ top }: { top: number }) {
   const slots = slotList();
-  // The section does not clip; its held layer does. The layer is parked at the
-  // far end of the room the section made once the reel has run, which is a
-  // long way outside the section's own box — a clip on the section would take
-  // the whole of Works off the page the moment it let go.
+  // The section does not clip; its held layer does. A clipping section would
+  // become the thing its sticky layer sticks to, and it never scrolls.
   return (
     <section
       id="works"
       data-section="works"
       data-reelgeo={JSON.stringify(WORKS_GEO)}
       data-run={WORKS_RUN}
+      data-focus="176,793"
       className="sec"
-      style={{ top: r(top), height: r(HEIGHT) }}
+      style={{ top: r(top), height: r(HEIGHT + WORKS_RUN) }}
     >
-      {/* Everything the section draws rides one layer, because while the page
-          is held that layer is what is fixed to the viewport. */}
+      {/* Everything the section draws rides one layer: the one that sticks
+          while the page is held. */}
       <div data-stick className="worksStick" style={{ height: r(HEIGHT) }}>
       <p className="t d60 d60i" style={{ left: r(64), top: r(176) }}>(works)</p>
       <h2 className="t d140" style={{ left: r(506), top: r(176) }}>8+ Projects</h2>
@@ -136,7 +136,7 @@ export default function Works({ top }: { top: number }) {
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} />
+              <img decoding="async" src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} />
             </div>
           ))}
         </div>
@@ -156,13 +156,13 @@ export default function Works({ top }: { top: number }) {
             <p className="cap12" style={{ margin: 0, fontSize: r(20), letterSpacing: r(-1), color: "#000" }}>{w.year}</p>
             <div style={{ width: r(311), display: "flex", flexDirection: "column", gap: r(10) }}>
               <p style={{ margin: 0, fontSize: r(20), lineHeight: 0.7, letterSpacing: r(-1), color: "#000" }}>{w.kind}</p>
-              <p style={{ margin: 0, fontSize: r(32), lineHeight: 0.9, letterSpacing: r(-0.64), color: "var(--ink)", textWrap: "pretty" }}>
+              <p style={{ margin: 0, fontSize: r(32), lineHeight: 0.9, letterSpacing: r(-0.64), color: "var(--ink)" }}>
                 {w.title}
               </p>
             </div>
             <div style={{ width: r(105), height: r(96), overflow: "hidden", flex: "none" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={w.image} alt="" aria-hidden style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img decoding="async" src={w.image} alt="" aria-hidden style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}

@@ -1,31 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { DESIGN_REM } from "@/lib/px";
-
-/** The two frames the design is drawn at, and where one hands over to the other. */
-const DESKTOP = 1440;
-const MOBILE = 390;
-const BREAKPOINT = 768;
+import { rootSize } from "@/lib/board";
 
 /**
- * Sets the root font size so that one rem is 16 design pixels.
+ * Keeps one rem equal to sixteen design pixels as the window changes.
  *
- * globals.css already does this in CSS for the first paint; this exists
- * because 100vw counts the scrollbar and clientWidth does not, which on a
- * platform with classic scrollbars would otherwise draw the board about a
- * per cent wider than the page it sits in.
+ * The stylesheet does the same with viewport units, but 100vw counts a
+ * classic scrollbar and the board came out a per cent too wide; this measures
+ * the page itself.
  */
 export default function RootScale() {
   useEffect(() => {
     const el = document.documentElement;
     const fit = () => {
       const w = el.clientWidth;
-      if (!w) return;
-      const frame = w < BREAKPOINT ? MOBILE : DESKTOP;
-      el.style.fontSize = `${(w / frame) * DESIGN_REM}px`;
+      if (w) el.style.fontSize = `${rootSize(w)}px`;
     };
-
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -37,6 +28,5 @@ export default function RootScale() {
       window.removeEventListener("orientationchange", fit);
     };
   }, []);
-
   return null;
 }

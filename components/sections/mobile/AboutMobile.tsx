@@ -44,7 +44,7 @@ export default function AboutMobile({ top }: { top: number }) {
         style={{ position: "absolute", left: r(SHOT.x), top: r(SHOT.y), width: r(SHOT.w), height: r(SHOT.h), overflow: "hidden" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <img decoding="async"
           src="/figma/m-photo.png"
           alt="Dict at her graduation"
           style={{ position: "absolute", left: r(SHOT.ix), top: r(SHOT.iy), width: r(SHOT.iw), height: r(SHOT.ih), display: "block" }}

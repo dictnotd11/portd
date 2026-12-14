@@ -29,4 +29,3 @@ export const ACTIVE: SectionId[] = [
   "contact",
 ];
 
-export const stageHeight = ACTIVE.reduce((h, id) => h + HEIGHTS[id], 0);

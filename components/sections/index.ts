@@ -2,11 +2,23 @@ import About from "./About";
 import Contact from "./Contact";
 import Hero from "./Hero";
 import Lively from "./Lively";
-import Services from "./Services";
-import Works from "./Works";
+import Services, { SVC_RUN } from "./Services";
+import Works, { WORKS_RUN } from "./Works";
 import { ACTIVE, HEIGHTS, type SectionId } from "./meta";
 
-export { ACTIVE, HEIGHTS, stageHeight } from "./meta";
+export { ACTIVE, HEIGHTS } from "./meta";
+
+/**
+ * The scroll a section holds the page for, in design pixels.
+ *
+ * It is part of the section's height in the markup: the page is as long as it
+ * is going to be before any script runs, so nothing moves under the reader
+ * once it does and the browser can put a reloaded page back where it was.
+ */
+const ROOM: Partial<Record<SectionId, number>> = { services: SVC_RUN, works: WORKS_RUN };
+const tall = (id: SectionId) => HEIGHTS[id] + (ROOM[id] ?? 0);
+
+export const stageHeight = ACTIVE.reduce((h, id) => h + tall(id), 0);
 export type { SectionId } from "./meta";
 
 const COMPONENTS: Record<SectionId, React.ComponentType<{ top: number }>> = {
@@ -22,7 +34,7 @@ export function layout() {
   let top = 0;
   return ACTIVE.map((id) => {
     const entry = { id, top, Component: COMPONENTS[id], height: HEIGHTS[id] };
-    top += HEIGHTS[id];
+    top += tall(id);
     return entry;
   });
 }

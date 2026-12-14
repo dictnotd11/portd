@@ -49,7 +49,7 @@ export default function Contact({ top }: { top: number }) {
             {/* The width is the design's and must be stated: as a flex item
                 with no width of its own it collapses to its longest word the
                 moment the reveal measures it. */}
-            <p className="b16" style={{ margin: 0, width: r(260), textWrap: "pretty" }}>{bio}</p>
+            <p className="b16" style={{ margin: 0, width: r(260) }}>{bio}</p>
           </div>
         </div>
         </div>

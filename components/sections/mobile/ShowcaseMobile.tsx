@@ -15,7 +15,7 @@ export default function ShowcaseMobile({ top }: { top: number }) {
       <span className="depthLayer" data-depth="-0.03">
       <div data-fig="mshot" style={{ position: "absolute", left: r(44.7), top: y(3311.2), width: r(300), height: r(317) }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/figma/m-billboard.png" alt="Mooni billboard campaign" style={{ width: "100%", height: "100%", display: "block" }} />
+        <img decoding="async" src="/figma/m-billboard.png" alt="Mooni billboard campaign" style={{ width: "100%", height: "100%", display: "block" }} />
       </div>
       </span>
 

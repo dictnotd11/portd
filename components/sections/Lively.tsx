@@ -77,8 +77,8 @@ function Note({
       >
         <p className="cardLabel">{label}</p>
         <div className="cardBody" style={{ width: r(COL_W) }}>
-          <div className="h40" style={{ width: r(titleW), textWrap: "pretty" }}>{title}</div>
-          <p className="b16" style={{ width: r(bodyW), margin: 0, textWrap: "pretty" }}>{body}</p>
+          <div className="h40" style={{ width: r(titleW) }}>{title}</div>
+          <p className="b16" style={{ width: r(bodyW), margin: 0 }}>{body}</p>
         </div>
       </div>
     </div>
@@ -118,10 +118,10 @@ export default function Lively({ top }: { top: number }) {
       <p className="t cap12" style={{ left: r(912), top: r(176), color: "var(--maroon)" }}>My partner</p>
       <div style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--maroon)" }}>
         <div className="h40">
-          <span style={{ display: "block", textWrap: "pretty" }}>The best is yet</span>
-          <span style={{ display: "block", textWrap: "pretty" }}>to come.</span>
+          <span style={{ display: "block" }}>The best is yet</span>
+          <span style={{ display: "block" }}>to come.</span>
         </div>
-        <p className="b16" style={{ margin: 0, width: r(260), textWrap: "pretty" }}>{bio}</p>
+        <p className="b16" style={{ margin: 0, width: r(260) }}>{bio}</p>
       </div>
     </section>
   );

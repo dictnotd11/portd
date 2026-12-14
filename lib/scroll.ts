@@ -8,6 +8,7 @@ import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
+import { holdSection, type HoldState } from "./hold";
 import {
   type ReelGeo,
   type TrackGeo,
@@ -24,10 +25,21 @@ import {
 } from "./track";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
+// A phone's toolbars slide away as the page scrolls and the window grows by
+// their height. That is not a resize anyone made: re-measuring for it moved
+// every trigger mid-scroll.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /** Design pixels to CSS pixels: the board is laid out in rem. */
-const unit = () =>
-  (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+let UNIT = 1;
+const readUnit = () => {
+  UNIT = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+};
+/**
+ * Read once per layout, not once per frame: asking the root for its computed
+ * style forces a style pass, and the reel and the track both ask every tick.
+ */
+const unit = () => UNIT;
 
 /**
  * The scroll score.
@@ -55,9 +67,28 @@ const unit = () =>
 /** Where a section's entrance fires: its top at this much of the viewport. */
 const ENTER = "top 82%";
 
+/**
+ * How long a scroll-linked layer takes to catch the scroll, in seconds.
+ *
+ * Tied hard to the scrollbar, a layer moves in the same steps a mouse wheel
+ * does. Given a little time to catch up it glides between them.
+ */
+const GLIDE = 0.6;
+
 type Kill = () => void;
 
-function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; finish: () => void } {
+/**
+ * Sections whose entrance has run. The board is wired again whenever the
+ * window changes width, and an entrance is a one-off: a section that has
+ * arrived is not hidden and brought in a second time because of a resize.
+ */
+const played = new WeakSet<HTMLElement>();
+
+function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
+  if (played.has(section)) {
+    section.setAttribute("data-armed", "");
+    return { finish: () => {} };
+  }
   const splits: SplitText[] = [];
   const undoMasks: (() => void)[] = [];
   // The split is scaffolding for the entrance, not part of the page. Taking
@@ -189,31 +220,26 @@ function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; fin
   lines(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
   lift(".cap12, .up12, .label, .mcap11", BEAT * 3.4, 0.045, DUR.micro);
 
-  // Works is the one section that does not let itself in. Its words come up
-  // with the rest of its reel, which happens when the section takes hold of
-  // the page — a long way past the line every other section is let in at, and
-  // a moment only the reel knows. So it hands its start over; see reel().
   // The masks are up and every piece of type is at its starting place: the
   // section's type may be painted now. See the head script in app/layout.tsx.
   section.setAttribute("data-armed", "");
 
-  // Whichever board it is on, a section with a reel hands its words over.
-  const own = !section.dataset.reelgeo;
-  const st = own
-    ? ScrollTrigger.create({ trigger: section, start: ENTER, once: true, onEnter: () => tl.play() })
-    : null;
+  const st = ScrollTrigger.create({
+    trigger: section,
+    start: ENTER,
+    once: true,
+    onEnter: () => { played.add(section); tl.play(); },
+  });
 
   kills.push(() => {
-    st?.kill();
+    st.kill();
     tl.kill();
     settle();
   });
 
   return {
-    /** Let the words in now. */
-    start: () => tl.play(),
     /** Put the entrance to bed, wherever it had got to. */
-    finish: () => { tl.progress(1); settle(); },
+    finish: () => { played.add(section); tl.progress(1); settle(); },
   };
 }
 
@@ -240,13 +266,92 @@ function depth(section: HTMLElement, kills: Kill[]) {
           trigger: section,
           start: "top bottom",
           end: "bottom top",
-          scrub: true,
+          scrub: GLIDE,
         },
       },
     );
     kills.push(() => {
       tw.scrollTrigger?.kill();
       tw.kill();
+    });
+  });
+}
+
+/**
+ * The type drifts.
+ *
+ * Once a section has arrived its type used to be one rigid block that slid
+ * past with the page. Now its lines part slightly as they pass: each line of
+ * the headline sits at one of three depths and drifts a few pixels against
+ * the scroll, so the leading breathes on the way in and on the way out. In
+ * the middle of the pass every line is exactly where the frame draws it.
+ *
+ * It is done by the line, never by the word. Two faces that share a line were
+ * put on one baseline by hand, and words that sit side by side have their
+ * spacing drawn; a drift that moved one of them and not its neighbour would
+ * undo both. So everything whose boxes overlap vertically moves as one.
+ *
+ * A section that holds the page is left alone — its type has its own part to
+ * play — and so is anything already riding a depth layer or a card.
+ */
+const DRIFT = 20;
+
+function drift(section: HTMLElement, kills: Kill[]) {
+  if (section.querySelector("[data-stick]")) return;
+  const type = [...section.querySelectorAll<HTMLElement>(":scope > .t, :scope > .mt")].filter(
+    (el) => !el.matches("[data-depth], [data-card]"),
+  );
+  if (type.length < 2) return;
+  const u = unit();
+  // The phone's type is half the size; the same drift would be twice as loud.
+  const far = DRIFT * (section.offsetWidth / u < 600 ? 0.55 : 1) * u;
+  // The section at the top of the page is never seen arriving, so its drift
+  // starts from rest and only happens on the way out.
+  const first = section.offsetTop < 2;
+
+  // Lines: boxes that overlap vertically, read top to bottom.
+  const boxes = type
+    .map((el) => ({ el, top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight }))
+    .sort((a, b) => a.top - b.top);
+  const rows: { els: HTMLElement[]; bottom: number }[] = [];
+  boxes.forEach((b) => {
+    const row = rows[rows.length - 1];
+    if (row && (b.top + b.bottom) / 2 < row.bottom) {
+      row.els.push(b.el);
+      row.bottom = Math.max(row.bottom, b.bottom);
+    } else rows.push({ els: [b.el], bottom: b.bottom });
+  });
+
+  // Only the lines of the headline drift, with whatever shares a line with
+  // them. A caption on a line of its own usually labels something beside it
+  // that is not type — a row of tabs, a picture — and stays where it is.
+  //
+  // Depths are dealt from the bottom line up, and the bottom line always gets
+  // the one that moves with the page's own direction on the way in. A picture
+  // usually sits right under a headline, on a depth layer that comes up to
+  // meet it; the last line must be moving away from it, not into it.
+  const heads = rows.filter((row) => row.els.some((el) => el.matches(".d140, .d160, .m78, .m90")));
+  heads.forEach((row, i) => {
+    const dir = ((heads.length - 1 - i) % 3) - 1;
+    if (!dir) return;
+    const tw = gsap.fromTo(
+      row.els,
+      { y: first ? 0 : far * dir },
+      {
+        y: -far * dir,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: first ? "top top" : "top bottom",
+          end: "bottom top",
+          scrub: GLIDE,
+        },
+      },
+    );
+    kills.push(() => {
+      tw.scrollTrigger?.kill();
+      tw.kill();
+      gsap.set(row.els, { clearProps: "transform" });
     });
   });
 }
@@ -382,7 +487,9 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   const proxy = document.createElement("div");
   let hand = 0;
   const self = { at: 0 };
-  const push = () => place(hand + self.at);
+  /** How far the scroll has carried the rail, on top of the hand and the pull. */
+  let carried = 0;
+  const push = () => place(hand + self.at + carried);
   slots.forEach((el, i) => put(el, i, 0, 0));
   const drag = Draggable.create(proxy, {
     trigger: rail,
@@ -446,10 +553,19 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
     wait = null;
   }
 
+  // The rail answers the scroll as well as the hand: across the section's
+  // pass it is carried a card and a half along its diagonal, and because each
+  // card chases the rail at its own rate they follow one after another.
+  const follow = (st: ScrollTrigger) => {
+    carried = -stride * 1.5 * st.progress;
+    push();
+  };
   const seen = ScrollTrigger.create({
     trigger: section,
     start: "top bottom",
     end: "bottom top",
+    onUpdate: follow,
+    onRefresh: follow,
     onToggle: (st) => {
       watching = st.isActive;
       if (watching) start();
@@ -504,7 +620,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
  * gives it, and the row of detail under the headline is whichever project is
  * standing there.
  */
-function reel(section: HTMLElement, kills: Kill[], words: () => void) {
+function reel(section: HTMLElement, kills: Kill[], instant = false) {
   const fly = section.querySelector<HTMLElement>("[data-reelfly]");
   const strip = section.querySelector<HTMLElement>("[data-reel]");
   // The reel's shape is the section's to say: the desktop board and the
@@ -605,9 +721,6 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
       clearProps: "clipPath",
     }, 0);
   }
-  // The words come up as the row opens: the projects and the sentence about
-  // them are one arrival, not two.
-  show.call(words, undefined, WORKS_IN.hold);
   // The wings are put back on the board in the same frame they start moving.
   // They are smaller than the middle slot and exactly behind it, so there is
   // nothing to see in the switch — and nothing to see before it either, which
@@ -660,13 +773,16 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   };
   /** For a reader who lands below the section: no arrival, just the room. */
   const opened_already = () => {
-    if (opened) return;
+    // No early return: a fast scroll can leave the hold while the row is
+    // still opening, and the row must not finish opening under a reel that
+    // has already been put at its last project.
     opened = true;
     peek?.kill();
     peek = null;
     show.progress(1);
     ready = true;
   };
+  if (instant) opened_already();
 
   kills.push(() => {
     show.kill();
@@ -676,8 +792,7 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   // --- the page stands still while the reel runs ---------------------------
   // The section is held the way Services is, and for the same reason: a reel
   // going past while the page goes past is two motions fighting for the same
-  // eye. See serviceTrack below for why the hold is a fixed layer rather than
-  // a transform read off the scrollbar.
+  // eye. The hold is a sticky layer; see lib/hold.ts.
   const stick = section.querySelector<HTMLElement>("[data-stick]");
   if (!stick) return;
 
@@ -701,54 +816,20 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   };
   gsap.ticker.add(step);
 
-  let pad = 0;
-  let edge = 0;
-  const measure = () => {
-    pad = (window.innerHeight - section.offsetHeight) / 2;
-    edge = section.getBoundingClientRect().left;
-  };
-  const latch = () => {
-    gsap.set(stick, { clearProps: "transform" });
-    stick.style.position = "fixed";
-    stick.style.left = `${edge}px`;
-    stick.style.top = `${pad}px`;
-    stick.style.width = `${section.getBoundingClientRect().width}px`;
-  };
-  const park = (p: number) => {
-    stick.style.position = "";
-    stick.style.left = "";
-    stick.style.top = "";
-    stick.style.width = "";
-    gsap.set(stick, { y: (p >= 1 ? WORKS_RUN : 0) / 16 + "rem" });
-  };
-
-  let mode = "";
-  let pin: ScrollTrigger | undefined;
-  const hold = (p: number) => {
+  let mode: HoldState | "" = "";
+  let lastP = 0;
+  const aim = (p: number) => {
     // The lead and the tail are pauses, not travel: the reel starts once the
     // section has settled and holds the last project for a moment before the
     // page is let go, so neither end of the run is a cut. And it does not
-    // start at all until the row has finished opening — the two motions take
-    // the section one after the other.
+    // start at all until the row has finished opening.
     const run = (p * WORKS_RUN - WORKS.lead) / Math.max(1, (n - 1) * WORKS.step);
     reach = ready ? Math.min(1, Math.max(0, run)) * (n - 1) : 0;
   };
-  const seat = () => {
-    if (!pin) return;
-    const want = pin.isActive ? "held" : pin.scroll() >= pin.end ? "after" : "before";
-    if (want === mode) return;
-    mode = want;
-    if (want === "held") { open(); return latch(); }
-    if (want === "after") opened_already();
-    reach = want === "after" ? n - 1 : 0;
-    shown = reach;
-    place.at = shown;
-    render();
-    if (opened) rollTo(Math.round(shown));
-    park(want === "after" ? 1 : 0);
-  };
+  // A reader who stops scrolling while the row is still opening has given no
+  // scroll event since; the reel takes its place the moment the row is open.
+  show.eventCallback("onComplete", () => { ready = true; aim(lastP); });
 
-  measure();
   /** How far down the section the middle slot's foot is, in CSS pixels. */
   const foot = () => {
     if (!middle) return 0;
@@ -761,38 +842,32 @@ function reel(section: HTMLElement, kills: Kill[], words: () => void) {
     onEnter: lookIn,
   });
   kills.push(() => { near.kill(); peek?.kill(); });
-  pin = ScrollTrigger.create({
-    trigger: section,
-    start: () => `top top+=${pad}`,
-    end: () => `+=${WORKS_RUN * unit()}`,
-    invalidateOnRefresh: true,
-    onRefreshInit: () => { measure(); mode = ""; },
-    onToggle: seat,
-    onUpdate: (self) => { hold(self.progress); seat(); },
-    onRefresh: (self) => { hold(self.progress); seat(); },
+  const pin = holdSection(section, stick, WORKS_RUN, unit, (p, state) => {
+    lastP = p;
+    aim(p);
+    if (state === mode) return;
+    mode = state;
+    if (state === "held") { open(); return; }
+    if (state === "after") opened_already();
+    reach = state === "after" ? n - 1 : 0;
+    shown = reach;
+    place.at = shown;
+    render();
+    if (opened) rollTo(Math.round(shown));
   });
-  seat();
 
   kills.push(() => {
     gsap.ticker.remove(step);
-    pin?.kill();
-    mode = "";
-    park(0);
-    gsap.set(stick, { clearProps: "transform" });
+    pin.kill();
   });
 }
 
 /**
  * Services: the page stops, and the services run past it.
  *
- * The board is one sheet of absolutely positioned sections, so there is
- * nothing for a pinned element to push against — a pin that reserved its own
- * space would reserve it underneath everything. The section makes its room
- * instead: the board grows by the length of the run and everything below
- * Services moves down by the same amount, so the hold is a real stretch of
- * page rather than a trick played on the layout. While the page scrolls
- * through it the section is pushed down at exactly the rate the page goes up,
- * which is what holding still is.
+ * The section is taller than what it draws by the length of the run, and the
+ * layer it draws on is sticky: the hold is a real stretch of page, there in
+ * the markup, and the browser does the holding (lib/hold.ts).
  *
  * Three things happen in that stretch, in this order:
  *
@@ -938,7 +1013,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
    * already chasing their own marks, but the headline leaving was read
    * straight off the bar — so on a flick the type jumped while everything
    * around it slid, which is the seam. Everything is on the same lag now.
-   * The section itself cannot move either way: while it is held it is fixed.
+   * The section itself cannot move either way: while it is held it is stuck.
    */
   let reach = 0;
   let held = 0;
@@ -1051,7 +1126,6 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   const step = () => {
     if (!armed) return;
-    settle();
     // A chase that is asked to stop short of its mark leaves a thousandth of
     // a column behind, and a thousandth of a picture is still a line of
     // pixels. Inside the last thousandth the value is simply given its mark,
@@ -1083,168 +1157,34 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     });
   };
 
-  /**
-   * How the section is held.
-   *
-   * Pushing it down by however far the page has scrolled is a hold that only
-   * exists after the browser has told this script the page moved, and the
-   * page moves on the compositor without waiting to be asked. On any flick
-   * the transform lands a frame behind the scroll, and a frame behind at a
-   * hundred pixels a frame is a hundred pixels of the section bouncing up and
-   * down against everything around it.
-   *
-   * So while it is held the section is simply fixed to the viewport, and the
-   * browser composites it: there is no per-frame number to be late with, and
-   * it cannot move vertically at all. Before and after, it goes back to
-   * sitting in the board, parked at either end of the room it made. Both ends
-   * land on the same pixel the fixed one did, so neither crossing shows.
-   */
-  let pad = 0;
-  let lead = 0;
-  const measure = () => {
-    pad = (window.innerHeight - section.offsetHeight) / 2;
-    lead = section.getBoundingClientRect().left;
-  };
-  const latch = () => {
-    gsap.set(stick, { clearProps: "transform" });
-    stick.style.position = "fixed";
-    stick.style.left = `${lead}px`;
-    stick.style.top = `${pad}px`;
-    stick.style.width = `${section.getBoundingClientRect().width}px`;
-  };
-  const park = (p: number) => {
-    stick.style.position = "";
-    stick.style.left = "";
-    stick.style.top = "";
-    stick.style.width = "";
-    gsap.set(stick, { y: (p >= 1 ? SVC_RUN : 0) / 16 + "rem" });
-  };
-  /**
-   * Which of the three states the section should be in, asked of the scroll
-   * position rather than of the trigger's progress — a jump from past the
-   * end to above the start never makes the trigger active, so there is no
-   * toggle to listen for and the progress it reports is a moment behind.
-   * Asked every frame, and it only touches the page when the answer changes.
-   */
-  let mode = "";
-  // The trigger calls back while it is still being built, so this waits for it.
-  let pin: ScrollTrigger | undefined;
-  const settle = () => {
-    if (!pin) return;
-    const want = pin.isActive ? "held" : pin.scroll() >= pin.end ? "after" : "before";
-    if (want === mode) return;
-    mode = want;
-    if (want === "held") return latch();
-    reach = want === "after" ? SVC_RUN : 0;
-    held = reach;
-    moved = true;
-    park(want === "after" ? 1 : 0);
-  };
-
-  const hold = (p: number) => {
+  // The hold itself is CSS; see lib/hold.ts. This only reads how far it has run.
+  let mode: HoldState | "" = "";
+  const pin = holdSection(section, stick, SVC_RUN, unit, (p, state) => {
     reach = p * SVC_RUN;
     moved = true;
     if (reach > 0) arm();
-  };
-
-  measure();
-  pin = ScrollTrigger.create({
-    trigger: section,
-    // The section is centred in the viewport for as long as it is held,
-    // whichever is the taller. A section taller than the window used to be
-    // taken from the top instead, which put all of the overflow at the
-    // bottom: the board's own top margin sat there as a band of nothing while
-    // the last line ran off the bottom edge, and the whole thing read as
-    // having slipped down the screen. Half the overflow each way is the
-    // reading the design is drawn for.
-    start: () => `top top+=${pad}`,
-    end: () => `+=${SVC_RUN * unit()}`,
-    invalidateOnRefresh: true,
-    onRefreshInit: () => { measure(); mode = ""; },
-    onToggle: settle,
-    onUpdate: (self) => { hold(self.progress); settle(); },
-    onRefresh: (self) => { hold(self.progress); settle(); },
+    if (state === mode) return;
+    mode = state;
+    // Arriving from outside the hold — a jump, a reload — there is nothing to
+    // catch up with: the section is simply where the page says it is.
+    if (state !== "held") held = reach;
   });
 
-  settle();
   gsap.ticker.add(step);
 
   kills.push(() => {
     gsap.ticker.remove(step);
-    pin?.kill();
+    pin.kill();
     exits.forEach((e) => e.mask?.done());
     cols.forEach((c) => {
       c.undo.forEach((u) => u());
       c.wipe?.kill();
       if (c.shotIn && !c.shotIn.hasAttribute("data-fig")) gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
     });
-    mode = "";
-    park(0);
-    gsap.set([stick, track, eyebrow], { clearProps: "transform" });
+    gsap.set([track, eyebrow], { clearProps: "transform" });
   });
 }
 
-/**
- * The room the held sections hold on to.
- *
- * Two sections stop the page now — Services while its track runs, Works while
- * its reel does — and a section that stops the page has to pay for the scroll
- * it spends. The board grows by the whole bill and every section below a held
- * one moves down by what the ones above it spent, so each hold is a real
- * stretch of page rather than a trick played on the layout.
- *
- * The shifts are cumulative: the sections under Works have both runs under
- * them, the ones between Services and Works only the first. The board is laid
- * out in rem, so the stretch is written in rem too and survives a resize
- * without being recomputed.
- *
- * A section is moved by its own `top`, not by a transform. A transform makes
- * the section the containing block for anything fixed inside it, and both of
- * the held sections hold themselves by fixing a layer to the viewport — so a
- * transform on Works, which sits below Services and is therefore shifted by
- * Services' run, quietly turned its hold back into a layer that scrolls away
- * with the page. Nothing here animates, so there is nothing to be gained by
- * the compositor and everything to be lost.
- */
-function makeRoom(root: HTMLElement): Kill {
-  const stage = root.querySelector<HTMLElement>(".stage");
-  if (!stage) return () => {};
-
-  const all = [...root.querySelectorAll<HTMLElement>("[data-section]")];
-  const grid = root.querySelector<HTMLElement>(".grid");
-  const wasStage = stage.style.height;
-  const wasGrid = grid?.style.height ?? "";
-
-  let spent = 0;
-  const moved: { el: HTMLElement; was: string }[] = [];
-  all.forEach((section) => {
-    if (spent > 0) {
-      const was = section.style.top;
-      moved.push({ el: section, was });
-      section.style.top = `${(parseFloat(was) || 0) + spent / 16}rem`;
-    }
-    // A held section says how much scroll it holds on to; any section that
-    // says nothing holds none.
-    const own = Number(section.dataset.run) || 0;
-    if (own > 0) spent += own;
-  });
-  if (spent <= 0) return () => {};
-
-  const tall = `${(parseFloat(wasStage) || 0) + spent / 16}rem`;
-  stage.style.height = tall;
-  if (grid) grid.style.height = tall;
-
-  return () => {
-    stage.style.height = wasStage;
-    if (grid) grid.style.height = wasGrid;
-    moved.forEach(({ el, was }) => { el.style.top = was; });
-  };
-}
-
-/**
- * Wire the whole board. The hero is left alone: it plays on load, not on
- * scroll, and it already has its own entrance.
- */
 /**
  * The photograph tilts towards the pointer.
  *
@@ -1287,22 +1227,31 @@ function photoTilt(section: HTMLElement, kills: Kill[]) {
   });
 }
 
-export function wireBoard(root: HTMLElement): Kill {
+export function wireBoard(root: HTMLElement, opts: { reduced?: boolean } = {}): Kill {
   const kills: Kill[] = [];
-
-  // The board grows before anything is measured, so every trigger below is
-  // built against the layout the page will actually have.
-  kills.push(makeRoom(root));
+  readUnit();
+  ScrollTrigger.addEventListener("refreshInit", readUnit);
+  kills.push(() => ScrollTrigger.removeEventListener("refreshInit", readUnit));
 
   root.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
+    // With motion turned down nothing arrives, drifts or leans — but the two
+    // sections that hold the page still have to run, because that is the only
+    // way to their content: five of the six projects, and every service on a
+    // phone. They follow the scroll and nothing else moves.
+    if (opts.reduced) {
+      reel(section, kills, true);
+      serviceTrack(section, () => {}, kills);
+      return;
+    }
     if (section.dataset.section !== "hero") {
       const ent = entrance(section, kills);
       cardRail(section, kills);
-      reel(section, kills, ent.start);
+      reel(section, kills);
       serviceTrack(section, ent.finish, kills);
       photoTilt(section, kills);
     }
     depth(section, kills);
+    drift(section, kills);
   });
 
   ScrollTrigger.refresh();

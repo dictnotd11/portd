@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import Anchors from "@/components/Anchors";
 import RootScale from "@/components/RootScale";
+import { ROOT_SIZE_JS } from "@/lib/board";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portd.vercel.app"),
+  metadataBase: new URL("https://portd-nu.vercel.app"),
   title: "Dict — Interface Designer",
   description:
     "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
@@ -15,6 +16,12 @@ export const metadata: Metadata = {
       "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f1f1ef",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -37,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{
             __html:
               "(function(){var e=document.documentElement,w=e.clientWidth;" +
-              "if(w)e.style.fontSize=(w/(w<768?24.375:90))+'px';" +
+              "if(w)e.style.fontSize=(" + ROOT_SIZE_JS + ")+'px';" +
               // The type that is going to arrive is kept off the first paint.
               // Painted, it was on screen in its final place for the half a
               // second the fonts take, and then the entrance hid it and

@@ -57,7 +57,7 @@ export const M_SVC_GEO: TrackGeo = {
   // moves, and stands at home for a third of it so it can be read.
   pace: 1.5,
   dwell: 0.34,
-  enter: 0.6,
+  enter: 0.5,
   offstage: true,
 };
 
@@ -74,8 +74,9 @@ export default function ServicesMobile({ top }: { top: number }) {
       data-section="m-services"
       data-svc={JSON.stringify(M_SVC_GEO)}
       data-run={M_SVC_RUN}
+      data-focus="17,620"
       className="msec held"
-      style={{ top: r(top), height: r(M_SERVICES_H) }}
+      style={{ top: r(top), height: r(M_SERVICES_H + M_SVC_RUN) }}
     >
       <div data-stick className="svcStick" style={{ height: r(M_SERVICES_H) }}>
         {/* The frame, which leaves as the page is held. */}
@@ -123,11 +124,11 @@ export default function ServicesMobile({ top }: { top: number }) {
                   />
                 )}
                 <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.width), gap: r(COL.cardGap) }}>
-                  <p className="m24" data-title style={{ margin: 0, textWrap: "pretty", opacity: 0.2 + 0.8 * fill }}>
+                  <p className="m24" data-title style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
                     {s.title}
                   </p>
                   <div className="svcBody" data-body style={fill ? undefined : { clipPath: "inset(0 0 100% 0)" }}>
-                    <p className="mbody14" style={{ margin: 0, textWrap: "pretty" }}>{s.body}</p>
+                    <p className="mbody14" style={{ margin: 0 }}>{s.body}</p>
                   </div>
                 </div>
                 <div
@@ -137,7 +138,7 @@ export default function ServicesMobile({ top }: { top: number }) {
                 >
                   <span className="svcShotIn" data-shotin style={{ clipPath: "inset(0% 0% 100% 0%)" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <img decoding="async"
                       src={s.image}
                       alt={s.alt}
                       data-img

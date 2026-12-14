@@ -58,8 +58,9 @@ export default function ProjectsMobile({ top }: { top: number }) {
       data-section="m-projects"
       data-reelgeo={JSON.stringify(M_REEL_GEO)}
       data-run={M_REEL_RUN}
+      data-focus="19,636"
       className="msec held"
-      style={{ top: r(top), height: r(M_PROJECTS_H) }}
+      style={{ top: r(top), height: r(M_PROJECTS_H + M_REEL_RUN) }}
     >
       <div data-stick className="worksStick" style={{ height: r(M_PROJECTS_H) }}>
         <p className="mt m37i" style={{ left: r(24), top: y(2359) }}>(works)</p>
@@ -84,7 +85,7 @@ export default function ProjectsMobile({ top }: { top: number }) {
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} />
+                <img decoding="async" src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} />
               </div>
             ))}
           </div>

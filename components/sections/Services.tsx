@@ -97,8 +97,9 @@ export default function Services({ top }: { top: number }) {
       data-section="services"
       data-svc={JSON.stringify(SVC_GEO)}
       data-run={SVC_RUN}
+      data-focus="75,767"
       className="sec"
-      style={{ top: r(top), height: r(HEIGHT) }}
+      style={{ top: r(top), height: r(HEIGHT + SVC_RUN) }}
     >
       <div data-stick className="svcStick" style={{ height: r(HEIGHT) }}>
         {/* The headline and the note at the foot: they sink away behind their
@@ -151,7 +152,7 @@ export default function Services({ top }: { top: number }) {
                   className="svcCard"
                   style={{ left: 0, top: r(SVC.cardTop), width: r(SVC.cardW), gap: r(SVC.cardGap) }}
                 >
-                  <p className="h40" data-title style={{ margin: 0, textWrap: "pretty", opacity: 0.2 + 0.8 * fill }}>
+                  <p className="h40" data-title style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
                     {s.title}
                   </p>
                   <div
@@ -159,7 +160,7 @@ export default function Services({ top }: { top: number }) {
                     data-body
                     style={fill ? undefined : { clipPath: "inset(0 0 100% 0)" }}
                   >
-                    <p className="b16" style={{ margin: 0, textWrap: "pretty" }}>{s.body}</p>
+                    <p className="b16" style={{ margin: 0 }}>{s.body}</p>
                   </div>
                 </div>
 
@@ -184,7 +185,7 @@ export default function Services({ top }: { top: number }) {
                     style={i === 0 ? undefined : { clipPath: "inset(0% 0% 100% 0%)" }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <img decoding="async"
                       src={s.image}
                       alt={s.alt}
                       data-img

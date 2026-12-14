@@ -85,7 +85,6 @@ export function lineSplit(els: HTMLElement[]): LineSplit {
     if (!runs.length) return;
     const count = runs[runs.length - 1].line + 1;
     const indent = getComputedStyle(el).textIndent;
-    const label = el.getAttribute("aria-label");
 
     // Build each line from its runs, each run inside copies of the inline
     // elements it was nested in.
@@ -93,7 +92,6 @@ export function lineSplit(els: HTMLElement[]): LineSplit {
     for (let k = 0; k < count; k++) {
       const mask = document.createElement("div");
       mask.className = "revealLine-mask";
-      mask.setAttribute("aria-hidden", "true");
       const lineEl = document.createElement("div");
       lineEl.className = "revealLine";
       lineEl.style.textIndent = k === 0 ? indent : "0px";
@@ -114,13 +112,11 @@ export function lineSplit(els: HTMLElement[]): LineSplit {
     const kept = document.createDocumentFragment();
     while (el.firstChild) kept.appendChild(el.firstChild);
     built.forEach((l) => el.appendChild(l.parentElement as HTMLElement));
-    if (!label) el.setAttribute("aria-label", kept.textContent?.replace(/\s+/g, " ").trim() ?? "");
     lines.push(...built);
 
     undo.push(() => {
       while (el.firstChild) el.removeChild(el.firstChild);
       el.appendChild(kept);
-      if (!label) el.removeAttribute("aria-label");
     });
   });
 

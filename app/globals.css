@@ -71,8 +71,10 @@
    uses, and they agree wherever the scrollbar is an overlay.
    ---------------------------------------------------------------- */
 html { font-size: calc(100vw / 90); }
-@media (max-width: 767px) {
-  html { font-size: calc(100vw / 24.375); }
+/* Below 1024 the phone board is used, and it stops growing at 520 wide
+   (520 / 24.375). The same numbers are in lib/board.ts. */
+@media (max-width: 1023px) {
+  html { font-size: min(calc(100vw / 24.375), 21.3333px); }
 }
 
 html, body {
@@ -83,7 +85,16 @@ html, body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Phones enlarge text they think is small, most visibly in landscape; the
+     board is drawn to the pixel and must not be re-flowed for it. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* clip, not hidden: hidden turns the element into a scroll container, and a
+     sticky layer sticks to its nearest one — which would be this, and it
+     never scrolls. hidden stays as the fallback for browsers without clip;
+     there the held sections simply scroll past while their motion runs. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -125,9 +136,6 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
 }
 
 /* The nav points at sections of this one long board, so the jump is a glide. */
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
 img { display: block; }
 
 /* ---------- the board ---------- */
@@ -135,16 +143,17 @@ img { display: block; }
   position: relative;
   width: 100%;
   overflow: hidden;
+  overflow: clip;
 }
 .stage {
   position: relative;
   overflow: hidden;
+  overflow: clip;
 }
 .grid {
   position: absolute;
   inset: 0;
   width: 90rem;
-  height: 364.3125rem;
   pointer-events: none;
 }
 .sec { position: absolute; left: 0; width: 90rem; }
@@ -153,10 +162,14 @@ img { display: block; }
 /* desktop stage above the breakpoint, mobile stage below it */
 .deskStage { display: block; }
 .mobStage { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .deskStage { display: none; }
   .mobStage { display: block; }
 }
+/* Wider than the phone board can grow, it sits in the middle of the page.
+   Whatever runs off its sides — posters, the reel, the services track — is
+   cut by the page, not by the board, so nothing stops in mid-air. */
+.mobStage .stage { margin: 0 auto; overflow: visible; }
 
 /* ---------- type ---------- */
 .t, .mt {
@@ -166,7 +179,10 @@ img { display: block; }
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
-.wrapText { white-space: normal; text-wrap: pretty; }
+/* Plain wrapping on purpose. text-wrap: pretty is a different algorithm in
+   every engine — WebKit re-breaks the whole paragraph and came out a line
+   longer than Chromium on four of the phone's paragraphs. */
+.wrapText { white-space: normal; }
 
 .d140 { font-size: 8.75rem; line-height: 1; letter-spacing: -0.4375rem; color: var(--purple); font-weight: 400; }
 .d160 { font-family: var(--font-cilati); font-style: normal; font-size: 10rem; line-height: 1; letter-spacing: -0.5rem; color: var(--purple); font-weight: 400; }
@@ -195,7 +211,7 @@ img { display: block; }
 .mt { font-weight: 400; }
 /* One section of the mobile board: the frame's own width, placed at the
    frame's own offset, as tall as the frame draws it. */
-.msec { position: absolute; left: 0; width: 24.375rem; overflow: hidden; }
+.msec { position: absolute; left: 0; width: 24.375rem; overflow: hidden; overflow: clip; }
 /* A section that holds the page clips on its held layer instead: the layer is
    parked a long way outside the section's own box once its run is over, and
    a clip on the section would take the whole of it off the page. */
@@ -275,7 +291,17 @@ img { display: block; }
    reader scrolls through the room the section made, so it carries the board's
    width and the clip the section would otherwise do — a fixed element is not
    clipped by an ancestor's overflow. */
-.worksStick { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
+/* The layer a held section draws on. It sticks for as long as its section is
+   taller than it is (lib/hold.ts sets where). Cut top and bottom, so nothing
+   it unrolls spills on to the next section; open at the sides, where the
+   page does the cutting. */
+.worksStick, .svcStick {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  overflow: visible clip;
+}
 
 /* One line of projects at the design pitch. The reel itself is what moves;
    each slot stays where the frame puts it and only changes size, so the
@@ -406,7 +432,10 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 .revealLine { white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* Zero, not the usual .01ms: any duration at all makes every property a
+     transition, and a value read back in the same tick it was changed is
+     then still the old one. The reel reads transforms back. */
+  * { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 }
 
 @supports not (text-box: trim-both cap alphabetic) {
@@ -418,7 +447,6 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
    The section holds the page still while a track of service columns runs
    past it. Everything here is laid out at its resting position; the track
    only ever translates, so with no script running this is the frame. */
-.svcStick { position: absolute; left: 0; top: 0; width: 100%; }
 .svcTrack { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .svcCol { position: absolute; top: 0; width: 0; height: 100%; }
 .svcCard {
@@ -454,7 +482,6 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 }
 /* While the section is held it is fixed to the viewport, which takes it out
    of the board's clip — so it carries its own. */
-.svcStick { overflow: hidden; }
 .svcTrack { will-change: transform; }
 
 
@@ -477,7 +504,6 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
    the name at the top and the address below it that no flow would give. */
 .mnote { position: absolute; z-index: 2; }
 .mnote > p { position: absolute; left: 1.5rem; margin: 0; }
-.mnoteFrom { }
 .mnoteAddr {
   position: static;
   font-size: 1.794rem;
@@ -491,5 +517,4 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
   line-height: 1.16;
   letter-spacing: -0.01875rem;
   color: var(--ink);
-  text-wrap: pretty;
 }

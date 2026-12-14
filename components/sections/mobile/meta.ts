@@ -6,8 +6,8 @@
  * is exactly as tall as the design and every section sits where it is drawn.
  */
 import { HEIGHT as M_HERO_H } from "../HeroMobile";
-import { M_PROJECTS_H } from "./ProjectsMobile";
-import { M_SERVICES_H } from "./ServicesMobile";
+import { M_PROJECTS_H, M_REEL_RUN } from "./ProjectsMobile";
+import { M_SERVICES_H, M_SVC_RUN } from "./ServicesMobile";
 
 /**
  * Two of these are taller than the frame draws them, and on purpose: the
@@ -19,8 +19,10 @@ import { M_SERVICES_H } from "./ServicesMobile";
 export const M_HEIGHTS = {
   hero: M_HERO_H,
   about: 780,
-  services: M_SERVICES_H,
-  projects: M_PROJECTS_H,
+  // The two that hold the page are as tall as what they draw plus the scroll
+  // they hold it for; see components/sections/index.ts.
+  services: M_SERVICES_H + M_SVC_RUN,
+  projects: M_PROJECTS_H + M_REEL_RUN,
   showcase: 800,
   skill: 800,
   footer: 800,
