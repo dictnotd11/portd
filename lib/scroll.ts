@@ -9,7 +9,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { PITCH, SMALL, WORKS, WORKS_IN, WORKS_RUN } from "@/components/sections/Works";
-import { RAIL_PERIOD } from "@/components/sections/Lively";
 import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight, shotShut, shotZoom } from "@/components/sections/Services";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
@@ -229,16 +228,25 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   if (!slots.length) return;
 
   const u = unit();
+  // How far along the diagonal the chain repeats. Both boards have a rail and
+  // they are different shapes, so the period is a measurement of the markup
+  // rather than a constant in here: the section that drew the notes is the
+  // one that knows how far apart it put them.
+  const said = (rail.dataset.period ?? "").split(",").map(Number);
+  const lap = said.length === 2 && said.every((n) => Number.isFinite(n) && n !== 0)
+    ? { x: said[0], y: said[1] }
+    : null;
+  if (!lap) return;
   // Two laps of the rail are on the board, so the chain repeats every two
   // periods. Wrapping over that span puts every seam off the board.
-  const span = { x: RAIL_PERIOD.x * 2 * u, y: RAIL_PERIOD.y * 2 * u };
+  const span = { x: lap.x * 2 * u, y: lap.y * 2 * u };
   const base = slots.map((el) => ({ x: el.offsetLeft, y: el.offsetTop }));
   // The window the chain is wrapped into, centred on the board.
   const lo = section.offsetWidth / 2 - span.x / 2;
 
   // The chain slides along its own diagonal, so y follows x; a lap adds a
   // whole period of both, which lands the card back on the same line.
-  const slope = RAIL_PERIOD.y / RAIL_PERIOD.x;
+  const slope = lap.y / lap.x;
 
   /** Put one slot where the given rail offset says. */
   const put = (el: HTMLElement, i: number, drag: number, lean: number) => {

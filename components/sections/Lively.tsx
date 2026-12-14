@@ -95,7 +95,7 @@ export default function Lively({ top }: { top: number }) {
         (creative builder)
       </p>
 
-      <div className="cardRail" data-cardrail>
+      <div className="cardRail" data-cardrail data-period={`${RAIL_PERIOD.x},${RAIL_PERIOD.y}`}>
         {[0, 1].map((lap) =>
           PLACES.map((place, i) => (
             <Note

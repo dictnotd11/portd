@@ -5,11 +5,21 @@
  * reflow of the desktop one. The heights are the frame's own, so the stage
  * is exactly as tall as the design and every section sits where it is drawn.
  */
+import { M_PROJECTS_H } from "./ProjectsMobile";
+import { M_SERVICES_H } from "./ServicesMobile";
+
+/**
+ * Two of these are taller than the frame draws them, and on purpose: the
+ * frame stops at a headline where the desktop board carries a list — six
+ * projects, three services — so those two sections are as tall as the
+ * headline plus what the list under it needs. Every section below simply
+ * moves down, because the layout is cumulative.
+ */
 export const M_HEIGHTS = {
   hero: 780,
   about: 780,
-  services: 780,
-  projects: 701.91,
+  services: M_SERVICES_H,
+  projects: M_PROJECTS_H,
   showcase: 800,
   skill: 800,
   footer: 800,

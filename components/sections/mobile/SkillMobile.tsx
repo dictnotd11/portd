@@ -16,21 +16,58 @@ const NOTES: Note[] = [
   { x: 311, y: 4105, w: 268, h: 326, deg: -4.6, tone: "var(--cream)", from: 21, addr: 120, body: 198, text: 214 },
 ];
 
+/**
+ * The rail the three notes ride.
+ *
+ * They sit on one diagonal — 304 across and 71 down from each to the next —
+ * and the row repeats a lap further along so the wrap always happens off the
+ * screen rather than in front of the reader. One period is the run of the
+ * three plus a step, which puts the seam a step away from the last note and
+ * makes it read as just another one.
+ */
+const STEP = { x: 304, y: 71 } as const;
+const PERIOD = {
+  x: NOTES[NOTES.length - 1].x - NOTES[0].x + STEP.x,
+  get y() { return (NOTES[NOTES.length - 1].y - NOTES[0].y) + STEP.y; },
+};
+
+const TOP = 3841.91;
+
 export default function SkillMobile({ top }: { top: number }) {
-  const y = (v: number) => r(v - 3841.91);
+  const y = (v: number) => r(v - TOP);
   return (
     <section id="m-lively" data-section="m-skill" className="msec" style={{ top: r(top), height: r(800) }}>
       <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }}>Make It</h2>
       <p className="mt m90" style={{ left: r(107.92), top: y(3980.7) }}>Lively</p>
 
-      {/* The notes drift against the type as they do on the desktop board,
-          each at its own rate, so the row reads as something lying over the
-          page rather than printed on it. */}
-      {NOTES.map((n, i) => (
-        <span className="depthLayer" data-depth={[-0.05, -0.035, -0.06][i]} key={i}>
-          <NoteCard note={n} top={3841.91} />
-        </span>
-      ))}
+      {/* The notes are dragged along their own diagonal, as they are on the
+          desktop board, and the row pulls itself along every two seconds so a
+          reader who never touches it still sees that it can be moved. The
+          whole rail drifts against the scroll on one layer: the drag writes
+          each note's place on the rail, the layer writes the drift, and the
+          two never touch the same transform. */}
+      <span className="depthLayer" data-depth="-0.045">
+        <div className="cardRail" data-cardrail data-period={`${PERIOD.x},${PERIOD.y}`}>
+          {[0, 1].map((lap) =>
+            NOTES.map((n, i) => (
+              <div
+                key={`${lap}-${i}`}
+                className="mcardSlot"
+                data-cardslot
+                aria-hidden={lap > 0 || undefined}
+                style={{
+                  left: r(n.x + lap * PERIOD.x),
+                  top: r(n.y - TOP + lap * PERIOD.y),
+                  width: r(n.w),
+                  height: r(n.h),
+                }}
+              >
+                <NoteCard note={{ ...n, x: 0, y: TOP }} top={TOP} />
+              </div>
+            )),
+          )}
+        </div>
+      </span>
 
       <p className="mt mcap11" style={{ left: r(24), top: y(4399.03) }}>My partner</p>
       <p className="mt m24 wrapText" style={{ left: r(112.3), top: y(4390.9), width: r(254) }}>

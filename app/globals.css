@@ -310,6 +310,10 @@ img { display: block; }
 /* The slot carries the note's place on the rail, so the wrap can write x and y
    there while the card itself keeps its lean and its entrance. */
 .cardSlot { position: absolute; width: 30.6875rem; }
+/* The mobile board's notes are each their own size, so the slot takes it from
+   the note rather than from the board. */
+.mcardSlot { position: absolute; z-index: 2; }
+.mcardSlot > .mnote { left: 0; top: 0; }
 .cardSlot > .card { position: absolute; left: 0; top: 0; }
 .cardRail {
   position: absolute;
@@ -448,6 +452,28 @@ img { display: block; }
 .mbody14 { font-size: 0.89rem; line-height: 1.17; letter-spacing: -0.0125em; color: var(--ink); }
 .mbody21 { font-size: 1.325rem; line-height: 1.18; letter-spacing: -0.0125em; color: var(--purple); }
 .mpurple { color: var(--purple); }
+/* One service of the mobile list: name, what it means, its picture. */
+.msvc {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  z-index: 2;
+}
+
+/* One project of the mobile list: its picture, then everything the desktop
+   row says about it, in the order a narrow column reads them.
+   Its text carries the type classes but not .mt — .mt takes a line out of the
+   flow and on to the board's own grid, which is right for a composed frame
+   and wrong inside a row that lays itself out. */
+.mrow {
+  position: absolute;
+  display: flex;
+  gap: 1.125rem;
+  align-items: flex-start;
+  z-index: 2;
+}
+
 .mproj {
   font-family: var(--font-swear);
   font-style: italic;
