@@ -1,3 +1,5 @@
+import Roll from "./Roll";
+
 /**
  * Figma component "Tab".
  *
@@ -23,7 +25,7 @@ export default function Tab({
         aria-current={current ? "page" : undefined}
         data-state={state}
       >
-        {label}
+        {current ? label : <Roll>{label}</Roll>}
       </a>
     </span>
   );

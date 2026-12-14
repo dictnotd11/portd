@@ -1,5 +1,7 @@
 import { works } from "@/lib/content";
 
+import Roll from "../Roll";
+
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
 
@@ -32,6 +34,19 @@ export const WORKS = { lead: 160, step: 400, tail: 220 } as const;
 
 /** How much of the page's scroll the section holds on to. */
 export const WORKS_RUN = WORKS.lead + (works.length - 1) * WORKS.step + WORKS.tail;
+
+/**
+ * How the thumbnails arrive, in seconds.
+ *
+ * One project, in the middle of the board, on its own: that is the section
+ * introducing itself. `hold` is how long it has the board to itself. Then the
+ * rest of the reel comes out from behind it, left and right, and the words
+ * come up from behind their edges at the same moment — the row of projects
+ * and the sentence about them arrive together, which is the point of the
+ * section. Only once that has happened does the page start to be held and the
+ * reel start to walk.
+ */
+export const WORKS_IN = { hold: 0.55, spread: 0.95, stagger: 0.06 } as const;
 /** Centre-to-centre distance between slots: half of each outer slot, plus the gaps. */
 export const PITCH = 215.232 / 2 + 420 + SLOT.w / 2;
 /** The small slots are this much of the big one. */
@@ -129,7 +144,7 @@ export default function Works({ top }: { top: number }) {
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}
             {w.href && w.href !== "#"
-              ? <a className="label" href={w.href}>VIEW</a>
+              ? <a className="label" href={w.href}><Roll>VIEW</Roll></a>
               : <span className="label" aria-hidden>VIEW</span>}
           </div>
         ))}

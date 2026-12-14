@@ -1,5 +1,7 @@
 import { bio, email, socials, zalo } from "@/lib/content";
 
+import Roll from "../Roll";
+
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
 
@@ -58,7 +60,7 @@ export default function Contact({ top }: { top: number }) {
       <div className="navRow" style={{ left: r(286), top: r(636), width: r(537) }}>
         {socials.map((s) => (
           <span key={s.label} style={{ flex: "none", width: r(171) }}>
-            <a className="label" href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
+            <a className="label" href={s.href} target="_blank" rel="noreferrer"><Roll>{s.label}</Roll></a>
           </span>
         ))}
       </div>

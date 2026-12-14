@@ -8,7 +8,7 @@ import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
-import { PITCH, SMALL, WORKS, WORKS_RUN } from "@/components/sections/Works";
+import { PITCH, SMALL, WORKS, WORKS_IN, WORKS_RUN } from "@/components/sections/Works";
 import { RAIL_PERIOD } from "@/components/sections/Lively";
 import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight, shotShut, shotZoom } from "@/components/sections/Services";
 
@@ -46,7 +46,7 @@ const ENTER = "top 82%";
 
 type Kill = () => void;
 
-function entrance(section: HTMLElement, kills: Kill[]) {
+function entrance(section: HTMLElement, kills: Kill[]): { start: () => void; finish: () => void } {
   const splits: SplitText[] = [];
   const undoMasks: (() => void)[] = [];
   // The split is scaffolding for the entrance, not part of the page. Taking
@@ -153,26 +153,26 @@ function entrance(section: HTMLElement, kills: Kill[]) {
   lines(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
   lift(".cap12, .up12, .label, .mcap11, .mproj", BEAT * 3.4, 0.045, DUR.micro);
 
-  // Every section is let in the same way now: the trigger says the section
-  // has been reached and the entrance plays. Works used to hold its words
-  // back for a flight of thumbnails that no longer happens.
-  const st = ScrollTrigger.create({
-    trigger: section,
-    start: ENTER,
-    once: true,
-    onEnter: () => tl.play(),
-  });
+  // Works is the one section that does not let itself in. Its words come up
+  // with the rest of its reel, which happens when the section takes hold of
+  // the page — a long way past the line every other section is let in at, and
+  // a moment only the reel knows. So it hands its start over; see reel().
+  const own = section.dataset.section !== "works";
+  const st = own
+    ? ScrollTrigger.create({ trigger: section, start: ENTER, once: true, onEnter: () => tl.play() })
+    : null;
 
   kills.push(() => {
-    st.kill();
+    st?.kill();
     tl.kill();
     settle();
   });
 
-  /** Put the entrance to bed now, wherever it had got to. */
-  return () => {
-    tl.progress(1);
-    settle();
+  return {
+    /** Let the words in now. */
+    start: () => tl.play(),
+    /** Put the entrance to bed, wherever it had got to. */
+    finish: () => { tl.progress(1); settle(); },
   };
 }
 
@@ -454,7 +454,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
  * gives it, and the row of detail under the headline is whichever project is
  * standing there.
  */
-function reel(section: HTMLElement, kills: Kill[]) {
+function reel(section: HTMLElement, kills: Kill[], words: () => void) {
   const fly = section.querySelector<HTMLElement>("[data-reelfly]");
   const strip = section.querySelector<HTMLElement>("[data-reel]");
   if (!fly || !strip) return;
@@ -507,6 +507,91 @@ function reel(section: HTMLElement, kills: Kill[]) {
   render();
   rollRows(0);
 
+  // --- the thumbnails arrive ------------------------------------------------
+  /**
+   * The reel is stacked behind its middle slot and comes out from there.
+   *
+   * Every slot is put where the middle one is, so what the reader sees is one
+   * project; the neighbours are smaller than it and exactly behind it, which
+   * is why none of them has to fade in — there is nothing to see until it
+   * moves. The middle one is raised for the duration, because the slots after
+   * it in the markup would otherwise be painted over it.
+   *
+   * The slot carries this; the reel's own position is on the strip and its
+   * size is a scale on the slot, so the three never write the same property.
+   */
+  const middle = slots.find((el) => idx(el) === 0);
+  const wings = slots.filter((el) => idx(el) !== 0);
+  const stack = () => {
+    const u = unit();
+    wings.forEach((el) => gsap.set(el, { x: -idx(el) * PITCH * u, autoAlpha: 0 }));
+  };
+  stack();
+  if (middle) gsap.set(middle, { zIndex: 3 });
+
+  /** True once the row is open; until then the scroll cannot move the reel. */
+  let ready = false;
+  const show = gsap.timeline({ paused: true, onComplete: () => { ready = true; } });
+  if (middle) {
+    // Shut until the section has the page. The row is not drawn and then
+    // re-drawn: the first thing the reader sees of it is the one project
+    // being uncovered in the middle of the board.
+    gsap.set(middle, { clipPath: "inset(0% 0% 100% 0%)" });
+    show.to(middle, {
+      clipPath: "inset(0% 0% 0% 0%)",
+      duration: 0.8,
+      ease: "power3.inOut",
+      clearProps: "clipPath",
+    }, 0);
+  }
+  // The words come up as the row opens: the projects and the sentence about
+  // them are one arrival, not two.
+  show.call(words, undefined, WORKS_IN.hold);
+  // The wings are put back on the board in the same frame they start moving.
+  // They are smaller than the middle slot and exactly behind it, so there is
+  // nothing to see in the switch — and nothing to see before it either, which
+  // is the point: until then the board holds one project and no more.
+  show.set(wings, { autoAlpha: 1 }, WORKS_IN.hold);
+  show.to(wings, {
+    x: 0,
+    duration: WORKS_IN.spread,
+    ease: "power3.out",
+    // The pair beside the middle leaves first and the ones behind them follow,
+    // so the row opens outward rather than all at once.
+    stagger: (_i, t) =>
+      (Math.abs(idx(t as HTMLElement)) - 1) * WORKS_IN.stagger,
+    onComplete: () => {
+      if (middle) gsap.set(middle, { clearProps: "zIndex" });
+      gsap.set(wings, { clearProps: "visibility,opacity" });
+    },
+  }, WORKS_IN.hold);
+
+  /**
+   * The row opens when the section takes hold of the page, not when the
+   * section is first touched by the viewport. Works is a tall section with
+   * everything in the middle of it: at the line the other sections are let in
+   * at, its reel is still below the fold, and an arrival nobody is looking at
+   * is not an arrival. See seat() below, which calls this.
+   */
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    show.play();
+  };
+  /** For a reader who lands below the section: no arrival, just the room. */
+  const opened_already = () => {
+    if (opened) return;
+    opened = true;
+    show.progress(1);
+    ready = true;
+  };
+
+  kills.push(() => {
+    show.kill();
+    gsap.set(slots, { clearProps: "x,zIndex,clipPath,opacity,visibility" });
+  });
+
   // --- the page stands still while the reel runs ---------------------------
   // The section is held the way Services is, and for the same reason: a reel
   // going past while the page goes past is two motions fighting for the same
@@ -538,7 +623,7 @@ function reel(section: HTMLElement, kills: Kill[]) {
   let pad = 0;
   let edge = 0;
   const measure = () => {
-    pad = Math.max(0, (window.innerHeight - section.offsetHeight) / 2);
+    pad = (window.innerHeight - section.offsetHeight) / 2;
     edge = section.getBoundingClientRect().left;
   };
   const latch = () => {
@@ -561,16 +646,19 @@ function reel(section: HTMLElement, kills: Kill[]) {
   const hold = (p: number) => {
     // The lead and the tail are pauses, not travel: the reel starts once the
     // section has settled and holds the last project for a moment before the
-    // page is let go, so neither end of the run is a cut.
+    // page is let go, so neither end of the run is a cut. And it does not
+    // start at all until the row has finished opening — the two motions take
+    // the section one after the other.
     const run = (p * WORKS_RUN - WORKS.lead) / Math.max(1, (n - 1) * WORKS.step);
-    reach = Math.min(1, Math.max(0, run)) * (n - 1);
+    reach = ready ? Math.min(1, Math.max(0, run)) * (n - 1) : 0;
   };
   const seat = () => {
     if (!pin) return;
     const want = pin.isActive ? "held" : pin.scroll() >= pin.end ? "after" : "before";
     if (want === mode) return;
     mode = want;
-    if (want === "held") return latch();
+    if (want === "held") { open(); return latch(); }
+    if (want === "after") opened_already();
     reach = want === "after" ? n - 1 : 0;
     shown = reach;
     place.at = shown;
@@ -582,7 +670,6 @@ function reel(section: HTMLElement, kills: Kill[]) {
   measure();
   pin = ScrollTrigger.create({
     trigger: section,
-    // Short viewports take the section from the top; tall ones centre it.
     start: () => `top top+=${pad}`,
     end: () => `+=${WORKS_RUN * unit()}`,
     invalidateOnRefresh: true,
@@ -871,7 +958,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   let pad = 0;
   let lead = 0;
   const measure = () => {
-    pad = Math.max(0, (window.innerHeight - section.offsetHeight) / 2);
+    pad = (window.innerHeight - section.offsetHeight) / 2;
     lead = section.getBoundingClientRect().left;
   };
   const latch = () => {
@@ -919,8 +1006,13 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   measure();
   pin = ScrollTrigger.create({
     trigger: section,
-    // Short viewports take the section from the top; tall ones centre it, so
-    // the next section never looks in over the bottom edge while it runs.
+    // The section is centred in the viewport for as long as it is held,
+    // whichever is the taller. A section taller than the window used to be
+    // taken from the top instead, which put all of the overflow at the
+    // bottom: the board's own top margin sat there as a band of nothing while
+    // the last line ran off the bottom edge, and the whole thing read as
+    // having slipped down the screen. Half the overflow each way is the
+    // reading the design is drawn for.
     start: () => `top top+=${pad}`,
     end: () => `+=${SVC_RUN * unit()}`,
     invalidateOnRefresh: true,
@@ -1061,10 +1153,10 @@ export function wireBoard(root: HTMLElement): Kill {
 
   root.querySelectorAll<HTMLElement>("[data-section]").forEach((section) => {
     if (section.dataset.section !== "hero") {
-      const finishEntrance = entrance(section, kills);
+      const ent = entrance(section, kills);
       cardRail(section, kills);
-      reel(section, kills);
-      serviceTrack(section, finishEntrance, kills);
+      reel(section, kills, ent.start);
+      serviceTrack(section, ent.finish, kills);
       photoTilt(section, kills);
     }
     depth(section, kills);

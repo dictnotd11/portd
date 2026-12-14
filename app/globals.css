@@ -88,7 +88,39 @@ html, body {
 
 a { color: inherit; text-decoration: none; }
 a.label { transition: opacity .28s ease; }
-a.label:hover { opacity: .55; }
+/* A label that rolls says what it has to say by moving, so it does not also
+   dim; one that has no roll in it still does. */
+a.label:hover:not(:has(.roll)) { opacity: .55; }
+
+/* ---------- the roll ----------
+   The word twice over in a box one word tall. Hovering slides the pair up by
+   half its own height, which is exactly one word. The sides are held open by
+   a padding the negative margin takes back out of the layout: the face is
+   Swear italic and its tails reach well past the last letter, and a box that
+   clips top and bottom would otherwise clip those too. */
+.roll {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.34em;
+  margin: 0 -0.34em;
+}
+.rollIn {
+  display: block;
+  position: relative;
+  transition: transform .46s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.rollFace { display: block; }
+/* Hung below the first rather than set after it: the box is then as tall as
+   one word, whatever the type does inside it. */
+.rollNext { position: absolute; left: 0; top: 100%; width: 100%; }
+a.label:hover .rollIn,
+a.label:focus-visible .rollIn { transform: translateY(-100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rollIn { transition: none; }
+}
 
 /* The nav points at sections of this one long board, so the jump is a glide. */
 @media (prefers-reduced-motion: no-preference) {
@@ -185,7 +217,7 @@ img { display: block; }
 .tab { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 .tabLink { display: inline-block; transition: color .28s ease, opacity .28s ease; }
 .tabLink[data-state="active"] { color: var(--mute); cursor: default; }
-.tabLink[data-state="inactive"]:hover { opacity: .55; }
+.tabLink[data-state="inactive"]:hover:not(:has(.roll)) { opacity: .55; }
 
 /* ---------- stacking ----------
    Three layers, all the way down the board: the type lies underneath, every

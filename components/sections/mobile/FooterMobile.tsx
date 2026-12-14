@@ -1,5 +1,6 @@
 import { email, socials } from "@/lib/content";
 import { r } from "@/lib/px";
+import Roll from "@/components/Roll";
 import NoteCard, { type Note } from "./NoteCard";
 
 /** The foot of the board, as drawn for 390. */
@@ -30,7 +31,7 @@ export default function FooterMobile({ top }: { top: number }) {
       <nav className="navRow mnav" style={{ left: r(114.34), top: y(5365.78), width: r(242.74) }}>
         {socials.map((s) => (
           <span className="tab" key={s.label}>
-            <a className="label tabLink" href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
+            <a className="label tabLink" href={s.href} target="_blank" rel="noreferrer"><Roll>{s.label}</Roll></a>
           </span>
         ))}
       </nav>
