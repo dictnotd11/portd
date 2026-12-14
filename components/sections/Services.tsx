@@ -98,9 +98,13 @@ export const arrival = (u: number) => {
  * Past arrival it goes on growing exactly as it did: at the frame's own
  * column, one and a half pitches out, it is the 242 the design draws, and by
  * the time a column reaches the far left it has opened to its full height.
+ *
+ * `done` is the settle, and it pulls every column up to that full height
+ * whatever pitch it stopped at — which is the storyboard's last frame, three
+ * columns standing side by side with nothing to tell between them.
  */
-export const shotHeight = (u: number, fill: number) =>
-  fill <= 0 ? 0 : Math.max(SVC.shotRest, SVC.shotMax - SVC.shotFall * u);
+export const shotHeight = (u: number, fill: number, done = 0) =>
+  fill <= 0 ? 0 : Math.max(SVC.shotRest, SVC.shotMax - SVC.shotFall * u * (1 - done));
 
 /**
  * The picture, said as two things a compositor can do on its own.

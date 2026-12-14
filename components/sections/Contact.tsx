@@ -25,8 +25,14 @@ export default function Contact({ top }: { top: number }) {
       <div data-card data-from="right" style={{
         position: "absolute", left: r(999.5175), top: r(312.9065), width: r(474),
         transform: "translate(-50%, -50%) rotate(3.3deg)",
-        display: "flex", flexDirection: "column", gap: r(24), alignItems: "flex-end",
       }}>
+        {/* The plane the pointer turns. It is a layer of its own because the
+            card itself is placed with translate(-50%, -50%) and a rotation of
+            the design's own: a tilt written on top of that would take the
+            placement with it and drop the card half its height. */}
+        <div data-tilt style={{
+          display: "flex", flexDirection: "column", gap: r(24), alignItems: "flex-end",
+        }}>
         <p className="label" style={{ margin: 0, width: "100%", textAlign: "right" }}>contact</p>
         <div style={{
           width: "100%", background: "var(--cream)", color: "var(--maroon)", overflow: "hidden",
@@ -43,6 +49,7 @@ export default function Contact({ top }: { top: number }) {
                 moment the reveal measures it. */}
             <p className="b16" style={{ margin: 0, width: r(260), textWrap: "pretty" }}>{bio}</p>
           </div>
+        </div>
         </div>
       </div>
       </span>

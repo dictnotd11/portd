@@ -221,6 +221,12 @@ img { display: block; }
 }
 
 /* ---------- the works reel ---------- */
+/* The layer the section is held by: it is fixed to the viewport while the
+   reader scrolls through the room the section made, so it carries the board's
+   width and the clip the section would otherwise do — a fixed element is not
+   clipped by an ancestor's overflow. */
+.worksStick { position: absolute; left: 0; top: 0; width: 90rem; overflow: hidden; }
+
 /* One line of projects at the design pitch. The reel itself is what moves;
    each slot stays where the frame puts it and only changes size, so the
    middle one is always the big one the design draws. */

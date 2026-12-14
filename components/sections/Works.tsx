@@ -14,6 +14,24 @@ const HEIGHT = HEIGHTS.works;
  * before and the one after.
  */
 const SLOT = { w: 266.68, h: 148.755 } as const;
+
+/**
+ * The room the section holds on to.
+ *
+ * Works is a reel of projects and a reader cannot see a reel go past while
+ * the page is also going past: one of the two has to stand still. So the
+ * section holds the page the way Services does — it makes its own room in the
+ * board, is fixed to the viewport while the reader scrolls through that room,
+ * and lets go only once the last project has stood in the middle slot.
+ *
+ * `lead` is the pause before the reel starts moving, so the section settles
+ * before anything in it does; `step` is a project's worth of scroll; `tail`
+ * is the pause on the last one before the page goes on.
+ */
+export const WORKS = { lead: 160, step: 400, tail: 220 } as const;
+
+/** How much of the page's scroll the section holds on to. */
+export const WORKS_RUN = WORKS.lead + (works.length - 1) * WORKS.step + WORKS.tail;
 /** Centre-to-centre distance between slots: half of each outer slot, plus the gaps. */
 export const PITCH = 215.232 / 2 + 420 + SLOT.w / 2;
 /** The small slots are this much of the big one. */
@@ -36,8 +54,15 @@ export function slotList() {
 
 export default function Works({ top }: { top: number }) {
   const slots = slotList();
+  // The section does not clip; its held layer does. The layer is parked at the
+  // far end of the room the section made once the reel has run, which is a
+  // long way outside the section's own box — a clip on the section would take
+  // the whole of Works off the page the moment it let go.
   return (
-    <section id="works" data-section="works" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
+    <section id="works" data-section="works" className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
+      {/* Everything the section draws rides one layer, because while the page
+          is held that layer is what is fixed to the viewport. */}
+      <div data-stick className="worksStick" style={{ height: r(HEIGHT) }}>
       <p className="t d60 d60i" style={{ left: r(64), top: r(176) }}>(works)</p>
       <h2 className="t d140" style={{ left: r(506), top: r(176) }}>8+ Projects</h2>
       <p className="t d140" style={{ left: r(361), top: r(292) }}>Most</p>
@@ -108,6 +133,7 @@ export default function Works({ top }: { top: number }) {
               : <span className="label" aria-hidden>VIEW</span>}
           </div>
         ))}
+      </div>
       </div>
     </section>
   );

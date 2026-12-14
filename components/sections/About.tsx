@@ -30,6 +30,13 @@ const SHOT = { w: CARD.w * COS + CARD.h * SIN, h: CARD.w * SIN + CARD.h * COS };
  * degrees, as a share of that bounding box. The export's transparent wedges
  * are cut a little wider than the frame cuts them, so the page clips to the
  * frame rather than trusting the bitmap's alpha.
+ *
+ * The clip is laid on the plane that leans, not on the box around it. A clip
+ * on the box is a fixed hole cut in the page: the plane turns inside it and
+ * its corners go behind the edge, which is the corner that was being shaved
+ * off whenever the pointer reached a corner of the picture. On the plane the
+ * outline is part of what turns — the card leans, outline and all, and there
+ * is nothing left for it to be cut against.
  */
 const CLIP = `polygon(0.0% 15.917%, 90.247% 0.0%, 100.0% 84.083%, 9.753% 100.0%)`;
 
@@ -54,11 +61,11 @@ export default function About({ top }: { top: number }) {
         position: "absolute",
         left: r(CARD.cx - SHOT.w / 2), top: r(CARD.cy - SHOT.h / 2),
         width: r(SHOT.w), height: r(SHOT.h),
-        clipPath: CLIP,
       }}>
         {/* The plane the pointer tilts. Its own layer so the parallax above
-            can keep writing y without touching the rotation. */}
-        <div data-tilt style={{ width: "100%", height: "100%" }}>
+            can keep writing y without touching the rotation, and it carries
+            the frame's outline so the outline turns with it. */}
+        <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/figma/photo.png" alt="Ngan with family on graduation day"
             style={{ width: "100%", height: "100%", display: "block" }} />
