@@ -85,9 +85,22 @@ export const arrival = (u: number) => {
   return v < 0.01 ? 0 : v;
 };
 
-/** The picture's height: it keeps growing after the column has arrived. */
+/**
+ * The picture's window.
+ *
+ * It used to be opened by the arrival itself — the window grew out of nothing
+ * in step with the column's travel, so a column still on its way showed a
+ * band of photograph an inch high and every cluster but the first was read as
+ * a sliver rather than as a picture. The window is now either shut or at the
+ * height the frame gives it, and the uncovering is a mask wipe across the
+ * picture inside it, which is the move the first cluster has always made.
+ *
+ * Past arrival it goes on growing exactly as it did: at the frame's own
+ * column, one and a half pitches out, it is the 242 the design draws, and by
+ * the time a column reaches the far left it has opened to its full height.
+ */
 export const shotHeight = (u: number, fill: number) =>
-  Math.max(0, fill * (SVC.shotMax - SVC.shotFall * u));
+  fill <= 0 ? 0 : Math.max(SVC.shotRest, SVC.shotMax - SVC.shotFall * u);
 
 /**
  * The picture, said as two things a compositor can do on its own.
@@ -185,7 +198,15 @@ export default function Services({ top }: { top: number }) {
                     clipPath: `inset(0 0 ${shotShut(shotH)}% 0)`,
                   }}
                 >
-                  <span className="svcShotIn" {...(i === 0 ? { "data-fig": "shot" } : {})}>
+                  {/* The first cluster is uncovered by the section's own
+                      entrance; the rest are uncovered by the same wipe as
+                      they arrive, and wait behind a closed edge until then. */}
+                  <span
+                    className="svcShotIn"
+                    data-shotin
+                    {...(i === 0 ? { "data-fig": "shot" } : {})}
+                    style={i === 0 ? undefined : { clipPath: "inset(0% 0% 100% 0%)" }}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={s.image}

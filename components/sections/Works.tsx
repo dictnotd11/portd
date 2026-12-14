@@ -1,7 +1,5 @@
 import { works } from "@/lib/content";
 
-import WorksFlight from "../WorksFlight";
-
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
 
@@ -52,8 +50,8 @@ export default function Works({ top }: { top: number }) {
       {/*
         The reel. Every project is laid out on one line at the design pitch,
         and the line is slid so that whichever project the section is on sits
-        in the middle slot. It is put away while the flight is on and comes
-        back when the flight lands on it — see components/WorksFlight.tsx.
+        in the middle slot. It is laid out and standing there the moment the
+        section is reached: the thumbnails no longer fly in to it.
       */}
       <div className="reelFly" data-reelfly>
         <div className="reel" data-reel>
@@ -80,11 +78,6 @@ export default function Works({ top }: { top: number }) {
           ))}
         </div>
       </div>
-
-      {/* The arrival. A canvas, because a thumbnail on the way in is a sheet
-          of paper rather than a rectangle; it holds the reel's place while it
-          flies and hands it back at the landing. */}
-      <WorksFlight />
 
       {/* The band is the mask: one row stands in it, the rest wait below the
           edge, so with motion off the frame still shows exactly one project. */}

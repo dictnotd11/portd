@@ -48,7 +48,9 @@ export default function About({ top }: { top: number }) {
       <p className="t d140" style={{ left: r(602), top: r(292) }}>just graduated,</p>
 
       <span className="depthLayer" data-depth="-0.05">
-      <div data-fig="photo" style={{
+      {/* data-still: the frame keeps the stacking and the parallax, but the
+          picture is simply there when the section arrives — no wipe. */}
+      <div data-fig="photo" data-still style={{
         position: "absolute",
         left: r(CARD.cx - SHOT.w / 2), top: r(CARD.cy - SHOT.h / 2),
         width: r(SHOT.w), height: r(SHOT.h),

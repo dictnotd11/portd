@@ -39,6 +39,7 @@ export default function AboutMobile({ top }: { top: number }) {
       <span className="depthLayer" data-depth="-0.035">
       <div
         data-fig="mphoto"
+        data-still
         style={{ position: "absolute", left: r(SHOT.x), top: r(SHOT.y), width: r(SHOT.w), height: r(SHOT.h), overflow: "hidden" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

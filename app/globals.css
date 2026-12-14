@@ -236,19 +236,6 @@ img { display: block; }
   transform-origin: 50% 50%;
   will-change: transform;
 }
-/* The shuffle that crosses the frame before the reel settles. Its own
-   perspective, so the cards really do pass in front of and behind the plane
-   of the page rather than just growing. */
-.worksFlight {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 90rem;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
-}
-
 /* The reel's flight in is kept on its own wrapper so the carousel underneath
    can own the reel's position without the two writing the same transform. */
 .reelFly { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
@@ -343,8 +330,14 @@ img { display: block; }
 /* A line's must not get room at the sides. A line box is already as wide as
    the text it holds, so padding there pushes the text past the end of the
    line and the browser breaks it again - which is what was shattering the
-   body copy into one word per line while a section came in. */
-.revealLine { padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; }
+   body copy into one word per line while a section came in.
+   Nor may a line be broken a second time. Each of these blocks holds exactly
+   the words the paragraph had put on that line, but it is a paragraph in its
+   own right while the split is up, and text-wrap: pretty will happily move
+   the last word of a short one down a row to avoid leaving it alone - which
+   reads as the copy re-flowing the moment it is uncovered. It is one line;
+   it stays one line. */
+.revealLine { padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; white-space: nowrap; }
 /* A split turns one paragraph into a stack of blocks, and every one of them
    inherits the paragraph's first-line indent - twice over, since each line
    sits inside a mask. That was pushing the body copy into a narrow column

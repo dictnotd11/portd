@@ -16,7 +16,12 @@ export default function Contact({ top }: { top: number }) {
       <p className="t d140" style={{ left: r(677), top: r(490) }}>to say</p>
       <p className="t d60 d60i" style={{ left: r(1172), top: r(493) }}>(hola!)</p>
 
-      {/* contact card */}
+      {/* contact card. It rides a parallax layer of its own, the same way the
+          photograph does in About and the note card does on the mobile board:
+          the drift is never written on the card itself, which is placed with
+          translate(-50%, -50%) and would be dropped half its own height by a
+          transform tween landing on top of that. */}
+      <span className="depthLayer" data-depth="-0.04">
       <div data-card data-from="right" style={{
         position: "absolute", left: r(999.5175), top: r(312.9065), width: r(474),
         transform: "translate(-50%, -50%) rotate(3.3deg)",
@@ -40,6 +45,7 @@ export default function Contact({ top }: { top: number }) {
           </div>
         </div>
       </div>
+      </span>
 
       <p className="t cap12" style={{ left: r(65), top: r(640) }}>Go to</p>
       <div className="navRow" style={{ left: r(286), top: r(636), width: r(537) }}>

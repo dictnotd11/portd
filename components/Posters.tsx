@@ -5,17 +5,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
-import { onTypeset } from "@/lib/cue";
 import {
   AT_A,
   AT_B,
   COUNT,
   CYCLE,
   INTERVAL,
+  OFFSETS,
   STATIONS,
   type Sheet,
   buildSheet,
-  opacityAt,
+  onBoardAt,
 } from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
 
@@ -26,102 +26,32 @@ const BOARD_W = 1440;
 const BOARD_H = 800;
 
 /**
- * The opening shuffle.
+ * The opening.
  *
- * The rest of the deck is dealt along the same circle as the three sheets
- * that stay, from the same place and at several times their pace, each on its
- * own speed so the hand fans out as it flies rather than travelling as a
- * block. They fade out over the last stretch and are then gone for good: this
- * is an entrance, not part of the loop.
+ * There is no longer one. The hero used to deal a hand of six across the arc
+ * before the three that stay took over, and the canvas used to be faded up
+ * behind it — an entrance the board did not ask for. The deck is simply
+ * running when the page opens: each of the three sheets starts at the
+ * position the design draws it at, so the first frame the reader sees is the
+ * frame, and from there they drift at the steady pace, one new face every
+ * INTERVAL seconds. Nothing starts, so nothing can start twice.
  */
-/**
- * The hero runs two motions, and they are not allowed to share the stage.
- *
- *   0.00s  the type rises from behind its masks
- *   1.15s  the board is dealt: the deck goes round the circle several times
- *          the steady pace, fanning as it flies
- *   3.35s  the deck has slowed to the steady pace and three sheets are left
- *          going round for as long as the page is open
- *
- * The second is the first, slowed down: one clock, warped, so the pace comes
- * off the rush and settles onto the loop with nothing starting twice. The
- * three that stay never appear from nowhere - they are three of the cards
- * that were dealt.
- */
-const OPEN = {
-  /**
-   * Seconds between the type finishing and the deck being dealt — not from
-   * the page opening. The entrance waits on the fonts, so counting from the
-   * page would be counting from a different instant than the one this was
-   * measured against; see lib/cue.ts.
-   */
-  delay: 0.22,
-  /**
-   * The head start the loop is given, in seconds.
-   *
-   * The hand is thrown and gone inside a second, and the first sheet of the
-   * loop would otherwise still be below the frame — a half second of empty
-   * hero between the two. Started this far along, it comes up the arc as the
-   * hand fans out, so the one hands over to the other. It is still below the
-   * frame at the open: a sheet is invisible for the first eighth of its lap.
-   */
-  head: 0.8,
-};
 
 /**
  * Leaving the hero.
  *
- * The deck does not simply stop being on screen when the page moves past it:
- * it is swept off, and it is swept off the same way it will arrive in Works —
- * which is the whole point of giving it an exit at all. `sweep` is how far
- * along the circle it is carried as the hero goes, in laps, on top of
- * whatever the clock was doing; by the end of the range it is round the far
- * side and faded out.
+ * The deck answers the scrollbar from the first pixel of it. `sweep` is how
+ * far along the circle the page carries it over the hero's own height, in
+ * laps, on top of whatever the clock was doing: scroll down and the deck runs
+ * away round the arc, stop and it keeps the steady drift from wherever it got
+ * to, scroll back up and it runs the same ground backwards — the clock does
+ * not rewind, but the sweep does, which is what makes the return read as the
+ * film going back rather than as a second departure.
  *
- * It is read straight off the scroll rather than played, so scrolling back up
- * brings it back, and a reader who stops halfway finds it halfway.
+ * Nothing fades. A sheet is at full strength wherever it is, and it leaves by
+ * going off the board, not by thinning out.
  */
-const LEAVE = { from: "bottom 45%", to: "bottom -15%", sweep: 0.62 } as const;
-
-/**
- * The shuffle, as a throw rather than six races.
- *
- * Six cards each given a pace of its own and let go at the same instant have
- * no deck in them: they are six things leaving one point at six speeds, and
- * what they draw is a spray. A hand of cards dealt has one spine — the hand
- * travels, and the cards come off it one after another and fan behind it.
- *
- * So all six share one journey. `throwAt` is that journey: a hard release at
- * `fast` settling onto `slow` over `ease`, which is what a thrown thing does
- * and which no constant pace can imitate. On top of it, and only once the
- * hand is on its way, the fan opens — a fixed interval of arc between card
- * and card, taken to its full width over half a second. Before that the six
- * are stacked exactly, so the deck enters as one body and splits in flight.
- */
-const DEAL = {
-  count: 6,
-  /** Seconds of the shuffle. */
-  span: 1.6,
-  /** Seconds of fade at the end of it. */
-  out: 0.45,
-  /** Where on the arc the deck sits when the page opens. */
-  from: 0.03,
-  /** The throw: paces at the release and after it, and the settle between. */
-  fast: 11,
-  slow: 5,
-  ease: 0.45,
-  /** The fan: arc between card and card, in laps, and when it opens. */
-  fan: 0.042,
-  opens: 0.14,
-  over: 0.46,
-  /** Mesh stations per drawn quad: the shuffle is too quick to read, so it
-   *  is dressed coarsely and costs a sixth of what a settled sheet does. */
-  step: 6,
-} as const;
-
-/** How far the hand has travelled, in laps of the steady pace. */
-const throwAt = (t: number) =>
-  t <= 0 ? 0 : DEAL.slow * t + (DEAL.fast - DEAL.slow) * DEAL.ease * (1 - Math.exp(-t / DEAL.ease));
+const LEAVE = { from: "top top", to: "bottom top", sweep: 1.15 } as const;
 
 /**
  * The posters flying through the hero.
@@ -249,11 +179,10 @@ export default function Posters() {
      * that. The sheet already reports its own bounds, so this is free.
      */
     type Box = { x: number; y: number; w: number; h: number };
-    const last: (Box | null)[] = new Array(COUNT + DEAL.count).fill(null);
+    const last: (Box | null)[] = new Array(COUNT).fill(null);
 
-    const draw = (i: number, carried: number, p: number, time: number, alive: number, fade = 1, step = 1, seed = i * 2.1) => {
-      const alpha = opacityAt(p) * fade;
-      if (alpha <= 0) return null;
+    const draw = (i: number, carried: number, p: number, time: number, alive: number, step = 1, seed = i * 2.1) => {
+      if (!onBoardAt(p)) return null;
       const img = art[carried % posters.length];
       // A poster is its artwork and nothing else. The flat green the frame
       // carries is a note asking for a picture, not a state to fall back on,
@@ -262,7 +191,6 @@ export default function Posters() {
       const sheet = buildSheet(p, time, seed, alive, tuningRef.current);
 
       ctx.save();
-      ctx.globalAlpha = alpha;
       trace(sheet);
       ctx.clip();
       dress(sheet, img, step);
@@ -300,7 +228,6 @@ export default function Posters() {
       return () => ro.disconnect();
     }
 
-    let dealing = true;
     const laps = new Array(COUNT).fill(-1);
     // Every poster starts on the first artwork, so the page opens on exactly
     // the composition the design draws. From then on each sheet picks up the
@@ -319,20 +246,15 @@ export default function Posters() {
     );
     io.observe(el);
 
-    // Nothing is drawn until the hero's type has finished and the signal is
-    // raised. A page that somehow never raises it is still a page with a
-    // hero, so the deck lets itself out in the end — but only well after the
-    // fonts have landed, because the entrance is waiting on those too and a
-    // timer that could beat them would be the very thing this is here to
-    // prevent.
     /**
-     * How far the hero has been scrolled past: 0 holding, 1 gone.
+     * How far the hero has been scrolled past: 0 at the top, 1 when the hero
+     * has gone by.
      *
      * `leaving` is what the scroll says; `gone` is what the deck does about
      * it, which trails by a tenth of a second. Taken raw, the deck inherits
-     * the scroll's own velocity the instant the range is crossed — it is
-     * drifting one frame and flung the next — and that step change is the
-     * jolt. Through the lag it takes the scroll up and puts it down.
+     * the scroll's own velocity the instant the bar moves — it is drifting
+     * one frame and flung the next — and that step change is the jolt.
+     * Through the lag it takes the scroll up and puts it down, both ways.
      */
     let leaving = 0;
     let gone = 0;
@@ -349,25 +271,17 @@ export default function Posters() {
         })
       : null;
 
-    let started = 0;
-    let latest = 0;
-    const begin = () => { if (!started) started = performance.now(); };
-    const heard = onTypeset(begin);
-    document.fonts.ready.then(() => { latest = window.setTimeout(begin, 5000); });
+    // The deck is running from the moment the canvas is mounted. It is not
+    // waiting on the type, because it no longer has an entrance to keep out
+    // of the type's way.
+    const started = performance.now();
 
     const tick = () => {
       if (!onScreen) return;
       const resized = fit();
       wipe(resized);
-      if (!started) return;
-      const d = (performance.now() - started) / 1000 - OPEN.delay;
-      if (d <= 0) return;
-      // One clock, one pace. The three that stay used to be run fast at the
-      // open too, on the idea that they were catching up to their places —
-      // but their places are where they already start, so all the rushing
-      // did was sweep them across the frame right behind the shuffle, and
-      // the hero dealt twice. They simply drift now; the shuffle is the
-      // only thing that goes fast.
+      const d = (performance.now() - started) / 1000;
+      // One clock, one pace, for as long as the page is open.
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
       gone += (leaving - gone) * (1 - Math.exp(-dt / 0.1));
       if (gone < 0.0015) gone = 0;
@@ -382,17 +296,11 @@ export default function Posters() {
       // The sweep rides on top of the clock, so the deck accelerates away
       // along the circle it already travels rather than sliding off sideways.
       const time = d + gone * LEAVE.sweep * CYCLE;
-      const up = 1 - gone;
       for (let i = 0; i < COUNT; i++) {
-        // The three that stay are not standing on the circle waiting for the
-        // page to start — they fly onto it, one every INTERVAL, from the same
-        // place the shuffle leaves from. Before that each one simply is not
-        // there. Started from their resting offsets instead, two of them sat
-        // in the middle of the frame from the first frame drawn, and the hero
-        // had posters in the air before it had an entrance.
-        const own = time + OPEN.head - i * INTERVAL;
-        if (own < 0) { last[i] = null; continue; }
-        const raw = own / CYCLE;
+        // Each sheet starts at the place the design puts it, a third of the
+        // arc from the next, so the first frame drawn is the Figma frame and
+        // the loop simply carries on from it.
+        const raw = (time + OFFSETS[i] * CYCLE) / CYCLE;
         const p = raw % 1;
         const lap = Math.floor(raw);
         if (laps[i] !== lap) {
@@ -404,30 +312,9 @@ export default function Posters() {
         }
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
-        last[i] = draw(i, carrying[i], p, time, settle <= 0 ? 1 : Math.min(1, time / settle), up);
+        last[i] = draw(i, carrying[i], p, time, settle <= 0 ? 1 : Math.min(1, time / settle));
       }
 
-      // The opening shuffle: the rest of the deck goes round the same circle,
-      // several times the steady pace and all out of one place, so they fan as
-      // they fly and are gone by the time the three that stay have settled.
-      if (dealing) {
-        if (d >= DEAL.span) {
-          dealing = false;
-        } else {
-          const fade = Math.min(1, (DEAL.span - d) / DEAL.out);
-          // One hand, one spine: every card is on the same journey, and what
-          // separates them is the fan opening behind the leader.
-          const hand = throwAt(time) / CYCLE;
-          const open = Math.min(1, Math.max(0, (time - DEAL.opens) / DEAL.over));
-          const fan = open * open * (3 - 2 * open) * DEAL.fan;
-          for (let j = 0; j < DEAL.count; j++) {
-            const p = (DEAL.from + hand + (DEAL.count - 1 - j) * fan) % 1;
-            // Cards out of one deck bend like one deck: the seeds sit close
-            // together, so the hand reads as a hand and not as six strangers.
-            last[COUNT + j] = draw(COUNT + j, (j + 1) % posters.length, p, time, 1, fade * (1 - gone), DEAL.step, 7 + j * 0.4);
-          }
-        }
-      }
     };
 
     tick();
@@ -436,8 +323,6 @@ export default function Posters() {
       io.disconnect();
       exit?.kill();
       gsap.ticker.remove(tick);
-      clearTimeout(latest);
-      heard();
     };
   }, []);
 

@@ -93,11 +93,18 @@ export function scaleAt(p: number, T: PosterTuning = DEFAULT_TUNING): number {
   return lerp(1, T.scaleFront, (p - AT_B) / (1 - AT_B));
 }
 
-export function opacityAt(p: number): number {
-  if (p < 0.14) return 0;
-  if (p < 0.2) return (p - 0.14) / 0.06;
-  if (p > 0.9) return Math.max(0, (1 - p) / 0.1);
-  return 1;
+/**
+ * Whether any of the sheet is on the board at this point of its lap.
+ *
+ * The deck does not fade any more: a poster is at full strength from the
+ * moment a corner of it crosses an edge of the board until the last of it has
+ * gone, and off the board it is not drawn at all. The two marks are measured
+ * off the sheet's own bounds — it first touches the board at p = 0.10 and is
+ * clear of it again by p = 0.855 — with enough margin either side that the
+ * flutter cannot push an edge back in on the frame the cull switches.
+ */
+export function onBoardAt(p: number): boolean {
+  return p >= 0.085 && p <= 0.875;
 }
 
 /**

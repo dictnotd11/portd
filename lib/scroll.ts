@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { maskUp, type Unmask } from "./maskup";
+import { lineSplit } from "./lines";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,7 +10,6 @@ import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { PITCH, SMALL } from "@/components/sections/Works";
 import { RAIL_PERIOD } from "@/components/sections/Lively";
-import { onWorksLanded } from "./cue";
 import { SVC, SVC_RUN, SVC_TRAVEL, arrival, pitchesOut, shotHeight, shotShut, shotZoom } from "@/components/sections/Services";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
@@ -43,17 +43,6 @@ const unit = () =>
 
 /** Where a section's entrance fires: its top at this much of the viewport. */
 const ENTER = "top 82%";
-/**
- * Works holds its type back.
- *
- * The thumbnails fly in first and the words follow them, so the section waits
- * until more of itself is on screen than the others do — there is no point
- * starting a flight across a section that is an inch into view — and then its
- * entrance waits again, on the flight itself.
- */
-const WORKS_ENTER = "top 55%";
-
-/** How each card of the shuffle flies; the markup sizes them to match. */
 
 type Kill = () => void;
 
@@ -72,7 +61,6 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     splits.forEach((sp) => sp.revert());
     undoMasks.forEach((u) => u());
   };
-  const held = section.dataset.section === "works";
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
     paused: true,
@@ -105,6 +93,16 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     tl.from(masks.map((m) => m.shift), { yPercent: 112, duration, stagger }, time);
   };
 
+  /** Copy: one line at a time, each from behind its own edge. */
+  const lines = (sel: string, time: number, stagger: number, duration: number) => {
+    const els = pick(sel);
+    if (!els.length) return;
+    const { split, done } = lineSplit(els);
+    splits.push(split);
+    undoMasks.push(done);
+    if (split.lines.length) tl.from(split.lines, { yPercent: 112, duration, stagger }, time);
+  };
+
   const reveal = (
     sel: string,
     kind: "words",
@@ -133,8 +131,10 @@ function entrance(section: HTMLElement, kills: Kill[]) {
 
   // Figures are uncovered the same way, by an edge travelling across them
   // rather than by a fade. The wipe goes on whatever sits inside the figure,
-  // so a figure that already carries a clip of its own keeps it.
-  const figs = pick("[data-fig]")
+  // so a figure that already carries a clip of its own keeps it. A figure
+  // marked still keeps its place in the stack and its parallax and is simply
+  // there when the section arrives.
+  const figs = pick("[data-fig]:not([data-still])")
     .map((f) => f.firstElementChild as HTMLElement | null)
     .filter((el): el is HTMLElement => !!el);
   if (figs.length) {
@@ -147,33 +147,25 @@ function entrance(section: HTMLElement, kills: Kill[]) {
     }, BEAT * 2);
   }
 
-  lift(".h40, .m24, .mnoteAddr", BEAT * 2.6, STAGGER.line, DUR.text);
-  lift(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
+  lines(".h40, .m24, .mnoteAddr", BEAT * 2.6, STAGGER.line, DUR.text);
+  // Copy is the one thing on the page long enough to have lines of its own,
+  // so it is uncovered line by line rather than as one block.
+  lines(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
   lift(".cap12, .up12, .label, .mcap11, .mproj", BEAT * 3.4, 0.045, DUR.micro);
 
-  // In Works the thumbnails arrive before the words do: the trigger only
-  // says the section has been reached, and the flight landing says go. A
-  // flight that never reports in would otherwise leave the section wordless,
-  // so the type lets itself in after a while regardless.
-  let waiting: Kill = () => {};
-  let latest = 0;
-  const begin = () => {
-    if (!held) return tl.play();
-    waiting = onWorksLanded(() => tl.play());
-    latest = window.setTimeout(() => tl.play(), 8000);
-  };
+  // Every section is let in the same way now: the trigger says the section
+  // has been reached and the entrance plays. Works used to hold its words
+  // back for a flight of thumbnails that no longer happens.
   const st = ScrollTrigger.create({
     trigger: section,
-    start: held ? WORKS_ENTER : ENTER,
+    start: ENTER,
     once: true,
-    onEnter: begin,
+    onEnter: () => tl.play(),
   });
 
   kills.push(() => {
     st.kill();
     tl.kill();
-    waiting();
-    clearTimeout(latest);
     settle();
   });
 
@@ -326,7 +318,15 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   // --- the drag -------------------------------------------------------------
   // Draggable drives a proxy rather than the rail: what moves is each slot's
   // own offset, wrapped, so the chain has no end to run into.
+  //
+  // Two things pull on the rail — the reader's hand and the rail itself — and
+  // they are added rather than fought over: `hand` is everything the pointer
+  // has contributed since the page opened, `self.at` everything the rail has
+  // given itself. Either can move without the other losing its place.
   const proxy = document.createElement("div");
+  let hand = 0;
+  const self = { at: 0 };
+  const push = () => place(hand + self.at);
   slots.forEach((el, i) => put(el, i, 0, 0));
   const drag = Draggable.create(proxy, {
     trigger: rail,
@@ -341,13 +341,71 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
     throwResistance: 900,
     minDuration: 0.5,
     maxDuration: 2.6,
-    onDrag(this: Draggable) { place(this.x); },
-    onThrowUpdate(this: Draggable) { place(this.x); },
+    onPressInit() { stop(); },
+    onDrag(this: Draggable) { hand = this.x; push(); },
+    onThrowUpdate(this: Draggable) { hand = this.x; push(); },
+    onRelease() { start(); },
+    onThrowComplete() { start(); },
   })[0];
+
+  // --- the rail pulls itself ------------------------------------------------
+  /**
+   * Nothing on the board says the row can be dragged, so every two seconds it
+   * drags itself: one card along the diagonal, on a glide of its own, with
+   * the slots behind taking up the slack exactly as they do under a hand —
+   * the same lag, the same lean, so the reader is shown the gesture rather
+   * than told about it.
+   *
+   * A hand takes it over the instant it lands, and the clock starts again two
+   * seconds after it is let go; a pull that comes round while the reader is
+   * still dragging or still throwing simply waits another turn. Off screen it
+   * does not run at all: there is no sense in walking a row nobody is at.
+   */
+  const AUTO = { every: 2, run: 1.15 };
+  /** One card of the chain, in the rail's own units. */
+  const stride = span.x / slots.length;
+  let pull: gsap.core.Tween | null = null;
+  let wait: gsap.core.Tween | null = null;
+  let watching = false;
+
+  const go = () => {
+    wait = null;
+    if (drag?.isDragging || drag?.isThrowing) return start();
+    pull = gsap.to(self, {
+      at: self.at - stride,
+      duration: AUTO.run,
+      ease: "power2.inOut",
+      onUpdate: push,
+      onComplete: () => { pull = null; start(); },
+    });
+  };
+  function start() {
+    if (!watching || wait || pull) return;
+    wait = gsap.delayedCall(AUTO.every, go);
+  }
+  function stop() {
+    pull?.kill();
+    wait?.kill();
+    pull = null;
+    wait = null;
+  }
+
+  const seen = ScrollTrigger.create({
+    trigger: section,
+    start: "top bottom",
+    end: "bottom top",
+    onToggle: (st) => {
+      watching = st.isActive;
+      if (watching) start();
+      else stop();
+    },
+  });
 
   kills.push(() => {
     tl.scrollTrigger?.kill();
     tl.kill();
+    stop();
+    seen.kill();
     drag?.kill();
     gsap.set(slots, { clearProps: "transform" });
   });
@@ -381,13 +439,11 @@ function reel(section: HTMLElement, kills: Kill[]) {
   const idx = (el: HTMLElement) => Number(el.dataset.slot);
 
   // --- where the scroll puts the reel -----------------------------------
-  // The section runs two motions and they take the stage one after the other:
-  // the flight is the entrance, and only when it has landed does the scroll
-  // start moving the reel. Until then the reel holds the first project,
-  // however far the page has been scrolled.
-  const gate = { open: 0 };
+  // The reel is the section's only motion, so the scroll owns it outright:
+  // there used to be a gate here holding it on the first project until a
+  // flight of thumbnails had landed on it.
   const place = { at: 0 };
-  const where = () => place.at * gate.open;
+  const where = () => place.at;
   const render = () => {
     const u = unit();
     const at = where();
@@ -426,8 +482,8 @@ function reel(section: HTMLElement, kills: Kill[]) {
     ease: "none",
     scrollTrigger: {
       // The range is the stretch of scroll over which the reel is actually on
-      // screen: it starts once the flight has landed and ends before the band
-      // leaves at the top, so every project is seen in the middle slot.
+      // screen, ending before the band leaves at the top, so every project is
+      // seen in the middle slot.
       trigger: section,
       start: "top 36%",
       end: "bottom 72%",
@@ -444,28 +500,9 @@ function reel(section: HTMLElement, kills: Kill[]) {
   render();
   rollRows(0);
 
-  // --- the entrance -------------------------------------------------------
-  // The thumbnails arrive on the loop the board draws, which is flown on a
-  // canvas next door. Until they have landed the reel holds the first project
-  // however far the page has been scrolled; the scroll takes it over on a
-  // short glide rather than a cut, in case the page is already well past the
-  // first project by the time they arrive.
-  const open = () =>
-    gsap.to(gate, {
-      open: 1,
-      duration: 0.7,
-      ease: "power2.inOut",
-      onUpdate: () => { render(); rollTo(Math.round(where())); },
-    });
-  const heard = onWorksLanded(open);
-  // A page whose flight never reports in is still a page with a reel.
-  const latest = window.setTimeout(open, 9000);
-
   kills.push(() => {
     carousel.scrollTrigger?.kill();
     carousel.kill();
-    clearTimeout(latest);
-    heard();
   });
 }
 
@@ -529,9 +566,13 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       rule: el.querySelector<HTMLElement>("[data-rule]"),
       title: el.querySelector<HTMLElement>("[data-title]"),
       shot: el.querySelector<HTMLElement>("[data-shot]"),
+      shotIn: el.querySelector<HTMLElement>("[data-shotin]"),
       img: el.querySelector<HTMLElement>("[data-img]"),
       body: el.querySelector<HTMLElement>("[data-body]"),
       mask: null as { shift: HTMLElement; done: Unmask } | null,
+      // The first cluster's picture is uncovered by the section's entrance,
+      // so it is not this track's to wipe.
+      wipe: null as gsap.core.Tween | null,
       fill: arrival(pitchesOut(i)),
     };
   });
@@ -593,6 +634,24 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     cols.forEach((c) => {
       const u = pitchesOut(c.i, at);
       if (c.title) gsap.set(c.title, { opacity: 0.2 + 0.8 * c.fill });
+      // The picture is uncovered by an edge crossing it, once, the moment the
+      // cluster starts to arrive — the same wipe, at the same pace, that the
+      // entrance gives the first cluster. Taken back off the reader who
+      // scrolls away before it has arrived, so the cluster still has its
+      // reveal to make when they come down again.
+      if (c.i > 0 && c.shotIn) {
+        if (c.fill > 0 && !c.wipe) {
+          c.wipe = gsap.to(c.shotIn, {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.95,
+            ease: "power3.inOut",
+          });
+        } else if (c.fill <= 0 && c.wipe) {
+          c.wipe.kill();
+          c.wipe = null;
+          gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
+        }
+      }
       if (c.mask) gsap.set(c.mask.shift, { yPercent: (1 - c.fill) * SVC_SINK });
       // Below a pixel and a half a picture is not a picture and a rule is not
       // a rule — it is one row of grey the frame does not have. The chase can
@@ -735,7 +794,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     gsap.ticker.remove(step);
     pin?.kill();
     exits.forEach((e) => e.mask?.done());
-    cols.forEach((c) => c.mask?.done());
+    cols.forEach((c) => {
+      c.mask?.done();
+      c.wipe?.kill();
+      if (c.i > 0 && c.shotIn) gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
+    });
     mode = "";
     park(0);
     gsap.set([stick, track, eyebrow], { clearProps: "transform" });
