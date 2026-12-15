@@ -9,14 +9,18 @@
     {
       "title": "(service two)",
       "body": "Combining creativity with data-driven insights to develop engaging digital products. Passionate about integrating user feedback into iterative design processes.",
-      "image": "/content/services/items/1/image.png",
-      "alt": ""
+      "image": "/content/services/items/1/image.png"
     },
     {
       "title": "(service three)",
       "body": "Combining creativity with data-driven insights to develop engaging digital products. Passionate about integrating user feedback into iterative design processes.",
-      "image": "/content/services/items/2/image.png",
-      "alt": ""
+      "image": "/content/services/items/2/image.png"
+    },
+    {
+      "title": "An cc",
+      "body": "bla bla",
+      "image": "/content/services/items/3/image.png",
+      "alt": "aa"
     }
   ]
 }
