@@ -289,7 +289,7 @@ The services track while Services holds the page.
 | `motion.services.bodyLag` | 240ms |  |
 | `motion.services.shotLag` | 340ms | Title, paragraph and picture land a tenth of a second apart. |
 | `motion.services.perLine` | 30ms |  |
-| `motion.services.goneBelow` | 0.2 | Services counts as left — and from then on its clusters stand ready instead of arriving — once its drawn area fills less than this share of the window. |
+| `motion.services.goneBelow` | 0.12 | Services counts as left once its drawn area fills less than this share of the window: the next visit starts again from the headline, and the clusters stand ready instead of arriving. |
 | `motion.services.phonePace` | 1.5 | Phone: scroll per pixel of track travel. |
 | `motion.services.phoneDwell` | 0.34 | Phone: share of each column's scroll it stands still at home. |
 | `motion.services.phoneEnter` | 0.5 | Phone: where in the intro the track sets off. |

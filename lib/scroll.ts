@@ -1289,10 +1289,53 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     });
   };
 
+  /**
+   * Which end of the hold the services start from.
+   *
+   * Services has two phases: the headline (Clients find me for…), then the
+   * clusters. Every visit starts with the headline, whichever side the reader
+   * comes in from. Coming down from About that is simply the top of the hold.
+   * Coming back up from Works the hold is read the other way round: its bottom
+   * edge is the headline, and scrolling up runs the track forward, sideways as
+   * always. The way it is read only turns while the services are out of sight,
+   * so the switch is never seen.
+   */
+  let raw = 0;
+  let back = false;
+  const mapped = () => (back ? 1 - raw : raw) * SVC_RUN;
+  /** Put everything straight where the scroll now says, with no chase. */
+  const settle = () => {
+    held = reach;
+    at = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
+    const done = clamp01((held - SVC_OFF - SVC_TRAVEL * pace) / SVC.tail);
+    cols.forEach((c) => {
+      const a = Math.max(arrival(pitchesOut(c.i, at)), done);
+      c.fill = a;
+      c.head = c.head.map((_, j) => lineAim(a, j));
+      c.copyAt = c.copyAt.map((_, j) => lineAim(a, c.heads.length + j));
+      c.open = shotAim(a);
+    });
+    moved = true;
+  };
+  /**
+   * Out of sight the switch is made at once. With a sliver still showing —
+   * About is shorter than a desktop window, so the top of the services can
+   * peek in under it — the services are left to chase their way back to the
+   * headline, which in a strip that thin reads as the frame resetting.
+   */
+  const turn = (to: boolean, hidden: boolean) => {
+    if (back === to) return;
+    back = to;
+    reach = mapped();
+    if (hidden) settle();
+    else moved = true;
+  };
+
   // The hold itself is CSS; see lib/hold.ts. This only reads how far it has run.
   let mode: HoldState | "" = "";
   const pin = holdSection(section, stick, SVC_RUN, unit, (p, state) => {
-    reach = p * SVC_RUN;
+    raw = p;
+    reach = mapped();
     moved = true;
     if (reach > 0) arm();
     if (state === mode) return;
@@ -1304,29 +1347,35 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   gsap.ticker.add(step);
 
-  // Gone from the screen, in either direction, after the track has started.
-  // Gone means another section is what the reader is looking at, not that
-  // Services' box has left to the last pixel: the frame has margins of its
-  // own, and with About or Works filling the window there can still be a
-  // strip of Services' empty edge in view. So the test is how much of the
-  // window Services' drawn area still takes up.
+  // Gone from the screen means the services' drawn area is out of the window,
+  // not the section's box to the last pixel: the frame keeps empty margins of
+  // its own, and with About or Works filling the window a strip of that empty
+  // edge can still be in view. Gone above (the reader is below, in Works) the
+  // next visit comes from below; gone below, it comes from above.
   const focus = (section.dataset.focus ?? "").split(",").map(Number);
+  const away_ = (above: boolean, hidden = true) => { learn(); turn(above, hidden); };
   const gone = () => {
     const r = stick.getBoundingClientRect();
     const k = stick.offsetHeight ? r.height / stick.offsetHeight : 1;
     const u = unit();
     const top = focus.length === 2 ? r.top + focus[0] * u * k : r.top;
     const bottom = focus.length === 2 ? r.top + focus[1] * u * k : r.bottom;
-    const seen = Math.max(0, Math.min(window.innerHeight, bottom) - Math.max(0, top));
-    if (seen < window.innerHeight * SVC_GONE) learn();
+    const ih = window.innerHeight;
+    const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
+    if (seen >= ih * SVC_GONE) return;
+    // Which side it went: the drawn area's middle is above or below the window's.
+    away_(top + bottom < ih, seen <= 0);
   };
   const away = ScrollTrigger.create({
     trigger: section,
     start: "top bottom",
     end: "bottom top",
     onUpdate: gone,
-    onLeave: learn,
-    onLeaveBack: learn,
+    onLeave: () => away_(true),
+    onLeaveBack: () => away_(false),
+    // A reload or a jump that lands below the services: the first visit
+    // comes from below too.
+    onRefresh: (self) => { if (self.progress >= 1) turn(true, true); },
   });
 
   kills.push(() => {
