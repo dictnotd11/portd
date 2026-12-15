@@ -27,8 +27,10 @@ import { tokens } from "@/lib/tokens";
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
 const C = tokens.motion.cursor;
-const HOT = "a, button, [role='button'], label, summary, [data-cursor='hot'], [data-tilt], [data-cardrail]";
-const WRAP = "a, button, [role='button'], summary, [data-cursor='wrap']";
+const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='hot'], [data-tilt], [data-cardrail]";
+// Every red label is wrapped, the ones with no case study yet included: they
+// look and roll like every other button, so the cursor treats them the same.
+const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
 
 /* Value noise and its turbulence, as in hover-17's shader: the edge is pushed
    out and pulled in by the sum of |noise| over four octaves. */
@@ -73,6 +75,19 @@ function edgeAt(s: number, w: number, h: number, r: number) {
   }
 }
 const EDGE_POINTS = 120;
+
+/* The box a button's word actually fills. A red label set on two lines keeps
+   a box one line tall (its roll is what holds the words), so the roll's box
+   is taken in too. */
+function wordBox(el: Element) {
+  const a = el.getBoundingClientRect();
+  const roll = el.querySelector(".roll");
+  if (!roll) return a;
+  const b = roll.getBoundingClientRect();
+  const left = Math.min(a.left, b.left), top = Math.min(a.top, b.top);
+  const right = Math.max(a.right, b.right), bottom = Math.max(a.bottom, b.bottom);
+  return { left, top, width: right - left, height: bottom - top };
+}
 
 export default function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
@@ -144,7 +159,7 @@ export default function Cursor() {
       const pickWrap = (t: Element | null) => {
         const el = t?.closest?.(WRAP) ?? null;
         if (!el) return null;
-        const b = el.getBoundingClientRect();
+        const b = wordBox(el);
         return b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight ? el : null;
       };
       const drawLens = () => {
@@ -199,7 +214,7 @@ export default function Cursor() {
         // back down into the pointer once there is no button.
         let tx = aim.x, ty = aim.y, tw = 0, th = 0;
         if (wrapEl) {
-          const b = wrapEl.getBoundingClientRect();
+          const b = wordBox(wrapEl);
           const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
           tx = cx + (aim.x - cx) * C.magnet;
           ty = cy + (aim.y - cy) * C.magnet;

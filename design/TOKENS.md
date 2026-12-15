@@ -359,8 +359,8 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.hotScale` | 1.35 | The head over anything clickable. |
 | `motion.cursor.hotLag` | 140ms |  |
 | `motion.cursor.pressScale` | 0.8 | The head squeezes on a press and springs back. |
-| `motion.cursor.wrapPadX` | 14 | Over a button the cursor grows into a lens that wraps it: room left and right of the button, in screen px. |
-| `motion.cursor.wrapPadY` | 9 | The lens's room above and below the button, in screen px. |
+| `motion.cursor.wrapPadX` | 26 | Over a button the cursor grows into a lens that wraps it: room left and right of the button, in screen px. |
+| `motion.cursor.wrapPadY` | 18 | The lens's room above and below the button, in screen px. |
 | `motion.cursor.wrapMaxWidth` | 520 | Anything clickable wider than this is not wrapped; the head swells over it instead. |
 | `motion.cursor.wrapMaxHeight` | 160 | Anything clickable taller than this is not wrapped either. |
 | `motion.cursor.wrapLag` | 110ms | The lens's time constant as it zooms out round a button and back into the pointer. |
