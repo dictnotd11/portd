@@ -20,11 +20,29 @@ const ready = () =>
       process.env.KEYSTATIC_SECRET,
   );
 
-const notReady = () =>
-  new Response(
-    "CMS chưa được nối với GitHub: chạy `npm run cms:setup` rồi thêm 4 biến KEYSTATIC_* vào Vercel (xem README).",
+// Names only, never values: what this deployment is missing, which Vercel
+// environment it is and which commit it was built from, so a 503 says exactly
+// what to fix (a variable added to Preview only, or added without a redeploy).
+const REQUIRED = [
+  "KEYSTATIC_GITHUB_CLIENT_ID",
+  "KEYSTATIC_GITHUB_CLIENT_SECRET",
+  "KEYSTATIC_SECRET",
+  "NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG",
+] as const;
+
+const notReady = () => {
+  const missing = REQUIRED.filter((k) => !process.env[k]);
+  const env = process.env.VERCEL_ENV ?? "local";
+  const commit = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "?";
+  return new Response(
+    [
+      "CMS chưa được nối với GitHub.",
+      `Bản deploy này (${env}, commit ${commit}) thiếu: ${missing.join(", ") || "(không thiếu biến nào)"}.`,
+      "Thêm các biến đó vào Vercel → Settings → Environment Variables, tick Production, rồi Redeploy.",
+    ].join("\n"),
     { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } },
   );
+};
 
 const get = () => (handler ??= makeRouteHandler({ config }) as { GET: Handler; POST: Handler });
 
