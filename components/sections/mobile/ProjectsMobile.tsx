@@ -104,7 +104,7 @@ export default function ProjectsMobile({ top }: { top: number }) {
                 <p className="mcap11" style={{ margin: 0 }}>{w.kind}</p>
                 <p className="m24 wrapText" style={{ margin: 0 }}>{w.title}</p>
               </div>
-              <RedButton href={w.href}>VIEW</RedButton>
+              <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
             </div>
           ))}
         </div>

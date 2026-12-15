@@ -167,7 +167,7 @@ export default function Works({ top }: { top: number }) {
             </div>
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}
-            <RedButton href={w.href}>VIEW</RedButton>
+            <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
           </div>
         ))}
       </div>

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "../globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import Anchors from "@/components/Anchors";
+import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
 import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
@@ -65,6 +67,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Anchors />
         {children}
         <Cursor />
+        <ClickTracking />
+        <Analytics />
       </body>
     </html>
   );
