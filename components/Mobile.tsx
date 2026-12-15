@@ -5,7 +5,6 @@ import HeroMobile from "./sections/HeroMobile";
 import AboutMobile from "./sections/mobile/AboutMobile";
 import ServicesMobile from "./sections/mobile/ServicesMobile";
 import ProjectsMobile from "./sections/mobile/ProjectsMobile";
-import ShowcaseMobile from "./sections/mobile/ShowcaseMobile";
 import SkillMobile from "./sections/mobile/SkillMobile";
 import FooterMobile from "./sections/mobile/FooterMobile";
 import { M_WIDTH, mLayout, mStageHeight } from "./sections/mobile/meta";
@@ -20,7 +19,6 @@ const PARTS = {
   about: AboutMobile,
   services: ServicesMobile,
   projects: ProjectsMobile,
-  showcase: ShowcaseMobile,
   skill: SkillMobile,
   footer: FooterMobile,
 } as const;

@@ -15,6 +15,12 @@ import { M_SERVICES_H, M_SVC_RUN } from "./ServicesMobile";
  * projects, three services — so those two sections are as tall as the
  * headline plus what the list under it needs. Every section below simply
  * moves down, because the layout is cumulative.
+ *
+ * One of the frame's sections is not here at all. It drew a Showcase between
+ * Projects and Skill — a headline, a billboard, and the line about her — and
+ * the desktop board has no such section. The two boards say the same things
+ * in the same order, so the phone does not carry a section the desktop never
+ * had; the ones below it move up by its height, as the sum does on its own.
  */
 export const M_HEIGHTS = {
   hero: M_HERO_H,
@@ -23,7 +29,6 @@ export const M_HEIGHTS = {
   // they hold it for; see components/sections/index.ts.
   services: M_SERVICES_H + M_SVC_RUN,
   projects: M_PROJECTS_H + M_REEL_RUN,
-  showcase: 800,
   skill: 800,
   footer: 800,
 } as const;
@@ -35,7 +40,6 @@ export const M_ACTIVE: MSectionId[] = [
   "about",
   "services",
   "projects",
-  "showcase",
   "skill",
   "footer",
 ];
