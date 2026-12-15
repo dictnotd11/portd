@@ -41,9 +41,9 @@ export const posters: { title: string; image: string }[] = [
 ];
 
 export const socials = [
-  { label: "figma", href: "https://figma.com" },
-  { label: "linkedin", href: "https://linkedin.com" },
-  { label: "facebook", href: "https://facebook.com" },
+  { label: "figma", href: "https://www.figma.com/@dictnotd" },
+  { label: "linkedin", href: "https://www.linkedin.com/in/ngannguyendesign/" },
+  { label: "facebook", href: "https://www.facebook.com/nghongngan203/" },
 ];
 
 export const email = "ngannguyen11.design@gmail.com";

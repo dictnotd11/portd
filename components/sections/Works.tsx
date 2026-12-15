@@ -48,7 +48,7 @@ export const WORKS_RUN = reelRun({ ...WORKS, count: works.length } as ReelGeo);
  * section. Only once that has happened does the page start to be held and the
  * reel start to walk.
  */
-export const WORKS_IN = { hold: 0.55, spread: 0.95, stagger: 0.06 } as const;
+export const WORKS_IN = { hold: 0.85, spread: 1.35, stagger: 0 } as const;
 
 
 /** Centre-to-centre distance between slots: half of each outer slot, plus the gaps. */

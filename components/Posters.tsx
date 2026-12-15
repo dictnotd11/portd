@@ -8,10 +8,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 import {
   AT_A,
   AT_B,
-  COUNT,
-  CYCLE,
-  INTERVAL,
-  OFFSETS,
+  deckClock,
+  offsetsOf,
   STATIONS,
   DESK_PATH,
   type PosterPath,
@@ -33,7 +31,7 @@ gsap.registerPlugin(ScrollTrigger);
  * running when the page opens: each of the three sheets starts at the
  * position the design draws it at, so the first frame the reader sees is the
  * frame, and from there they drift at the steady pace, one new face every
- * INTERVAL seconds. Nothing starts, so nothing can start twice.
+ * `interval` seconds. Nothing starts, so nothing can start twice.
  */
 
 /**
@@ -85,6 +83,9 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     // The board this deck flies over, in that board's own design pixels.
     const BOARD_W = path.board.w;
     const BOARD_H = path.board.h;
+    const COUNT = path.count;
+    const CYCLE = path.count * path.interval;
+    const OFFSETS = offsetsOf(COUNT);
 
     // --- artwork ----------------------------------------------------------
     // Decoded once and kept. Until one is ready the sheet shows its paper
@@ -238,7 +239,7 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     const laps = new Array(COUNT).fill(-1);
     // Every poster starts on the first artwork, so the page opens on exactly
     // the composition the design draws. From then on each sheet picks up the
-    // next one as it comes back round — one change every INTERVAL seconds.
+    // next one as it comes back round — one change every `interval` seconds.
     // Each sheet opens with a different poster on it; the deck carries on
     // from there as they lap.
     const carrying = Array.from({ length: COUNT }, (_, i) => i % posters.length);
@@ -281,13 +282,13 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     // The deck is running from the moment the canvas is mounted. It is not
     // waiting on the type, because it no longer has an entrance to keep out
     // of the type's way.
-    const started = performance.now();
+
 
     const tick = () => {
       if (!onScreen) return;
       const resized = fit();
       wipe(resized);
-      const d = (performance.now() - started) / 1000;
+      const d = deckClock();
       // One clock, one pace, for as long as the page is open.
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
       gone += (leaving - gone) * (1 - Math.exp(-dt / 0.1));

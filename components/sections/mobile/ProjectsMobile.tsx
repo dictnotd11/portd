@@ -31,9 +31,9 @@ export const M_REEL_GEO: ReelGeo = {
   lead: 120,
   step: 300,
   tail: 160,
-  hold: 0.55,
-  spread: 0.95,
-  stagger: 0.06,
+  hold: 0.85,
+  spread: 1.35,
+  stagger: 0,
 };
 
 export const M_REEL_RUN = reelRun(M_REEL_GEO);

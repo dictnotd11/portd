@@ -69,26 +69,57 @@ export type Arc = { cx: number; cy: number; r: number; from: number; to: number 
  * arrive and leave at full strength with no fade to hide a pop. The sheet is
  * drawn at a little under half its desktop size: the same share of the board.
  */
-export type PosterPath = { board: { w: number; h: number }; arc: Arc; scale: number };
+/**
+ * Where a deck flies and how busy it is.
+ *
+ * `count` posters share the arc, evenly spaced, and a new one enters every
+ * `interval` seconds, so a poster crosses the whole arc in count × interval
+ * seconds. More posters on the same arc means less space between them; a
+ * shorter interval means each one moves faster.
+ */
+export type PosterPath = {
+  board: { w: number; h: number };
+  arc: Arc;
+  scale: number;
+  count: number;
+  interval: number;
+};
 
-export const DESK_PATH: PosterPath = { board: { w: 1440, h: 800 }, arc: ARC, scale: 1 };
+// Four posters a quarter of the arc apart, each crossing in 7.6 s: closer
+// together and a little quicker than the first deck's three in 9 s.
+export const DESK_PATH: PosterPath = { board: { w: 1440, h: 800 }, arc: ARC, scale: 1, count: 4, interval: 1.9 };
 export const PHONE_PATH: PosterPath = {
   board: { w: 390, h: 860 },
-  arc: { cx: 1080, cy: 700, r: 875, from: 164, to: 238 },
-  scale: 0.46,
+  // A tighter arc, almost all of it on the board: up from below the fold on
+  // the left, across the middle of the hero, out to the right at nav height.
+  // The first phone arc spent most of its length off the board, so with
+  // three posters on it there were moments with none in frame.
+  arc: { cx: 760, cy: 840, r: 640, from: 170, to: 252 },
+  scale: 0.62,
+  count: 4,
+  interval: 2.2,
 };
 
 /** Progress at which a poster sits exactly where the design puts it. */
 export const AT_A = 0.45;
 export const AT_B = AT_A + 1 / 3;
 
-/** Three posters, one third of the arc apart, so two are always in frame. */
-export const COUNT = 3;
-/** A new poster enters every INTERVAL seconds. */
-export const INTERVAL = 3;
-export const CYCLE = INTERVAL * COUNT;
+/** Where each poster of a deck starts on the arc. */
+export const offsetsOf = (count: number) =>
+  Array.from({ length: count }, (_, i) => (AT_A + i / count) % 1);
 
-export const OFFSETS = Array.from({ length: COUNT }, (_, i) => (AT_A + i / COUNT) % 1);
+/**
+ * One clock for every deck on the page, started the first time any deck
+ * draws. A deck that is mounted again — the board rewired, the breakpoint
+ * crossed and crossed back — picks the flight up where it is instead of
+ * starting it over, which was the jump on a re-render.
+ */
+let EPOCH = -1;
+export const deckClock = () => {
+  const now = performance.now();
+  if (EPOCH < 0) EPOCH = now;
+  return (now - EPOCH) / 1000;
+};
 
 /**
  * How far the sheet has spun, in radians, relative to the first design

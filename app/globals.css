@@ -271,6 +271,8 @@ img { display: block; }
   z-index: 2;
 }
 .pinkyRive { z-index: 3; }
+/* The posters fly over everything in the hero, the character included. */
+.posters { z-index: 4; }
 
 /* ---------- posters ---------- */
 .posters {
@@ -401,7 +403,7 @@ img { display: block; }
 .cardBody .h40, .cardBody .b16 { color: var(--maroon); }
 
 /* ---------- Pinky ---------- */
-/* She sits under the posters, as the Figma layer order has her. */
+/* She sits under the posters. */
 .pinkyRive { position: absolute; display: block; }
 
 /* ---------- reveal ---------- */

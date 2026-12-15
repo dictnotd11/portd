@@ -4,23 +4,27 @@ import { r } from "@/lib/px";
 /**
  * About, as drawn for 390.
  *
- * The photograph is exported with its tilt already in it and transparent
- * corners around it — the frame holds an upright window and the lean lives
- * in the picture — so it is placed flat at the window the frame draws and
- * nothing is rotated here. The display runs behind it: "just" is all but
- * covered and only "st" shows, which is the frame's own composition.
- */
-/**
- * The window and the picture in it.
+ * The photograph is the desktop's card at a little over half the size: the
+ * same 491 x 371 picture leaning the same 8.14 degrees, drawn from the same
+ * export and cut by the same outline. The display runs behind it: "just" is
+ * all but covered and only "st" shows, which is the frame's own composition.
  *
- * The frame's own numbers are the bounding boxes of leaning nodes, which is
- * not what a flat window wants, so these are fitted to the render instead:
- * the picture's ink lands on the frame's ink to within a pixel or two.
+ * It used to be the phone frame's own export shown through an upright window
+ * a little smaller than the picture. The export is the leaning card on a
+ * flat grey ground, and the window cut the card's four corners off.
  */
-const SHOT = {
-  x: 67.5, y: 1014.2 - 780, w: 256.8, h: 208.1,
-  ix: -11.27, iy: -8.69, iw: 282.1, ih: 228.5,
-} as const;
+const K = 258.5 / 491;
+const COS = Math.cos((8.14 * Math.PI) / 180);
+const SIN = Math.sin((8.14 * Math.PI) / 180);
+/** The leaning card's bounding box, centred where the frame puts the card. */
+const SHOT = (() => {
+  const w = (491 * COS + 371 * SIN) * K;
+  const h = (491 * SIN + 371 * COS) * K;
+  const cx = 197.28, cy = 339.76;
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+})();
+/** The card's outline as a share of that box — the desktop's, see About.tsx. */
+const CLIP = `polygon(0.0% 15.917%, 90.247% 0.0%, 100.0% 84.083%, 9.753% 100.0%)`;
 
 export default function AboutMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 780);
@@ -41,14 +45,14 @@ export default function AboutMobile({ top }: { top: number }) {
       <div
         data-fig="mphoto"
         data-still
-        style={{ position: "absolute", left: r(SHOT.x), top: r(SHOT.y), width: r(SHOT.w), height: r(SHOT.h), overflow: "hidden" }}
+        style={{ position: "absolute", left: r(SHOT.x), top: r(SHOT.y), width: r(SHOT.w), height: r(SHOT.h) }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img decoding="async"
-          src="/figma/m-photo.png"
-          alt="Dict at her graduation"
-          style={{ position: "absolute", left: r(SHOT.ix), top: r(SHOT.iy), width: r(SHOT.iw), height: r(SHOT.ih), display: "block" }}
-        />
+        {/* The plane a finger tilts, carrying the outline so it turns with it. */}
+        <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img decoding="async" src="/figma/photo.png" alt="Dict at her graduation"
+            style={{ width: "100%", height: "100%", display: "block" }} />
+        </div>
       </div>
       </span>
 

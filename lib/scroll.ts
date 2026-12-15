@@ -698,7 +698,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
    * size is a scale on the slot, so the three never write the same property.
    */
   const middle = slots.find((el) => idx(el) === 0);
-  const wings = slots.filter((el) => idx(el) !== 0);
+  // The opening is three thumbnails: the project in the middle, then the one
+  // either side of it pushed out from behind it. The rest of the line is off
+  // the board at rest and simply stands in its place; streaming every slot
+  // out from the middle read as a burst, not an arrival.
+  const wings = slots.filter((el) => Math.abs(idx(el)) === 1);
   const stack = () => {
     const u = unit();
     wings.forEach((el) => gsap.set(el, { x: -idx(el) * PITCH * u, autoAlpha: 0 }));
@@ -706,49 +710,33 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   stack();
   if (middle) gsap.set(middle, { zIndex: 3 });
 
-  /** True once the row is open; until then the scroll cannot move the reel. */
   let ready = false;
   const show = gsap.timeline({ paused: true, onComplete: () => { ready = true; } });
   if (middle) {
-    // Shut until the section has the page. The row is not drawn and then
-    // re-drawn: the first thing the reader sees of it is the one project
-    // being uncovered in the middle of the board.
-    gsap.set(middle, { clipPath: "inset(0% 0% 100% 0%)" });
+    // The middle comes up into its window from below — the same way every
+    // line of type on the page arrives — rising a little as it opens.
+    gsap.set(middle, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 12 });
     show.to(middle, {
       clipPath: "inset(0% 0% 0% 0%)",
-      duration: 0.8,
-      ease: "power3.inOut",
+      yPercent: 0,
+      duration: OPENING.rise,
+      ease: "power3.out",
       clearProps: "clipPath",
     }, 0);
   }
-  // The wings are put back on the board in the same frame they start moving.
-  // They are smaller than the middle slot and exactly behind it, so there is
-  // nothing to see in the switch — and nothing to see before it either, which
-  // is the point: until then the board holds one project and no more.
   show.set(wings, { autoAlpha: 1 }, WORKS_IN.hold);
-  // The first project's row comes up into the band as the words do.
-  show.to(row, { k: 0, duration: 0.8, ease: "power3.out", onUpdate: () => rollRows(row.k) }, WORKS_IN.hold);
+  // The row of words comes up as the wings come out.
+  show.to(row, { k: 0, duration: OPENING.row, ease: "power3.out", onUpdate: () => rollRows(row.k) }, WORKS_IN.hold);
   show.to(wings, {
     x: 0,
     duration: WORKS_IN.spread,
-    ease: "power3.out",
-    // The pair beside the middle leaves first and the ones behind them follow,
-    // so the row opens outward rather than all at once.
-    stagger: (_i, t) =>
-      (Math.abs(idx(t as HTMLElement)) - 1) * WORKS_IN.stagger,
+    ease: "power3.inOut",
     onComplete: () => {
       if (middle) gsap.set(middle, { clearProps: "zIndex" });
       gsap.set(wings, { clearProps: "visibility,opacity" });
     },
   }, WORKS_IN.hold);
 
-  /**
-   * The row opens when the section takes hold of the page, not when the
-   * section is first touched by the viewport. Works is a tall section with
-   * everything in the middle of it: at the line the other sections are let in
-   * at, its reel is still below the fold, and an arrival nobody is looking at
-   * is not an arrival. See seat() below, which calls this.
-   */
   let opened = false;
   let peek: gsap.core.Tween | null = null;
   const open = () => {
@@ -786,7 +774,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
 
   kills.push(() => {
     show.kill();
-    gsap.set(slots, { clearProps: "x,zIndex,clipPath,opacity,visibility" });
+    gsap.set(slots, { clearProps: "x,yPercent,zIndex,clipPath,opacity,visibility" });
   });
 
   // --- the page stands still while the reel runs ---------------------------
@@ -801,14 +789,35 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   let shown = 0;
   /** Seconds the reel takes to catch the scroll: a flick reads as a glide. */
   const LAG = 0.13;
+  /** Seconds it takes to settle on the nearest project once the scroll rests. */
+  const SETTLE = 0.42;
+  /** How long the scroll has to rest before the reel settles, in ms. */
+  const REST = 140;
+  let movedAt = 0;
+
+  /**
+   * The snap. While the page scrolls, the reel lingers a little near each
+   * project and hurries between them — the scroll walks it through a curve
+   * that is flat at every whole project and steep half way — and once the
+   * scroll rests it eases the rest of the way on to the nearest one. It never
+   * moves the page: the snap is the reel's, so a reader who keeps scrolling
+   * is never fought.
+   */
+  const magnet = (v: number) => {
+    const n0 = Math.floor(v);
+    const f = v - n0;
+    return n0 + f - (SNAP / (2 * Math.PI)) * Math.sin(2 * Math.PI * f);
+  };
 
   const step = () => {
-    const near = Math.abs(reach - shown) <= 0.0008;
-    if (near && shown === reach) return;
-    if (near) shown = reach;
+    const resting = mode === "held" && performance.now() - movedAt > REST;
+    const goal = resting ? Math.round(reach) : magnet(reach);
+    const near = Math.abs(goal - shown) <= 0.0008;
+    if (near && shown === goal) return;
+    if (near) shown = goal;
     else {
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-      shown += (reach - shown) * (1 - Math.exp(-dt / LAG));
+      shown += (goal - shown) * (1 - Math.exp(-dt / (resting ? SETTLE : LAG)));
     }
     place.at = shown;
     render();
@@ -824,7 +833,9 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     // page is let go, so neither end of the run is a cut. And it does not
     // start at all until the row has finished opening.
     const run = (p * WORKS_RUN - WORKS.lead) / Math.max(1, (n - 1) * WORKS.step);
-    reach = ready ? Math.min(1, Math.max(0, run)) * (n - 1) : 0;
+    const next = ready ? Math.min(1, Math.max(0, run)) * (n - 1) : 0;
+    if (next !== reach) movedAt = performance.now();
+    reach = next;
   };
   // A reader who stops scrolling while the row is still opening has given no
   // scroll event since; the reel takes its place the moment the row is open.
@@ -856,11 +867,57 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     if (opened) rollTo(Math.round(shown));
   });
 
+  // The thumbnails breathe: each one drifts up and down a few pixels and
+  // leans a degree or two, slowly and out of step with the others, like the
+  // posters in the hero rather than prints pinned flat. Only while the
+  // section is on screen, and not at all with motion turned down.
+  if (!instant) {
+    const k = (section.offsetWidth / unit() < 600 ? 0.6 : 1) * unit();
+    const phase = slots.map((_, i) => i * 1.9);
+    const tau = Math.PI * 2;
+    const breathe = () => {
+      const t = gsap.ticker.time;
+      slots.forEach((el, i) => {
+        const ph = phase[i];
+        gsap.set(el, {
+          y: Math.sin((tau * t) / FLOAT.period + ph) * FLOAT.y * k,
+          rotation: Math.sin((tau * t) / (FLOAT.period * 1.37) + ph * 0.7) * FLOAT.rot,
+          rotationY: Math.sin((tau * t) / (FLOAT.period * 1.13) + ph * 1.3) * FLOAT.turn,
+          transformPerspective: FLOAT.perspective * k,
+        });
+      });
+    };
+    let on = false;
+    const seen = ScrollTrigger.create({
+      trigger: section,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (st) => {
+        if (st.isActive && !on) { gsap.ticker.add(breathe); on = true; }
+        else if (!st.isActive && on) { gsap.ticker.remove(breathe); on = false; }
+      },
+    });
+    kills.push(() => {
+      seen.kill();
+      gsap.ticker.remove(breathe);
+      gsap.set(slots, { clearProps: "y,rotation,rotationY,transformPerspective" });
+    });
+  }
+
   kills.push(() => {
     gsap.ticker.remove(step);
     pin.kill();
   });
 }
+
+/** How strongly the reel lingers on each project while the page scrolls (0–1). */
+const SNAP = 0.55;
+
+/** The opening, in seconds, beyond what the section's geometry declares. */
+const OPENING = { rise: 1.15, row: 1.1 } as const;
+
+/** The thumbnails' breathing, in design pixels, degrees and seconds. */
+const FLOAT = { y: 6, rot: 0.9, turn: 4, period: 5.4, perspective: 1100 } as const;
 
 /**
  * Services: the page stops, and the services run past it.
@@ -916,6 +973,25 @@ const SVC_EXIT = [0, 0.08, 0.15, 0.22, 0.46] as const;
  * lines on a cluster the last one sets off when the first is already home.
  */
 const SVC_LINE = { step: 0.085, span: 0.42 } as const;
+
+/**
+ * The order a cluster comes in: words first, picture after.
+ *
+ * Each piece has its own share of the cluster's arrival — the scroll — and
+ * its own lag behind it. The title's lines take the start of the arrival, the
+ * paragraph's the middle, and the picture's mask the last part of it, opening
+ * exactly as far as the page has been scrolled: stop half way and it stays
+ * half open. The lags are a tenth of a second apart from piece to piece, so
+ * on a quick scroll the three still land one after another.
+ */
+const SVC_ORDER = {
+  /** where the picture starts opening, as a share of the arrival */
+  shotFrom: 0.38,
+  /** time to catch the scroll, in seconds: title, then paragraph, then picture */
+  lag: { title: 0.14, body: 0.24, shot: 0.34 },
+  /** extra lag per line inside the title or the paragraph */
+  perLine: 0.03,
+} as const;
 
 function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: Kill[]) {
   const stick = section.querySelector<HTMLElement>("[data-stick]");
@@ -988,10 +1064,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       heads: [] as HTMLElement[],
       lines: [] as HTMLElement[],
       undo: [] as (() => void)[],
-      // The first cluster's picture is uncovered by the section's entrance,
-      // so it is not this track's to wipe.
-      wipe: null as gsap.core.Tween | null,
       fill: arrival(pitchesOut(i)),
+      /** each piece's own progress: the title's lines, the paragraph's, the picture */
+      head: [] as number[],
+      copyAt: [] as number[],
+      open: 0,
     };
   });
   const exits = [...section.querySelectorAll<HTMLElement>("[data-exit]")].map((el) => ({
@@ -1049,8 +1126,18 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
         c.lines = split.lines;
         c.undo.push(split.revert);
       }
+      // Every piece starts where the scroll already puts it: a cluster that
+      // is on the board when the hold begins does not play its arrival again.
+      c.head = c.heads.map((_, k) => lineAim(c.fill, k));
+      c.copyAt = c.lines.map((_, k) => lineAim(c.fill, c.heads.length + k));
+      c.open = shotAim(c.fill);
     });
   };
+
+  /** A line's share of the arrival. */
+  const lineAim = (fill: number, k: number) => clamp01((fill - k * SVC_LINE.step) / SVC_LINE.span);
+  /** The picture's share: the last part of the arrival, after the words. */
+  const shotAim = (fill: number) => clamp01((fill - SVC_ORDER.shotFrom) / (1 - SVC_ORDER.shotFrom));
 
   const paint = (intro: number, done: number) => {
     gsap.set(track, { x: -at * rem() / 16 });
@@ -1069,38 +1156,23 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // off the right edge. It is at full weight well before it is all the
       // way up, which is how the storyboard draws it: black type coming out
       // from behind an edge, not grey type fading on.
-      if (c.title) gsap.set(c.title, { opacity: 0.2 + 0.8 * Math.min(1, c.fill * 2.5) });
+      if (c.title) gsap.set(c.title, { opacity: 0.2 + 0.8 * Math.min(1, (c.head[0] ?? c.fill) * 2.5) });
       /** How far up line `k` of this cluster is: 0 behind the edge, 1 home. */
-      const up = (k: number) => clamp01((c.fill - k * SVC_LINE.step) / SVC_LINE.span);
       // The title is on the board before its cluster arrives, so it leaves
       // the way the rest of the intro does and comes back up with the
       // cluster. The paragraph was never there to leave.
       c.heads.forEach((line, k) => {
-        gsap.set(line, { yPercent: SVC_SINK * (1 - up(k)) * (G.offstage ? 1 : sunk) });
+        gsap.set(line, { yPercent: SVC_SINK * (1 - (c.head[k] ?? 0)) * (G.offstage ? 1 : sunk) });
       });
       c.lines.forEach((line, k) => {
-        gsap.set(line, { yPercent: SVC_SINK * (1 - up(c.heads.length + k)) });
+        gsap.set(line, { yPercent: SVC_SINK * (1 - (c.copyAt[k] ?? 0)) });
       });
-      // The picture is uncovered by an edge crossing it, once, the moment the
-      // cluster starts to arrive — the same wipe, at the same pace, that the
-      // entrance gives the first cluster. Taken back off the reader who
-      // scrolls away before it has arrived, so the cluster still has its
-      // reveal to make when they come down again.
-      // Any picture the section's entrance does not uncover is this track's
-      // to uncover: on the desktop that is every column but the first, on the
-      // phone — where no column is on the board at rest — all of them.
+      // The picture opens downward, as far as the scroll has brought it.
+      // Any picture the section's entrance does not uncover is this track's:
+      // on the desktop every column but the first, on the phone all of them.
       if (c.shotIn && !c.shotIn.hasAttribute("data-fig")) {
-        if (c.fill > 0 && !c.wipe) {
-          c.wipe = gsap.to(c.shotIn, {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.95,
-            ease: "power3.inOut",
-          });
-        } else if (c.fill <= 0 && c.wipe) {
-          c.wipe.kill();
-          c.wipe = null;
-          gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
-        }
+        const shut = 100 * (1 - c.open);
+        gsap.set(c.shotIn, { clipPath: `inset(0% 0% ${shut < 0.05 ? 0 : shut.toFixed(2)}% 0%)` });
       }
       // Below a pixel and a half a picture is not a picture and a rule is not
       // a rule — it is one row of grey the frame does not have. The chase can
@@ -1144,6 +1216,15 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       if (Math.abs(aims[k] - c.fill) > 0.0015) chasing = true;
       else if (c.fill !== aims[k]) { c.fill = aims[k]; moved = true; }
     });
+    // The pieces chase the arrival itself, not the softened fill: the
+    // picture's mask is the scroll, and the delays come from the lags alone.
+    const near = (a: number, b: number) => Math.abs(a - b) <= 0.002;
+    cols.forEach((c, k) => {
+      const a = aims[k];
+      c.head.forEach((v, j) => { if (!near(v, lineAim(a, j))) chasing = true; });
+      c.copyAt.forEach((v, j) => { if (!near(v, lineAim(a, c.heads.length + j))) chasing = true; });
+      if (!near(c.open, shotAim(a))) chasing = true;
+    });
     if (!chasing && !moved) return;
     moved = false;
 
@@ -1153,7 +1234,14 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     held += (reach - held) * (1 - Math.exp(-dt / SVC_LAG.hold));
     at += (want - at) * (1 - Math.exp(-dt / SVC_LAG.track));
     cols.forEach((c, k) => {
-      c.fill += (aims[k] - c.fill) * (1 - Math.exp(-dt / c.lag));
+      const a = aims[k];
+      const ease = (lag: number) => 1 - Math.exp(-dt / lag);
+      c.fill += (a - c.fill) * ease(c.lag);
+      c.head = c.head.map((v, j) => v + (lineAim(a, j) - v) * ease(SVC_ORDER.lag.title + j * SVC_ORDER.perLine));
+      c.copyAt = c.copyAt.map(
+        (v, j) => v + (lineAim(a, c.heads.length + j) - v) * ease(SVC_ORDER.lag.body + j * SVC_ORDER.perLine),
+      );
+      c.open += (shotAim(a) - c.open) * ease(SVC_ORDER.lag.shot);
     });
   };
 
@@ -1178,7 +1266,6 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     exits.forEach((e) => e.mask?.done());
     cols.forEach((c) => {
       c.undo.forEach((u) => u());
-      c.wipe?.kill();
       if (c.shotIn && !c.shotIn.hasAttribute("data-fig")) gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
     });
     gsap.set([track, eyebrow], { clearProps: "transform" });
@@ -1218,11 +1305,14 @@ function photoTilt(section: HTMLElement, kills: Kill[]) {
   const rest = () => { rx(0); ry(0); rz(0); };
   const clamp = (v: number) => Math.max(-1.4, Math.min(1.4, v));
 
+  // A finger is a pointer too, but it never leaves: it lifts, or the page
+  // takes it over to scroll. Either way the card goes back to rest.
+  const ends = ["pointerleave", "pointerup", "pointercancel"] as const;
   section.addEventListener("pointermove", aim);
-  section.addEventListener("pointerleave", rest);
+  ends.forEach((e) => section.addEventListener(e, rest));
   kills.push(() => {
     section.removeEventListener("pointermove", aim);
-    section.removeEventListener("pointerleave", rest);
+    ends.forEach((e) => section.removeEventListener(e, rest));
     gsap.set(plane, { clearProps: "transform,transformPerspective,transformStyle" });
   });
 }
