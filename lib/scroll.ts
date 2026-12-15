@@ -1007,8 +1007,6 @@ const SVC_ORDER = {
   perLine: M.services.perLine,
 } as const;
 
-/** Services sections the reader has been all the way through and left. */
-const seenServices = new WeakSet<HTMLElement>();
 /** Services counts as left once its drawn area takes up less than this share of the window. */
 const SVC_GONE = M.services.goneBelow;
 
@@ -1164,34 +1162,42 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   };
 
   /**
-   * Whether the reader has already been through the services.
+   * Back to the start, once the reader has left.
    *
-   * The clusters arrive once. A reader who has run the track and gone on —
-   * Services entirely off the screen, another section filling it — has seen
-   * every word and picture in it, so from then on the track still runs
-   * sideways but each cluster rides in already standing: no lines rising, no
-   * picture unrolling. The switch is made only while the section is out of
-   * sight, so nobody sees it happen. It survives the board being rewired.
+   * Every visit is the first one: a reader who has gone on — Services off the
+   * screen, another section filling it — comes back to the headline, and as
+   * the row slides the clusters come in again from nothing, title lines
+   * rising, paragraph after, picture unrolling with the scroll. The reset is
+   * made only while the section is out of sight, so nobody sees it happen.
    */
-  let known = seenServices.has(section);
-  const learn = () => {
-    if (known || !armed) return;
-    known = true;
-    seenServices.add(section);
+  let fresh = true;
+  const forget = () => {
+    if (fresh || !armed) return;
+    fresh = true;
+    unseen();
+    // With a fold on its way the track is put straight when it lands.
+    if (!queued) settle();
+  };
+  const unseen = () => {
     cols.forEach((c) => {
-      c.head = c.head.map(() => 1);
-      c.copyAt = c.copyAt.map(() => 1);
-      c.open = 1;
+      const f = arrival(pitchesOut(c.i));
+      c.fill = f;
+      c.peak = f;
+      c.keep = f;
+      c.tall = 0;
+      c.head = c.head.map((_, k) => lineAim(f, k));
+      c.copyAt = c.copyAt.map((_, k) => lineAim(f, c.heads.length + k));
+      c.open = shotAim(f);
     });
     moved = true;
   };
 
   /** A line's share of the arrival. */
   const lineAim = (fill: number, k: number) =>
-    known ? 1 : clamp01((fill - k * SVC_LINE.step) / SVC_LINE.span);
+    clamp01((fill - k * SVC_LINE.step) / SVC_LINE.span);
   /** The picture's share: the last part of the arrival, after the words. */
   const shotAim = (fill: number) =>
-    known ? 1 : clamp01((fill - SVC_ORDER.shotFrom) / (1 - SVC_ORDER.shotFrom));
+    clamp01((fill - SVC_ORDER.shotFrom) / (1 - SVC_ORDER.shotFrom));
 
   const paint = (intro: number, done: number) => {
     gsap.set(track, { x: -at * rem() / 16 });
@@ -1233,7 +1239,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // take a second to give back its last thousandth, so anything thinner
       // than that is closed now rather than then.
       c.keep = Math.max(c.keep, c.fill);
-      c.tall = Math.max(c.tall, shotHeight(u, known ? 1 : c.keep, done));
+      c.tall = Math.max(c.tall, shotHeight(u, c.keep, done));
       const h = hairless(c.tall);
       if (c.shot) gsap.set(c.shot, { clipPath: `inset(0 0 ${shotShut(h)}% 0)` });
       if (c.img) gsap.set(c.img, { scale: shotZoom(h) });
@@ -1374,6 +1380,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       }
       reach = mapped();
       settle();
+      if (fresh && armed) unseen();
       ScrollTrigger.refresh();
     });
   };
@@ -1405,7 +1412,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     raw = p;
     reach = mapped();
     moved = true;
-    if (reach > 0) arm();
+    if (reach > 0) { arm(); fresh = false; }
     if (state === mode) return;
     mode = state;
     // Arriving from outside the hold — a jump, a reload — there is nothing to
@@ -1431,19 +1438,19 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const ih = window.innerHeight;
     const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
     if (seen >= ih * SVC_GONE) return;
-    learn();
     // Off the top only once it is wholly gone: the fold turns the frame back
     // to the headline, and that must not be seen.
     if (bottom <= 0) fold(true);
     else if (top + bottom > ih) fold(false);
+    forget();
   };
   const away = ScrollTrigger.create({
     trigger: section,
     start: "top bottom",
     end: "bottom top",
     onUpdate: gone,
-    onLeave: () => { learn(); fold(true); },
-    onLeaveBack: () => { learn(); fold(false); },
+    onLeave: () => { fold(true); forget(); },
+    onLeaveBack: () => { fold(false); forget(); },
     // A reload or a jump that lands below the services.
     onRefresh: (self) => { if (self.progress >= 1 && !folded && stick.offsetHeight) fold(true); },
   });
