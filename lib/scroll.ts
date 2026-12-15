@@ -1088,6 +1088,14 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       head: [] as number[],
       copyAt: [] as number[],
       open: 0,
+      /**
+       * The furthest this cluster has come, and the tallest its picture has
+       * been. A cluster only ever comes in: scrolling back slides the row,
+       * and what has already shown stays as it is.
+       */
+      peak: 0,
+      keep: 0,
+      tall: 0,
     };
   });
   const exits = [...section.querySelectorAll<HTMLElement>("[data-exit]")].map((el) => ({
@@ -1150,6 +1158,8 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       c.head = c.heads.map((_, k) => lineAim(c.fill, k));
       c.copyAt = c.lines.map((_, k) => lineAim(c.fill, c.heads.length + k));
       c.open = shotAim(c.fill);
+      c.peak = c.fill;
+      c.keep = c.fill;
     });
   };
 
@@ -1222,12 +1232,14 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // a rule — it is one row of grey the frame does not have. The chase can
       // take a second to give back its last thousandth, so anything thinner
       // than that is closed now rather than then.
-      const h = hairless(shotHeight(u, known ? 1 : c.fill, done));
+      c.keep = Math.max(c.keep, c.fill);
+      c.tall = Math.max(c.tall, shotHeight(u, known ? 1 : c.keep, done));
+      const h = hairless(c.tall);
       if (c.shot) gsap.set(c.shot, { clipPath: `inset(0 0 ${shotShut(h)}% 0)` });
       if (c.img) gsap.set(c.img, { scale: shotZoom(h) });
       if (c.rule)
         gsap.set(c.rule, {
-          scaleY: hairless(intro * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.fill)) / SVC.ruleMax,
+          scaleY: hairless(intro * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.keep)) / SVC.ruleMax,
         });
     });
   };
@@ -1264,7 +1276,8 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     // picture's mask is the scroll, and the delays come from the lags alone.
     const near = (a: number, b: number) => Math.abs(a - b) <= 0.002;
     cols.forEach((c, k) => {
-      const a = aims[k];
+      c.peak = Math.max(c.peak, aims[k]);
+      const a = c.peak;
       c.head.forEach((v, j) => { if (!near(v, lineAim(a, j))) chasing = true; });
       c.copyAt.forEach((v, j) => { if (!near(v, lineAim(a, c.heads.length + j))) chasing = true; });
       if (!near(c.open, shotAim(a))) chasing = true;
@@ -1278,9 +1291,9 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     held += (reach - held) * (1 - Math.exp(-dt / SVC_LAG.hold));
     at += (want - at) * (1 - Math.exp(-dt / SVC_LAG.track));
     cols.forEach((c, k) => {
-      const a = aims[k];
       const ease = (lag: number) => 1 - Math.exp(-dt / lag);
-      c.fill += (a - c.fill) * ease(c.lag);
+      c.fill += (aims[k] - c.fill) * ease(c.lag);
+      const a = c.peak;
       c.head = c.head.map((v, j) => v + (lineAim(a, j) - v) * ease(SVC_ORDER.lag.title + j * SVC_ORDER.perLine));
       c.copyAt = c.copyAt.map(
         (v, j) => v + (lineAim(a, c.heads.length + j) - v) * ease(SVC_ORDER.lag.body + j * SVC_ORDER.perLine),
@@ -1290,46 +1303,101 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   };
 
   /**
-   * Which end of the hold the services start from.
+   * Coming back up from Works.
    *
    * Services has two phases: the headline (Clients find me for…), then the
-   * clusters. Every visit starts with the headline, whichever side the reader
-   * comes in from. Coming down from About that is simply the top of the hold.
-   * Coming back up from Works the hold is read the other way round: its bottom
-   * edge is the headline, and scrolling up runs the track forward, sideways as
-   * always. The way it is read only turns while the services are out of sight,
-   * so the switch is never seen.
+   * clusters. Coming down from About the reader gets both. Coming back up from
+   * Works the reader gets the headline and goes straight on to About: no
+   * sideways run, nothing sinking or closing on the way up. So once the
+   * services have gone off the top of the window the hold is folded away —
+   * the section is cut to what it draws, everything below it moves up by the
+   * run, and the page is scrolled up by the same amount in the same frame, so
+   * nothing on the screen moves. Once they have gone off the bottom of the
+   * window again (the reader is back in About) the hold is put back, below the
+   * window, where nothing on the screen can move either.
    */
   let raw = 0;
-  let back = false;
-  const mapped = () => (back ? 1 - raw : raw) * SVC_RUN;
+  let folded = false;
+  const mapped = () => (folded ? 0 : raw * SVC_RUN);
   /** Put everything straight where the scroll now says, with no chase. */
   const settle = () => {
     held = reach;
     at = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
-    const done = clamp01((held - SVC_OFF - SVC_TRAVEL * pace) / SVC.tail);
-    cols.forEach((c) => {
-      const a = Math.max(arrival(pitchesOut(c.i, at)), done);
-      c.fill = a;
-      c.head = c.head.map((_, j) => lineAim(a, j));
-      c.copyAt = c.copyAt.map((_, j) => lineAim(a, c.heads.length + j));
-      c.open = shotAim(a);
-    });
     moved = true;
   };
-  /**
-   * Out of sight the switch is made at once. With a sliver still showing —
-   * About is shorter than a desktop window, so the top of the services can
-   * peek in under it — the services are left to chase their way back to the
-   * headline, which in a strip that thin reads as the frame resetting.
-   */
-  const turn = (to: boolean, hidden: boolean) => {
-    if (back === to) return;
-    back = to;
-    reach = mapped();
-    if (hidden) settle();
-    else moved = true;
+  const stage = section.parentElement;
+  const grid = stage?.querySelector<HTMLElement>(":scope > img.grid") ?? null;
+  const below = stage
+    ? [...stage.querySelectorAll<HTMLElement>(":scope > [data-section]")].filter((el) => el.offsetTop > section.offsetTop)
+    : [];
+  const cut = `${SVC_RUN / 16}rem`;
+  const touched = [section, stage, grid, ...below].filter((el): el is HTMLElement => !!el);
+  // The style each element had before the fold is kept on the element itself,
+  // so a board that is rewired while folded can never cut the run twice.
+  const shorten = (el: HTMLElement | null | undefined, prop: "top" | "height") => {
+    if (!el) return;
+    if (!el.dataset.svcKeep) el.dataset.svcKeep = JSON.stringify({ top: el.style.top, height: el.style.height });
+    const was = JSON.parse(el.dataset.svcKeep) as { top: string; height: string };
+    el.style[prop] = `calc(${was[prop]} - ${cut})`;
   };
+  const restore = () => {
+    touched.forEach((el) => {
+      if (!el.dataset.svcKeep) return;
+      const was = JSON.parse(el.dataset.svcKeep) as { top: string; height: string };
+      el.style.top = was.top;
+      el.style.height = was.height;
+      delete el.dataset.svcKeep;
+    });
+  };
+  restore();
+  let queued = false;
+  let dead = false;
+  const fold = (to: boolean) => {
+    if (folded === to || queued) return;
+    // Never from inside a ScrollTrigger callback: the refresh below re-reads
+    // every trigger, this one included.
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (dead || folded === to) return;
+      const y = window.scrollY;
+      const px = SVC_RUN * unit();
+      folded = to;
+      if (to) {
+        shorten(section, "height");
+        shorten(stage, "height");
+        shorten(grid, "height");
+        below.forEach((el) => shorten(el, "top"));
+        window.scrollTo(0, Math.max(0, y - px));
+      } else {
+        restore();
+      }
+      reach = mapped();
+      settle();
+      ScrollTrigger.refresh();
+    });
+  };
+
+  /**
+   * Put the hold back as it was, keeping the screen where it is. Also on the
+   * way out of the page: the browser remembers the scroll as a number and
+   * hands it back to a page laid out in full, so the number it keeps must be
+   * the full page's.
+   */
+  const unfoldInPlace = () => {
+    if (!folded) return;
+    const px = SVC_RUN * unit();
+    folded = false;
+    restore();
+    window.scrollBy(0, px);
+  };
+  window.addEventListener("pagehide", unfoldInPlace);
+  window.addEventListener("beforeunload", unfoldInPlace);
+  // Back from the browser's page cache, below the services: fold again.
+  const back = (e: PageTransitionEvent) => {
+    if (e.persisted && section.getBoundingClientRect().bottom <= 0) fold(true);
+  };
+  window.addEventListener("pageshow", back);
 
   // The hold itself is CSS; see lib/hold.ts. This only reads how far it has run.
   let mode: HoldState | "" = "";
@@ -1349,39 +1417,46 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   // Gone from the screen means the services' drawn area is out of the window,
   // not the section's box to the last pixel: the frame keeps empty margins of
-  // its own, and with About or Works filling the window a strip of that empty
-  // edge can still be in view. Gone above (the reader is below, in Works) the
-  // next visit comes from below; gone below, it comes from above.
+  // its own, and with About filling a desktop window a strip of that empty
+  // edge can still be in view under it.
   const focus = (section.dataset.focus ?? "").split(",").map(Number);
-  const away_ = (above: boolean, hidden = true) => { learn(); turn(above, hidden); };
   const gone = () => {
     const r = stick.getBoundingClientRect();
-    const k = stick.offsetHeight ? r.height / stick.offsetHeight : 1;
+    // A board that is not shown has no boxes to measure.
+    if (!r.height || !stick.offsetHeight) return;
+    const k = r.height / stick.offsetHeight;
     const u = unit();
     const top = focus.length === 2 ? r.top + focus[0] * u * k : r.top;
     const bottom = focus.length === 2 ? r.top + focus[1] * u * k : r.bottom;
     const ih = window.innerHeight;
     const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
     if (seen >= ih * SVC_GONE) return;
-    // Which side it went: the drawn area's middle is above or below the window's.
-    away_(top + bottom < ih, seen <= 0);
+    learn();
+    // Off the top only once it is wholly gone: the fold turns the frame back
+    // to the headline, and that must not be seen.
+    if (bottom <= 0) fold(true);
+    else if (top + bottom > ih) fold(false);
   };
   const away = ScrollTrigger.create({
     trigger: section,
     start: "top bottom",
     end: "bottom top",
     onUpdate: gone,
-    onLeave: () => away_(true),
-    onLeaveBack: () => away_(false),
-    // A reload or a jump that lands below the services: the first visit
-    // comes from below too.
-    onRefresh: (self) => { if (self.progress >= 1) turn(true, true); },
+    onLeave: () => { learn(); fold(true); },
+    onLeaveBack: () => { learn(); fold(false); },
+    // A reload or a jump that lands below the services.
+    onRefresh: (self) => { if (self.progress >= 1 && !folded && stick.offsetHeight) fold(true); },
   });
 
   kills.push(() => {
+    dead = true;
     gsap.ticker.remove(step);
     away.kill();
     pin.kill();
+    unfoldInPlace();
+    window.removeEventListener("pagehide", unfoldInPlace);
+    window.removeEventListener("beforeunload", unfoldInPlace);
+    window.removeEventListener("pageshow", back);
     exits.forEach((e) => e.mask?.done());
     cols.forEach((c) => {
       c.undo.forEach((u) => u());
