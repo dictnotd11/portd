@@ -76,17 +76,22 @@ function edgeAt(s: number, w: number, h: number, r: number) {
 }
 const EDGE_POINTS = 120;
 
-/* The box a button's word actually fills. A red label set on two lines keeps
-   a box one line tall (its roll is what holds the words), so the roll's box
-   is taken in too. */
+/* The box a button's word actually fills, measured round the letters
+   themselves. A label's own box can be far wider than its word (Contact's
+   heading spans its whole column, set right) or shorter (a label on two lines
+   keeps a box one line tall). So the width is the letters' own, measured as
+   text, and the height is the roll's window — the face itself slides up as
+   the word rolls, the window it shows through stays put. */
+const range = typeof document !== "undefined" ? document.createRange() : null;
 function wordBox(el: Element) {
-  const a = el.getBoundingClientRect();
+  const box = el.getBoundingClientRect();
+  if (!range) return box;
   const roll = el.querySelector(".roll");
-  if (!roll) return a;
-  const b = roll.getBoundingClientRect();
-  const left = Math.min(a.left, b.left), top = Math.min(a.top, b.top);
-  const right = Math.max(a.right, b.right), bottom = Math.max(a.bottom, b.bottom);
-  return { left, top, width: right - left, height: bottom - top };
+  range.selectNodeContents(roll?.querySelector(".rollFace") ?? el);
+  const t = range.getBoundingClientRect();
+  if (t.width <= 0) return box;
+  const v = roll ? roll.getBoundingClientRect() : t;
+  return { left: t.left, width: t.width, top: v.top, height: v.height };
 }
 
 export default function Cursor() {
@@ -135,6 +140,10 @@ export default function Cursor() {
       // stays with the last button until the lens has shrunk away.
       let copyOf: Element | null = null;
       let copy: HTMLElement | null = null;
+      // How far the copy's word sits from the word underneath once the two
+      // boxes are lined up: a word can sit low or inset in its own box by
+      // rules the copy, taken out of its place, does not carry.
+      let nudge: { x: number; y: number } | null = null;
       const dropCopy = () => { copy?.remove(); copy = null; copyOf = null; };
       const makeCopy = (el: Element) => {
         dropCopy();
@@ -151,6 +160,7 @@ export default function Cursor() {
         ink.appendChild(c);
         copy = c;
         copyOf = el;
+        nudge = null;
         // Next frame, roll it, so it rolls in step with the word underneath.
         requestAnimationFrame(() => c.classList.add("cursorInkRoll"));
       };
@@ -190,7 +200,14 @@ export default function Cursor() {
           const b = copyOf.getBoundingClientRect();
           copy.style.width = `${b.width}px`;
           copy.style.height = `${b.height}px`;
-          copy.style.transform = `translate3d(${b.left - (lens.x - ox)}px, ${b.top - (lens.y - oy)}px, 0)`;
+          const at = (dx: number, dy: number) =>
+            (copy!.style.transform = `translate3d(${b.left - (lens.x - ox) + dx}px, ${b.top - (lens.y - oy) + dy}px, 0)`);
+          if (!nudge) {
+            at(0, 0);
+            const want = wordBox(copyOf), got = wordBox(copy);
+            nudge = { x: want.left - got.left, y: want.top - got.top };
+          }
+          at(nudge.x, nudge.y);
         }
       };
       let frame = 0;
