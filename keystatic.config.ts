@@ -89,7 +89,11 @@ export default config({
             title: text("Tên"),
             image: image("posters", "Ảnh", "Tỉ lệ ngang khoảng 1.55:1, ví dụ 1545×1000. WebP nhẹ dưới 100KB."),
           }),
-          { label: "Poster", validation: { length: { min: 1 } }, itemLabel: (p) => p.fields.title.value || "Poster" },
+          {
+            label: "Poster",
+            description: "Hero luôn có 4 tờ bay cùng lúc, mỗi tờ đổi sang ảnh kế tiếp khi vòng lại. Nên có từ 4 ảnh trở lên, ít hơn thì sẽ thấy hai tờ trùng ảnh. Kéo để đổi thứ tự xuất hiện.",
+            validation: { length: { min: 1 } },
+            itemLabel: (p) => p.fields.title.value || "Poster" },
         ),
       },
     }),
