@@ -9,6 +9,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
 import { holdSection, type HoldState } from "./hold";
+import { tokens } from "./tokens";
+
+const M = tokens.motion;
 import {
   type ReelGeo,
   type TrackGeo,
@@ -65,7 +68,7 @@ const unit = () => UNIT;
  */
 
 /** Where a section's entrance fires: its top at this much of the viewport. */
-const ENTER = "top 82%";
+const ENTER = `top ${Math.round(M.entrance.trigger * 100)}%`;
 
 /**
  * How long a scroll-linked layer takes to catch the scroll, in seconds.
@@ -73,7 +76,7 @@ const ENTER = "top 82%";
  * Tied hard to the scrollbar, a layer moves in the same steps a mouse wheel
  * does. Given a little time to catch up it glides between them.
  */
-const GLIDE = 0.6;
+const GLIDE = M.scroll.glide;
 
 type Kill = () => void;
 
@@ -141,7 +144,7 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
     // The lower edge is let down half an em, for the brackets and descenders
     // that hang below a trimmed baseline: clipped at the box, they were cut
     // off for the whole lift and appeared at the end of it.
-    const masks = els.map((el) => maskUp(el, 0.5));
+    const masks = els.map((el) => maskUp(el, M.mask.bleed));
     undoMasks.push(() => masks.forEach((m) => m.done()));
     tl.from(masks.map((m) => m.shift), { yPercent: CLEAR_LIFT, duration, stagger }, time);
   };
@@ -179,7 +182,7 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
   // and everything smaller is lifted from behind an edge. One set of beats,
   // two sets of type.
   reveal(".d140, .d160, .m78, .m90", "words", 0, STAGGER.word, DUR.display);
-  reveal(".d60, .m37, .m37i", "words", BEAT * 1.6, STAGGER.word, DUR.text);
+  reveal(".d60, .m37, .m37i", "words", BEAT * M.cue.parenthetical, STAGGER.word, DUR.text);
 
   // Figures are uncovered the same way, by an edge travelling across them
   // rather than by a fade. The wipe goes on whatever sits inside the figure,
@@ -192,11 +195,11 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
   if (figs.length) {
     tl.from(figs, {
       clipPath: "inset(0% 0% 100% 0%)",
-      duration: 0.95,
-      ease: "power3.inOut",
+      duration: M.duration.wipe,
+      ease: M.ease.inOut,
       stagger: STAGGER.group,
       clearProps: "clipPath",
-    }, BEAT * 2);
+    }, BEAT * M.cue.figure);
   }
 
   // Cards are uncovered whole, by the same edge as the figures. A card on a
@@ -207,18 +210,18 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
   if (cards.length) {
     tl.from(cards, {
       clipPath: "inset(0% 0% 100% 0%)",
-      duration: 1,
-      ease: "power3.inOut",
+      duration: M.duration.cardWipe,
+      ease: M.ease.inOut,
       stagger: STAGGER.group,
       clearProps: "clipPath",
-    }, BEAT * 2.2);
+    }, BEAT * M.cue.card);
   }
 
-  lines(".h40, .m24, .mnoteAddr", BEAT * 2.6, STAGGER.line, DUR.text);
+  lines(".h40, .m24, .mnoteAddr", BEAT * M.cue.title, STAGGER.line, DUR.text);
   // Copy is the one thing on the page long enough to have lines of its own,
   // so it is uncovered line by line rather than as one block.
-  lines(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * 3, STAGGER.line, DUR.text);
-  lift(".cap12, .up12, .label, .mcap11", BEAT * 3.4, 0.045, DUR.micro);
+  lines(".b20, .b16, .mbody16, .mbody14, .mbody21, .mnoteBody", BEAT * M.cue.body, STAGGER.line, DUR.text);
+  lift(".cap12, .up12, .label, .mcap11", BEAT * M.cue.caption, M.stagger.micro, DUR.micro);
 
   // The masks are up and every piece of type is at its starting place: the
   // section's type may be painted now. See the head script in app/layout.tsx.
@@ -261,7 +264,7 @@ function depth(section: HTMLElement, kills: Kill[]) {
       { y: travel },
       {
         y: -travel,
-        ease: "none",
+        ease: M.ease.glide,
         scrollTrigger: {
           trigger: section,
           start: "top bottom",
@@ -294,7 +297,7 @@ function depth(section: HTMLElement, kills: Kill[]) {
  * A section that holds the page is left alone — its type has its own part to
  * play — and so is anything already riding a depth layer or a card.
  */
-const DRIFT = 20;
+const DRIFT = M.scroll.drift;
 
 function drift(section: HTMLElement, kills: Kill[]) {
   if (section.querySelector("[data-stick]")) return;
@@ -304,7 +307,7 @@ function drift(section: HTMLElement, kills: Kill[]) {
   if (type.length < 2) return;
   const u = unit();
   // The phone's type is half the size; the same drift would be twice as loud.
-  const far = DRIFT * (section.offsetWidth / u < 600 ? 0.55 : 1) * u;
+  const far = DRIFT * (section.offsetWidth / u < 600 ? M.scroll.phoneScale : 1) * u;
   // The section at the top of the page is never seen arriving, so its drift
   // starts from rest and only happens on the way out.
   const first = section.offsetTop < 2;
@@ -339,7 +342,7 @@ function drift(section: HTMLElement, kills: Kill[]) {
       { y: first ? 0 : far * dir },
       {
         y: -far * dir,
-        ease: "none",
+        ease: M.ease.glide,
         scrollTrigger: {
           trigger: section,
           start: first ? "top top" : "top bottom",
@@ -421,7 +424,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
    * after the one in front of it, and gives the row the weight it is meant to
    * have under the hand.
    */
-  const CATCH = { base: 0.1, spread: 0.14, lean: 0.045, maxLean: 5 };
+  const CATCH = { base: M.cards.lag, spread: M.cards.lagSpread, lean: M.cards.lean, maxLean: M.cards.maxLean };
   const lag = slots.map((_, i) => CATCH.base + ((i % 4) / 3) * CATCH.spread);
   const cur = slots.map(() => 0);
   let target = 0;
@@ -469,10 +472,10 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
         y: sb.top + originY * u - b.top,
         rotation: "+=6",
         autoAlpha: 0,
-        duration: 1.15,
-        ease: "power3.out",
+        duration: M.cards.enter,
+        ease: M.ease.out,
       },
-      (i % 4) * 0.13,
+      (i % 4) * M.cards.enterStagger,
     );
   });
 
@@ -500,10 +503,10 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
     // Paper on a table: a little weight under the hand, and when it is let go
     // it keeps going and rubs to a stop rather than halting with the pointer.
     inertia: true,
-    dragResistance: 0.09,
-    throwResistance: 900,
-    minDuration: 0.5,
-    maxDuration: 2.6,
+    dragResistance: M.cards.dragResistance,
+    throwResistance: M.cards.throwResistance,
+    minDuration: M.cards.throwMin,
+    maxDuration: M.cards.throwMax,
     onPressInit() { stop(); },
     onDrag(this: Draggable) { hand = this.x; push(); },
     onThrowUpdate(this: Draggable) { hand = this.x; push(); },
@@ -524,7 +527,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
    * still dragging or still throwing simply waits another turn. Off screen it
    * does not run at all: there is no sense in walking a row nobody is at.
    */
-  const AUTO = { every: 2, run: 1.15 };
+  const AUTO = { every: M.cards.every, run: M.cards.pull };
   /** One card of the chain, in the rail's own units. */
   const stride = span.x / slots.length;
   let pull: gsap.core.Tween | null = null;
@@ -537,7 +540,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
     pull = gsap.to(self, {
       at: self.at - stride,
       duration: AUTO.run,
-      ease: "power2.inOut",
+      ease: M.ease.pull,
       onUpdate: push,
       onComplete: () => { pull = null; start(); },
     });
@@ -557,7 +560,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   // pass it is carried a card and a half along its diagonal, and because each
   // card chases the rail at its own rate they follow one after another.
   const follow = (st: ScrollTrigger) => {
-    carried = -stride * 1.5 * st.progress;
+    carried = -stride * M.cards.carried * st.progress;
     push();
   };
   const seen = ScrollTrigger.create({
@@ -673,8 +676,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   // never has two half lines in the band at rest.
   const row = { k: 0 };
   const rollTo = gsap.quickTo(row, "k", {
-    duration: 0.42,
-    ease: "power3.out",
+    duration: M.reel.rowRoll,
+    ease: M.ease.out,
     onUpdate: () => rollRows(row.k),
   });
 
@@ -715,22 +718,22 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   if (middle) {
     // The middle comes up into its window from below — the same way every
     // line of type on the page arrives — rising a little as it opens.
-    gsap.set(middle, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 12 });
+    gsap.set(middle, { clipPath: "inset(100% 0% 0% 0%)", yPercent: M.reel.riseFrom });
     show.to(middle, {
       clipPath: "inset(0% 0% 0% 0%)",
       yPercent: 0,
       duration: OPENING.rise,
-      ease: "power3.out",
+      ease: M.ease.out,
       clearProps: "clipPath",
     }, 0);
   }
   show.set(wings, { autoAlpha: 1 }, WORKS_IN.hold);
   // The row of words comes up as the wings come out.
-  show.to(row, { k: 0, duration: OPENING.row, ease: "power3.out", onUpdate: () => rollRows(row.k) }, WORKS_IN.hold);
+  show.to(row, { k: 0, duration: OPENING.row, ease: M.ease.out, onUpdate: () => rollRows(row.k) }, WORKS_IN.hold);
   show.to(wings, {
     x: 0,
     duration: WORKS_IN.spread,
-    ease: "power3.inOut",
+    ease: M.ease.inOut,
     onComplete: () => {
       if (middle) gsap.set(middle, { clearProps: "zIndex" });
       gsap.set(wings, { clearProps: "visibility,opacity" });
@@ -788,11 +791,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   let reach = 0;
   let shown = 0;
   /** Seconds the reel takes to catch the scroll: a flick reads as a glide. */
-  const LAG = 0.13;
+  const LAG = M.reel.lag;
   /** Seconds it takes to settle on the nearest project once the scroll rests. */
-  const SETTLE = 0.42;
+  const SETTLE = M.reel.settle;
   /** How long the scroll has to rest before the reel settles, in ms. */
-  const REST = 140;
+  const REST = M.reel.rest * 1000;
   let movedAt = 0;
 
   /**
@@ -872,7 +875,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   // posters in the hero rather than prints pinned flat. Only while the
   // section is on screen, and not at all with motion turned down.
   if (!instant) {
-    const k = (section.offsetWidth / unit() < 600 ? 0.6 : 1) * unit();
+    const k = (section.offsetWidth / unit() < 600 ? M.reel.float.phoneScale : 1) * unit();
     const phase = slots.map((_, i) => i * 1.9);
     const tau = Math.PI * 2;
     const breathe = () => {
@@ -911,13 +914,19 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
 }
 
 /** How strongly the reel lingers on each project while the page scrolls (0–1). */
-const SNAP = 0.55;
+const SNAP = M.reel.snap;
 
 /** The opening, in seconds, beyond what the section's geometry declares. */
-const OPENING = { rise: 1.15, row: 1.1 } as const;
+const OPENING = { rise: M.reel.rise, row: M.reel.row } as const;
 
 /** The thumbnails' breathing, in design pixels, degrees and seconds. */
-const FLOAT = { y: 6, rot: 0.9, turn: 4, period: 5.4, perspective: 1100 } as const;
+const FLOAT = {
+  y: M.reel.float.y,
+  rot: M.reel.float.rotate,
+  turn: M.reel.float.turn,
+  period: M.reel.float.period,
+  perspective: M.reel.float.perspective,
+} as const;
 
 /**
  * Services: the page stops, and the services run past it.
@@ -942,10 +951,15 @@ const FLOAT = { y: 6, rot: 0.9, turn: 4, period: 5.4, perspective: 1100 } as con
  * filling while the one before it has finished — the lag is the softness, and
  * it is the same integrator the note cards are dragged on.
  */
-const SVC_LAG = { hold: 0.09, track: 0.12, fill: 0.44, spread: 0.1 } as const;
+const SVC_LAG = {
+  hold: M.services.holdLag,
+  track: M.services.trackLag,
+  fill: M.services.fillLag,
+  spread: M.services.fillSpread,
+} as const;
 
 /** The mask's bottom edge sits a quarter em below the box; the type clears it. */
-const SVC_BLEED = 0.26;
+const SVC_BLEED = M.services.bleed;
 /**
  * Far enough to carry a line past that lowered edge.
  *
@@ -955,10 +969,10 @@ const SVC_BLEED = 0.26;
  * share of the box. This is the travel that clears the smallest line on the
  * page; on the biggest it is a long way past gone, which costs nothing.
  */
-const SVC_SINK = 180;
+const SVC_SINK = M.services.sink;
 
 /** When each piece of the intro starts leaving, as a share of the intro. */
-const SVC_EXIT = [0, 0.08, 0.15, 0.22, 0.46] as const;
+const SVC_EXIT: readonly number[] = Object.values(M.services.exit);
 
 /**
  * A cluster's words, line by line.
@@ -972,7 +986,7 @@ const SVC_EXIT = [0, 0.08, 0.15, 0.22, 0.46] as const;
  * all the way up. The two together are the depth of the staircase: with seven
  * lines on a cluster the last one sets off when the first is already home.
  */
-const SVC_LINE = { step: 0.085, span: 0.42 } as const;
+const SVC_LINE = { step: M.services.lineStep, span: M.services.lineSpan } as const;
 
 /**
  * The order a cluster comes in: words first, picture after.
@@ -986,11 +1000,11 @@ const SVC_LINE = { step: 0.085, span: 0.42 } as const;
  */
 const SVC_ORDER = {
   /** where the picture starts opening, as a share of the arrival */
-  shotFrom: 0.38,
+  shotFrom: M.services.shotFrom,
   /** time to catch the scroll, in seconds: title, then paragraph, then picture */
-  lag: { title: 0.14, body: 0.24, shot: 0.34 },
+  lag: { title: M.services.titleLag, body: M.services.bodyLag, shot: M.services.shotLag },
   /** extra lag per line inside the title or the paragraph */
-  perLine: 0.03,
+  perLine: M.services.perLine,
 } as const;
 
 function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: Kill[]) {
@@ -1078,7 +1092,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   }));
 
   const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-  const leave = gsap.parseEase("power2.in");
+  const leave = gsap.parseEase(M.ease.leave);
   const rem = () => unit() * 16;
   const hairless = (h: number) => (h * unit() < 1.5 ? 0 : h);
 
@@ -1281,14 +1295,20 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
  * card leans into whichever corner the hand is in, then springs flat when the
  * hand leaves. Nothing moves at rest, so the frame is still the frame.
  */
-const TILT = { perspective: 850, degX: 6.4, degY: 4, sink: 19, ease: 0.55 };
+const TILT = {
+  perspective: M.tilt.perspective,
+  degX: M.tilt.x,
+  degY: M.tilt.y,
+  sink: M.tilt.sink,
+  ease: M.tilt.follow,
+};
 
 function photoTilt(section: HTMLElement, kills: Kill[]) {
   const plane = section.querySelector<HTMLElement>("[data-tilt]");
   if (!plane) return;
 
   gsap.set(plane, { transformPerspective: TILT.perspective, transformStyle: "preserve-3d" });
-  const to = (p: string) => gsap.quickTo(plane, p, { duration: TILT.ease, ease: "power3.out" });
+  const to = (p: string) => gsap.quickTo(plane, p, { duration: TILT.ease, ease: M.ease.out });
   const rx = to("rotationX");
   const ry = to("rotationY");
   const rz = to("z");

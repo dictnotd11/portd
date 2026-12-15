@@ -1,3 +1,5 @@
+import { tokens } from "./tokens";
+
 /**
  * Everything about the poster flight that is a judgement call rather than a
  * measurement. The numbers taken off the design — the silhouette, the arc, the
@@ -34,20 +36,22 @@ export type PosterTuning = {
   scaleFront: number;
 };
 
+const W = tokens.motion.posters.wave;
+/** The paper's movement: design tokens, live-tunable on /lab. */
 export const DEFAULT_TUNING: PosterTuning = {
-  waveAmp: 0.9,
-  waveK: 0.5,
-  waveSpeed: 1.55,
-  waveRamp: 1.7,
-  bendBreath: 0.22,
-  bendSpeed: 0.62,
-  tiltAmp: 0.7,
-  tiltSpeed: 0.44,
-  tiltRipple: 0.03,
-  spinWobble: 0,
-  settleIn: 1.4,
-  scaleBack: 0.35,
-  scaleFront: 1.42,
+  waveAmp: W.amp,
+  waveK: W.k,
+  waveSpeed: W.speed,
+  waveRamp: W.ramp,
+  bendBreath: W.bendBreath,
+  bendSpeed: W.bendSpeed,
+  tiltAmp: W.tiltAmp,
+  tiltSpeed: W.tiltSpeed,
+  tiltRipple: W.tiltRipple,
+  spinWobble: W.spinWobble,
+  settleIn: W.settleIn,
+  scaleBack: W.scaleBack,
+  scaleFront: W.scaleFront,
 };
 
 export const TUNING_RANGE: Record<keyof PosterTuning, [number, number, number]> = {

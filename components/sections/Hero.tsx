@@ -37,7 +37,7 @@ export default function Hero({ top }: { top: number }) {
 
   return (
     <section ref={root} data-section="hero" className="sec clip" style={{ top: r(top), height: r(HEIGHT) }}>
-      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(64), top: r(41), color: "var(--purple)" }}>(dict)</p>
+      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(dict)</p>
       <h1 className="t d140" data-reveal="display" style={{ left: r(252), top: r(41) }}>Interface</h1>
       <p className="t d160" data-reveal="display" style={{ left: r(713), top: r(44) }}>Designer</p>
 
@@ -64,7 +64,7 @@ export default function Hero({ top }: { top: number }) {
 
       <p className="t cap12" data-reveal="micro" style={{ left: r(933), top: r(466.6) }}>About</p>
       <p className="t b20 wrapText indent" data-reveal="body" style={{ left: r(933), top: r(461), width: r(332) }}>
-        Dict <span style={{ color: "rgba(76,60,53,0.5)" }}>(aka Ngan)</span> is an UIUX Designer with
+        Dict <span style={{ color: "var(--color-inkSoft)" }}>(aka Ngan)</span> is an UIUX Designer with
         huge love for clean visual, micro-interaction and user-centric product for end-users.
       </p>
 
@@ -75,7 +75,7 @@ export default function Hero({ top }: { top: number }) {
         <span style={{ display: "block" }}>Nguyen</span>
       </div>
 
-      <a className="t d60 d60i" data-reveal="eyebrow" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--ink)" }}>
+      <a className="t d60 d60i" data-reveal="eyebrow" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
         (say hola!)
       </a>
 

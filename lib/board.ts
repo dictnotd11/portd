@@ -12,17 +12,21 @@
  * On anything wider — a tablet in portrait — it stays 520 wide in the middle
  * of the page.
  *
- * The same three numbers are in app/globals.css, which cannot import them.
+ * The numbers are design tokens (design/tokens.json); the stylesheet's copy
+ * of them is generated from the same file.
  */
-export const BREAKPOINT = 1024;
-export const DESKTOP_W = 1440;
-export const PHONE_W = 390;
-export const PHONE_MAX = 520;
+import { tokens } from "./tokens";
+
+export const BREAKPOINT = tokens.board.breakpoint;
+export const DESKTOP_W = tokens.board.desktop.width;
+export const PHONE_W = tokens.board.phone.width;
+export const PHONE_MAX = tokens.board.phone.maxWidth;
+const REM = tokens.board.rem;
 
 /** Root font size, in CSS pixels, for a window this wide: 1rem is 16 design px. */
 export const rootSize = (w: number) =>
-  w < BREAKPOINT ? (Math.min(w, PHONE_MAX) / PHONE_W) * 16 : (w / DESKTOP_W) * 16;
+  w < BREAKPOINT ? (Math.min(w, PHONE_MAX) / PHONE_W) * REM : (w / DESKTOP_W) * REM;
 
 /** The same thing as a script for the document head, before first paint. */
 export const ROOT_SIZE_JS =
-  `(w<${BREAKPOINT}?Math.min(w,${PHONE_MAX})/${PHONE_W}:w/${DESKTOP_W})*16`;
+  `(w<${BREAKPOINT}?Math.min(w,${PHONE_MAX})/${PHONE_W}:w/${DESKTOP_W})*${REM}`;

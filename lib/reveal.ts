@@ -5,6 +5,9 @@ import { maskUp } from "./maskup";
 import { lineSplit } from "./lines";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
+import { tokens } from "./tokens";
+
+const M = tokens.motion;
 
 gsap.registerPlugin(SplitText);
 
@@ -44,7 +47,7 @@ export function intro(board: HTMLElement) {
     // The lower edge is let down half an em, for the brackets and descenders
     // that hang below a trimmed baseline: clipped at the box, they were cut
     // off for the whole lift and appeared at the end of it.
-    const masks = els.map((el) => maskUp(el, 0.5));
+    const masks = els.map((el) => maskUp(el, M.mask.bleed));
     undoMasks.push(() => masks.forEach((m) => m.done()));
     tl.from(masks.map((m) => m.shift), { yPercent: CLEAR_LIFT, duration, stagger }, time);
   };
@@ -78,15 +81,15 @@ export function intro(board: HTMLElement) {
   };
 
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
-  lift('[data-reveal="eyebrow"]', BEAT * 2.4, STAGGER.group, DUR.text);
+  lift('[data-reveal="eyebrow"]', BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
 
-  lines('[data-reveal="body"]', BEAT * 3.8, STAGGER.line, DUR.text);
-  lift('[data-reveal="micro"]', BEAT * 4.1, 0.045, DUR.micro);
+  lines('[data-reveal="body"]', BEAT * M.heroCue.body, STAGGER.line, DUR.text);
+  lift('[data-reveal="micro"]', BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);
   // The link inside each tab, not the tab: a tab is a flex box that centres
   // its link, and a mask moves the tab's contents into one block — which took
   // the link out of the centring and dropped it a few pixels for as long as
   // the lift lasted, then snapped it back.
-  lift(".tab > a", BEAT * 4.4, 0.07, DUR.micro);
+  lift(".tab > a", BEAT * M.heroCue.tabs, M.heroCue.tabStagger, DUR.micro);
 
   // Every piece of the hero's type is behind its mask now, so the hero may be
   // painted: until this it was kept off the first paint (app/layout.tsx).

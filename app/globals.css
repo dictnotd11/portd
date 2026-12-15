@@ -1,3 +1,8 @@
+/* Every colour, face, type style, layer and timing comes from the design
+   tokens: design/tokens.json, built into app/tokens.css by
+   `npm run tokens`. Change a value there, not here. */
+@import "./tokens.css";
+
 /* ---------------------------------------------------------------
    Fonts — the original faces from the Figma file, self-hosted.
    Inter is the single fallback; the site is English only, and
@@ -34,23 +39,6 @@
   font-display: swap;
 }
 
-:root {
-  --bg: #f1f1ef;
-  --purple: #770bdd;
-  --ink: #4c3c35;
-  --plum: #4e4259;
-  --pink: #e11768;
-  --cream: #f6e3a6;
-  --lime: #bdef9b;
-  --maroon: #7b2b4b;
-  --mute: #a19996;
-  --paper: #f9f9f8;
-
-  --font-sans: "Moraic", "Inter Variable", "Inter", sans-serif;
-  --font-cilati: "Swear Display Cilati", "Inter Variable", "Inter", serif;
-  --font-swear: "Swear Display", "Inter Variable", "Inter", serif;
-
-}
 
 * { box-sizing: border-box; }
 
@@ -67,21 +55,15 @@
 
    100vw counts the scrollbar, which would push the board a few pixels
    wider than the page; RootScale corrects this to the document's own
-   width as soon as it mounts. These two rules are what the first paint
-   uses, and they agree wherever the scrollbar is an overlay.
+   width as soon as it mounts. The first-paint rules, and the switch
+   between the boards, are generated with the tokens (app/tokens.css).
    ---------------------------------------------------------------- */
-html { font-size: calc(100vw / 90); }
-/* Below 1024 the phone board is used, and it stops growing at 520 wide
-   (520 / 24.375). The same numbers are in lib/board.ts. */
-@media (max-width: 1023px) {
-  html { font-size: min(calc(100vw / 24.375), 21.3333px); }
-}
 
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -98,7 +80,7 @@ html, body {
 }
 
 a { color: inherit; text-decoration: none; }
-a.label { transition: opacity .28s ease; }
+a.label { transition: opacity var(--motion-duration-react) ease; }
 /* A label that rolls says what it has to say by moving, so it does not also
    dim; one that has no roll in it still does. */
 a.label:hover:not(:has(.roll)) { opacity: .55; }
@@ -119,7 +101,7 @@ a.label:hover:not(:has(.roll)) { opacity: .55; }
 .rollIn {
   display: block;
   position: relative;
-  transition: transform .46s cubic-bezier(.22, 1, .36, 1);
+  transition: transform var(--motion-duration-roll) var(--motion-ease-roll);
   will-change: transform;
 }
 .rollFace { display: block; }
@@ -159,13 +141,6 @@ img { display: block; }
 .sec { position: absolute; left: 0; width: 90rem; }
 .clip { overflow: hidden; }
 
-/* desktop stage above the breakpoint, mobile stage below it */
-.deskStage { display: block; }
-.mobStage { display: none; }
-@media (max-width: 1023px) {
-  .deskStage { display: none; }
-  .mobStage { display: block; }
-}
 /* Wider than the phone board can grow, it sits in the middle of the page.
    Whatever runs off its sides — posters, the reel, the services track — is
    cut by the page, not by the board, so nothing stops in mid-air. */
@@ -174,7 +149,7 @@ img { display: block; }
 /* ---------- type ---------- */
 .t, .mt {
   position: absolute;
-  z-index: 1;
+  z-index: var(--layer-type);
   margin: 0;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
@@ -184,25 +159,7 @@ img { display: block; }
    longer than Chromium on four of the phone's paragraphs. */
 .wrapText { white-space: normal; }
 
-.d140 { font-size: 8.75rem; line-height: 1; letter-spacing: -0.4375rem; color: var(--purple); font-weight: 400; }
-.d160 { font-family: var(--font-cilati); font-style: normal; font-size: 10rem; line-height: 1; letter-spacing: -0.5rem; color: var(--purple); font-weight: 400; }
-.d60  { font-size: 3.75rem; line-height: 1; letter-spacing: -0.1875rem; color: var(--plum); }
 .d60i { font-style: italic; }
-.h40  { font-size: 2.5rem; line-height: 0.9; letter-spacing: -0.05rem; }
-.b20  { font-size: 1.25rem; line-height: 0.9; letter-spacing: -0.025rem; color: var(--ink); }
-.b16  { font-size: 1rem; line-height: 1; letter-spacing: -0.02rem; }
-.cap12 { font-size: 0.75rem; line-height: 0.7; letter-spacing: -0.0375rem; color: var(--ink); }
-.up12 { font-size: 0.75rem; line-height: 0.8; letter-spacing: -0.0375rem; color: var(--ink); text-transform: uppercase; }
-.label {
-  font-family: var(--font-swear);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 1.25rem;
-  line-height: 1;
-  letter-spacing: -0.05rem;
-  text-transform: uppercase;
-  color: var(--pink);
-}
 .indent { text-indent: 7.5rem; }
 
 /* ---------- mobile type (390px board) ---------- */
@@ -216,7 +173,6 @@ img { display: block; }
    parked a long way outside the section's own box once its run is over, and
    a clip on the section would take the whole of it off the page. */
 .msec.held { overflow: visible; }
-.m78 { font-size: 4.875rem; line-height: 1; letter-spacing: -0.24375rem; color: var(--purple); }
 /* The phone board's lines were placed from the frame's own numbers, and two
    of its faces come out of the trim a different distance from where the
    frame measures them: matched glyph for glyph against the frame, every m78
@@ -228,14 +184,9 @@ img { display: block; }
 /* Solved across every Cilati line on the mobile board at once — the hero's
    three and the eight below it — by measuring each string at two letter
    spacings and fitting the size and the spacing that fit them all. */
-.m90 { font-family: var(--font-cilati); font-size: 5.925rem; line-height: 1; letter-spacing: -0.0304em; color: var(--purple); }
 /* Sizes solved against the frame: each is the size at which the string
    measures exactly what the frame measures it at. */
-.mi37 { font-style: italic; font-size: 2.3125rem; line-height: 1; letter-spacing: -0.115625rem; color: var(--plum); }
-.mcap11 { font-size: 0.70625rem; line-height: 0.8; letter-spacing: -0.0353125rem; color: var(--ink); }
-.mbody18 { font-size: 1.11125rem; line-height: 1.15; letter-spacing: -0.022225rem; color: var(--ink); }
 /* On the phone every red button is one size — the nav's — wherever it sits. */
-.mobStage .label { font-size: 0.946875rem; line-height: 1; letter-spacing: -0.03787rem; }
 
 /* For a link that must exist for a reader but is not drawn on the board. */
 .sr-only {
@@ -246,8 +197,8 @@ img { display: block; }
 /* ---------- nav tabs ---------- */
 .navRow { position: absolute; display: flex; gap: 0.625rem; align-items: flex-start; }
 .tab { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
-.tabLink { display: inline-block; transition: color .28s ease, opacity .28s ease; }
-.tabLink[data-state="active"] { color: var(--mute); cursor: default; }
+.tabLink { display: inline-block; transition: color var(--motion-duration-react) ease, opacity var(--motion-duration-react) ease; }
+.tabLink[data-state="active"] { color: var(--color-mute); cursor: default; }
 .tabLink[data-state="inactive"]:hover:not(:has(.roll)) { opacity: .55; }
 
 /* ---------- stacking ----------
@@ -268,11 +219,11 @@ img { display: block; }
 [data-rows],
 .svcCard,
 .svcShot {
-  z-index: 2;
+  z-index: var(--layer-figure);
 }
-.pinkyRive { z-index: 3; }
+.pinkyRive { z-index: var(--layer-character); }
 /* The posters fly over everything in the hero, the character included. */
-.posters { z-index: 4; }
+.posters { z-index: var(--layer-posters); }
 
 /* ---------- posters ---------- */
 .posters {
@@ -358,7 +309,7 @@ img { display: block; }
 .cardSlot { position: absolute; width: 30.6875rem; }
 /* The mobile board's notes are each their own size, so the slot takes it from
    the note rather than from the board. */
-.mcardSlot { position: absolute; z-index: 2; }
+.mcardSlot { position: absolute; z-index: var(--layer-figure); }
 .mcardSlot > .mnote { left: 0; top: 0; }
 .cardSlot > .card { position: absolute; left: 0; top: 0; }
 .cardRail {
@@ -381,16 +332,12 @@ img { display: block; }
   align-items: flex-start;
   padding: 1.625rem 1.4375rem;
   overflow: hidden;
-  color: var(--maroon);
+  color: var(--color-maroon);
 }
 .cardLabel {
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  font-size: 0.75rem;
-  line-height: 0.7;
-  letter-spacing: -0.0375rem;
-  color: var(--maroon);
 }
 .cardBody {
   flex: none;
@@ -400,7 +347,7 @@ img { display: block; }
      than it does on the contact card. */
   gap: 1.5rem;
 }
-.cardBody .h40, .cardBody .b16 { color: var(--maroon); }
+.cardBody .h40, .cardBody .b16 { color: var(--color-maroon); }
 
 /* ---------- Pinky ---------- */
 /* She sits under the posters. */
@@ -455,7 +402,7 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
   position: absolute;
   display: flex;
   flex-direction: column;
-  color: #000;
+  color: var(--color-black);
 }
 /* The picture is a window, not a picture: the window stays at its full height
    and is closed from the bottom, and the photograph is scaled from its top
@@ -477,10 +424,10 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 .svcRule {
   position: absolute;
   display: block;
-  background: rgba(76, 60, 53, 0.12);
+  background: var(--color-rule);
   transform-origin: 50% 0;
   will-change: transform;
-  z-index: 1;
+  z-index: var(--layer-type);
 }
 /* While the section is held it is fixed to the viewport, which takes it out
    of the board's clip — so it carries its own. */
@@ -492,31 +439,12 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
    size at which the string measures exactly what the frame measures it at. */
 /* The parentheticals and the one upright line beside them are all one size:
    solved, every one of them lands within a per cent of 36.8. */
-.m37 { font-size: 2.3rem; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
-.m37i { font-style: italic; font-size: 2.3rem; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
-.m24 { font-size: 1.755rem; line-height: 1.12; letter-spacing: -0.0225em; color: var(--ink); }
-.mbody16 { font-size: 1.01625rem; line-height: 1.17; letter-spacing: -0.0125em; color: var(--ink); }
-.mbody14 { font-size: 0.89rem; line-height: 1.17; letter-spacing: -0.0125em; color: var(--ink); }
-.mbody21 { font-size: 1.325rem; line-height: 1.18; letter-spacing: -0.0125em; color: var(--purple); }
-.mpurple { color: var(--purple); }
+.mpurple { color: var(--color-purple); }
 
 /* The notes that lie across the foot of the board. Each leans on its own and
    the outer ones hang off the screen, which is how the frame draws them.
    What is in them is placed, not stacked: the frame sets a wide gap between
    the name at the top and the address below it that no flow would give. */
-.mnote { position: absolute; z-index: 2; }
+.mnote { position: absolute; z-index: var(--layer-figure); }
 .mnote > p { position: absolute; left: 1.5rem; margin: 0; }
-.mnoteAddr {
-  position: static;
-  font-size: 1.794rem;
-  line-height: 1.08;
-  letter-spacing: -0.03rem;
-  color: var(--ink);
-}
-.mnoteBody {
-  position: static;
-  font-size: 0.89rem;
-  line-height: 1.16;
-  letter-spacing: -0.01875rem;
-  color: var(--ink);
-}
+.mnoteAddr, .mnoteBody { position: static; }

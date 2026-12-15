@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { tokens } from "./tokens";
 
 /**
  * A section that holds the page while something runs inside it.
@@ -25,7 +26,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 export type HoldState = "before" | "held" | "after";
 
 /** The least a held layer is ever scaled to; below this the type is unreadable. */
-const SMALLEST = 0.42;
+const SMALLEST = tokens.motion.hold.smallest;
 
 export function holdSection(
   section: HTMLElement,

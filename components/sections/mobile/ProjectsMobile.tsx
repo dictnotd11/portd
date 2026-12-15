@@ -1,3 +1,4 @@
+import { tokens } from "@/lib/tokens";
 import { works } from "@/lib/content";
 
 import RedButton from "@/components/RedButton";
@@ -28,11 +29,9 @@ export const M_REEL_GEO: ReelGeo = {
   pitch: PITCH,
   small: SMALL,
   count: works.length,
-  lead: 120,
-  step: 300,
-  tail: 160,
-  hold: 0.85,
-  spread: 1.35,
+  ...tokens.motion.reel.phoneRun,
+  hold: tokens.motion.reel.hold,
+  spread: tokens.motion.reel.spread,
   stagger: 0,
 };
 

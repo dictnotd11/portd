@@ -4,7 +4,7 @@ import RedButton from "@/components/RedButton";
 import NoteCard, { type Note } from "./NoteCard";
 
 /** The foot of the board, as drawn for 390. */
-const CARD: Note = { x: 99, y: 4870, w: 254, h: 264, deg: -2.2, tone: "var(--cream)", from: 21, addr: 60, body: 139, text: 208 };
+const CARD: Note = { x: 99, y: 4870, w: 254, h: 264, deg: -2.2, tone: "var(--color-cream)", from: 21, addr: 60, body: 139, text: 208 };
 
 export default function FooterMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 4641.91);

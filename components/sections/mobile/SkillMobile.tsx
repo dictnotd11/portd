@@ -11,9 +11,9 @@ import NoteCard, { type Note } from "./NoteCard";
 const NOTES: Note[] = [
   // Fitted to the render: the frame's own numbers are the boxes of leaning
   // nodes before they lean, which is not where the lean puts them.
-  { x: -249, y: 3963, w: 290, h: 342, deg: -4.6, tone: "var(--cream)", from: 21, addr: 120, body: 198, text: 220 },
-  { x: 55, y: 4034, w: 288, h: 336, deg: -3.4, tone: "var(--lime)", from: 21, addr: 120, body: 198, text: 220 },
-  { x: 311, y: 4105, w: 268, h: 326, deg: -4.6, tone: "var(--cream)", from: 21, addr: 120, body: 198, text: 214 },
+  { x: -249, y: 3963, w: 290, h: 342, deg: -4.6, tone: "var(--color-cream)", from: 21, addr: 120, body: 198, text: 220 },
+  { x: 55, y: 4034, w: 288, h: 336, deg: -3.4, tone: "var(--color-lime)", from: 21, addr: 120, body: 198, text: 220 },
+  { x: 311, y: 4105, w: 268, h: 326, deg: -4.6, tone: "var(--color-cream)", from: 21, addr: 120, body: 198, text: 214 },
 ];
 
 /**

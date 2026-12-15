@@ -1,3 +1,4 @@
+import { tokens } from "@/lib/tokens";
 import { services } from "@/lib/content";
 
 import { r } from "@/lib/px";
@@ -55,9 +56,9 @@ export const M_SVC_GEO: TrackGeo = {
   tail: 150,
   // One column at a time: each gets half again as much scroll as the track
   // moves, and stands at home for a third of it so it can be read.
-  pace: 1.5,
-  dwell: 0.34,
-  enter: 0.5,
+  pace: tokens.motion.services.phonePace,
+  dwell: tokens.motion.services.phoneDwell,
+  enter: tokens.motion.services.phoneEnter,
   offstage: true,
 };
 

@@ -37,10 +37,10 @@ export default function Contact({ top }: { top: number }) {
         }}>
         <p className="label" style={{ margin: 0, width: "100%", textAlign: "right" }}>contact</p>
         <div style={{
-          width: "100%", background: "var(--cream)", color: "var(--maroon)", overflow: "hidden",
+          width: "100%", background: "var(--color-cream)", color: "var(--color-maroon)", overflow: "hidden",
           display: "flex", gap: r(81), alignItems: "flex-start", padding: `${r(26)} ${r(23)}`,
         }}>
-          <p className="cap12" style={{ margin: 0, color: "var(--maroon)" }}>This is my core</p>
+          <p className="cap12" style={{ margin: 0, color: "var(--color-maroon)" }}>This is my core</p>
           <div style={{ width: r(260), display: "flex", flexDirection: "column", gap: r(32) }}>
             <a href={`mailto:${email}`} className="h40" style={{ display: "flex", flexDirection: "column", gap: r(8) }}>
               <span>ngannguyen11</span>

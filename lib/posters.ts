@@ -40,6 +40,7 @@
  */
 
 import { DEFAULT_TUNING, type PosterTuning } from "./posterTuning";
+import { tokens } from "./tokens";
 
 /** Cross-section spacing along the sheet. Fixed: paper does not stretch. */
 const SEG = [14.843,14.842,14.848,14.856,14.863,14.869,14.873,14.876,14.878,14.879,14.879,14.878,14.877,14.880,14.883,14.884,14.885,14.884,14.884,14.884,14.883,14.883,14.882,14.880];
@@ -87,7 +88,13 @@ export type PosterPath = {
 
 // Four posters a quarter of the arc apart, each crossing in 7.6 s: closer
 // together and a little quicker than the first deck's three in 9 s.
-export const DESK_PATH: PosterPath = { board: { w: 1440, h: 800 }, arc: ARC, scale: 1, count: 4, interval: 1.9 };
+export const DESK_PATH: PosterPath = {
+  board: { w: 1440, h: 800 },
+  arc: ARC,
+  scale: 1,
+  count: tokens.motion.posters.desktopCount,
+  interval: tokens.motion.posters.desktopInterval,
+};
 export const PHONE_PATH: PosterPath = {
   board: { w: 390, h: 860 },
   // A tighter arc, almost all of it on the board: up from below the fold on
@@ -95,9 +102,9 @@ export const PHONE_PATH: PosterPath = {
   // The first phone arc spent most of its length off the board, so with
   // three posters on it there were moments with none in frame.
   arc: { cx: 760, cy: 840, r: 640, from: 170, to: 252 },
-  scale: 0.62,
-  count: 4,
-  interval: 2.2,
+  scale: tokens.motion.posters.phoneScale,
+  count: tokens.motion.posters.phoneCount,
+  interval: tokens.motion.posters.phoneInterval,
 };
 
 /** Progress at which a poster sits exactly where the design puts it. */

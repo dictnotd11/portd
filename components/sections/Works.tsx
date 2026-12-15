@@ -1,3 +1,4 @@
+import { tokens } from "@/lib/tokens";
 import { works } from "@/lib/content";
 
 import RedButton from "../RedButton";
@@ -32,7 +33,7 @@ const SLOT = { w: 266.68, h: 148.755 } as const;
  * before anything in it does; `step` is a project's worth of scroll; `tail`
  * is the pause on the last one before the page goes on.
  */
-export const WORKS = { lead: 160, step: 400, tail: 220 } as const;
+export const WORKS = tokens.motion.reel.desktopRun;
 
 /** How much of the page's scroll the section holds on to. */
 export const WORKS_RUN = reelRun({ ...WORKS, count: works.length } as ReelGeo);
@@ -48,7 +49,7 @@ export const WORKS_RUN = reelRun({ ...WORKS, count: works.length } as ReelGeo);
  * section. Only once that has happened does the page start to be held and the
  * reel start to walk.
  */
-export const WORKS_IN = { hold: 0.85, spread: 1.35, stagger: 0 } as const;
+export const WORKS_IN = { hold: tokens.motion.reel.hold, spread: tokens.motion.reel.spread, stagger: 0 } as const;
 
 
 /** Centre-to-centre distance between slots: half of each outer slot, plus the gaps. */
@@ -153,10 +154,10 @@ export default function Works({ top }: { top: number }) {
             style={{ display: "flex", gap: r(98), alignItems: "center",
                      transform: i === 0 ? undefined : "translateY(100%)" }}
           >
-            <p className="cap12" style={{ margin: 0, fontSize: r(20), letterSpacing: r(-1), color: "#000" }}>{w.year}</p>
+            <p className="cap20" style={{ margin: 0 }}>{w.year}</p>
             <div style={{ width: r(311), display: "flex", flexDirection: "column", gap: r(10) }}>
-              <p style={{ margin: 0, fontSize: r(20), lineHeight: 0.7, letterSpacing: r(-1), color: "#000" }}>{w.kind}</p>
-              <p style={{ margin: 0, fontSize: r(32), lineHeight: 0.9, letterSpacing: r(-0.64), color: "var(--ink)" }}>
+              <p className="cap20" style={{ margin: 0 }}>{w.kind}</p>
+              <p style={{ margin: 0, fontSize: r(32), lineHeight: 0.9, letterSpacing: r(-0.64), color: "var(--color-ink)" }}>
                 {w.title}
               </p>
             </div>

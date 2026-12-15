@@ -4,6 +4,7 @@ import "./globals.css";
 import Anchors from "@/components/Anchors";
 import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
+import { tokens } from "@/lib/tokens";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portd-nu.vercel.app"),
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f1f1ef",
+  themeColor: tokens.color.bg,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

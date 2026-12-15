@@ -114,7 +114,7 @@ export default function Services({ top }: { top: number }) {
         </div>
 
         <div data-track className="svcTrack">
-          <p className="t cap12" data-eyebrow style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "#000" }}>
+          <p className="t cap12" data-eyebrow style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "var(--color-black)" }}>
             Service
           </p>
 

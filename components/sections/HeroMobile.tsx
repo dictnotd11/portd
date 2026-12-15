@@ -72,7 +72,7 @@ export default function HeroMobile() {
       <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(738.64) }}>About</p>
       <p className="mt mbody18 wrapText" data-reveal="body" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
         {intro.lead}
-        <span style={{ color: "rgba(76,60,53,0.5)" }}>{intro.quiet}</span>
+        <span style={{ color: "var(--color-inkSoft)" }}>{intro.quiet}</span>
         {intro.rest}
       </p>
 

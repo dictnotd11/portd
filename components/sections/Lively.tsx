@@ -71,7 +71,7 @@ function Note({
         data-from={rot < 0 ? "left" : "right"}
         style={{
           height: r(h),
-          background: tone === "lime" ? "var(--lime)" : "var(--cream)",
+          background: tone === "lime" ? "var(--color-lime)" : "var(--color-cream)",
           transform: `rotate(${rot}deg)`,
         }}
       >
@@ -91,7 +91,7 @@ export default function Lively({ top }: { top: number }) {
       <h2 className="t d140" style={{ left: r(325), top: r(117) }}>Make</h2>
       <p className="t d140" style={{ left: r(632), top: r(117) }}>It</p>
       <p className="t d160" style={{ left: r(541), top: r(237), width: r(323) }}>Lively</p>
-      <p className="t" style={{ left: r(64), top: r(657), fontSize: r(20), lineHeight: 0.7, letterSpacing: r(-1), color: "#000" }}>
+      <p className="t cap20" style={{ left: r(64), top: r(657) }}>
         (creative builder)
       </p>
 
@@ -115,8 +115,8 @@ export default function Lively({ top }: { top: number }) {
         )}
       </div>
 
-      <p className="t cap12" style={{ left: r(912), top: r(176), color: "var(--maroon)" }}>My partner</p>
-      <div style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--maroon)" }}>
+      <p className="t cap12" style={{ left: r(912), top: r(176), color: "var(--color-maroon)" }}>My partner</p>
+      <div style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--color-maroon)" }}>
         <div className="h40">
           <span style={{ display: "block" }}>The best is yet</span>
           <span style={{ display: "block" }}>to come.</span>

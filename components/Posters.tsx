@@ -18,6 +18,7 @@ import {
 } from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
 import { useShown } from "@/lib/useShown";
+import { tokens } from "@/lib/tokens";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,7 +49,7 @@ gsap.registerPlugin(ScrollTrigger);
  * Nothing fades. A sheet is at full strength wherever it is, and it leaves by
  * going off the board, not by thinning out.
  */
-const LEAVE = { from: "top top", to: "bottom top", sweep: 1.15 } as const;
+const LEAVE = { from: "top top", to: "bottom top", sweep: tokens.motion.posters.leaveSweep } as const;
 
 /**
  * The posters flying through the hero.
