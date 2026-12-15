@@ -1007,8 +1007,6 @@ const SVC_ORDER = {
   perLine: M.services.perLine,
 } as const;
 
-/** Services counts as left once its drawn area takes up less than this share of the window. */
-const SVC_GONE = M.services.goneBelow;
 /** How slowly the services find their way back to the start after the reader has left. */
 const SVC_REWIND = M.services.rewindLag;
 
@@ -1411,20 +1409,21 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   // The hold itself is CSS; see lib/hold.ts. This only reads how far it has run.
   /**
-   * The way out at the bottom.
+   * Home to the headline, once the reader has truly left.
    *
-   * When the hold lets go and the page carries the frame up and away, the
-   * row runs home on its own: it slides back to the right as if scrolled
-   * back, the clusters riding out whole, and the headline comes back up as
-   * the row clears it. It is a motion on a clock, not a scroll of the page —
-   * the reader's scroll goes on carrying the frame away. The hold is folded
-   * at the same moment, since what the frame is heading for is exactly the
-   * folded state, so a reader who turns back meets the headline and goes
-   * straight on up.
+   * Left means the services are wholly out of the window and the reader is
+   * in the middle of the section above or below — not merely past the end of
+   * the hold. Then the row runs home on its own: it slides back to the right
+   * as if scrolled back, the clusters riding out whole, and the headline
+   * comes back up as the row clears it. It is a motion on a clock, not a
+   * scroll of the page. Only when the row is home do the clusters go back to
+   * unseen, on the slow rewind, ready to come in again on the next visit.
+   * A reader who turns back early meets all of it still on its way.
    */
   let exit: gsap.core.Tween | null = null;
-  const leaveHold = () => {
-    if (folded || !armed || exit) return;
+  const goHome = () => {
+    if (!armed || exit) return;
+    if (held < 0.5 && Math.abs(at) < 0.5) { forget(); return; }
     const run = { h: held, a: at };
     exit = gsap.to(run, {
       h: 0,
@@ -1432,9 +1431,8 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       duration: M.services.exitDuration,
       ease: M.ease.inOut,
       onUpdate: () => { held = run.h; at = run.a; moved = true; },
-      onComplete: () => { exit = null; moved = true; },
+      onComplete: () => { exit = null; moved = true; forget(); },
     });
-    fold(true);
   };
 
   let mode: HoldState | "" = "";
@@ -1444,9 +1442,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     moved = true;
     if (reach > 0) { arm(); fresh = false; rewinding = false; }
     if (state === mode) return;
-    const from = mode;
     mode = state;
-    if (from === "held" && state === "after") { leaveHold(); return; }
     // Arriving from outside the hold — a jump, a reload — there is nothing to
     // catch up with: the section is simply where the page says it is.
     if (state !== "held" && !exit) held = reach;
@@ -1459,6 +1455,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   // its own, and with About filling a desktop window a strip of that empty
   // edge can still be in view under it.
   const focus = (section.dataset.focus ?? "").split(",").map(Number);
+  /** Wholly gone: off the top (the reader is in Works) or off the bottom (in About). */
+  const left = (above: boolean) => {
+    fold(above);
+    goHome();
+  };
   const gone = () => {
     const r = stick.getBoundingClientRect();
     // A board that is not shown has no boxes to measure.
@@ -1469,21 +1470,16 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const bottom = focus.length === 2 ? r.top + focus[1] * u * k : r.bottom;
     const ih = window.innerHeight;
     const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
-    if (seen >= ih * SVC_GONE) return;
-    const above = top + bottom < ih;
-    if (above && bottom <= 0) fold(true);
-    else if (!above) fold(false);
-    // The clusters go back to unseen once nothing of them is left to see
-    // (or, at the top, only the sliver About leaves of them).
-    if (!above || seen <= 0) forget();
+    if (seen > 0) return;
+    left(bottom <= 0);
   };
   const away = ScrollTrigger.create({
     trigger: section,
     start: "top bottom",
     end: "bottom top",
     onUpdate: gone,
-    onLeave: () => { fold(true); forget(); },
-    onLeaveBack: () => { fold(false); forget(); },
+    onLeave: () => left(true),
+    onLeaveBack: () => left(false),
     // A reload or a jump that lands below the services.
     onRefresh: (self) => { if (self.progress >= 1 && !folded && stick.offsetHeight) fold(true); },
   });
