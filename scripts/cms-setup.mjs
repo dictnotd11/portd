@@ -24,7 +24,10 @@ const dev = spawn("npm", ["run", "dev", "--", "-H", "127.0.0.1"], {
 const vars = () => {
   if (!existsSync(".env")) return null;
   const lines = readFileSync(".env", "utf8").split("\n");
-  const found = KEYS.map((k) => lines.find((l) => l.startsWith(`${k}=`)));
+  // Keystatic writes the slug line with a trailing "# https://github.com/apps/…"
+  // comment; dotenv drops it, but pasted into Vercel it would become part of
+  // the value. Strip it.
+  const found = KEYS.map((k) => lines.find((l) => l.startsWith(`${k}=`))?.replace(/\s+#.*$/, ""));
   return found.every(Boolean) ? found.join("\n") : null;
 };
 
