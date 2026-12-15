@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-202 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+199 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -393,16 +393,6 @@ The deck moves in shoves, one place per interval: it gathers speed, carries a li
 | `motion.posters.push.overshoot` | 0.12 | How far past its place a shove carries before settling. |
 | `motion.posters.push.lean` | 0.035 | Radians a poster leans per unit of speed above the average. |
 | `motion.posters.push.leanLag` | 120ms | Time the lean takes to follow the speed. |
-
-### motion.posters.depth
-
-A sheet does not rise from under the hero's bottom edge, where the board would cut it mid-page: it comes out of the page, from the character, growing toward the reader until it joins the arc.
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `motion.posters.depth.curve` | 2 | How the size grows on the way out: 1 is even, 2 starts slow and rushes at the end, as something coming toward you does. |
-| `motion.posters.depth.tumble` | -0.9 | Radians the sheet is still turned in the picture plane when it leaves the character; it unwinds to the arc's own angle. |
-| `motion.posters.depth.turn` | 1.25 | Radians the sheet is turned away from the reader when it leaves the character, near edge-on; it opens to face them as it arrives. |
 
 ### motion.posters.wave
 

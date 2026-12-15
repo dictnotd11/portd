@@ -221,11 +221,6 @@ export const tokens = {
         lean: 0.035,
         leanLag: 0.12,
       },
-      depth: {
-        curve: 2,
-        tumble: -0.9,
-        turn: 1.25,
-      },
       wave: {
         amp: 0.9,
         k: 0.5,

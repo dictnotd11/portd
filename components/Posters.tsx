@@ -54,11 +54,8 @@ const LEAVE = { from: "top top", to: "bottom top", sweep: tokens.motion.posters.
 /**
  * The posters flying through the hero.
  *
- * They ride a circular arc fitted through the two positions the design draws,
- * over the top right and out past the right edge. The arc's start runs under
- * the hero's bottom edge, which cut a rising sheet in the middle of the screen,
- * so that stretch is flown out of depth instead: a sheet leaves the character
- * at nothing, grows toward the reader and swoops on to the arc.
+ * They ride a circular arc fitted through the two positions the design draws:
+ * up from below the frame, over the top right, and out past the right edge.
  * The sheet is the silhouette measured off the Figma file, bending and
  * rippling as an inextensible sheet does — see lib/posters.ts.
  *
@@ -197,9 +194,9 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       if (!img || !img.complete || !img.naturalWidth) return null;
       const sheet = buildSheet(p, time, seed, alive, tuningRef.current, path, lean);
       // Off the board, it is not drawn at all — and on it, it is drawn at full
-      // strength. Nothing fades and nothing is cut mid-page: a sheet arrives
-      // out of depth, from the character, growing from nothing, and leaves by
-      // crossing the board's top or right edge (see depthOf in lib/posters).
+      // strength. Nothing fades: a sheet arrives by crossing an edge and
+      // leaves the same way, and the path is fitted so that both happen at
+      // the edge rather than in the middle of the hero.
       if (sheet.x > BOARD_W || sheet.x + sheet.w < 0 || sheet.y > BOARD_H || sheet.y + sheet.h < 0) return null;
 
       ctx.save();
