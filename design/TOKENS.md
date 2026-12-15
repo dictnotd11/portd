@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-187 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+188 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -108,6 +108,7 @@ The two drawings and when each is used. Both are drawn at a fixed size and scale
 | Token | Value | Use |
 | --- | --- | --- |
 | `board.breakpoint` | 1024px | Window width at which the desktop board takes over. Below it a tablet in portrait gets the phone board. |
+| `board.minType` | 10.5px | The smallest a caption is drawn, in screen pixels. Between 1024 and about 1280 wide the desktop board is scaled so far down that its 12px captions would be 8.5px; styles marked minSize stop shrinking here. |
 
 ### layer
 

@@ -72,15 +72,15 @@ html { font-size: calc(100vw / 90); }
 /* type.desktop.b16 — Card and service copy. */
 .b16 { font-family: var(--font-sans); font-size: 1rem; font-weight: var(--weight-regular); letter-spacing: -0.02rem; line-height: 1; }
 /* type.desktop.cap12 — Captions: Go to, About, Currently. */
-.cap12 { font-family: var(--font-sans); font-size: 0.75rem; font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.7; color: var(--color-ink); }
+.cap12 { font-family: var(--font-sans); font-size: max(0.75rem, 10.5px); font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.7; color: var(--color-ink); }
 /* type.desktop.up12 — Uppercase captions: DICT / NGAN NGUYEN. */
-.up12 { font-family: var(--font-sans); font-size: 0.75rem; font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.8; color: var(--color-ink); text-transform: uppercase; }
+.up12 { font-family: var(--font-sans); font-size: max(0.75rem, 10.5px); font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.8; color: var(--color-ink); text-transform: uppercase; }
 /* type.desktop.label — Red buttons. One component: components/RedButton.tsx. */
 .label { font-family: var(--font-swear); font-size: 1.25rem; font-weight: var(--weight-bold); letter-spacing: -0.05rem; line-height: 1; color: var(--color-pink); font-style: italic; text-transform: uppercase; }
 /* type.desktop.cap20 — Large captions: a project's year and type, (creative builder). */
 .cap20 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: var(--weight-regular); letter-spacing: -0.0625rem; line-height: 0.7; color: var(--color-black); }
 /* type.desktop.cardLabel — The small heading row on a note card. */
-.cardLabel { font-family: var(--font-sans); font-size: 0.75rem; font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.7; color: var(--color-maroon); }
+.cardLabel { font-family: var(--font-sans); font-size: max(0.75rem, 10.5px); font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.7; color: var(--color-maroon); }
 /* type.phone.m78 — Display, sans. */
 .m78 { font-family: var(--font-sans); font-size: 4.875rem; font-weight: var(--weight-regular); letter-spacing: -0.24375rem; line-height: 1; color: var(--color-purple); }
 /* type.phone.m90 — Display, serif. Fitted across every Cilati line on the board at once. */

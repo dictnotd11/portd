@@ -2,6 +2,7 @@
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { tokens } from "./tokens";
+import { BREAKPOINT } from "./board";
 
 /**
  * A section that holds the page while something runs inside it.
@@ -47,7 +48,12 @@ export function holdSection(
     const bottom = focus ? focus[1] * u : stick.offsetHeight;
     const mid = (top + bottom) / 2;
     const room = vh - 2 * Math.min(24, vh * 0.03);
-    const k = Math.max(SMALLEST, Math.min(1, room / Math.max(1, bottom - top)));
+    // A phone on its side is the one window the floor cannot serve: the
+    // phone board is drawn for a tall screen, and even at the floor the held
+    // layer is taller than 390px of landscape. There a smaller layer beats a
+    // cut one, so it is scaled to fit.
+    const sideways = window.innerWidth > vh && window.innerWidth < BREAKPOINT;
+    const k = Math.max(sideways ? 0 : SMALLEST, Math.min(1, room / Math.max(1, bottom - top)));
     pad = vh / 2 - mid;
     stick.style.top = `${pad}px`;
     stick.style.transformOrigin = `50% ${mid}px`;

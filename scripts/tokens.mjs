@@ -171,7 +171,9 @@ const type = tokens.filter((t) => t.type === "typography").map((t) => {
   const sub = (field, ty) => css({ name: `${t.name}.${field}`, type: ty }, v[field]);
   const decl = [
     ["font-family", sub("fontFamily", "fontFamily")],
-    ["font-size", sub("fontSize", "dimension")],
+    ["font-size", t.ext.minSize
+      ? `max(${sub("fontSize", "dimension")}, ${num(resolve(t.ext.minSize).value)}px)`
+      : sub("fontSize", "dimension")],
     ["font-weight", sub("fontWeight", "fontWeight")],
     ["letter-spacing", sub("letterSpacing", "dimension")],
     ["line-height", String(num(resolve(v.lineHeight)))],

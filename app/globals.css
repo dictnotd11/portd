@@ -471,3 +471,18 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 .mnote { position: absolute; z-index: var(--layer-figure); }
 .mnote > p { position: absolute; left: 1.5rem; margin: 0; }
 .mnoteAddr, .mnoteBody { position: static; }
+
+/* ---------- browsers without overflow: clip ----------
+   Safari before 16. There the hidden fallbacks above turn the board and the
+   page into scroll containers, a sticky layer sticks to the nearest one, and
+   the held sections would scroll straight past while their motion runs.
+   Paint containment cuts the board the same way clip does without becoming a
+   scroll container, and keeps what runs off its sides from widening the
+   page. The held layers are cut top and bottom only, by a clip-path that
+   reaches far past their sides. */
+@supports not (overflow: clip) {
+  html, body { overflow-x: visible; }
+  .stageWrap, .stage, .msec { overflow: visible; contain: paint; }
+  .mobStage .stage, .msec.held { contain: none; }
+  .worksStick, .svcStick { overflow: visible; clip-path: inset(0 -100vw); }
+}

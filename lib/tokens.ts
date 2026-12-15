@@ -40,6 +40,7 @@ export const tokens = {
       maxWidth: 520,
     },
     breakpoint: 1024,
+    minType: 10.5,
   },
   layer: {
     type: 1,
