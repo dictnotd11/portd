@@ -191,6 +191,8 @@ export function buildSheet(
   alive: number,
   T: PosterTuning = DEFAULT_TUNING,
   path: PosterPath = DESK_PATH,
+  /** extra turn in radians: the sheet leaning into a push and back out of it */
+  lean = 0,
 ): Sheet {
   // --- how this sheet is behaving right now -------------------------------
   const bend = 1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7);
@@ -245,7 +247,7 @@ export function buildSheet(
 
   // --- place it on the flight path ---------------------------------------
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed);
+  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean;
   const sc = scaleAt(p, T) * path.scale;
   const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
   const [cx, cy] = pointAt(p, path.arc);

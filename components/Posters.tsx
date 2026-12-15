@@ -186,13 +186,13 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     type Box = { x: number; y: number; w: number; h: number };
     const last: (Box | null)[] = new Array(COUNT).fill(null);
 
-    const draw = (i: number, carried: number, p: number, time: number, alive: number, step = 1, seed = i * 2.1) => {
+    const draw = (i: number, carried: number, p: number, time: number, alive: number, step = 1, seed = i * 2.1, lean = 0) => {
       const img = art[carried % posters.length];
       // A poster is its artwork and nothing else. The flat green the frame
       // carries is a note asking for a picture, not a state to fall back on,
       // so a sheet with no picture to put on it is not drawn at all.
       if (!img || !img.complete || !img.naturalWidth) return null;
-      const sheet = buildSheet(p, time, seed, alive, tuningRef.current, path);
+      const sheet = buildSheet(p, time, seed, alive, tuningRef.current, path, lean);
       // Off the board, it is not drawn at all — and on it, it is drawn at full
       // strength. Nothing fades: a sheet arrives by crossing an edge and
       // leaves the same way, and the path is fitted so that both happen at
@@ -285,13 +285,46 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     // of the type's way.
 
 
+    /**
+     * The push.
+     *
+     * The deck used to slide round its arc at one speed, which read as a
+     * conveyor. Now it moves in pushes: each time a poster is handed in, the
+     * whole deck is shoved on by one place — it gathers speed, carries a
+     * little past where it is going and settles back — then drifts slowly
+     * until the next shove. One push per interval, so the deck still moves one
+     * place per interval and the rhythm of the loop is unchanged.
+     *
+     * The flutter of the paper keeps the real clock; only travel is pushed.
+     */
+    const P = tokens.motion.posters.push;
+    const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const shove = (x: number) => inOut(x) + P.overshoot * x * x * Math.sin(Math.PI * x);
+    const pushed = (t: number) => {
+      const n = t / path.interval;
+      const f = n - Math.floor(n);
+      const g = P.drift * f + (1 - P.drift) * shove(Math.min(1, f / P.window));
+      return (Math.floor(n) + g) * path.interval;
+    };
+    /** How fast the deck is moving against its average, smoothed: the lean. */
+    let lastTravel = pushed(deckClock());
+    let lastClock = deckClock();
+    let lean = 0;
+
     const tick = () => {
       if (!onScreen) return;
       const resized = fit();
       wipe(resized);
-      const d = deckClock();
-      // One clock, one pace, for as long as the page is open.
+      const clock = deckClock();
+      const d = pushed(clock);
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
+      // A poster leans into the shove and swings back as it slows: speed
+      // above the average tips it forward, the drift after tips it back.
+      const span = clock - lastClock;
+      const v = span > 0.0005 ? (d - lastTravel) / span : 1;
+      lastTravel = d;
+      lastClock = clock;
+      lean += (P.lean * (v - 1) - lean) * (1 - Math.exp(-dt / P.leanLag));
       gone += (leaving - gone) * (1 - Math.exp(-dt / 0.1));
       if (gone < 0.0015) gone = 0;
       if (leaving >= 1 && gone > 0.9985) gone = 1;
@@ -312,16 +345,18 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
         const raw = (time + OFFSETS[i] * CYCLE) / CYCLE;
         const p = raw % 1;
         const lap = Math.floor(raw);
-        if (laps[i] !== lap) {
-          if (laps[i] !== -1) {
-            handedOut = (handedOut + 1) % posters.length;
-            carrying[i] = handedOut;
-          }
+        // A new poster only on the way forward. A shove carries a sheet a
+        // hair past its place and back, and the scroll can wind the deck
+        // backwards; neither should hand out a poster for crossing a lap twice.
+        if (laps[i] === -1) laps[i] = lap;
+        else if (lap > laps[i]) {
+          handedOut = (handedOut + 1) % posters.length;
+          carrying[i] = handedOut;
           laps[i] = lap;
-        }
+        } else if (lap < laps[i] - 1) laps[i] = lap;
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
-        last[i] = draw(i, carrying[i], p, time, settle <= 0 ? 1 : Math.min(1, time / settle));
+        last[i] = draw(i, carrying[i], p, clock, settle <= 0 ? 1 : Math.min(1, clock / settle), 1, i * 2.1, lean);
       }
 
     };

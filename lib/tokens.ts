@@ -46,6 +46,7 @@ export const tokens = {
     figure: 2,
     character: 3,
     posters: 4,
+    cursor: 100,
   },
   motion: {
     duration: {
@@ -181,6 +182,18 @@ export const tokens = {
         phoneScale: 0.6,
       },
     },
+    cursor: {
+      count: 5,
+      size: 36,
+      tailSize: 20,
+      lead: 0.027,
+      trail: 0.333,
+      goo: 15,
+      fling: 400,
+      hotScale: 1.35,
+      hotLag: 0.14,
+      pressScale: 0.8,
+    },
     posters: {
       desktopCount: 4,
       desktopInterval: 1.9,
@@ -188,6 +201,13 @@ export const tokens = {
       phoneInterval: 2.2,
       phoneScale: 0.62,
       leaveSweep: 1.15,
+      push: {
+        drift: 0.18,
+        window: 0.62,
+        overshoot: 0.12,
+        lean: 0.035,
+        leanLag: 0.12,
+      },
       wave: {
         amp: 0.9,
         k: 0.5,

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-170 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+186 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -119,6 +119,7 @@ Stacking order inside a section, bottom to top.
 | `layer.figure` | 2 | Pictures, cards, the reel, anything on a depth layer. |
 | `layer.character` | 3 | Pinky, the Rive character. |
 | `layer.posters` | 4 | The hero's poster deck flies over everything. |
+| `layer.cursor` | 100 | The cursor, over the whole page. |
 
 ### motion.duration
 
@@ -338,6 +339,23 @@ The thumbnails breathing.
 | `motion.reel.float.perspective` | 1100px |  |
 | `motion.reel.float.phoneScale` | 0.6 |  |
 
+### motion.cursor
+
+The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are screen pixels: the cursor does not scale with the board.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.cursor.count` | 5 | Blobs in the trail. |
+| `motion.cursor.size` | 36 | The head, in screen px. |
+| `motion.cursor.tailSize` | 20 | The last blob, in screen px. |
+| `motion.cursor.lead` | 27ms | The head's time constant behind the pointer. |
+| `motion.cursor.trail` | 333ms | The tail's time constant: the length of the stretch. |
+| `motion.cursor.goo` | 15 | Blur before the threshold that melts the blobs into one shape. |
+| `motion.cursor.fling` | 400 | How far the trail is thrown on when the pointer leaves the window, in screen px. |
+| `motion.cursor.hotScale` | 1.35 | The head over anything clickable. |
+| `motion.cursor.hotLag` | 140ms |  |
+| `motion.cursor.pressScale` | 0.8 | The head squeezes on a press and springs back. |
+
 ### motion.posters
 
 The hero's poster deck.
@@ -350,6 +368,18 @@ The hero's poster deck.
 | `motion.posters.phoneInterval` | 2200ms |  |
 | `motion.posters.phoneScale` | 0.62 | Poster size on the phone, as a share of the desktop's. |
 | `motion.posters.leaveSweep` | 1.15 | Cycles the deck runs through as the hero scrolls away. |
+
+### motion.posters.push
+
+The deck moves in shoves, one place per interval: it gathers speed, carries a little past and settles, then drifts until the next.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.posters.push.drift` | 0.18 | Share of each place covered by the slow drift between shoves. |
+| `motion.posters.push.window` | 0.62 | Share of the interval the shove takes. |
+| `motion.posters.push.overshoot` | 0.12 | How far past its place a shove carries before settling. |
+| `motion.posters.push.lean` | 0.035 | Radians a poster leans per unit of speed above the average. |
+| `motion.posters.push.leanLag` | 120ms | Time the lean takes to follow the speed. |
 
 ### motion.posters.wave
 

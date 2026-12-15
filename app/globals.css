@@ -117,6 +117,29 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
   .rollIn { transition: none; }
 }
 
+/* ---------- the cursor ----------
+   components/Cursor.tsx. A layer over the whole page that nothing can touch;
+   the blobs in it are melted together by the goo filter. Once it is running
+   the native cursor is hidden everywhere, links included — over a link the
+   blob swells instead of the arrow turning into a hand. */
+.cursor { position: fixed; inset: 0; z-index: var(--layer-cursor); pointer-events: none; }
+.cursorBlobs {
+  position: absolute;
+  inset: 0;
+  filter: url(#cursor-goo);
+  opacity: 0;
+  transition: opacity var(--motion-duration-react) ease;
+}
+.cursorBlob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: var(--color-pink);
+  will-change: transform;
+}
+html.cursorOn, html.cursorOn * { cursor: none !important; }
+
 /* The nav points at sections of this one long board, so the jump is a glide. */
 img { display: block; }
 
