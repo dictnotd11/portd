@@ -62,7 +62,7 @@ export default function SkillMobile({ top }: { top: number }) {
                   height: r(n.h),
                 }}
               >
-                <NoteCard note={{ ...n, x: 0, y: TOP }} top={TOP} />
+                <NoteCard note={{ ...n, x: 0, y: TOP }} top={TOP} index={i} />
               </div>
             )),
           )}

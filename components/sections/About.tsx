@@ -1,4 +1,4 @@
-import { bio } from "@/lib/content";
+import { about, bio } from "@/lib/content";
 import RedButton from "../RedButton";
 
 import { HEIGHTS } from "./meta";
@@ -68,7 +68,7 @@ export default function About({ top }: { top: number }) {
             the frame's outline so the outline turns with it. */}
         <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src="/figma/photo.png" alt="Ngan with family on graduation day"
+          <img decoding="async" src={about.photo} alt={about.photoAlt}
             style={{ width: "100%", height: "100%", display: "block" }} />
         </div>
       </div>

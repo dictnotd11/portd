@@ -78,21 +78,41 @@ Deformation ramps in from zero over the first 1.4 seconds, so the page opens on
 the design and the sheet only starts living afterwards.
 
 A new poster enters every three seconds and picks up the next artwork while off
-frame. Artwork is set in `lib/content.ts`; drop files in `public/posters` to use
-real posters.
+frame. Artwork is edited at `/keystatic` → Poster bay ở Hero.
 
 With `prefers-reduced-motion` the posters hold the exact two positions the
 design draws and nothing animates.
 
-## Editing content
+## Editing content (CMS)
 
-All copy lives in `lib/content.ts` — bio, nav, socials, services, works, notes.
+Copy and pictures are edited at **`/keystatic`** (Keystatic):
+
+- Live site: `https://portd-nu.vercel.app/keystatic` — sign in with GitHub;
+  every Save is a commit to `main`, and Vercel redeploys in 1–2 minutes.
+- Local: `npm run dev`, then `http://localhost:3000/keystatic` — Save writes
+  the files on disk; commit them as usual.
+
+The data is one JSON file per part of the page in `content/` and the pictures
+are in `public/content/<part>/`. `keystatic.config.ts` defines the fields;
+`lib/content.ts` is the only module that reads the files. The big headlines
+and everything in `design/tokens.json` stay in code: they are composition.
+
+### One-time GitHub setup for the live admin
+
+The live admin needs a GitHub App with access to this repo, and its four
+environment variables in Vercel (`KEYSTATIC_GITHUB_CLIENT_ID`,
+`KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`,
+`NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`). Run `npm run cms:setup` on a
+machine with the repo: it starts the admin locally in GitHub mode and opens
+it. Type `https://portd-nu.vercel.app` into Deployed App URL (that registers
+the live callback URL), create the app and install it on this repo. Keystatic
+writes the variables to `.env` (gitignored); the script copies them to the
+clipboard. Paste them into Vercel → Settings → Environment Variables and
+redeploy.
 
 ## Assets
 
-`public/figma/` holds the exported design assets. `photo.png` and `work-*.png`
-are exported at their on-canvas size; replace them with higher-resolution
-originals when you have them.
+`public/figma/` holds the exported decorative assets (grid, arrow, shapes).
 
 ## Commands
 

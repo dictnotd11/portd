@@ -1,4 +1,5 @@
 import { r } from "@/lib/px";
+import { bio, notes } from "@/lib/content";
 
 /**
  * One of the notes that lie across the foot of the board.
@@ -22,10 +23,11 @@ export type Note = {
   text: number;
 };
 
-const BODY =
-  "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.";
-
-export default function NoteCard({ note, top }: { note: Note; top: number }) {
+/**
+ * The rail's notes carry the body of the CMS notes, in order (`index`); the
+ * footer's card, which has no index, carries the bio.
+ */
+export default function NoteCard({ note, top, index }: { note: Note; top: number; index?: number }) {
   return (
     <div
       className="mnote"
@@ -41,7 +43,7 @@ export default function NoteCard({ note, top }: { note: Note; top: number }) {
     >
       <p className="mt mcap11 mnoteFrom" style={{ top: r(note.from) }}>My partner</p>
       <p className="mt mnoteAddr" style={{ top: r(note.addr) }}>ngannguyen11.<br />design@</p>
-      <p className="mt mnoteBody wrapText" style={{ top: r(note.body), width: r(note.text) }}>{BODY}</p>
+      <p className="mt mnoteBody wrapText" style={{ top: r(note.body), width: r(note.text) }}>{index === undefined ? bio : notes[index % notes.length].body}</p>
     </div>
   );
 }

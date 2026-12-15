@@ -108,7 +108,7 @@ export default function Lively({ top }: { top: number }) {
               titleW={place.titleW}
               tone={notes[i].tone}
               label={notes[i].label}
-              title={i < 2 ? <>Website, Apps<br />Responsive</> : notes[i].title}
+              title={notes[i].title.split("\n").map((line, k) => (k ? [<br key={k} />, line] : line))}
               body={notes[i].body}
             />
           )),

@@ -12,3 +12,6 @@ Claude outputs/
 
 # generated from the installed Rive runtime by scripts/copy-rive-wasm.mjs
 public/rive/rive.wasm
+
+# Keystatic GitHub App secrets, written by npm run cms:setup
+.env

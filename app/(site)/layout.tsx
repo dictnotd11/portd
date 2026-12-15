@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
-import "./globals.css";
+import "../globals.css";
 import Anchors from "@/components/Anchors";
 import Cursor from "@/components/Cursor";
 import RootScale from "@/components/RootScale";

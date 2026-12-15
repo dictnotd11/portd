@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "title": "Mooni — web",
+      "image": "/content/posters/items/0/image.webp"
+    },
+    {
+      "title": "Corelia",
+      "image": "/content/posters/items/1/image.webp"
+    },
+    {
+      "title": "UpYouth",
+      "image": "/content/posters/items/2/image.webp"
+    },
+    {
+      "title": "Phe La",
+      "image": "/content/posters/items/3/image.webp"
+    },
+    {
+      "title": "OneApp",
+      "image": "/content/posters/items/4/image.webp"
+    },
+    {
+      "title": "Mooni — app",
+      "image": "/content/posters/items/5/image.webp"
+    }
+  ]
+}
