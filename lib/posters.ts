@@ -81,6 +81,14 @@ export type Arc = { cx: number; cy: number; r: number; from: number; to: number 
 export type PosterPath = {
   board: { w: number; h: number };
   arc: Arc;
+  /**
+   * Where a sheet comes out of the page, in board pixels: the middle of the
+   * character. The start of the arc runs under the hero's bottom edge, and a
+   * sheet rising from there was cut by that edge in the middle of the screen.
+   * That stretch of the lap is spent coming out of depth instead, from this
+   * point to the first place on the arc where the whole sheet is on the board.
+   */
+  origin: { x: number; y: number };
   scale: number;
   count: number;
   interval: number;
@@ -91,6 +99,8 @@ export type PosterPath = {
 export const DESK_PATH: PosterPath = {
   board: { w: 1440, h: 800 },
   arc: ARC,
+  // Pinky stands at (639, 243), 163 wide: her middle.
+  origin: { x: 720, y: 318 },
   scale: 1,
   count: tokens.motion.posters.desktopCount,
   interval: tokens.motion.posters.desktopInterval,
@@ -102,6 +112,8 @@ export const PHONE_PATH: PosterPath = {
   // The first phone arc spent most of its length off the board, so with
   // three posters on it there were moments with none in frame.
   arc: { cx: 760, cy: 840, r: 640, from: 170, to: 252 },
+  // Pinky stands at (127, 278), 138.2 wide: her middle.
+  origin: { x: 196, y: 339 },
   scale: tokens.motion.posters.phoneScale,
   count: tokens.motion.posters.phoneCount,
   interval: tokens.motion.posters.phoneInterval,
@@ -175,6 +187,56 @@ export type Sheet = {
   ry: Float64Array;
 };
 
+/**
+ * How a path's sheets come out of depth.
+ *
+ * `entry` is the first place on the arc where the whole sheet, with room for
+ * its flutter, is on the board; before it a sheet is coming out of the page,
+ * from it on it rides the arc. Found by walking the arc, once per path, so a
+ * new arc or board needs no number retyped.
+ *
+ * The way there is a quadratic curve from the origin to the entry point whose
+ * handle `c` lies back along the arc's tangent, so the sheet arrives on the
+ * arc heading the way the arc goes and at the arc's own speed: it swoops in,
+ * with no corner and no change of pace where the two meet. If the swoop would
+ * dip a sheet past the board's edge — the cut this is here to remove — the
+ * handle is shortened until it does not.
+ */
+type Depth = { entry: number; c: { x: number; y: number } };
+const DEPTHS = new WeakMap<PosterPath, Depth>();
+const ROOM = 40;
+const inside = (s: Sheet, b: { w: number; h: number }) =>
+  s.x >= ROOM && s.y >= ROOM && s.x + s.w <= b.w - ROOM && s.y + s.h <= b.h - ROOM;
+export function depthOf(path: PosterPath): Depth {
+  const hit = DEPTHS.get(path);
+  if (hit) return hit;
+  const { arc, board, origin } = path;
+  let entry = 0;
+  for (let p = 0; p < AT_A; p += 0.005) {
+    entry = p;
+    if (inside(buildSheet(p, 0, 0, 0, DEFAULT_TUNING, path, 0, null), board)) break;
+  }
+  const [ex, ey] = pointAt(entry, arc);
+  const th = (lerp(arc.from, arc.to, entry) * Math.PI) / 180;
+  const dir = Math.sign(arc.to - arc.from);
+  const tx = -Math.sin(th) * dir, ty = Math.cos(th) * dir;
+  // Arc speed in board pixels per unit of the swoop's own parameter.
+  const v = (arc.r * Math.abs(arc.to - arc.from) * Math.PI / 180) * entry;
+  let handle = v / 2;
+  let d: Depth = { entry, c: { x: ex - tx * handle, y: ey - ty * handle } };
+  for (let tries = 0; tries < 12; tries++) {
+    d = { entry, c: { x: ex - tx * handle, y: ey - ty * handle } };
+    let ok = true;
+    for (let p = 0.01; p < entry && ok; p += 0.005) ok = inside(buildSheet(p, 0, 0, 0, DEFAULT_TUNING, path, 0, d), board);
+    if (ok) break;
+    handle *= 0.8;
+  }
+  DEPTHS.set(path, d);
+  return d;
+}
+
+const DEPTH = tokens.motion.posters.depth;
+
 /** How many stations across the sheet, so a renderer can size its loops. */
 export const STATIONS = N;
 
@@ -193,13 +255,34 @@ export function buildSheet(
   path: PosterPath = DESK_PATH,
   /** extra turn in radians: the sheet leaning into a push and back out of it */
   lean = 0,
+  /** how it comes out of depth; null rides the arc all the way (to measure it) */
+  depth: Depth | null = depthOf(path),
 ): Sheet {
+  // --- coming out of depth -----------------------------------------------
+  // Before the entry point the sheet is not on the arc yet. It holds the
+  // entry point's pose, scaled down toward nothing, and swoops in from the
+  // origin, which is what a sheet flying at the reader out of a point in the
+  // page looks like. `near` is 0 at the origin and 1 on the arc.
+  let near = 1;
+  let at: [number, number] | null = null;
+  if (depth && p < depth.entry) {
+    const u = p / depth.entry;
+    near = Math.pow(u, DEPTH.curve);
+    p = depth.entry;
+    const [ex, ey] = pointAt(p, path.arc);
+    const o = path.origin, c = depth.c, w = 1 - u;
+    at = [w * w * o.x + 2 * u * w * c.x + u * u * ex, w * w * o.y + 2 * u * w * c.y + u * u * ey];
+  }
+  const far = 1 - near;
+
+
   // --- how this sheet is behaving right now -------------------------------
   const bend = 1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7);
   const waveAmp = alive * T.waveAmp * (1 + 0.4 * Math.sin(0.37 * time + seed));
   const waveK = T.waveK + 0.35 * Math.sin(0.21 * time + seed * 2.3);
   const omega = T.waveSpeed + 0.22 * seed;
-  const tilt = alive * T.tiltAmp * Math.sin(T.tiltSpeed * time + seed * 2.9);
+  // Near edge-on as it leaves the origin, opening to face the reader.
+  const tilt = alive * T.tiltAmp * Math.sin(T.tiltSpeed * time + seed * 2.9) + far * DEPTH.turn;
 
   /**
    * The travelling wave is applied to the tangent angle, not to the turn
@@ -247,10 +330,10 @@ export function buildSheet(
 
   // --- place it on the flight path ---------------------------------------
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean;
-  const sc = scaleAt(p, T) * path.scale;
+  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean + far * DEPTH.tumble;
+  const sc = scaleAt(p, T) * path.scale * near;
   const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
-  const [cx, cy] = pointAt(p, path.arc);
+  const [cx, cy] = at ?? pointAt(p, path.arc);
 
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
   const Lx = new Float64Array(N), Ly = new Float64Array(N);
