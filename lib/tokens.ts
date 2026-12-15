@@ -132,6 +132,7 @@ export const tokens = {
     services: {
       holdLag: 0.09,
       trackLag: 0.12,
+      exitDuration: 1.1,
       rewindLag: 0.28,
       fillLag: 0.44,
       fillSpread: 0.1,

@@ -1261,12 +1261,15 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     // pixels. Inside the last thousandth the value is simply given its mark,
     // which is what lets the section come to a complete standstill.
     let chasing = false;
-    if (Math.abs(reach - held) > 0.1) chasing = true;
+    // While the row runs home after the hold, held and at are the exit's.
+    if (exit) chasing = true;
+    else if (Math.abs(reach - held) > 0.1) chasing = true;
     else if (held !== reach) { held = reach; moved = true; }
 
     const want = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
     const done = clamp01((held - SVC_OFF - SVC_TRAVEL * pace) / SVC.tail);
-    if (Math.abs(want - at) > 0.02) chasing = true;
+    if (exit) { /* driven by the exit */ }
+    else if (Math.abs(want - at) > 0.02) chasing = true;
     else if (at !== want) { at = want; moved = true; }
 
     const aims = cols.map((c) => Math.max(arrival(pitchesOut(c.i, at)), done));
@@ -1296,8 +1299,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     paint(clamp01(held / SVC.lead), done);
     if (!chasing) return;
     const ease = (lag: number) => 1 - Math.exp(-dt / (rewinding ? Math.max(lag, SVC_REWIND) : lag));
-    held += (reach - held) * ease(SVC_LAG.hold);
-    at += (want - at) * ease(SVC_LAG.track);
+    if (!exit) {
+      held += (reach - held) * ease(SVC_LAG.hold);
+      at += (want - at) * ease(SVC_LAG.track);
+    }
     cols.forEach((c, k) => {
       c.fill += (aims[k] - c.fill) * ease(c.lag);
       if (rewinding) {
@@ -1405,6 +1410,33 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   window.addEventListener("pageshow", back);
 
   // The hold itself is CSS; see lib/hold.ts. This only reads how far it has run.
+  /**
+   * The way out at the bottom.
+   *
+   * When the hold lets go and the page carries the frame up and away, the
+   * row runs home on its own: it slides back to the right as if scrolled
+   * back, the clusters riding out whole, and the headline comes back up as
+   * the row clears it. It is a motion on a clock, not a scroll of the page —
+   * the reader's scroll goes on carrying the frame away. The hold is folded
+   * at the same moment, since what the frame is heading for is exactly the
+   * folded state, so a reader who turns back meets the headline and goes
+   * straight on up.
+   */
+  let exit: gsap.core.Tween | null = null;
+  const leaveHold = () => {
+    if (folded || !armed || exit) return;
+    const run = { h: held, a: at };
+    exit = gsap.to(run, {
+      h: 0,
+      a: 0,
+      duration: M.services.exitDuration,
+      ease: M.ease.inOut,
+      onUpdate: () => { held = run.h; at = run.a; moved = true; },
+      onComplete: () => { exit = null; moved = true; },
+    });
+    fold(true);
+  };
+
   let mode: HoldState | "" = "";
   const pin = holdSection(section, stick, SVC_RUN, unit, (p, state) => {
     raw = p;
@@ -1412,10 +1444,12 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     moved = true;
     if (reach > 0) { arm(); fresh = false; rewinding = false; }
     if (state === mode) return;
+    const from = mode;
     mode = state;
+    if (from === "held" && state === "after") { leaveHold(); return; }
     // Arriving from outside the hold — a jump, a reload — there is nothing to
     // catch up with: the section is simply where the page says it is.
-    if (state !== "held") held = reach;
+    if (state !== "held" && !exit) held = reach;
   });
 
   gsap.ticker.add(step);
@@ -1436,11 +1470,12 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const ih = window.innerHeight;
     const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
     if (seen >= ih * SVC_GONE) return;
-    // Off the top only once it is wholly gone: the fold turns the frame back
-    // to the headline, and that must not be seen.
-    if (bottom <= 0) fold(true);
-    else if (top + bottom > ih) fold(false);
-    forget();
+    const above = top + bottom < ih;
+    if (above && bottom <= 0) fold(true);
+    else if (!above) fold(false);
+    // The clusters go back to unseen once nothing of them is left to see
+    // (or, at the top, only the sliver About leaves of them).
+    if (!above || seen <= 0) forget();
   };
   const away = ScrollTrigger.create({
     trigger: section,
@@ -1455,6 +1490,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   kills.push(() => {
     dead = true;
+    exit?.kill();
     gsap.ticker.remove(step);
     away.kill();
     pin.kill();
