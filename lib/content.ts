@@ -65,7 +65,13 @@ export const zalo: string = siteData.zalo;
  * have the real copy; they are deliberately conspicuous so neither of them
  * ships by accident.
  */
-export const services: { title: string; body: string; image: string; alt: string }[] = servicesData.items;
+// Keystatic leaves an optional field out of the file when it is empty, so
+// every optional field is read with a default here, never trusted to exist.
+export const services: { title: string; body: string; image: string; alt: string }[] =
+  (servicesData.items as { title: string; body: string; image: string; alt?: string }[]).map((s) => ({
+    ...s,
+    alt: s.alt ?? "",
+  }));
 
 /**
  * The projects the Works section runs through.
