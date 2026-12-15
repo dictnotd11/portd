@@ -138,6 +138,28 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
   background: var(--color-pink);
   will-change: transform;
 }
+/* The lens a button is wrapped in: the cursor's pink, with a torn outline (a
+   clip-path the script redraws each frame). Over it, clipped the same way, a
+   white copy of the button's word, set where the word is. */
+.cursorLens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  background: var(--color-pink);
+  will-change: transform, clip-path;
+}
+.cursorInk { background: none; }
+.cursorInkWord {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  color: var(--color-white) !important;
+  opacity: 1 !important;
+}
+.cursorInkWord * { color: inherit !important; }
+.cursorInkRoll .rollIn { transform: translateY(-100%); }
 html.cursorOn, html.cursorOn * { cursor: none !important; }
 
 /* The nav points at sections of this one long board, so the jump is a glide. */

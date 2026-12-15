@@ -15,21 +15,80 @@ import { tokens } from "@/lib/tokens";
  * into one round blob when it stops. A blur-and-threshold filter is what
  * makes them read as one liquid shape instead of five dots.
  *
- * Added here: over anything you can click, the head swells, standing in for
- * the pointing hand the native cursor would have shown.
+ * Added here: over a button or link the trail melts away and the cursor zooms
+ * out into a pink lens that wraps the button, inside a torn-ink edge that
+ * keeps boiling (the edge of hover-17's turbulent lens). The button's word is
+ * drawn again on the lens in white, rolling as the word under it rolls. The
+ * lens leans a little toward the pointer and follows the button if the page
+ * scrolls under it. Over anything clickable that is too
+ * big to wrap (a card, a rail) the head swells instead.
  *
  * Only for a mouse or trackpad — a finger has no cursor — and with motion
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
 const C = tokens.motion.cursor;
 const HOT = "a, button, [role='button'], label, summary, [data-cursor='hot'], [data-tilt], [data-cardrail]";
+const WRAP = "a, button, [role='button'], summary, [data-cursor='wrap']";
+
+/* Value noise and its turbulence, as in hover-17's shader: the edge is pushed
+   out and pulled in by the sum of |noise| over four octaves. */
+const hash = (x: number, y: number) => {
+  const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return h - Math.floor(h);
+};
+const noise = (x: number, y: number) => {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+};
+const turbulence = (x: number, y: number) => {
+  let t = 0, w = 0.5;
+  for (let i = 0; i < 4; i++) { t += noise(x, y) * w; x *= 2; y *= 2; w *= 0.5; }
+  return t / 0.9375;
+};
+
+/* A point and its outward normal at distance s along a rounded rectangle's
+   edge, starting at the top-left end of the top side, clockwise. */
+function edgeAt(s: number, w: number, h: number, r: number) {
+  const sx = w - 2 * r, sy = h - 2 * r, arc = (Math.PI * r) / 2;
+  const legs = [sx, arc, sy, arc, sx, arc, sy, arc];
+  let i = 0;
+  while (i < 7 && s > legs[i]) { s -= legs[i]; i++; }
+  const hx = w / 2 - r, hy = h / 2 - r;
+  const corner = (cx: number, cy: number, a0: number) => {
+    const a = a0 + (r > 0 ? s / r : 0);
+    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) };
+  };
+  switch (i) {
+    case 0: return { x: -hx + s, y: -h / 2, nx: 0, ny: -1 };
+    case 1: return corner(hx, -hy, -Math.PI / 2);
+    case 2: return { x: w / 2, y: -hy + s, nx: 1, ny: 0 };
+    case 3: return corner(hx, hy, 0);
+    case 4: return { x: hx - s, y: h / 2, nx: 0, ny: 1 };
+    case 5: return corner(-hx, hy, Math.PI / 2);
+    case 6: return { x: -w / 2, y: hy - s, nx: -1, ny: 0 };
+    default: return corner(-hx, -hy, Math.PI);
+  }
+}
+const EDGE_POINTS = 120;
 
 export default function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
+  const lensRef = useRef<HTMLDivElement>(null);
+  const inkRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = layer.current;
-    if (!host) return;
+    const lensEl = lensRef.current;
+    const ink = inkRef.current;
+    if (!host || !lensEl || !ink) return;
+    const lensEls = [lensEl, ink];
+    const setLens = (k: "visibility" | "width" | "height" | "transform" | "clipPath", v: string) => {
+      lensEl.style[k] = v;
+      ink.style[k] = v;
+    };
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let stop: (() => void) | null = null;
 
@@ -54,6 +113,71 @@ export default function Cursor() {
       const aim = { x: -999, y: -999 };
       let inside = false;
       let hot = false;
+      // The lens: centre, size and corner, eased toward the button it wraps,
+      // or toward nothing at the pointer when there is none.
+      let wrapEl: Element | null = null;
+      // The white copy of the wrapped button's word, laid on the lens. It
+      // stays with the last button until the lens has shrunk away.
+      let copyOf: Element | null = null;
+      let copy: HTMLElement | null = null;
+      const dropCopy = () => { copy?.remove(); copy = null; copyOf = null; };
+      const makeCopy = (el: Element) => {
+        dropCopy();
+        const c = el.cloneNode(true) as HTMLElement;
+        const cs = getComputedStyle(el);
+        c.removeAttribute("href");
+        c.removeAttribute("id");
+        c.setAttribute("aria-hidden", "true");
+        c.setAttribute("tabindex", "-1");
+        c.classList.add("cursorInkWord");
+        for (const k of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "lineHeight", "textTransform", "textAlign", "whiteSpace"] as const) c.style[k] = cs[k];
+        // A button placed by inline left/top is set where it is measured instead.
+        Object.assign(c.style, { position: "absolute", left: "0", top: "0", right: "auto", bottom: "auto", margin: "0" });
+        ink.appendChild(c);
+        copy = c;
+        copyOf = el;
+        // Next frame, roll it, so it rolls in step with the word underneath.
+        requestAnimationFrame(() => c.classList.add("cursorInkRoll"));
+      };
+      const lens = { x: -999, y: -999, w: 0, h: 0 };
+      let boil = 0;
+      const pickWrap = (t: Element | null) => {
+        const el = t?.closest?.(WRAP) ?? null;
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight ? el : null;
+      };
+      const drawLens = () => {
+        if (lens.w < 1 || lens.h < 1) {
+          setLens("visibility", "hidden");
+          dropCopy();
+          return;
+        }
+        const j = still ? 0 : C.jag;
+        const w = lens.w, h = lens.h, r = Math.min(w, h) / 2;
+        const ox = w / 2 + j, oy = h / 2 + j;
+        // Small lenses keep a smaller tear, so the pointer-sized lens is round.
+        const amp = j * Math.min(1, Math.min(w, h) / 40);
+        const len = 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * Math.PI * r;
+        const pts: string[] = [];
+        for (let i = 0; i < EDGE_POINTS; i++) {
+          const p = edgeAt((i / EDGE_POINTS) * len, w, h, r);
+          const gx = (lens.x + p.x) * C.jagScale, gy = (lens.y + p.y) * C.jagScale;
+          const d = (turbulence(gx + boil, gy - boil * 0.6) - 0.5) * 2 * amp;
+          pts.push(`${(ox + p.x + p.nx * d).toFixed(1)}px ${(oy + p.y + p.ny * d).toFixed(1)}px`);
+        }
+        setLens("visibility", "visible");
+        setLens("width", `${w + 2 * j}px`);
+        setLens("height", `${h + 2 * j}px`);
+        setLens("transform", `translate3d(${lens.x - ox}px, ${lens.y - oy}px, 0)`);
+        setLens("clipPath", `polygon(${pts.join(",")})`);
+        if (copy && copyOf) {
+          const b = copyOf.getBoundingClientRect();
+          copy.style.width = `${b.width}px`;
+          copy.style.height = `${b.height}px`;
+          copy.style.transform = `translate3d(${b.left - (lens.x - ox)}px, ${b.top - (lens.y - oy)}px, 0)`;
+        }
+      };
       let frame = 0;
       let last = performance.now();
       document.documentElement.classList.add("cursorOn");
@@ -66,11 +190,32 @@ export default function Cursor() {
           const k = still ? 1 : 1 - Math.exp(-dt / b.lag);
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
-          const want = i === 0 && hot ? C.hotScale : 1;
+          const want = wrapEl ? 0 : i === 0 && hot ? C.hotScale : 1;
           b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
         });
+        // The lens: zoom out round the button, leaning toward the pointer; or
+        // back down into the pointer once there is no button.
+        let tx = aim.x, ty = aim.y, tw = 0, th = 0;
+        if (wrapEl) {
+          const b = wrapEl.getBoundingClientRect();
+          const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+          tx = cx + (aim.x - cx) * C.magnet;
+          ty = cy + (aim.y - cy) * C.magnet;
+          tw = b.width + 2 * C.wrapPadX;
+          th = b.height + 2 * C.wrapPadY;
+        }
+        const kl = still ? 1 : 1 - Math.exp(-dt / C.wrapLag);
+        lens.x += (tx - lens.x) * kl;
+        lens.y += (ty - lens.y) * kl;
+        lens.w += (tw - lens.w) * kl;
+        lens.h += (th - lens.h) * kl;
+        if (!wrapEl && lens.w < 1) lens.w = lens.h = 0;
+        boil += dt * C.jagSpeed;
+        drawLens();
+        if (wrapEl && !still) moving = true; // the edge keeps boiling
+        if (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1) moving = true;
         // At rest the loop stops; the next movement starts it again.
         frame = moving ? requestAnimationFrame(loop) : 0;
       };
@@ -94,6 +239,20 @@ export default function Cursor() {
         }
         const t = e.target as Element | null;
         hot = !!t?.closest?.(HOT);
+        const next = pickWrap(t);
+        // A lens that is not out yet starts at the pointer, so it grows from the cursor.
+        if (next && !wrapEl && lens.w < 1) { lens.x = aim.x; lens.y = aim.y; }
+        if (next && next !== copyOf) makeCopy(next);
+        wrapEl = next;
+        wake();
+      };
+      // The page can scroll a button out from under a still pointer.
+      const rescan = () => {
+        if (!inside) return;
+        const t = document.elementFromPoint(aim.x, aim.y);
+        hot = !!t?.closest?.(HOT);
+        wrapEl = pickWrap(t);
+        if (wrapEl && wrapEl !== copyOf) makeCopy(wrapEl);
         wake();
       };
       // Leaving the window, the trail is thrown on in the direction it was
@@ -101,6 +260,7 @@ export default function Cursor() {
       const leave = (e: PointerEvent) => {
         if (e.relatedTarget) return;
         inside = false;
+        wrapEl = null;
         const head = blobs[0];
         const dx = e.clientX - head.x;
         const dy = e.clientY - head.y;
@@ -110,17 +270,26 @@ export default function Cursor() {
         host.style.opacity = "0";
         wake();
       };
-      const down = () => { blobs[0].scale *= C.pressScale; wake(); };
+      const down = () => {
+        blobs[0].scale *= C.pressScale;
+        // A press squeezes the lens too, a touch, and it springs back.
+        if (wrapEl) { lens.w *= 0.94; lens.h *= 0.9; }
+        wake();
+      };
 
       window.addEventListener("pointermove", move, { passive: true });
       document.documentElement.addEventListener("pointerleave", leave);
       window.addEventListener("pointerdown", down, { passive: true });
+      window.addEventListener("scroll", rescan, { passive: true, capture: true });
       stop = () => {
         cancelAnimationFrame(frame);
         window.removeEventListener("pointermove", move);
         document.documentElement.removeEventListener("pointerleave", leave);
         window.removeEventListener("pointerdown", down);
+        window.removeEventListener("scroll", rescan, { capture: true });
         blobs.forEach((b) => b.el.remove());
+        lensEls.forEach((el) => (el.style.visibility = "hidden"));
+        dropCopy();
         host.style.opacity = "0";
         document.documentElement.classList.remove("cursorOn");
       };
@@ -138,6 +307,7 @@ export default function Cursor() {
   }, []);
 
   return (
+    <>
     <div className="cursor" aria-hidden>
       <svg width="0" height="0" style={{ position: "absolute" }}>
         <filter id="cursor-goo">
@@ -146,6 +316,9 @@ export default function Cursor() {
         </filter>
       </svg>
       <div ref={layer} className="cursorBlobs" />
+      <div ref={lensRef} className="cursorLens" />
+      <div ref={inkRef} className="cursorLens cursorInk" />
     </div>
+    </>
   );
 }
