@@ -8,8 +8,10 @@ import { prefersReducedMotion } from "@/lib/motion";
 import {
   AT_A,
   AT_B,
+  arcAt,
   deckClock,
-  offsetsOf,
+  lapAt,
+  leadOf,
   STATIONS,
   DESK_PATH,
   type PosterPath,
@@ -19,6 +21,7 @@ import {
 import { usePosterTuning } from "./PosterTuning";
 import { useShown } from "@/lib/useShown";
 import { tokens } from "@/lib/tokens";
+import { r } from "@/lib/px";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,6 +59,9 @@ const LEAVE = { from: "top top", to: "bottom top", sweep: tokens.motion.posters.
  *
  * They ride a circular arc fitted through the two positions the design draws:
  * up from below the frame, over the top right, and out past the right edge.
+ * The canvas runs `reach` below the hero and the lap starts under that, so a
+ * rising sheet comes up from under the screen's bottom edge and is never cut
+ * by the hero's own edge in the middle of a tall screen.
  * The sheet is the silhouette measured off the Figma file, bending and
  * rippling as an inextensible sheet does — see lib/posters.ts.
  *
@@ -83,10 +89,14 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     if (!ctx) return;
     // The board this deck flies over, in that board's own design pixels.
     const BOARD_W = path.board.w;
-    const BOARD_H = path.board.h;
+    // The canvas: the hero's board plus the reach under it.
+    const BOARD_H = path.board.h + path.reach;
     const COUNT = path.count;
     const CYCLE = path.count * path.interval;
-    const OFFSETS = offsetsOf(COUNT);
+    const LEAD = leadOf(path);
+    // Lap offsets: the first sheet sits where the design draws it, the rest
+    // evenly round the lap from there.
+    const OFFSETS = Array.from({ length: COUNT }, (_, i) => (lapAt(AT_A, LEAD) + i / COUNT) % 1);
 
     // --- artwork ----------------------------------------------------------
     // Decoded once and kept. Until one is ready the sheet shows its paper
@@ -238,6 +248,17 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     }
 
     const laps = new Array(COUNT).fill(-1);
+    /**
+     * Parked sheets. Once the reader has scrolled far enough that the
+     * canvas's bottom edge is on screen, a sheet starting a new lap would
+     * come up through that edge, cut, in plain sight. So a sheet that laps
+     * while the edge shows is parked — not drawn — until it laps again with
+     * the edge out of sight, or the scroll winds it back to where it left.
+     * The hero empties as it is scrolled away instead of refilling under a
+     * visible cut. `parked[i]` is the lap it was parked on, or -1.
+     */
+    const parked = new Array(COUNT).fill(-1);
+    const edgeShows = () => el.getBoundingClientRect().bottom < window.innerHeight + 4;
     // Every poster starts on the first artwork, so the page opens on exactly
     // the composition the design draws. From then on each sheet picks up the
     // next one as it comes back round — one change every `interval` seconds.
@@ -353,10 +374,13 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
           handedOut = (handedOut + 1) % posters.length;
           carrying[i] = handedOut;
           laps[i] = lap;
+          parked[i] = edgeShows() ? lap : -1;
         } else if (lap < laps[i] - 1) laps[i] = lap;
+        if (parked[i] !== -1 && lap < parked[i]) parked[i] = -1;
+        if (parked[i] !== -1) { last[i] = null; continue; }
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
-        last[i] = draw(i, carrying[i], p, clock, settle <= 0 ? 1 : Math.min(1, clock / settle), 1, i * 2.1, lean);
+        last[i] = draw(i, carrying[i], arcAt(p, LEAD), clock, settle <= 0 ? 1 : Math.min(1, clock / settle), 1, i * 2.1, lean);
       }
 
     };
@@ -370,5 +394,5 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     };
   }, [path, shown]);
 
-  return <canvas className={className} ref={canvas} aria-hidden />;
+  return <canvas className={className} ref={canvas} aria-hidden style={{ height: r(path.board.h + path.reach) }} />;
 }

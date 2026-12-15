@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-199 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+201 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -381,6 +381,8 @@ The hero's poster deck.
 | `motion.posters.phoneInterval` | 2200ms |  |
 | `motion.posters.phoneScale` | 0.62 | Poster size on the phone, as a share of the desktop's. |
 | `motion.posters.leaveSweep` | 1.15 | Cycles the deck runs through as the hero scrolls away. |
+| `motion.posters.desktopReach` | 400 | Board pixels the deck's canvas runs on below the desktop hero, so a sheet rises from under the screen's own bottom edge, not from under the hero's. |
+| `motion.posters.phoneReach` | 220 | The same below the phone's hero. |
 
 ### motion.posters.push
 

@@ -214,6 +214,8 @@ export const tokens = {
       phoneInterval: 2.2,
       phoneScale: 0.62,
       leaveSweep: 1.15,
+      desktopReach: 400,
+      phoneReach: 220,
       push: {
         drift: 0.18,
         window: 0.62,

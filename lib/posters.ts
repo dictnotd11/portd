@@ -80,6 +80,13 @@ export type Arc = { cx: number; cy: number; r: number; from: number; to: number 
  */
 export type PosterPath = {
   board: { w: number; h: number };
+  /**
+   * How far below the hero the canvas runs, in board pixels. A sheet rising
+   * up the arc used to be cut by the hero's bottom edge, which on a tall
+   * screen sits in the middle of it. The canvas now carries on under the
+   * next section, so the only edge a rising sheet crosses is the screen's.
+   */
+  reach: number;
   arc: Arc;
   scale: number;
   count: number;
@@ -90,6 +97,7 @@ export type PosterPath = {
 // together and a little quicker than the first deck's three in 9 s.
 export const DESK_PATH: PosterPath = {
   board: { w: 1440, h: 800 },
+  reach: tokens.motion.posters.desktopReach,
   arc: ARC,
   scale: 1,
   count: tokens.motion.posters.desktopCount,
@@ -97,6 +105,7 @@ export const DESK_PATH: PosterPath = {
 };
 export const PHONE_PATH: PosterPath = {
   board: { w: 390, h: 860 },
+  reach: tokens.motion.posters.phoneReach,
   // A tighter arc, almost all of it on the board: up from below the fold on
   // the left, across the middle of the hero, out to the right at nav height.
   // The first phone arc spent most of its length off the board, so with
@@ -149,6 +158,8 @@ export function pointAt(p: number, arc: Arc = ARC): [number, number] {
 }
 
 export function scaleAt(p: number, T: PosterTuning = DEFAULT_TUNING): number {
+  // Before the arc's start (the lead under the hero) the sheet keeps its far size.
+  if (p <= 0) return T.scaleBack;
   if (p <= AT_A) return lerp(T.scaleBack, 1, p / AT_A);
   if (p <= AT_B) return 1;
   return lerp(1, T.scaleFront, (p - AT_B) / (1 - AT_B));
@@ -174,6 +185,34 @@ export type Sheet = {
   rx: Float64Array;
   ry: Float64Array;
 };
+
+/**
+ * How much arc a sheet flies before the arc's start, as a share of the arc.
+ *
+ * With the canvas reaching under the next section, a sheet has to begin its
+ * lap below that reach, or it would appear at the canvas's own bottom edge.
+ * So the circle is carried on backwards until the whole sheet sits under the
+ * canvas, and the lap begins there. Found by walking the circle, once per
+ * path, so a new arc, board or reach needs no number retyped.
+ */
+const LEADS = new WeakMap<PosterPath, number>();
+export function leadOf(path: PosterPath): number {
+  const hit = LEADS.get(path);
+  if (hit !== undefined) return hit;
+  let lead = 0;
+  const floor = path.board.h + path.reach;
+  for (let e = 0; e < 1; e += 0.005) {
+    lead = e;
+    if (buildSheet(-e, 0, 0, 0, DEFAULT_TUNING, path).y >= floor) break;
+  }
+  LEADS.set(path, lead);
+  return lead;
+}
+
+/** Arc progress for a progress round the whole lap, lead included. */
+export const arcAt = (q: number, lead: number) => -lead + q * (1 + lead);
+/** The lap progress at which a sheet is at arc progress p. */
+export const lapAt = (p: number, lead: number) => (p + lead) / (1 + lead);
 
 /** How many stations across the sheet, so a renderer can size its loops. */
 export const STATIONS = N;

@@ -277,12 +277,17 @@ img { display: block; }
   top: 0;
   display: block;
   width: 90rem;
-  height: 50rem;
   pointer-events: none;
 }
 
-/* The phone's deck: the same canvas over the phone's hero. */
-.mposters { width: 24.375rem; height: 53.75rem; }
+/* The phone's deck: the same canvas over the phone's hero. Heights come
+   from the path (board plus reach), set on the element. */
+.mposters { width: 24.375rem; }
+
+/* The heroes do not clip top and bottom: the deck's canvas runs on under the
+   next section, so a sheet rises from under the screen's edge instead of
+   being cut by the hero's. The sides are still cut, by the board and page. */
+.heroOpen { overflow: visible; overflow: clip visible; }
 
 /* ---------- the works reel ---------- */
 /* The layer the section is held by: it is fixed to the viewport while the
