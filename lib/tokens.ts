@@ -148,6 +148,7 @@ export const tokens = {
       bodyLag: 0.24,
       shotLag: 0.34,
       perLine: 0.03,
+      goneBelow: 0.2,
       phonePace: 1.5,
       phoneDwell: 0.34,
       phoneEnter: 0.5,

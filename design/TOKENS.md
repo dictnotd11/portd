@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-186 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+187 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -289,6 +289,7 @@ The services track while Services holds the page.
 | `motion.services.bodyLag` | 240ms |  |
 | `motion.services.shotLag` | 340ms | Title, paragraph and picture land a tenth of a second apart. |
 | `motion.services.perLine` | 30ms |  |
+| `motion.services.goneBelow` | 0.2 | Services counts as left — and from then on its clusters stand ready instead of arriving — once its drawn area fills less than this share of the window. |
 | `motion.services.phonePace` | 1.5 | Phone: scroll per pixel of track travel. |
 | `motion.services.phoneDwell` | 0.34 | Phone: share of each column's scroll it stands still at home. |
 | `motion.services.phoneEnter` | 0.5 | Phone: where in the intro the track sets off. |

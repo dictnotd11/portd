@@ -1009,6 +1009,8 @@ const SVC_ORDER = {
 
 /** Services sections the reader has been all the way through and left. */
 const seenServices = new WeakSet<HTMLElement>();
+/** Services counts as left once its drawn area takes up less than this share of the window. */
+const SVC_GONE = M.services.goneBelow;
 
 function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: Kill[]) {
   const stick = section.querySelector<HTMLElement>("[data-stick]");
@@ -1302,11 +1304,27 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
   gsap.ticker.add(step);
 
-  // Off the screen in either direction, after the track has started.
+  // Gone from the screen, in either direction, after the track has started.
+  // Gone means another section is what the reader is looking at, not that
+  // Services' box has left to the last pixel: the frame has margins of its
+  // own, and with About or Works filling the window there can still be a
+  // strip of Services' empty edge in view. So the test is how much of the
+  // window Services' drawn area still takes up.
+  const focus = (section.dataset.focus ?? "").split(",").map(Number);
+  const gone = () => {
+    const r = stick.getBoundingClientRect();
+    const k = stick.offsetHeight ? r.height / stick.offsetHeight : 1;
+    const u = unit();
+    const top = focus.length === 2 ? r.top + focus[0] * u * k : r.top;
+    const bottom = focus.length === 2 ? r.top + focus[1] * u * k : r.bottom;
+    const seen = Math.max(0, Math.min(window.innerHeight, bottom) - Math.max(0, top));
+    if (seen < window.innerHeight * SVC_GONE) learn();
+  };
   const away = ScrollTrigger.create({
     trigger: section,
     start: "top bottom",
     end: "bottom top",
+    onUpdate: gone,
     onLeave: learn,
     onLeaveBack: learn,
   });
