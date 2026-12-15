@@ -1009,6 +1009,8 @@ const SVC_ORDER = {
 
 /** Services counts as left once its drawn area takes up less than this share of the window. */
 const SVC_GONE = M.services.goneBelow;
+/** How slowly the services find their way back to the start after the reader has left. */
+const SVC_REWIND = M.services.rewindLag;
 
 function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: Kill[]) {
   const stick = section.querySelector<HTMLElement>("[data-stick]");
@@ -1167,28 +1169,20 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
    * Every visit is the first one: a reader who has gone on — Services off the
    * screen, another section filling it — comes back to the headline, and as
    * the row slides the clusters come in again from nothing, title lines
-   * rising, paragraph after, picture unrolling with the scroll. The reset is
-   * made only while the section is out of sight, so nobody sees it happen.
+   * rising, paragraph after, picture unrolling with the scroll.
+   *
+   * The reset is a movement, not a cut, even though it starts with the
+   * services out of sight: the row slides home, the clusters sink back behind
+   * their edges and the pictures roll up, the headline comes back up, all on
+   * one slow lag (`rewind`), so whatever sliver of it is in view, or is
+   * scrolled back into view before it ends, is still on its way.
    */
   let fresh = true;
+  let rewinding = false;
   const forget = () => {
     if (fresh || !armed) return;
     fresh = true;
-    unseen();
-    // With a fold on its way the track is put straight when it lands.
-    if (!queued) settle();
-  };
-  const unseen = () => {
-    cols.forEach((c) => {
-      const f = arrival(pitchesOut(c.i));
-      c.fill = f;
-      c.peak = f;
-      c.keep = f;
-      c.tall = 0;
-      c.head = c.head.map((_, k) => lineAim(f, k));
-      c.copyAt = c.copyAt.map((_, k) => lineAim(f, c.heads.length + k));
-      c.open = shotAim(f);
-    });
+    rewinding = true;
     moved = true;
   };
 
@@ -1238,8 +1232,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // a rule — it is one row of grey the frame does not have. The chase can
       // take a second to give back its last thousandth, so anything thinner
       // than that is closed now rather than then.
-      c.keep = Math.max(c.keep, c.fill);
-      c.tall = Math.max(c.tall, shotHeight(u, c.keep, done));
+      if (!rewinding) {
+        c.keep = Math.max(c.keep, c.fill);
+        c.tall = Math.max(c.tall, shotHeight(u, c.keep, done));
+      }
       const h = hairless(c.tall);
       if (c.shot) gsap.set(c.shot, { clipPath: `inset(0 0 ${shotShut(h)}% 0)` });
       if (c.img) gsap.set(c.img, { scale: shotZoom(h) });
@@ -1281,24 +1277,33 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     // The pieces chase the arrival itself, not the softened fill: the
     // picture's mask is the scroll, and the delays come from the lags alone.
     const near = (a: number, b: number) => Math.abs(a - b) <= 0.002;
+    // Rewinding, a cluster follows the row back out instead of holding the
+    // furthest it came, and the picture's window and the rule follow too.
+    const talls = cols.map((c) => shotHeight(pitchesOut(c.i, at), c.fill, done));
     cols.forEach((c, k) => {
-      c.peak = Math.max(c.peak, aims[k]);
+      c.peak = rewinding ? aims[k] : Math.max(c.peak, aims[k]);
       const a = c.peak;
       c.head.forEach((v, j) => { if (!near(v, lineAim(a, j))) chasing = true; });
       c.copyAt.forEach((v, j) => { if (!near(v, lineAim(a, c.heads.length + j))) chasing = true; });
       if (!near(c.open, shotAim(a))) chasing = true;
+      if (rewinding && (!near(c.keep, c.fill) || Math.abs(c.tall - talls[k]) > 0.5)) chasing = true;
     });
+    if (!chasing) rewinding = false;
     if (!chasing && !moved) return;
     moved = false;
 
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
     paint(clamp01(held / SVC.lead), done);
     if (!chasing) return;
-    held += (reach - held) * (1 - Math.exp(-dt / SVC_LAG.hold));
-    at += (want - at) * (1 - Math.exp(-dt / SVC_LAG.track));
+    const ease = (lag: number) => 1 - Math.exp(-dt / (rewinding ? Math.max(lag, SVC_REWIND) : lag));
+    held += (reach - held) * ease(SVC_LAG.hold);
+    at += (want - at) * ease(SVC_LAG.track);
     cols.forEach((c, k) => {
-      const ease = (lag: number) => 1 - Math.exp(-dt / lag);
       c.fill += (aims[k] - c.fill) * ease(c.lag);
+      if (rewinding) {
+        c.keep += (c.fill - c.keep) * ease(SVC_REWIND);
+        c.tall += (talls[k] - c.tall) * ease(SVC_REWIND);
+      }
       const a = c.peak;
       c.head = c.head.map((v, j) => v + (lineAim(a, j) - v) * ease(SVC_ORDER.lag.title + j * SVC_ORDER.perLine));
       c.copyAt = c.copyAt.map(
@@ -1325,12 +1330,6 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   let raw = 0;
   let folded = false;
   const mapped = () => (folded ? 0 : raw * SVC_RUN);
-  /** Put everything straight where the scroll now says, with no chase. */
-  const settle = () => {
-    held = reach;
-    at = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
-    moved = true;
-  };
   const stage = section.parentElement;
   const grid = stage?.querySelector<HTMLElement>(":scope > img.grid") ?? null;
   const below = stage
@@ -1379,8 +1378,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
         restore();
       }
       reach = mapped();
-      settle();
-      if (fresh && armed) unseen();
+      moved = true;
       ScrollTrigger.refresh();
     });
   };
@@ -1412,7 +1410,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     raw = p;
     reach = mapped();
     moved = true;
-    if (reach > 0) { arm(); fresh = false; }
+    if (reach > 0) { arm(); fresh = false; rewinding = false; }
     if (state === mode) return;
     mode = state;
     // Arriving from outside the hold — a jump, a reload — there is nothing to
