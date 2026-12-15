@@ -18,7 +18,7 @@ const URL = "http://127.0.0.1:3000/keystatic";
 
 const dev = spawn("npm", ["run", "dev", "--", "-H", "127.0.0.1"], {
   stdio: "inherit",
-  env: { ...process.env, KEYSTATIC_GITHUB_IN_DEV: "1" },
+  env: { ...process.env, NEXT_PUBLIC_CMS_GITHUB_IN_DEV: "1" },
 });
 
 const vars = () => {

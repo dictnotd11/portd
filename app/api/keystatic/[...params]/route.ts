@@ -8,8 +8,12 @@ import config from "../../../../keystatic.config";
 type Handler = (req: Request) => Promise<Response>;
 let handler: { GET: Handler; POST: Handler } | null = null;
 
+// In development Keystatic runs its own setup when the credentials are
+// missing (it sends you to /keystatic/setup and writes .env from GitHub's
+// reply), so it must be let through there. Only a deployment is stopped.
 const ready = () =>
   config.storage.kind !== "github" ||
+  process.env.NODE_ENV === "development" ||
   Boolean(
     process.env.KEYSTATIC_GITHUB_CLIENT_ID &&
       process.env.KEYSTATIC_GITHUB_CLIENT_SECRET &&

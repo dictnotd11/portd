@@ -17,7 +17,7 @@ import { config, fields, singleton } from "@keystatic/core";
 const REPO = "dictnotd11/portd" as const;
 
 const storage =
-  process.env.NODE_ENV === "development" && !process.env.KEYSTATIC_GITHUB_IN_DEV
+  process.env.NODE_ENV === "development" && !process.env.NEXT_PUBLIC_CMS_GITHUB_IN_DEV
     ? ({ kind: "local" } as const)
     : ({ kind: "github", repo: REPO } as const);
 
