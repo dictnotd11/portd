@@ -692,8 +692,13 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       if (cut) park(was);
       else {
         gsap.killTweensOf(shifts[was]);
+        // A piece that was still rising (or had not started) goes back down
+        // the way it came: sending it up would carry it across the spot the
+        // new row is about to take, and two titles would cross there.
         gsap.to(shifts[was], {
-          yPercent: -CLEAR_LIFT, duration: ROW.leave, ease: M.ease.leave, stagger: ROW.stagger,
+          yPercent: (_: number, el: HTMLElement) =>
+            Number(gsap.getProperty(el, "yPercent")) > 0.5 ? CLEAR_LIFT : -CLEAR_LIFT,
+          duration: ROW.leave, ease: M.ease.leave, stagger: ROW.stagger,
           onComplete: () => { if (onStage !== was) park(was); },
         });
       }
@@ -706,7 +711,15 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger, delay: was >= 0 ? ROW.gap : 0,
     });
   };
-  /** The row follows the reel only once the opening has brought the first one up. */
+  /**
+   * The row follows the reel only once the opening has brought the first one
+   * up, and then only the project the reel has landed on (owner, 2026-12-16):
+   * while the reader is still pushing the reel back and forth the row keeps
+   * the project it has, and it changes once, when the scroll rests and the
+   * reel's snap has picked its project (step()). Following every project
+   * that passed under the middle made the row restart on each flick and lay
+   * two titles over each other.
+   */
   let rowsOpen = false;
   const follow = (at: number) => { if (rowsOpen) swap(Math.round(at)); };
 
@@ -851,7 +864,9 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     }
     place.at = shown;
     render();
-    follow(shown);
+    // The snap has chosen once the scroll rests: the row goes there now, with
+    // the reel, not when the reel is done easing in.
+    if (resting) follow(goal);
   };
   gsap.ticker.add(step);
 
