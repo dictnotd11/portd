@@ -42,8 +42,8 @@ export default function HeroMobile() {
           stacks them in a column for as long as the entrance lasts — the
           nav visibly collapsed and snapped back. Each tab is lifted on its
           own instead, the same way the desktop's are. */}
-      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(236.9) }}>Go to</p>
-      <nav className="navRow mnav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
+      <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(236.9) }}>Go to</p>
+      <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
         {PLACES.map((n) => (
           <Tab key={n.label} label={n.label} href={n.href} />
         ))}
@@ -55,8 +55,8 @@ export default function HeroMobile() {
           see PHONE_PATH in lib/posters.ts. */}
       <Posters path={PHONE_PATH} className="posters mposters" />
 
-      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(448) }}>(Others)</p>
-      <nav className="navRow mnav" style={{ left: r(ROW.left), top: r(443.9), width: r(ROW.width) }}>
+      <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(448) }}>(Others)</p>
+      <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(443.9), width: r(ROW.width) }}>
         {socials.map((s) => (
           <span className="tab" key={s.label}>
             <RedButton href={s.href} external className="tabLink">{s.label}</RedButton>
@@ -69,8 +69,8 @@ export default function HeroMobile() {
       <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(646.14) }}>on Brand</p>
 
       {/* The bio runs past the bottom of the hero frame, as the design draws it. */}
-      <p className="mt mcap11" data-reveal="micro" style={{ left: r(24), top: r(738.64) }}>About</p>
-      <p className="mt mbody18 wrapText" data-reveal="body" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
+      <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: r(738.64) }}>About</p>
+      <p className="mt mbody18 wrapText" data-reveal="body" data-block="intro" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
         {intro.lead}
         <span style={{ color: "var(--color-inkSoft)" }}>{intro.quiet}</span>
         {intro.rest}

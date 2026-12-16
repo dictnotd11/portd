@@ -24,7 +24,7 @@ export default function Contact({ top }: { top: number }) {
           translate(-50%, -50%) and would be dropped half its own height by a
           transform tween landing on top of that. */}
       <span className="depthLayer" data-depth="-0.04">
-      <div data-card data-from="right" style={{
+      <div data-card data-from="right" data-block="card" style={{
         position: "absolute", left: r(999.5175), top: r(312.9065), width: r(474),
         transform: "translate(-50%, -50%) rotate(3.3deg)",
       }}>
@@ -56,15 +56,15 @@ export default function Contact({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="t cap12" style={{ left: r(65), top: r(643.5) }}>Go to</p>
-      <div className="navRow" style={{ left: r(286), top: r(636), width: r(537) }}>
+      <p className="t cap12" data-block="links" style={{ left: r(65), top: r(643.5) }}>Go to</p>
+      <div className="navRow" data-block="links" style={{ left: r(286), top: r(636), width: r(537) }}>
         {socials.map((s) => (
           <span key={s.label} style={{ flex: "none", width: r(171) }}>
             <RedButton href={s.href} external>{s.label}</RedButton>
           </span>
         ))}
       </div>
-      <p className="t cap12" style={{ left: r(1062), top: r(643.5) }}>{zalo}</p>
+      <p className="t cap12" data-block="links" style={{ left: r(1062), top: r(643.5) }}>{zalo}</p>
     </section>
   );
 }

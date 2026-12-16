@@ -21,6 +21,7 @@ export default function RedButton({
   className = "",
   style,
   track,
+  block,
   children,
 }: {
   href?: string;
@@ -29,18 +30,20 @@ export default function RedButton({
   style?: React.CSSProperties;
   /** the name the click is counted under, when the words alone are not enough */
   track?: string;
+  /** the section map block it belongs to (design/sections.json), for /map */
+  block?: string;
   children: React.ReactNode;
 }) {
   const cls = `label ${className}`.trim();
   if (href && href !== "#") {
     return (
-      <a className={cls} href={href} style={style} data-click={track} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+      <a className={cls} href={href} style={style} data-click={track} data-block={block} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
         <Roll>{children}</Roll>
       </a>
     );
   }
   return (
-    <span className={cls} style={style} aria-disabled="true" data-click={track}>
+    <span className={cls} style={style} aria-disabled="true" data-click={track} data-block={block}>
       <Roll>{children}</Roll>
     </span>
   );

@@ -117,7 +117,7 @@ export default function Works({ top }: { top: number }) {
         in the middle slot. It is laid out and standing there the moment the
         section is reached: the thumbnails no longer fly in to it.
       */}
-      <div className="reelFly" data-reelfly>
+      <div className="reelFly" data-reelfly data-block="projects">
         <div className="reel" data-reel>
           {slots.map(({ i, w }, k) => (
             <div
@@ -145,7 +145,7 @@ export default function Works({ top }: { top: number }) {
 
       {/* The band is the mask: one row stands in it, the rest wait below the
           edge, so with motion off the frame still shows exactly one project. */}
-      <div data-rows style={{ position: "absolute", left: r(287), top: r(697), width: r(796), height: r(96), overflow: "hidden" }}>
+      <div data-rows data-block="projects" style={{ position: "absolute", left: r(287), top: r(697), width: r(796), height: r(96), overflow: "hidden" }}>
         {works.map((w, i) => (
           <div
             key={i}

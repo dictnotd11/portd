@@ -68,7 +68,7 @@ export default function WorksMobile({ top }: { top: number }) {
         <p className="mt m90" style={{ left: r(24), top: y(2558.99) }}>and</p>
         <p className="mt m78" style={{ left: r(164.3), top: y(2567.4) }}>Apps</p>
 
-        <div className="reelFly" data-reelfly>
+        <div className="reelFly" data-reelfly data-block="projects">
           <div className="reel" data-reel>
             {SLOTS.map(({ i, w }, k) => (
               <div
@@ -91,7 +91,7 @@ export default function WorksMobile({ top }: { top: number }) {
         </div>
 
         {/* The band is the mask: one row stands in it, the rest wait below. */}
-        <div data-rows style={{ position: "absolute", left: r(BAND.left), top: r(BAND.top), width: r(BAND.width), height: r(BAND.height), overflow: "hidden" }}>
+        <div data-rows data-block="projects" style={{ position: "absolute", left: r(BAND.left), top: r(BAND.top), width: r(BAND.width), height: r(BAND.height), overflow: "hidden" }}>
           {works.map((w, i) => (
             <div
               key={w.title}

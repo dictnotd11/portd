@@ -394,5 +394,5 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     };
   }, [path, shown]);
 
-  return <canvas className={className} ref={canvas} aria-hidden style={{ height: r(path.board.h + path.reach) }} />;
+  return <canvas className={className} ref={canvas} aria-hidden data-block="posters" style={{ height: r(path.board.h + path.reach) }} />;
 }

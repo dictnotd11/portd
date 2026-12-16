@@ -1,0 +1,20 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import sections from "@/design/sections.json";
+import shots from "@/design/map.json";
+import MapCanvas, { type Sections, type Shots } from "./MapCanvas";
+
+/**
+ * /map — every section and block of both boards on one canvas, under the
+ * names design/sections.json gives them. The pictures and outlines come from
+ * scripts/map_shots.py; the names, the CMS fields and the hints are read
+ * live from the section map, so they can never drift from the CMS.
+ */
+export default function Page() {
+  const hash = createHash("sha1")
+    .update(readFileSync(join(process.cwd(), "design/sections.json")))
+    .digest("hex")
+    .slice(0, 10);
+  return <MapCanvas sections={sections as unknown as Sections} shots={shots as unknown as Shots} stale={hash !== shots.sectionsHash} />;
+}

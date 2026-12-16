@@ -1,5 +1,6 @@
 import { r } from "@/lib/px";
 import NoteCard, { type Note } from "./NoteCard";
+import { bio } from "@/lib/content";
 
 /**
  * Skill, as drawn for 390.
@@ -47,7 +48,7 @@ export default function LivelyMobile({ top }: { top: number }) {
           each note's place on the rail, the layer writes the drift, and the
           two never touch the same transform. */}
       <span className="depthLayer" data-depth="-0.045">
-        <div className="cardRail" data-cardrail data-period={`${PERIOD.x},${PERIOD.y}`}>
+        <div className="cardRail" data-cardrail data-block="notes" data-period={`${PERIOD.x},${PERIOD.y}`}>
           {[0, 1].map((lap) =>
             NOTES.map((n, i) => (
               <div
@@ -69,14 +70,12 @@ export default function LivelyMobile({ top }: { top: number }) {
         </div>
       </span>
 
-      <p className="mt mcap11" style={{ left: r(24), top: y(4402.73) }}>My partner</p>
-      <p className="mt m24 wrapText" style={{ left: r(112.3), top: y(4390.9), width: r(254) }}>
+      <p className="mt mcap11" data-block="bio" style={{ left: r(24), top: y(4402.73) }}>My partner</p>
+      <p className="mt m24 wrapText" data-block="bio" style={{ left: r(112.3), top: y(4390.9), width: r(254) }}>
         The best is yet to come.
       </p>
-      <p className="mt mbody16 wrapText" style={{ left: r(112.3), top: y(4476.4), width: r(231) }}>
-        I am pursuing a Master&apos;s degree in Applied Fine Arts at Van Lang University, right
-        after graduation. Based in Graphic Design, loving tech solution so much that bridge me
-        to an UI/UX Designer.
+      <p className="mt mbody16 wrapText" data-block="bio" style={{ left: r(112.3), top: y(4476.4), width: r(231) }}>
+        {bio}
       </p>
     </section>
   );

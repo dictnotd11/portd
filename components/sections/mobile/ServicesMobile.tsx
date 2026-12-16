@@ -1,5 +1,5 @@
 import { tokens } from "@/lib/tokens";
-import { services } from "@/lib/content";
+import { bio, services } from "@/lib/content";
 
 import { r } from "@/lib/px";
 import { type TrackGeo, arrival, pitchesOut, run, shotHeight, shotShut, shotZoom } from "@/lib/track";
@@ -87,11 +87,9 @@ export default function ServicesMobile({ top }: { top: number }) {
         <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1720) }}>Services</p>
         <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }}>(such as)</p>
 
-        <p className="mt mcap11" data-exit="4" style={{ left: r(24), top: y(2020.69) }}>Currently,</p>
-        <p className="mt mbody14 wrapText" data-exit="4" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
-          I am pursuing a Master&apos;s degree in Applied Fine Arts at Van Lang University, right
-          after graduation. Based in Graphic Design, loving tech solution so much that bridge me
-          to an UI/UX Designer.
+        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: y(2020.69) }}>Currently,</p>
+        <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
+          {bio}
         </p>
 
         <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }}>Include (3) Focus Areas</p>
@@ -101,7 +99,7 @@ export default function ServicesMobile({ top }: { top: number }) {
 
         {/* The track. Every column waits off the right edge at rest, so the
             frame is untouched until the page is held. */}
-        <div data-track className="svcTrack">
+        <div data-track data-block="cards" className="svcTrack">
           <p className="mt mcap11" data-eyebrow style={{ left: r(COL.x0), top: r(COL.eyebrowY) }}>Service</p>
 
           {services.map((s, i) => {

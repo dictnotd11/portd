@@ -11,6 +11,7 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 - Block là một phần nhìn thấy được trong section, gọi bằng 1 danh từ tiếng Anh: Hero › Posters.
 - Label ô nhập là danh từ tiếng Việt, tối đa 3 chữ, không mô tả hành vi. Cách hiển thị, kích thước ảnh, quy tắc số lượng đặt ở hint.
 - Block có cms null là phần cố định trong code (headline, nav): sửa bằng cách nhắn Claude.
+- Mỗi block được đánh dấu trong markup bằng data-block="<id>" trên cả hai board, để trang /map khoanh đúng chỗ. Headline không cần đánh dấu: mọi chữ cỡ display trong section là Headline.
 
 ## Thứ tự trên trang
 
@@ -18,9 +19,9 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 |---|---|---|---|---|---|---|
 | 01 | **Hero** | `hero` | Interface Designer · Long for Super Workaholic | 01 · Hero | `Hero.tsx` | `HeroMobile.tsx` |
 | 02 | **About** | `about` | Greeting, This is Dict | 00 · Chung, 02 · About | `About.tsx` | `AboutMobile.tsx` |
-| 03 | **Services** | `services` | Clients find Me For Services | 03 · Services | `Services.tsx` | `ServicesMobile.tsx` |
+| 03 | **Services** | `services` | Clients find Me For Services | 00 · Chung, 03 · Services | `Services.tsx` | `ServicesMobile.tsx` |
 | 04 | **Works** | `works` | Most Works · Websites and Apps | 04 · Works | `Works.tsx` | `WorksMobile.tsx` |
-| 05 | **Lively** | `lively` | Make It Lively | 05 · Lively | `Lively.tsx` | `LivelyMobile.tsx` |
+| 05 | **Lively** | `lively` | Make It Lively | 05 · Lively, 00 · Chung | `Lively.tsx` | `LivelyMobile.tsx` |
 | 06 | **Contact** | `contact` | This could be a GoodBye | 00 · Chung | `Contact.tsx` | `ContactMobile.tsx` |
 
 ## Block trong từng section
@@ -30,7 +31,7 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 | Block | Là gì | Sửa ở |
 |---|---|---|
 | Hero › **Headline** | Interface Designer, Long for Super Workaholic, Make Your Product Brand | Code (nhắn Claude) |
-| Hero › **Nav** | Thanh điều hướng và link mạng xã hội (link lấy từ 00 · Chung) | Code (nhắn Claude) |
+| Hero › **Nav** | Hàng Go to, link mạng xã hội và (say hola!). Link lấy từ 00 · Chung | Code (nhắn Claude) |
 | Hero › **Intro** | Câu giới thiệu: Dict (aka Ngan) is an UIUX Designer… | 01 · Hero |
 | Hero › **Posters** | Các tờ poster bay lên từ đáy màn hình | 01 · Hero |
 
@@ -56,8 +57,9 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 | Block | Là gì | Sửa ở |
 |---|---|---|
 | About › **Headline** | Greeting, This is… just graduated, Currently… | Code (nhắn Claude) |
-| About › **Bio** | Đoạn văn, sửa ở 00 · Chung › Bio | 00 · Chung |
+| About › **Bio** | Đoạn Currently, … sửa ở 00 · Chung › Bio | 00 · Chung |
 | About › **Photo** | Ảnh chân dung | 02 · About |
+| About › **Button** | View detail, nút Graduation project, điểm Grade | Code (nhắn Claude) |
 
 **About › Photo: ô trong CMS**
 
@@ -71,6 +73,7 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 | Block | Là gì | Sửa ở |
 |---|---|---|
 | Services › **Headline** | Clients find Me For Services | Code (nhắn Claude) |
+| Services › **Bio** | Đoạn Currently, … dưới headline, sửa ở 00 · Chung › Bio | 00 · Chung |
 | Services › **Cards** | Các thẻ dịch vụ chạy ngang khi cuộn | 03 · Services |
 
 **Services › Cards: ô trong CMS**
@@ -107,6 +110,7 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 |---|---|---|
 | Lively › **Headline** | Make It Lively, My partner… | Code (nhắn Claude) |
 | Lively › **Notes** | 4 thẻ ghi chú màu lime và kem | 05 · Lively |
+| Lively › **Bio** | Đoạn My partner, The best is yet to come, sửa ở 00 · Chung › Bio | 00 · Chung |
 
 **Lively › Notes: ô trong CMS**
 
@@ -123,7 +127,8 @@ Gọi một chỗ trên trang bằng **Section › Block**, ví dụ *Hero › P
 | Block | Là gì | Sửa ở |
 |---|---|---|
 | Contact › **Headline** | This could be a GoodBye, A Chance For Us to say… | Code (nhắn Claude) |
-| Contact › **Links** | Email, Zalo, mạng xã hội, sửa ở 00 · Chung | 00 · Chung |
+| Contact › **Card** | Thẻ contact: email và bio, sửa ở 00 · Chung | 00 · Chung |
+| Contact › **Links** | Hàng Go to: mạng xã hội và dòng Zalo, sửa ở 00 · Chung | 00 · Chung |
 
 
 ## 00 · Chung
@@ -132,9 +137,9 @@ Nội dung dùng ở nhiều section. Contact không có ô riêng, lấy hết 
 
 | Key | Label | Hướng dẫn |
 |---|---|---|
-| `bio` | Bio | Đoạn văn dùng ở About, Services, Lively và Contact. |
-| `email` | Email | Hiện ở Hero › Nav và Contact. |
-| `zalo` | Zalo | Dòng ngay dưới email ở Contact, ví dụ or Zalo (0966…). |
-| `socials` | Mạng xã hội | Hiện ở Hero › Nav và Contact. |
+| `bio` | Bio | Đoạn văn dùng ở About › Bio, Services › Bio, Lively › Bio và Contact › Card. |
+| `email` | Email | Hiện ở Hero › Nav và Contact › Card. |
+| `zalo` | Zalo | Dòng cạnh hàng mạng xã hội ở Contact › Links, ví dụ or Zalo (0966…). |
+| `socials` | Mạng xã hội | Hiện ở Hero › Nav và Contact › Links. |
 | `socials.label` | Tên |  |
 | `socials.href` | Link |  |

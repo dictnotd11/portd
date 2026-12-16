@@ -14,7 +14,7 @@ export default function ContactMobile({ top }: { top: number }) {
       <p className="mt m78" style={{ left: r(130.78), top: y(4773.9) }}>be a</p>
       <p className="mt m90" style={{ left: r(72), top: y(4832.9) }}>GoodBye</p>
 
-      <span className="depthLayer" data-depth="-0.04">
+      <span className="depthLayer" data-depth="-0.04" data-block="card">
         <NoteCard note={CARD} top={4641.91} />
       </span>
 
@@ -27,8 +27,8 @@ export default function ContactMobile({ top }: { top: number }) {
       <p className="mt m78" style={{ left: r(72), top: y(5271.98) }}>to say</p>
       <p className="mt m37i" style={{ left: r(287.33), top: y(5261.98) }}>(hola!)</p>
 
-      <p className="mt mcap11" style={{ left: r(24), top: y(5369.84) }}>Go to</p>
-      <nav className="navRow mnav" style={{ left: r(114.34), top: y(5365.78), width: r(242.74) }}>
+      <p className="mt mcap11" data-block="links" style={{ left: r(24), top: y(5369.84) }}>Go to</p>
+      <nav className="navRow mnav" data-block="links" style={{ left: r(114.34), top: y(5365.78), width: r(242.74) }}>
         {socials.map((s) => (
           <span className="tab" key={s.label}>
             <RedButton href={s.href} external className="tabLink">{s.label}</RedButton>

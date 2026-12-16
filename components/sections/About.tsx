@@ -58,7 +58,7 @@ export default function About({ top }: { top: number }) {
       <span className="depthLayer" data-depth="-0.05">
       {/* data-still: the frame keeps the stacking and the parallax, but the
           picture is simply there when the section arrives — no wipe. */}
-      <div data-fig="photo" data-still style={{
+      <div data-fig="photo" data-block="photo" data-still style={{
         position: "absolute",
         left: r(CARD.cx - SHOT.w / 2), top: r(CARD.cy - SHOT.h / 2),
         width: r(SHOT.w), height: r(SHOT.h),
@@ -85,15 +85,15 @@ export default function About({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="t cap12" style={{ left: r(839), top: r(488.6) }}>Currently,</p>
-      <p className="t b20 wrapText indent" style={{ left: r(839), top: r(483), width: r(357) }}>{bio}</p>
+      <p className="t cap12" data-block="bio" style={{ left: r(839), top: r(488.6) }}>Currently,</p>
+      <p className="t b20 wrapText indent" data-block="bio" style={{ left: r(839), top: r(483), width: r(357) }}>{bio}</p>
 
-      <RedButton className="t" style={{ left: r(839), top: r(665) }}>
+      <RedButton className="t" block="button" style={{ left: r(839), top: r(665) }}>
         <span style={{ display: "block" }}>graduation</span>
         <span style={{ display: "block" }}>project</span>
       </RedButton>
-      <p className="t cap12" style={{ left: r(728), top: r(669) }}>View detail</p>
-      <p className="t cap12" style={{ left: r(1171), top: r(669) }}>(Grade 3.48/4)</p>
+      <p className="t cap12" data-block="button" style={{ left: r(728), top: r(669) }}>View detail</p>
+      <p className="t cap12" data-block="button" style={{ left: r(1171), top: r(669) }}>(Grade 3.48/4)</p>
     </section>
   );
 }

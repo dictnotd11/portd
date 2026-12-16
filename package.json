@@ -12,7 +12,8 @@
     "prebuild": "node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs",
     "cms:setup": "node scripts/cms-setup.mjs",
     "sections": "node scripts/sections.mjs",
-    "sections:check": "node scripts/sections.mjs --check"
+    "sections:check": "node scripts/sections.mjs --check",
+    "map:shots": "python3 scripts/map_shots.py"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

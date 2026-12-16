@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { email, nav } from "@/lib/content";
+import { email, intro as introCopy, nav } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 import Pinky from "../Pinky";
@@ -47,8 +47,8 @@ export default function Hero({ top }: { top: number }) {
         <span style={{ display: "block" }}>Workaholic</span>
       </div>
 
-      <p className="t cap12" data-reveal="micro" style={{ left: r(64), top: r(312.5) }}>Go to</p>
-      <nav className="navRow" style={{ left: r(175), top: r(305), width: r(426) }}>
+      <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(64), top: r(312.5) }}>Go to</p>
+      <nav className="navRow" data-block="nav" style={{ left: r(175), top: r(305), width: r(426) }}>
         {nav.map((n) => (
           <Tab key={n.label} label={n.label} href={n.href} state={n.state} />
         ))}
@@ -62,10 +62,11 @@ export default function Hero({ top }: { top: number }) {
       <p className="t d160" data-reveal="display" style={{ left: r(329), top: r(659) }}>on</p>
       <p className="t d160" data-reveal="display" style={{ left: r(476), top: r(659) }}>Brand</p>
 
-      <p className="t cap12" data-reveal="micro" style={{ left: r(933), top: r(466.6) }}>About</p>
-      <p className="t b20 wrapText indent" data-reveal="body" style={{ left: r(933), top: r(461), width: r(332) }}>
-        Dict <span style={{ color: "var(--color-inkSoft)" }}>(aka Ngan)</span> is an UIUX Designer with
-        huge love for clean visual, micro-interaction and user-centric product for end-users.
+      <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(933), top: r(466.6) }}>About</p>
+      <p className="t b20 wrapText indent" data-reveal="body" data-block="intro" style={{ left: r(933), top: r(461), width: r(332) }}>
+        {introCopy.lead}
+        <span style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
+        {introCopy.rest}
       </p>
 
       <p className="t up12" data-reveal="micro" style={{ left: r(64), top: r(624) }}>Dict</p>
@@ -75,7 +76,7 @@ export default function Hero({ top }: { top: number }) {
         <span style={{ display: "block" }}>Nguyen</span>
       </div>
 
-      <a className="t d60 d60i" data-reveal="eyebrow" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
+      <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
         (say hola!)
       </a>
 

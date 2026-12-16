@@ -95,7 +95,7 @@ export default function Lively({ top }: { top: number }) {
         (creative builder)
       </p>
 
-      <div className="cardRail" data-cardrail data-period={`${RAIL_PERIOD.x},${RAIL_PERIOD.y}`}>
+      <div className="cardRail" data-cardrail data-block="notes" data-period={`${RAIL_PERIOD.x},${RAIL_PERIOD.y}`}>
         {[0, 1].map((lap) =>
           PLACES.map((place, i) => (
             <Note
@@ -115,8 +115,8 @@ export default function Lively({ top }: { top: number }) {
         )}
       </div>
 
-      <p className="t cap12" style={{ left: r(912), top: r(176), color: "var(--color-maroon)" }}>My partner</p>
-      <div style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--color-maroon)" }}>
+      <p className="t cap12" data-block="bio" style={{ left: r(912), top: r(176), color: "var(--color-maroon)" }}>My partner</p>
+      <div data-block="bio" style={{ position: "absolute", left: r(1060.04), top: r(176.42), width: r(278.501), display: "flex", flexDirection: "column", gap: r(32), color: "var(--color-maroon)" }}>
         <div className="h40">
           <span style={{ display: "block" }}>The best is yet</span>
           <span style={{ display: "block" }}>to come.</span>
