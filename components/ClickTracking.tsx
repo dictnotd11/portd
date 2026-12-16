@@ -53,7 +53,8 @@ export default function ClickTracking() {
       const el = (e.target as Element | null)?.closest<HTMLElement>(
         'a, button, [role="button"], .label[aria-disabled="true"]',
       );
-      if (!el) return;
+      // Owner-only tools on the page (the deploy status) are not visitor clicks.
+      if (!el || el.closest("[data-no-track]")) return;
       track("Click", { label: labelOf(el), where: whereOf(el) });
     };
     // Capture: a section's own handler stopping the click must not hide it.

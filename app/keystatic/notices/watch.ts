@@ -2,7 +2,7 @@
 // the commit on GitHub, the Vercel build, and the moment the website serves it.
 // Keystatic itself says almost nothing about any of this.
 
-import { SITE, buildOf, ghToken, headSha, includedIn, liveSha, rawFetch, short } from "./github";
+import { SITE, buildOf, ghToken, headCommit, headSha, includedIn, liveSha, mmss, phaseOf, rawFetch, short, stepLines } from "./github";
 import { show, dismiss } from "./store";
 
 declare global {
@@ -135,30 +135,53 @@ function warnContent(files: Map<string, Saved>) {
 let tracking: { sha: string; since: number; slowWarned: boolean; timer?: ReturnType<typeof setTimeout> } | null = null;
 
 const SLOW_AFTER = 6 * 60_000;
-const POLL = 6_000;
-const mmss = (ms: number) => {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
-
+const POLL = 5_000;
 const vercelDeployments = "https://vercel.com/dashboard";
 
-/** Follows `sha` until the website serves it, its build fails, or a newer save replaces it. */
-export function track(sha: string, opening = false) {
+// The tab's title carries the wait too, so it shows while you are in another tab.
+let baseTitle: string | null = null;
+let titleReset: ReturnType<typeof setTimeout> | undefined;
+function tabTitle(text: string | null, holdMs = 0) {
+  if (typeof document === "undefined") return;
+  baseTitle ??= document.title;
+  clearTimeout(titleReset);
+  document.title = text ? `${text} · ${baseTitle}` : baseTitle;
+  if (text && holdMs) titleReset = setTimeout(() => tabTitle(null), holdMs);
+}
+
+const PHASE_LINE = {
+  queued: "Chờ Vercel nhận bản lưu",
+  building: "Vercel đang build website",
+  switching: "Build xong, đang chuyển website sang bản mới",
+  canceled: "Vercel đang build website",
+} as const;
+
+/** Follows `sha` step by step until the website serves it, its build fails, or a newer save replaces it. */
+export function track(sha: string, opening = false, since = Date.now()) {
   if (tracking?.timer) clearTimeout(tracking.timer);
-  tracking = { sha, since: Date.now(), slowWarned: false };
+  tracking = { sha, since, slowWarned: false };
   dismiss("deploy-failed");
-  const title = opening ? "Bản lưu gần nhất đang được build" : "Đã lưu lên GitHub";
-  show({
-    id: "deploy",
-    tone: "progress",
-    title,
-    body: ["Website đang build bản mới, thường mất 1–2 phút.", "Bạn cứ sửa tiếp, mỗi lần lưu sau sẽ được nối vào."],
-  });
+  dismiss("deploy-slow");
+  const title = opening ? "Bản lưu gần nhất chưa lên website" : "Đã lưu · website đang cập nhật";
+  const progress = (phase: keyof typeof PHASE_LINE, waited: number) => {
+    show({
+      id: "deploy",
+      tone: "progress",
+      title,
+      body: [
+        ...stepLines(phase),
+        `${PHASE_LINE[phase]} · ${mmss(waited)} (thường khoảng 1 phút)`,
+        "Website vẫn đang chạy bản cũ cho tới bước 4. Bạn cứ sửa tiếp.",
+      ],
+    });
+    tabTitle(`⏳ ${mmss(waited)} đang cập nhật web`);
+  };
+  progress("queued", Date.now() - since);
 
   const tick = async () => {
     const t = tracking;
     if (!t || t.sha !== sha) return;
+    const waited = Date.now() - t.since;
     try {
       const live = await liveSha();
       if (!live) {
@@ -168,22 +191,24 @@ export function track(sha: string, opening = false) {
           title: "Đã lưu",
           body: ["Đang chạy CMS trên máy (local), nên không theo dõi được bản deploy."],
         });
+        tabTitle(null);
         tracking = null;
         return;
       }
-      if (await includedIn(sha, live)) {
+      const { phase, build } = await phaseOf(sha, live);
+      if (phase === "live") {
         show({
           id: "deploy",
           tone: "success",
           title: "Website đã cập nhật",
-          body: [`Thay đổi của bạn đang chạy trên web (commit ${short(sha)}).`, "Nếu chưa thấy, tải lại trang web."],
+          body: [...stepLines("live"), `Lên web sau ${mmss(Date.now() - t.since)}. Tải lại trang web là thấy.`],
           actions: [{ label: "Xem website", href: `${SITE}/?v=${short(sha)}` }],
         });
+        tabTitle("✓ Đã cập nhật web", 15000);
         tracking = null;
         return;
       }
-      const build = await buildOf(sha);
-      if (build.state === "failure") {
+      if (phase === "failed") {
         dismiss("deploy");
         show({
           id: "deploy-failed",
@@ -198,18 +223,17 @@ export function track(sha: string, opening = false) {
             { label: `Copy mã ${short(sha)}`, onClick: () => navigator.clipboard?.writeText(sha) },
           ],
         });
+        tabTitle("✕ Build lỗi", 0);
         tracking = null;
         return;
       }
-      if (build.state === "canceled") {
+      if (phase === "canceled") {
         const head = await headSha();
         if (head !== sha) {
-          dismiss("deploy");
-          track(head);
+          track(head, opening, t.since);
           return;
         }
       }
-      const waited = Date.now() - t.since;
       if (waited > SLOW_AFTER && !t.slowWarned) {
         t.slowWarned = true;
         show({
@@ -218,31 +242,27 @@ export function track(sha: string, opening = false) {
           title: "Build lâu hơn bình thường",
           body: [
             `Đã ${mmss(waited)} mà website chưa nhận bản ${short(sha)}.`,
-            build.state === "none"
+            phase === "queued"
               ? "Vercel chưa nhận commit này. Mở Vercel để xem project có đang tạm dừng deploy không."
               : "Vercel vẫn đang chạy. Mở Vercel để xem tiến trình.",
           ],
           actions: [{ label: "Mở Vercel", href: build.url ?? vercelDeployments }],
         });
       }
-      show({
-        id: "deploy",
-        tone: "progress",
-        title,
-        body: [`Website đang build bản mới… ${mmss(waited)}`, "Thường mất 1–2 phút. Bạn cứ sửa tiếp."],
-      });
+      progress(phase, waited);
     } catch {
-      /* network blip: try again next tick */
+      progress("queued", waited);
     }
     if (tracking?.sha === sha) tracking.timer = setTimeout(tick, POLL);
   };
-  tracking.timer = setTimeout(tick, 2500);
+  tracking.timer = setTimeout(tick, 1500);
 }
 
 /** On opening the admin: is the last save still building, or did it fail? */
 export async function checkOnOpen() {
   try {
-    const [live, head] = await Promise.all([liveSha(), headSha()]);
+    const [live, headInfo] = await Promise.all([liveSha(), headCommit()]);
+    const head = headInfo.sha;
     if (!live || (await includedIn(head, live))) return;
     const build = await buildOf(head);
     if (build.state === "failure") {
@@ -260,7 +280,7 @@ export async function checkOnOpen() {
         ],
       });
     } else {
-      track(head, true);
+      track(head, true, headInfo.at);
     }
   } catch {
     /* no answer from GitHub or the site: say nothing rather than guess */

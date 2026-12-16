@@ -44,8 +44,13 @@ export async function liveSha(): Promise<string | null> {
   return ((await res.json()) as { sha: string | null }).sha;
 }
 
+export async function headCommit(): Promise<{ sha: string; at: number }> {
+  const c = await gh<{ sha: string; commit: { committer: { date: string } } }>(`/repos/${REPO}/commits/${BRANCH}`);
+  return { sha: c.sha, at: Date.parse(c.commit.committer.date) };
+}
+
 export async function headSha(): Promise<string> {
-  return (await gh<{ sha: string }>(`/repos/${REPO}/commits/${BRANCH}`)).sha;
+  return (await headCommit()).sha;
 }
 
 /** True when `sha` is already part of what `live` serves. */
@@ -82,3 +87,42 @@ export async function buildOf(sha: string): Promise<BuildState> {
 }
 
 export const short = (sha: string) => sha.slice(0, 7);
+
+// ── Where a save is on its way to the website ─────────────────────────────
+
+/** saved → queued (Vercel has not picked it up) → building → switching (built,
+ * the domain not yet on it) → live; or failed. */
+export type Phase = "queued" | "building" | "switching" | "live" | "failed" | "canceled";
+
+export const STEPS = ["Đã lưu lên GitHub", "Vercel nhận bản lưu", "Build website", "Chuyển website sang bản mới"] as const;
+
+/** Index of the step under way (STEPS.length when done). */
+export const stepOf = (phase: Phase) =>
+  ({ queued: 1, building: 2, switching: 3, live: 4, failed: 2, canceled: 2 })[phase];
+
+export async function phaseOf(sha: string, live: string): Promise<{ phase: Phase; build: BuildState }> {
+  if (await includedIn(sha, live)) return { phase: "live", build: { state: "success" } };
+  const build = await buildOf(sha);
+  const phase: Phase =
+    build.state === "none"
+      ? "queued"
+      : build.state === "pending"
+        ? "building"
+        : build.state === "success"
+          ? "switching"
+          : build.state === "canceled"
+            ? "canceled"
+            : "failed";
+  return { phase, build };
+}
+
+/** The four steps as lines: done ✓, under way ●, still to come ○. */
+export const stepLines = (phase: Phase) => {
+  const at = stepOf(phase);
+  return STEPS.map((label, i) => `${i < at ? "✓" : i === at ? "●" : "○"} ${i + 1}. ${label}`);
+};
+
+export const mmss = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};

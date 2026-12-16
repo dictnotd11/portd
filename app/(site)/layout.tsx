@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import Anchors from "@/components/Anchors";
 import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
+import OwnerDeployStatus from "@/components/OwnerDeployStatus";
 import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Cursor />
         <ClickTracking />
+        <OwnerDeployStatus />
         <Analytics />
       </body>
     </html>
