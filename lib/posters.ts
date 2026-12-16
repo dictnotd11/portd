@@ -41,6 +41,7 @@
 
 import { DEFAULT_TUNING, type PosterTuning } from "./posterTuning";
 import { tokens } from "./tokens";
+import { arrivedAt } from "./arrival";
 
 /** Cross-section spacing along the sheet. Fixed: paper does not stretch. */
 const SEG = [14.843,14.842,14.848,14.856,14.863,14.869,14.873,14.876,14.878,14.879,14.879,14.878,14.877,14.880,14.883,14.884,14.885,14.884,14.884,14.884,14.883,14.883,14.882,14.880];
@@ -132,6 +133,9 @@ export const offsetsOf = (count: number) =>
  */
 let EPOCH = -1;
 export const deckClock = () => {
+  // Under the page transition the deck holds its drawn place; its flight
+  // starts when the pink has drawn back (lib/arrival.ts).
+  if (arrivedAt() < 0) return 0;
   const now = performance.now();
   if (EPOCH < 0) EPOCH = now;
   return (now - EPOCH) / 1000;

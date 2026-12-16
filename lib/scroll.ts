@@ -10,6 +10,7 @@ import { SplitText } from "gsap/SplitText";
 import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
 import { holdSection, type HoldState } from "./hold";
 import { tokens } from "./tokens";
+import { arrived } from "./arrival";
 
 const M = tokens.motion;
 import {
@@ -231,7 +232,9 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
     trigger: section,
     start: ENTER,
     once: true,
-    onEnter: () => { played.add(section); tl.play(); },
+    // A section already in view on a page opened by the page transition
+    // waits for the pink to draw back (lib/arrival.ts).
+    onEnter: () => { played.add(section); arrived().then(() => tl.play()); },
   });
 
   kills.push(() => {

@@ -10,6 +10,7 @@ import { aimAt, placeAt, type RailPath } from "./rail";
 import { dressSheet, traceSheet } from "./sheetPaint";
 import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
+import { arrivedAt } from "./arrival";
 
 const R = tokens.motion.rail;
 const TAU = Math.PI * 2;
@@ -141,7 +142,10 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
         lean += (R.push.lean * speed - lean) * (1 - Math.exp(-dt / R.push.leanLag));
       }
 
-      const time = (now - born) / 1000;
+      // Under the page transition the rail holds still; it settles in from
+      // the moment the pink has drawn back (lib/arrival.ts).
+      const from = arrivedAt();
+      const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
       const settle = DEFAULT_TUNING.settleIn;
       const alive = reduced ? 0 : settle <= 0 ? 1 : Math.min(1, time / settle);
 

@@ -162,6 +162,37 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
 .cursorInkRoll .rollIn { transform: translateY(-100%); }
 html.cursorOn, html.cursorOn * { cursor: none !important; }
 
+/* Display words are never clickable, and their boxes are tall: on /works the
+   box of Builder lies over the Go to row and took the clicks (and the
+   cursor's hover) meant for HOME and ARCHIVE. Pointers go through them. */
+[data-reveal="display"] { pointer-events: none; }
+
+/* ---------- the page transition ----------
+   components/PageTransition.tsx. The cursor's pink, torn like its lens,
+   flooding the screen between pages; it sits just under the cursor so the
+   pressed button's white word stays on it. A page opened by the transition
+   opens under it: the head script puts `arriving` on <html> before the first
+   paint, and this paints the pink full until the script takes it over. If
+   the script never comes, the pink lets go after ten seconds. */
+.pageCover {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--layer-transition);
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--color-pink);
+  will-change: transform, clip-path;
+}
+html.arriving .pageCover {
+  visibility: visible;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  animation: coverLetGo 0s 10s forwards;
+}
+@keyframes coverLetGo { to { visibility: hidden; } }
+
 /* The nav points at sections of this one long board, so the jump is a glide. */
 img { display: block; }
 

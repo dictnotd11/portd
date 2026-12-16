@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
+import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
 
 /**
  * The cursor: a short trail of pink blobs that runs after the pointer and
@@ -31,68 +32,6 @@ const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='h
 // Every red label is wrapped, the ones with no case study yet included: they
 // look and roll like every other button, so the cursor treats them the same.
 const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
-
-/* Value noise and its turbulence, as in hover-17's shader: the edge is pushed
-   out and pulled in by the sum of |noise| over four octaves. */
-const hash = (x: number, y: number) => {
-  const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return h - Math.floor(h);
-};
-const noise = (x: number, y: number) => {
-  const ix = Math.floor(x), iy = Math.floor(y);
-  const fx = x - ix, fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-  const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-};
-const turbulence = (x: number, y: number) => {
-  let t = 0, w = 0.5;
-  for (let i = 0; i < 4; i++) { t += noise(x, y) * w; x *= 2; y *= 2; w *= 0.5; }
-  return t / 0.9375;
-};
-
-/* A point and its outward normal at distance s along a rounded rectangle's
-   edge, starting at the top-left end of the top side, clockwise. */
-function edgeAt(s: number, w: number, h: number, r: number) {
-  const sx = w - 2 * r, sy = h - 2 * r, arc = (Math.PI * r) / 2;
-  const legs = [sx, arc, sy, arc, sx, arc, sy, arc];
-  let i = 0;
-  while (i < 7 && s > legs[i]) { s -= legs[i]; i++; }
-  const hx = w / 2 - r, hy = h / 2 - r;
-  const corner = (cx: number, cy: number, a0: number) => {
-    const a = a0 + (r > 0 ? s / r : 0);
-    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) };
-  };
-  switch (i) {
-    case 0: return { x: -hx + s, y: -h / 2, nx: 0, ny: -1 };
-    case 1: return corner(hx, -hy, -Math.PI / 2);
-    case 2: return { x: w / 2, y: -hy + s, nx: 1, ny: 0 };
-    case 3: return corner(hx, hy, 0);
-    case 4: return { x: hx - s, y: h / 2, nx: 0, ny: 1 };
-    case 5: return corner(-hx, hy, Math.PI / 2);
-    case 6: return { x: -w / 2, y: hy - s, nx: -1, ny: 0 };
-    default: return corner(-hx, -hy, Math.PI);
-  }
-}
-const EDGE_POINTS = 120;
-
-/* The box a button's word actually fills, measured round the letters
-   themselves. A label's own box can be far wider than its word (Contact's
-   heading spans its whole column, set right) or shorter (a label on two lines
-   keeps a box one line tall). So the width is the letters' own, measured as
-   text, and the height is the roll's window — the face itself slides up as
-   the word rolls, the window it shows through stays put. */
-const range = typeof document !== "undefined" ? document.createRange() : null;
-function wordBox(el: Element) {
-  const box = el.getBoundingClientRect();
-  if (!range) return box;
-  const roll = el.querySelector(".roll");
-  range.selectNodeContents(roll?.querySelector(".rollFace") ?? el);
-  const t = range.getBoundingClientRect();
-  if (t.width <= 0) return box;
-  const v = roll ? roll.getBoundingClientRect() : t;
-  return { left: t.left, width: t.width, top: v.top, height: v.height };
-}
 
 export default function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
@@ -173,29 +112,22 @@ export default function Cursor() {
         return b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight ? el : null;
       };
       const drawLens = () => {
+        Object.assign(lensNow, { x: lens.x, y: lens.y, w: lens.w, h: lens.h, boil });
         if (lens.w < 1 || lens.h < 1) {
           setLens("visibility", "hidden");
           dropCopy();
           return;
         }
         const j = still ? 0 : C.jag;
-        const w = lens.w, h = lens.h, r = Math.min(w, h) / 2;
+        const w = lens.w, h = lens.h;
         const ox = w / 2 + j, oy = h / 2 + j;
         // Small lenses keep a smaller tear, so the pointer-sized lens is round.
         const amp = j * Math.min(1, Math.min(w, h) / 40);
-        const len = 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * Math.PI * r;
-        const pts: string[] = [];
-        for (let i = 0; i < EDGE_POINTS; i++) {
-          const p = edgeAt((i / EDGE_POINTS) * len, w, h, r);
-          const gx = (lens.x + p.x) * C.jagScale, gy = (lens.y + p.y) * C.jagScale;
-          const d = (turbulence(gx + boil, gy - boil * 0.6) - 0.5) * 2 * amp;
-          pts.push(`${(ox + p.x + p.nx * d).toFixed(1)}px ${(oy + p.y + p.ny * d).toFixed(1)}px`);
-        }
         setLens("visibility", "visible");
         setLens("width", `${w + 2 * j}px`);
         setLens("height", `${h + 2 * j}px`);
         setLens("transform", `translate3d(${lens.x - ox}px, ${lens.y - oy}px, 0)`);
-        setLens("clipPath", `polygon(${pts.join(",")})`);
+        setLens("clipPath", tornPolygon(lens.x, lens.y, w, h, { pad: j, amp, grain: C.jagScale, boil }));
         if (copy && copyOf) {
           const b = copyOf.getBoundingClientRect();
           copy.style.width = `${b.width}px`;

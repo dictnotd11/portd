@@ -6,9 +6,11 @@ import Anchors from "@/components/Anchors";
 import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
 import OwnerDeployStatus from "@/components/OwnerDeployStatus";
+import PageTransition from "@/components/PageTransition";
 import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
+import { COVER_KEY } from "@/lib/arrival";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portd-nu.vercel.app"),
@@ -59,7 +61,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               // motion off nothing is hidden, and if the script never runs
               // the page lets everything be seen after three seconds.
               "if(matchMedia('(prefers-reduced-motion: no-preference)').matches){" +
-              "e.classList.add('mwait');setTimeout(function(){e.classList.remove('mwait')},3000);}})();",
+              "e.classList.add('mwait');setTimeout(function(){e.classList.remove('mwait')},3000);" +
+              // Opened by the page transition (components/PageTransition.tsx):
+              // the leaving page flooded the screen pink and left a note.
+              // This page opens under the same pink, painted full before
+              // anything else, and draws it back once its type is ready. A
+              // note older than fifteen seconds is from some other visit.
+              "try{var s=sessionStorage.getItem('" + COVER_KEY + "');if(s){sessionStorage.removeItem('" + COVER_KEY + "');" +
+              "if(Date.now()-(+s)<15000)e.classList.add('arriving');}}catch(_){}}})();",
           }}
         />
       </head>
@@ -67,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RootScale />
         <Anchors />
         {children}
+        <PageTransition />
         <Cursor />
         <ClickTracking />
         <OwnerDeployStatus />

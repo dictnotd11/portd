@@ -24,6 +24,7 @@
   --layer-figure: 2;
   --layer-character: 3;
   --layer-posters: 4;
+  --layer-transition: 99;
   --layer-cursor: 100;
   --motion-duration-display: 1100ms;
   --motion-duration-text: 720ms;

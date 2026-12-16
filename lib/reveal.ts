@@ -6,6 +6,7 @@ import { lineSplit } from "./lines";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
 import { tokens } from "./tokens";
+import { arrived, underCover } from "./arrival";
 
 const M = tokens.motion;
 
@@ -94,6 +95,13 @@ export function intro(board: HTMLElement) {
   // Every piece of the hero's type is behind its mask now, so the hero may be
   // painted: until this it was kept off the first paint (app/layout.tsx).
   root.setAttribute("data-armed", "");
+
+  // Opened by the page transition: everything is behind its mask now, under
+  // the pink, and the entrance waits for the pink to come round (lib/arrival.ts).
+  if (underCover()) {
+    tl.pause();
+    arrived().then(() => tl.play());
+  }
 
   return () => {
     tl.kill();

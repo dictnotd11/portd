@@ -48,6 +48,7 @@ export const tokens = {
     figure: 2,
     character: 3,
     posters: 4,
+    transition: 99,
     cursor: 100,
   },
   motion: {
@@ -240,6 +241,18 @@ export const tokens = {
         scaleBack: 0.35,
         scaleFront: 1.42,
       },
+    },
+    transition: {
+      expand: 0.72,
+      hold: 0.14,
+      shrink: 0.9,
+      rest: 0.12,
+      vanish: 0.32,
+      restSize: 112,
+      restSizePhone: 80,
+      jag: 9,
+      jagScale: 0.022,
+      wait: 2.5,
     },
     rail: {
       desktopRun: {
