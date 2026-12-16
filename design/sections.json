@@ -258,7 +258,7 @@
     {
       "id": "lively",
       "no": "05",
-      "name": "Lively",
+      "name": "MoreWorks",
       "onPage": "Make It Lively",
       "desktop": "components/sections/Lively.tsx",
       "phone": "components/sections/mobile/LivelyMobile.tsx",
@@ -317,7 +317,7 @@
     {
       "id": "contact",
       "no": "06",
-      "name": "Contact",
+      "name": "Footer",
       "onPage": "This could be a GoodBye",
       "desktop": "components/sections/Contact.tsx",
       "phone": "components/sections/mobile/ContactMobile.tsx",
