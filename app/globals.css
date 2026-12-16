@@ -567,3 +567,48 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 }
 @keyframes ownerSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ownerDeploy__spin { animation-duration: 2400ms; } }
+
+/* ---------- the Works page (app/(site)/works) ----------
+   One section per board, taller than the window by the rail's run. Its layer
+   sticks for the whole of that and is exactly the window, so the deck's
+   canvas (the whole layer) runs off the screen's own edges. The board sits in
+   the middle of the layer and is scaled down only for a short window
+   (lib/useRail.ts). */
+.gallery { position: relative; width: 100%; height: calc(100vh + var(--run)); height: calc(100svh + var(--run)); }
+.galleryStick {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+}
+/* Pinned (the phone): the layer is at least the board's height and sticks
+   with its bottom edge on the window's, so the board is never shrunk; on a
+   short window the page scrolls down to the board's foot before it holds.
+   svh, so Safari's bars sliding away do not move it mid-hold. */
+.gallery.pin { height: calc(max(100svh, var(--bh)) + var(--run)); }
+.gallery.pin .galleryStick { height: max(100svh, var(--bh)); top: min(0px, calc(100svh - var(--bh))); }
+.galleryBoard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+}
+.railCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: var(--layer-posters);
+}
+.galleryPhoto { position: absolute; object-fit: cover; background: var(--color-pink); }
+.railHit { display: block; z-index: var(--layer-figure); }
+a.railHit { cursor: pointer; }
+@supports not (overflow: clip) {
+  .galleryStick { overflow: hidden; }
+}

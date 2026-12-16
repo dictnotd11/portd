@@ -217,22 +217,10 @@ export const lapAt = (p: number, lead: number) => (p + lead) / (1 + lead);
 /** How many stations across the sheet, so a renderer can size its loops. */
 export const STATIONS = N;
 
-/**
- * Build one poster.
- *
- * `alive` ramps the flight deformation in from zero, so the first frame of the
- * page is the design and the sheet only starts living a moment later.
- */
-export function buildSheet(
-  p: number,
-  time: number,
-  seed: number,
-  alive: number,
-  T: PosterTuning = DEFAULT_TUNING,
-  path: PosterPath = DESK_PATH,
-  /** extra turn in radians: the sheet leaning into a push and back out of it */
-  lean = 0,
-): Sheet {
+/** A bent sheet in its own coordinates, before it is put anywhere. */
+type Shaped = { lx: Float64Array; ly: Float64Array; rx: Float64Array; ry: Float64Array; mx: number; my: number };
+
+function shapeSheet(time: number, seed: number, alive: number, T: PosterTuning): Shaped {
   // --- how this sheet is behaving right now -------------------------------
   const bend = 1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7);
   const waveAmp = alive * T.waveAmp * (1 + 0.4 * Math.sin(0.37 * time + seed));
@@ -284,13 +272,13 @@ export function buildSheet(
     if (ry[i] < y0) y0 = ry[i]; if (ry[i] > y1) y1 = ry[i];
   }
 
-  // --- place it on the flight path ---------------------------------------
-  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean;
-  const sc = scaleAt(p, T) * path.scale;
-  const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
-  const [cx, cy] = pointAt(p, path.arc);
+  return { lx, ly, rx, ry, mx: (x0 + x1) / 2, my: (y0 + y1) / 2 };
+}
 
+/** Put a shaped sheet down: centre (cx, cy), turned by `spin`, scaled by `sc`. */
+function placeSheet(sh: Shaped, cx: number, cy: number, spin: number, sc: number): Sheet {
+  const { lx, ly, rx, ry, mx, my } = sh;
+  const cs = Math.cos(spin) * sc, sn = Math.sin(spin) * sc;
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
   const Lx = new Float64Array(N), Ly = new Float64Array(N);
   const Rx = new Float64Array(N), Ry = new Float64Array(N);
@@ -322,4 +310,49 @@ export function buildSheet(
     h: by1 - by0 + pad * 2,
     lx: Lx, ly: Ly, rx: Rx, ry: Ry,
   };
+}
+
+/**
+ * Build one poster.
+ *
+ * `alive` ramps the flight deformation in from zero, so the first frame of the
+ * page is the design and the sheet only starts living a moment later.
+ */
+export function buildSheet(
+  p: number,
+  time: number,
+  seed: number,
+  alive: number,
+  T: PosterTuning = DEFAULT_TUNING,
+  path: PosterPath = DESK_PATH,
+  /** extra turn in radians: the sheet leaning into a push and back out of it */
+  lean = 0,
+): Sheet {
+  const sh = shapeSheet(time, seed, alive, T);
+  const spin = PRESENT + (p - AT_A) * SPIN_PER_PROGRESS + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean;
+  const [cx, cy] = pointAt(p, path.arc);
+  return placeSheet(sh, cx, cy, spin, scaleAt(p, T) * path.scale);
+}
+
+/**
+ * Where a sheet sits when it is put somewhere directly rather than on an arc:
+ * its centre, its turn and its size, in the board's design pixels.
+ */
+export type Place = { x: number; y: number; spin: number; scale: number };
+
+/**
+ * One poster at a given place. The paper moves exactly as the hero's does;
+ * only where it is comes from the caller instead of from the arc.
+ */
+export function sheetAt(
+  at: Place,
+  time: number,
+  seed: number,
+  alive: number,
+  T: PosterTuning = DEFAULT_TUNING,
+  lean = 0,
+): Sheet {
+  const sh = shapeSheet(time, seed, alive, T);
+  const spin = at.spin + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean;
+  return placeSheet(sh, at.x, at.y, spin, at.scale);
 }

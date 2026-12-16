@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-203 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+219 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -417,3 +417,50 @@ How the paper moves. Live-tunable on /lab.
 | `motion.posters.wave.settleIn` | 1.4 |  |
 | `motion.posters.wave.scaleBack` | 0.35 |  |
 | `motion.posters.wave.scaleFront` | 1.42 |  |
+
+### motion.rail.desktopRun
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.desktopRun.lead` | 120px | Scroll on the first project before the deck can move. |
+| `motion.rail.desktopRun.step` | 480px | Scroll per project: past half of it the deck is pushed on to the next. |
+| `motion.rail.desktopRun.tail` | 200px | Scroll on the last project before the page ends. |
+
+### motion.rail.phoneRun
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.phoneRun.lead` | 80px |  |
+| `motion.rail.phoneRun.step` | 340px |  |
+| `motion.rail.phoneRun.tail` | 140px |  |
+
+### motion.rail.push
+
+A push is a spring: the deck gathers speed toward the next place, carries a little past it and settles.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.push.frequency` | 1.35 | How quick the spring is, in swings per second. |
+| `motion.rail.push.damping` | 0.62 | 1 settles with no carry-past; lower carries further past and swings back. |
+| `motion.rail.push.lean` | 0.05 | Radians a sheet leans per project-per-second of speed. |
+| `motion.rail.push.leanLag` | 120ms | Time the lean takes to follow the speed. |
+
+### motion.rail.bob
+
+Idle: each sheet floats up and down in its place, out of step with the others, while the paper keeps the hero's flutter.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.bob.y` | 9 | How far it rises and falls, in board pixels at the middle slot's size. |
+| `motion.rail.bob.turn` | 0.022 | Radians it rocks as it floats. |
+| `motion.rail.bob.period` | 4600ms | One rise and fall. |
+
+### motion.rail
+
+The Works page: the hero's poster deck run as a picker. One project at a time stands in the big middle slot; scrolling pushes the deck on by one.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.desktopMargin` | 640 | Board pixels a window can show above and below the desktop board (a tall window); a sheet is gone only past this. |
+| `motion.rail.phoneMarginX` | 170 | The same at the phone board's sides (a tablet in portrait). |
+| `motion.rail.phoneMarginY` | 320 | The same above and below the phone board. |

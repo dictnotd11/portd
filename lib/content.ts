@@ -24,7 +24,7 @@ export const about: { photo: string; photoAlt: string } = aboutData;
 export const nav: { label: string; href: string; state: "active" | "inactive" }[] = [
   { label: "Home", href: "#home", state: "active" },
   { label: "archive", href: "#works", state: "inactive" },
-  { label: "Works", href: "#works", state: "inactive" },
+  { label: "Works", href: "/works", state: "inactive" },
 ];
 
 /**

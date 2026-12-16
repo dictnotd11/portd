@@ -241,6 +241,32 @@ export const tokens = {
         scaleFront: 1.42,
       },
     },
+    rail: {
+      desktopRun: {
+        lead: 120,
+        step: 480,
+        tail: 200,
+      },
+      phoneRun: {
+        lead: 80,
+        step: 340,
+        tail: 140,
+      },
+      push: {
+        frequency: 1.35,
+        damping: 0.62,
+        lean: 0.05,
+        leanLag: 0.12,
+      },
+      bob: {
+        y: 9,
+        turn: 0.022,
+        period: 4.6,
+      },
+      desktopMargin: 640,
+      phoneMarginX: 170,
+      phoneMarginY: 320,
+    },
   },
 } as const;
 

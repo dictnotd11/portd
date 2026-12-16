@@ -36,6 +36,7 @@ def expect(board, section, block):
     first = lambda t: t.split("\n")[0]
     table = {
         ("hero", "intro"): [h["intro"]["lead"], h["intro"]["quiet"], h["intro"]["rest"][:60]],
+        ("gallery", "intro"): [h["intro"]["lead"], h["intro"]["quiet"], h["intro"]["rest"][:60]],
         ("about", "bio"): [s["bio"][:80]],
         ("services", "bio"): [s["bio"][:80]],
         ("services", "cards"): [C["services"]["items"][0]["title"]],
@@ -94,7 +95,14 @@ def main():
             page.goto(BASE + "/", wait_until="networkidle", timeout=120000)
             page.mouse.move(-10, -10)
             frames = []
+            here = "/"
             for s in MAP["sections"]:
+                # A section on a page of its own (the Works page) is photographed there.
+                want_page = s.get("page", "/")
+                if want_page != here:
+                    page.goto(BASE + want_page, wait_until="networkidle", timeout=120000)
+                    page.mouse.move(-10, -10)
+                    here = want_page
                 dom = cfg["dom"](s["id"])
                 pre = page.evaluate(MEASURE, [cfg["root"], dom, DISPLAY])
                 page.evaluate(f"window.scrollTo(0, {pre['top']})")

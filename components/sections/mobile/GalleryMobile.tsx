@@ -1,0 +1,102 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { email, intro as introCopy, socials, works } from "@/lib/content";
+import { prefersReducedMotion } from "@/lib/motion";
+import { intro } from "@/lib/reveal";
+import { PHONE_RAIL, runOf } from "@/lib/rail";
+import { useRail } from "@/lib/useRail";
+import { tokens } from "@/lib/tokens";
+import { capTop } from "@/lib/capline";
+import { r } from "@/lib/px";
+import RedButton from "../../RedButton";
+import Tab from "../../Tab";
+import RailHit from "../../works/RailHit";
+import { WORKS_NAV } from "../Gallery";
+
+const RUN = tokens.motion.rail.phoneRun;
+export const GALLERY_RUN_PHONE = runOf(RUN, works.length);
+
+/** The two rows of links: the frame's slots, which the nav row's flex already draws. */
+const ROW = { left: 92.4, width: 273.6 } as const;
+
+/**
+ * The Works page as drawn at 390 (Figma 39:416).
+ *
+ * The phone hero's composition: the deck runs across the middle of the board
+ * between the two rows of links, lower left to upper right, and away. The
+ * words are the desktop's except the second headline, which keeps the
+ * frame's Passionate Crafter: Workaholic does not fit the phone board.
+ */
+export default function GalleryMobile() {
+  const section = useRef<HTMLElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const index = useRail(PHONE_RAIL, RUN, { section, board, canvas });
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    document.fonts.ready.then(() => {
+      if (!cancelled) cleanup = intro(el);
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  return (
+    <section
+      ref={section}
+      id="m-works"
+      data-section="m-gallery"
+      className="gallery pin"
+      style={{ "--run": r(GALLERY_RUN_PHONE), "--bh": r(839) } as React.CSSProperties}
+    >
+      <div className="galleryStick" data-stick>
+        <canvas ref={canvas} className="railCanvas" aria-hidden />
+        <div ref={board} className="galleryBoard" style={{ width: r(390), height: r(839) }}>
+          <p className="mt mi37" data-reveal="eyebrow" style={{ left: r(24), top: r(24), color: "var(--color-purple)" }}>(work)</p>
+          <h1 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(80) }}>Creative</h1>
+          <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(139) }}>Builder</p>
+
+          <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(236.9) }}>Go to</p>
+          <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
+            {WORKS_NAV.map((n) => (
+              // On the phone the home page's sections are the m- ones.
+              <Tab key={n.label} label={n.label.toUpperCase()} href={n.href === "/#works" ? "/#m-works" : n.href} state={n.state} />
+            ))}
+          </nav>
+
+          <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(532.1) }}>(Others)</p>
+          <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(528), width: r(ROW.width) }}>
+            {socials.map((s) => (
+              <span className="tab" key={s.label}>
+                <RedButton href={s.href} external className="tabLink">{s.label}</RedButton>
+              </span>
+            ))}
+          </nav>
+
+          {/* The frame's own words. The desktop's Young Workaholic does not fit
+              390: Workaholic at this size runs past the board's right edge. */}
+          <h2 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(575.08) }}>Passionate</h2>
+          <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(638.08) }}>Crafter</p>
+
+          <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: capTop("phone", 734.64, "mbody18", "mcap11") }}>About</p>
+          <p className="mt mbody18 wrapText" data-reveal="body" data-block="intro" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
+            {introCopy.lead}
+            <span style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
+            {introCopy.rest}
+          </p>
+
+          <a className="sr-only" href={`mailto:${email}`}>{email}</a>
+
+          <RailHit path={PHONE_RAIL} index={index} />
+        </div>
+      </div>
+    </section>
+  );
+}

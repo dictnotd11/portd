@@ -341,6 +341,51 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gallery",
+      "no": "07",
+      "name": "Gallery",
+      "page": "/works",
+      "onPage": "Creative Builder · Young Workaholic (phone: Passionate Crafter) · trang /works",
+      "desktop": "components/sections/Gallery.tsx",
+      "phone": "components/sections/mobile/GalleryMobile.tsx",
+      "blocks": [
+        {
+          "id": "headline",
+          "name": "Headline",
+          "cms": null,
+          "what": "(work) Creative Builder, Young Workaholic (phone: Passionate Crafter), (pick a work)"
+        },
+        {
+          "id": "nav",
+          "name": "Nav",
+          "cms": null,
+          "what": "Hàng Go to (HOME, ARCHIVE, WORKS đang xám), hàng (Others) trên phone, (say hola!). Link lấy từ 00 · Chung",
+          "uses": [
+            "email",
+            "socials"
+          ]
+        },
+        {
+          "id": "photo",
+          "name": "Photo",
+          "cms": null,
+          "what": "Ảnh chân dung nhỏ cạnh Young (chỉ desktop)"
+        },
+        {
+          "id": "intro",
+          "name": "Intro",
+          "cms": "hero",
+          "what": "Câu giới thiệu, lấy từ 01 · Hero › Intro"
+        },
+        {
+          "id": "posters",
+          "name": "Posters",
+          "cms": "works",
+          "what": "Mỗi project trong 04 · Works › Projects là một tờ poster bay trên dải. Tờ giữa là project đang xem, bấm vào để mở; cuộn để đẩy sang project kế tiếp. Ảnh và link lấy từ đó, không có ô riêng."
+        }
+      ]
     }
   ]
 }

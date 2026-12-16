@@ -12,13 +12,13 @@ import {
   deckClock,
   lapAt,
   leadOf,
-  STATIONS,
   DESK_PATH,
   type PosterPath,
   type Sheet,
   buildSheet,
 } from "@/lib/posters";
 import { usePosterTuning } from "./PosterTuning";
+import { dressSheet, traceSheet } from "@/lib/sheetPaint";
 import { useShown } from "@/lib/useShown";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
@@ -129,63 +129,8 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     };
     fit();
 
-    const trace = (s: Sheet) => {
-      ctx.beginPath();
-      ctx.moveTo(s.lx[0], s.ly[0]);
-      for (let i = 1; i < STATIONS; i++) ctx.lineTo(s.lx[i], s.ly[i]);
-      for (let i = STATIONS - 1; i >= 0; i--) ctx.lineTo(s.rx[i], s.ry[i]);
-      ctx.closePath();
-    };
-
-    /**
-     * Lay the artwork over the mesh, one strip per pair of cross-sections.
-     *
-     * A strip is not quite a parallelogram, so each one is fitted rather than
-     * hung off a corner: the edge vectors are averaged across the strip and
-     * the origin placed so the parallelogram shares the strip's centre. The
-     * residual is a fraction of a pixel at this strip count, and the clip
-     * around the whole silhouette takes the overspill either way.
-     */
-    const dress = (s: Sheet, img: HTMLImageElement, step = 1) => {
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      if (!iw || !ih) return;
-      const strip = iw / (STATIONS - 1);
-      for (let i = 0; i < STATIONS - 1; i += step) {
-        // The artwork runs along the spine from the sheet's last station to
-        // its first. Laid the other way the basis is left handed and every
-        // poster comes out mirrored — legible until a word appears on it.
-        // A step wider than one station lumps several strips into one quad:
-        // the bend goes coarse, which no eye catches on a sheet crossing the
-        // frame in half a second, and the draw cost falls with it.
-        const k = Math.min(STATIONS - 1, i + step);
-        const j = STATIONS - 1 - k;
-        const ax = s.lx[k], ay = s.ly[k];
-        const bx = s.rx[k], by = s.ry[k];
-        const cx = s.lx[i], cy = s.ly[i];
-        const dx = s.rx[i], dy = s.ry[i];
-
-        const ux = ((cx - ax) + (dx - bx)) / 2;
-        const uy = ((cy - ay) + (dy - by)) / 2;
-        const vx = ((bx - ax) + (dx - cx)) / 2;
-        const vy = ((by - ay) + (dy - cy)) / 2;
-        const ox = (ax + bx + cx + dx) / 4 - (ux + vx) / 2;
-        const oy = (ay + by + cy + dy) / 4 - (uy + vy) / 2;
-
-        // Half a source pixel of overlap on each side; without it the strips
-        // show as hairlines wherever the sheet is stretched on screen.
-        const wide = (k - i) * strip;
-        const s0 = Math.max(0, j * strip - 0.5);
-        const s1 = Math.min(iw, j * strip + wide + 0.5);
-        const d0 = (s0 - j * strip) / wide;
-        const d1 = (s1 - j * strip) / wide;
-
-        ctx.save();
-        ctx.transform(ux, uy, vx, vy, ox, oy);
-        ctx.drawImage(img, s0, 0, s1 - s0, ih, d0, 0, d1 - d0, 1);
-        ctx.restore();
-      }
-    };
+    const trace = (sh: Sheet) => traceSheet(ctx, sh);
+    const dress = (sh: Sheet, img: HTMLImageElement, step = 1) => dressSheet(ctx, sh, img, step);
 
     /**
      * Where each poster was last drawn. Only those rectangles are cleared, not
