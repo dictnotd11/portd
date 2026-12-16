@@ -1,6 +1,7 @@
 import RedButton from "@/components/RedButton";
 import { about, bio } from "@/lib/content";
 import { r } from "@/lib/px";
+import { capTopAt } from "@/lib/capline";
 
 /**
  * About, as drawn for 390.
@@ -58,7 +59,7 @@ export default function AboutMobile({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: y(1299.82) }}>Currently,</p>
+      <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: capTopAt("phone", 1296.4, 780, "mbody16", "mcap11") }}>Currently,</p>
       <p className="mt mbody16 wrapText" data-block="bio" style={{ left: r(114), top: y(1296.4), width: r(251.9), textIndent: r(100) }}>
         {bio}
       </p>

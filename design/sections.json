@@ -267,7 +267,7 @@
           "id": "headline",
           "name": "Headline",
           "cms": null,
-          "what": "Make It Lively, My partner…"
+          "what": "Make It Lively"
         },
         {
           "id": "notes",
@@ -302,15 +302,6 @@
             }
           },
           "phone": "Phone chỉ lấy ô Nội dung của 3 note đầu. Dòng My partner và địa chỉ email trên thẻ là thiết kế cố định."
-        },
-        {
-          "id": "bio",
-          "name": "Bio",
-          "cms": "site",
-          "what": "Đoạn My partner, The best is yet to come, sửa ở 00 · Chung › Bio",
-          "uses": [
-            "bio"
-          ]
         }
       ]
     },

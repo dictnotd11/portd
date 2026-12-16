@@ -2,6 +2,7 @@ import { tokens } from "@/lib/tokens";
 import { bio, services } from "@/lib/content";
 
 import { r } from "@/lib/px";
+import { capTopAt } from "@/lib/capline";
 import { type TrackGeo, arrival, pitchesOut, run, shotHeight, shotShut, shotZoom } from "@/lib/track";
 
 /**
@@ -87,7 +88,7 @@ export default function ServicesMobile({ top }: { top: number }) {
         <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1720) }}>Services</p>
         <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }}>(such as)</p>
 
-        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: y(2020.69) }}>Currently,</p>
+        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: capTopAt("phone", 2018.6, 1560, "mbody14", "mcap11") }}>Currently,</p>
         <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
           {bio}
         </p>

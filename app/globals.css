@@ -192,6 +192,7 @@ img { display: block; }
 .mobStage .stage { margin: 0 auto; overflow: visible; }
 
 /* ---------- type ---------- */
+:root { --untrimmed: 0; }
 .t, .mt {
   position: absolute;
   z-index: var(--layer-type);
@@ -439,6 +440,8 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 
 @supports not (text-box: trim-both cap alphabetic) {
   .t, .mt { text-box: unset; }
+  /* Captions hung from a text's cap line need the font's own drops here: lib/capline.ts. */
+  :root { --untrimmed: 1; }
 }
 
 

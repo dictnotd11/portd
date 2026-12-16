@@ -9,6 +9,7 @@ import Posters from "../Posters";
 import Tab from "../Tab";
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
+import { capTop } from "@/lib/capline";
 
 const HEIGHT = HEIGHTS.hero;
 
@@ -62,7 +63,7 @@ export default function Hero({ top }: { top: number }) {
       <p className="t d160" data-reveal="display" style={{ left: r(329), top: r(659) }}>on</p>
       <p className="t d160" data-reveal="display" style={{ left: r(476), top: r(659) }}>Brand</p>
 
-      <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(933), top: r(466.6) }}>About</p>
+      <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(933), top: capTop("desktop", 461, "b20", "cap12") }}>About</p>
       <p className="t b20 wrapText indent" data-reveal="body" data-block="intro" style={{ left: r(933), top: r(461), width: r(332) }}>
         {introCopy.lead}
         <span style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>

@@ -1,6 +1,6 @@
 import { r } from "@/lib/px";
 import NoteCard, { type Note } from "./NoteCard";
-import { bio } from "@/lib/content";
+import { M_HEIGHTS } from "./meta";
 
 /**
  * Skill, as drawn for 390.
@@ -37,7 +37,7 @@ const TOP = 3841.91;
 export default function LivelyMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - TOP);
   return (
-    <section id="m-lively" data-section="m-lively" className="msec" style={{ top: r(top), height: r(800) }}>
+    <section id="m-lively" data-section="m-lively" className="msec" style={{ top: r(top), height: r(M_HEIGHTS.lively) }}>
       <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }}>Make It</h2>
       <p className="mt m90" style={{ left: r(107.92), top: y(3980.9) }}>Lively</p>
 
@@ -69,14 +69,6 @@ export default function LivelyMobile({ top }: { top: number }) {
           )}
         </div>
       </span>
-
-      <p className="mt mcap11" data-block="bio" style={{ left: r(24), top: y(4402.73) }}>My partner</p>
-      <p className="mt m24 wrapText" data-block="bio" style={{ left: r(112.3), top: y(4390.9), width: r(254) }}>
-        The best is yet to come.
-      </p>
-      <p className="mt mbody16 wrapText" data-block="bio" style={{ left: r(112.3), top: y(4476.4), width: r(231) }}>
-        {bio}
-      </p>
     </section>
   );
 }

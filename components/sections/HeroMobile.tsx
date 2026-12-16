@@ -5,6 +5,7 @@ import Posters from "../Posters";
 import RedButton from "../RedButton";
 import Tab from "../Tab";
 import { r } from "@/lib/px";
+import { capTop } from "@/lib/capline";
 
 /** The hero as drawn for 390px. Its own composition, not a reflow of desktop. */
 export const WIDTH = 390;
@@ -69,7 +70,7 @@ export default function HeroMobile() {
       <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(646.14) }}>on Brand</p>
 
       {/* The bio runs past the bottom of the hero frame, as the design draws it. */}
-      <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: r(738.64) }}>About</p>
+      <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: capTop("phone", 734.64, "mbody18", "mcap11") }}>About</p>
       <p className="mt mbody18 wrapText" data-reveal="body" data-block="intro" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
         {intro.lead}
         <span style={{ color: "var(--color-inkSoft)" }}>{intro.quiet}</span>

@@ -2,6 +2,7 @@ import { bio, services } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
+import { capTop } from "@/lib/capline";
 import { type TrackGeo, arrival, pitchesOut, run, shotHeight, shotShut, shotZoom } from "@/lib/track";
 
 const HEIGHT = HEIGHTS.services;
@@ -109,7 +110,7 @@ export default function Services({ top }: { top: number }) {
           <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }}>Me For</p>
           <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }}>Services</p>
           <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }}>(such as)</p>
-          <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: r(686.6) }}>Currently,</p>
+          <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: capTop("desktop", 681, "b20", "cap12") }}>Currently,</p>
           <p className="t b20 wrapText indent" data-exit="4" data-block="bio" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
         </div>
 

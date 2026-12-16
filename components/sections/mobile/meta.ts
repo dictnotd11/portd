@@ -29,7 +29,7 @@ export const M_HEIGHTS = {
   // they hold it for; see components/sections/index.ts.
   services: M_SERVICES_H + M_SVC_RUN,
   works: M_WORKS_H + M_REEL_RUN,
-  lively: 800,
+  lively: 680, // 800 until MoreWorks › Bio was taken out (2026-12-16); the notes end at ~600.
   contact: 800,
 } as const;
 

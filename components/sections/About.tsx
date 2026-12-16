@@ -3,6 +3,7 @@ import RedButton from "../RedButton";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
+import { capTop } from "@/lib/capline";
 
 const HEIGHT = HEIGHTS.about;
 
@@ -85,7 +86,7 @@ export default function About({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="t cap12" data-block="bio" style={{ left: r(839), top: r(488.6) }}>Currently,</p>
+      <p className="t cap12" data-block="bio" style={{ left: r(839), top: capTop("desktop", 483, "b20", "cap12") }}>Currently,</p>
       <p className="t b20 wrapText indent" data-block="bio" style={{ left: r(839), top: r(483), width: r(357) }}>{bio}</p>
 
       <RedButton className="t" block="button" style={{ left: r(839), top: r(665) }}>
