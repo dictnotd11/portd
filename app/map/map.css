@@ -50,7 +50,7 @@ code { font: 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; background: #f0
 .inspect { grid-area: inspect; border-left: 1px solid #e6e6e6; position: relative; }
 
 .layer {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; cursor: pointer; user-select: none; align-items: center; gap: 6px;
   width: 100%; border: 0; background: none; text-align: left;
   padding: 5px 6px; border-radius: 4px;
 }
@@ -132,6 +132,35 @@ code { font: 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; background: #f0
 }
 .close { position: absolute; right: 8px; top: 8px; border: 0; background: none; font-size: 18px; line-height: 1; color: #8a8a8a; }
 .help ul { padding-left: 16px; color: #5c5c5c; }
+
+/* editing in place */
+.editWrap { display: inline-flex; flex-direction: column; max-width: 100%; vertical-align: baseline; }
+.editWrap.wide { display: flex; width: 100%; }
+.fields li div .editWrap { flex: 1 1 auto; min-width: 0; }
+.fields li div .edit { width: 100%; }
+h2 .editWrap { min-width: 0; }
+.edit {
+  font: inherit; color: inherit; background: transparent;
+  border: 1px solid transparent; border-radius: 4px;
+  padding: 1px 4px; margin: -2px -5px; max-width: 100%;
+  resize: none; field-sizing: content;
+}
+textarea.edit { width: calc(100% + 10px); display: block; margin: 0 -5px 10px; }
+.edit:hover { border-color: #e0e0e0; }
+.edit:focus { outline: none; border-color: #0d99ff; background: #fff; }
+.edit::placeholder { color: #b3b3b3; }
+.edit.flag { border-color: #ffc470; }
+.note { font-size: 10px; color: #c47a00; font-weight: 400; margin-top: 3px; }
+h2 .edit { font-weight: 700; }
+.flabel { font-weight: 600; }
+.fhint { color: #5c5c5c; margin-top: 4px !important; margin-bottom: 0 !important; }
+.layer .inline { font: inherit; border: 1px solid #0d99ff; border-radius: 3px; padding: 0 3px; width: 120px; outline: none; }
+.saveMsg { display: inline-flex; align-items: center; gap: 6px; color: #e6e6e6; }
+.saveMsg a { color: #7cc4ff; }
+.saveMsg .bad, .saveMsg.bad { color: #ff9b85; }
+.saveMsg.good { color: #6fe0a0; }
+.bar button.primary { background: #0d99ff; color: #fff; font-weight: 600; }
+.bar button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* rules overlay */
 .rules {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { liveSha, phaseOf, short, STEPS, stepOf, type Phase } from "../keystatic/notices/github";
+import { applyEdits, keyOf, saveEdits, SignedOut, type Edit, type Prop } from "./save";
 
 // ── Data shapes (design/sections.json and design/map.json) ─────────────────
 
@@ -44,8 +46,25 @@ const cmsTitle = (S: Sections, id: string) => {
   return owner ? `${owner.no} · ${owner.name}` : id;
 };
 
-export default function MapCanvas({ sections: S, shots, stale }: { sections: Sections; shots: Shots; stale: boolean }) {
+export default function MapCanvas({ sections: base, shots, stale }: { sections: Sections; shots: Shots; stale: boolean }) {
   const view = useRef<HTMLDivElement>(null);
+
+  // ── Renames: kept here until saved, shown everywhere at once ─────────────
+  const [edits, setEdits] = useState<Record<string, Edit>>({});
+  const S = useMemo(() => applyEdits(base, Object.values(edits)).map, [base, edits]);
+  const edit = useCallback(
+    (e: Omit<Edit, "value">, value: string) =>
+      setEdits((all) => {
+        const k = keyOf(e);
+        const next = { ...all };
+        if (value === original(base, e)) delete next[k];
+        else next[k] = { ...e, value };
+        return next;
+      }),
+    [base],
+  );
+  const pending = Object.keys(edits).length;
+  const [save, setSave] = useState<SaveState>({ kind: "idle" });
   const [cam, setCam] = useState({ x: 40, y: 80, z: 0.3 });
   const [pick, setPick] = useState<Pick>(null);
   const [hover, setHover] = useState<Pick>(null);
@@ -155,10 +174,17 @@ export default function MapCanvas({ sections: S, shots, stale }: { sections: Sec
     pointers.current.delete(e.pointerId);
   };
 
+  useEffect(() => {
+    if (!pending) return;
+    const stop = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", stop);
+    return () => window.removeEventListener("beforeunload", stop);
+  }, [pending]);
+
   // Keys as in Figma: Shift+1 fits, + and − zoom, Esc clears.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const r = view.current?.getBoundingClientRect();
       if (e.shiftKey && e.code === "Digit1") fitAll();
       else if (r && (e.key === "+" || e.key === "=")) zoomAt(r.width / 2, r.height / 2, 1.25);
@@ -204,6 +230,7 @@ export default function MapCanvas({ sections: S, shots, stale }: { sections: Sec
         </span>
         {stale && <span className="stale">Bản đồ vừa đổi sau lần chụp, khung có thể lệch: nhắn Claude chụp lại.</span>}
         <span className="grow" />
+        <SaveBar pending={pending} save={save} setSave={setSave} edits={edits} setEdits={setEdits} />
         <div className="seg">
           {(["desktop", "phone"] as Board[]).map((k) => (
             <button key={k} className={boards[k] ? "on" : ""} onClick={() => setBoards((b) => ({ ...b, [k]: !b[k] || !b[k === "desktop" ? "phone" : "desktop"] }))}>
@@ -219,26 +246,31 @@ export default function MapCanvas({ sections: S, shots, stale }: { sections: Sec
 
       <aside className="layers">
         <p className="head">Layers</p>
-        <button className={`layer sec ${pick?.section === "site" ? "sel" : ""}`} onClick={() => setPick({ section: "site" })}>
-          <span className="no">{S.global.no}</span> {S.global.name}
-        </button>
+        <div role="button" tabIndex={0} className={`layer sec ${pick?.section === "site" ? "sel" : ""}`} onClick={() => setPick({ section: "site" })}>
+          <span className="no">{S.global.no}</span>{" "}
+          <InlineName value={S.global.name} onChange={(v) => edit({ scope: "site", prop: "name" }, v)} />
+        </div>
         {S.sections.map((s) => (
           <div key={s.id}>
-            <button className={`layer sec ${same(pick, { section: s.id }) ? "sel" : ""}`} onClick={() => focus({ section: s.id })}>
-              <span className="no">{s.no}</span> {s.name}
-            </button>
+            <div role="button" tabIndex={0} className={`layer sec ${same(pick, { section: s.id }) ? "sel" : ""}`} onClick={() => focus({ section: s.id })}>
+              <span className="no">{s.no}</span>{" "}
+              <InlineName value={s.name} onChange={(v) => edit({ scope: s.id, prop: "name" }, v)} />
+            </div>
             {s.blocks.map((b) => {
               const p = { section: s.id, block: b.id };
               return (
-                <button
+                <div
+                  role="button"
+                  tabIndex={0}
                   key={b.id}
                   className={`layer blk ${same(pick, p) ? "sel" : ""} ${same(hover, p) ? "hov" : ""}`}
                   onClick={() => focus(p)}
                   onMouseEnter={() => setHover(p)}
                   onMouseLeave={() => setHover(null)}
                 >
-                  <i style={{ background: KIND[kindOf(s.id, b)] }} /> {b.name}
-                </button>
+                  <i style={{ background: KIND[kindOf(s.id, b)] }} />{" "}
+                  <InlineName value={b.name} onChange={(v) => edit({ scope: s.id, block: b.id, prop: "name" }, v)} />
+                </div>
               );
             })}
           </div>
@@ -293,6 +325,12 @@ export default function MapCanvas({ sections: S, shots, stale }: { sections: Sec
                             e.stopPropagation();
                             if (!moved.current) setPick(p);
                           }}
+                          onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            setPick(p);
+                            // Double-click, as in Figma, goes straight to renaming.
+                            requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".inspect .rename")?.select());
+                          }}
                         >
                           {labels && i === 0 && (
                             // An outline at the frame's top edge carries its tag inside, off the frame title.
@@ -312,7 +350,7 @@ export default function MapCanvas({ sections: S, shots, stale }: { sections: Sec
       </div>
 
       <aside className={`inspect ${pick ? "open" : ""}`}>
-        {pick ? <Inspector S={S} shots={shots} pick={pick} kindOf={kindOf} onClose={() => setPick(null)} /> : <Help />}
+        {pick ? <Inspector S={S} shots={shots} pick={pick} kindOf={kindOf} edit={edit} onClose={() => setPick(null)} /> : <Help />}
       </aside>
 
       {rules && (
@@ -337,7 +375,9 @@ function Help() {
         <li>Kéo để di chuyển, cuộn hai ngón để lướt</li>
         <li>Chụm hai ngón hoặc ⌘ + cuộn để zoom</li>
         <li>Shift + 1: vừa màn hình · Esc: bỏ chọn</li>
+        <li>Double-click tên trong Layers hoặc nhãn trên canvas để đổi tên</li>
       </ul>
+      <p>Mọi chữ trong Inspect đều sửa được: tên, mô tả, label và hướng dẫn của ô CMS. Bấm Lưu ở thanh trên, khoảng 1 phút sau CMS và website dùng tên mới.</p>
     </div>
   );
 }
@@ -347,12 +387,14 @@ function Inspector({
   shots,
   pick,
   kindOf,
+  edit,
   onClose,
 }: {
   S: Sections;
   shots: Shots;
   pick: NonNullable<Pick>;
   kindOf: (sec: string, b: Block, board?: Board) => keyof typeof KIND;
+  edit: (e: Omit<Edit, "value">, value: string) => void;
   onClose: () => void;
 }) {
   if (pick.section === "site") {
@@ -360,9 +402,9 @@ function Inspector({
       <div>
         <Close onClose={onClose} />
         <p className="eyebrow">CMS · dùng chung</p>
-        <h2>{S.global.no} · {S.global.name}</h2>
-        <p>{S.global.what}</p>
-        <FieldList fields={S.global.fields} />
+        <h2>{S.global.no} · <Text className="rename" value={S.global.name} onChange={(v) => edit({ scope: "site", prop: "name" }, v)} rule="name" /></h2>
+        <Text multiline value={S.global.what} onChange={(v) => edit({ scope: "site", prop: "what" }, v)} />
+        <FieldList fields={S.global.fields} scope="site" edit={edit} />
         <a className="openCms" href="/keystatic/singleton/site" target="_blank" rel="noreferrer">Mở {S.global.no} · {S.global.name} trong CMS ↗</a>
       </div>
     );
@@ -374,8 +416,9 @@ function Inspector({
       <div>
         <Close onClose={onClose} />
         <p className="eyebrow">Section</p>
-        <h2>{s.no} · {s.name}</h2>
-        <p className="muted">Trên trang: {s.onPage}</p>
+        <h2>{s.no} · <Text className="rename" value={s.name} onChange={(v) => edit({ scope: s.id, prop: "name" }, v)} rule="name" /></h2>
+        <p className="muted">Trên trang:</p>
+        <Text value={s.onPage} onChange={(v) => edit({ scope: s.id, prop: "onPage" }, v)} />
         <dl>
           <dt>id</dt><dd><code>{s.id}</code> · phone <code>{s.id === "hero" ? "hero" : `m-${s.id}`}</code></dd>
           <dt>Desktop</dt><dd><code>{s.desktop}</code></dd>
@@ -407,46 +450,253 @@ function Inspector({
       <p className="eyebrow" style={{ color: KIND[kindOf(s.id, b)] }}>
         {b.cms ? "Block · sửa trong CMS" : "Block · cố định trong code"}
       </p>
-      <h2>{s.name} › {b.name}</h2>
-      <p>{b.what}</p>
+      <h2>{s.name} › <Text className="rename" value={b.name} onChange={(v) => edit({ scope: s.id, block: b.id, prop: "name" }, v)} rule="name" /></h2>
+      <Text multiline value={b.what} onChange={(v) => edit({ scope: s.id, block: b.id, prop: "what" }, v)} />
       <dl>
         <dt>Desktop</dt><dd>{status("desktop")}</dd>
         <dt>Phone</dt><dd>{status("phone")}</dd>
-        {b.phone && (<><dt>Ghi chú</dt><dd>{b.phone}</dd></>)}
+        <dt>Ghi chú phone</dt>
+        <dd><Text multiline placeholder="Không có" value={b.phone ?? ""} onChange={(v) => edit({ scope: s.id, block: b.id, prop: "phone" }, v)} /></dd>
         <dt>Trong code</dt><dd><code>data-block=&quot;{b.id}&quot;</code>{b.id === "headline" ? " (tự nhận theo cỡ chữ display)" : ""}</dd>
       </dl>
       {b.fields && (
         <>
           <p className="sub">Ô trong CMS · {cmsTitle(S, b.cms!)}</p>
-          <FieldList fields={b.fields} />
+          <FieldList fields={b.fields} scope={s.id} block={b.id} edit={edit} />
         </>
       )}
       {shared.length > 0 && (
         <>
           <p className="sub">Ô trong CMS · {S.global.no} · {S.global.name}</p>
-          <FieldList fields={Object.fromEntries(shared)} />
+          <FieldList fields={Object.fromEntries(shared)} scope="site" edit={edit} />
         </>
       )}
       {b.cms ? (
         <a className="openCms" href={`/keystatic/singleton/${b.cms}`} target="_blank" rel="noreferrer">Mở {cmsTitle(S, b.cms)} trong CMS ↗</a>
       ) : (
-        <p className="muted">Muốn đổi block này: nhắn Claude, ví dụ đổi chữ ở {s.name} › {b.name}.</p>
+        <p className="muted">Chữ trên trang của block này được đặt tay theo khung Figma nên nằm trong code, không có ô CMS. Tên và mô tả của block thì sửa ngay ở trên.</p>
       )}
     </div>
   );
 }
 
-function FieldList({ fields }: { fields: Record<string, Field> }) {
-  const rows = Object.entries(fields).filter(([k]) => !/\.(lime|cream)$/.test(k));
+function FieldList({
+  fields,
+  scope,
+  block,
+  edit,
+}: {
+  fields: Record<string, Field>;
+  scope: string;
+  block?: string;
+  edit: (e: Omit<Edit, "value">, value: string) => void;
+}) {
+  const rows = Object.entries(fields);
+  const at = (field: string, prop: Prop) => ({ scope, block, field, prop });
   return (
     <ul className="fields">
       {rows.map(([k, f]) => (
         <li key={k} className={k.includes(".") ? "nested" : ""}>
-          <div><b>{f.label}</b> <code>{k}</code></div>
-          {f.hint && <p>{f.hint}</p>}
+          <div>
+            <Text className="flabel" value={f.label} onChange={(v) => edit(at(k, "label"), v)} rule="label" />
+            <code>{k}</code>
+          </div>
+          {/\.(lime|cream)$/.test(k) ? null : (
+            <Text multiline className="fhint" placeholder="Thêm hướng dẫn" value={f.hint ?? ""} onChange={(v) => edit(at(k, "hint"), v)} />
+          )}
+          {f.item !== undefined && (
+            <p className="muted">
+              Tên một dòng: <Text value={f.item} onChange={(v) => edit(at(k, "item"), v)} rule="label" />
+            </p>
+          )}
         </li>
       ))}
     </ul>
+  );
+}
+
+// ── Editing ──────────────────────────────────────────────────────────────
+
+/** The value a prop has before any edit, to tell a change from an undo. */
+function original(S: Sections, e: Omit<Edit, "value">): string {
+  const owner = e.scope === "site" ? (S.global as unknown as Record<string, unknown>) : (S.sections.find((x) => x.id === e.scope) as unknown as Record<string, unknown>);
+  let t = owner as Record<string, unknown> | undefined;
+  if (t && e.block) t = (t.blocks as Record<string, unknown>[]).find((b) => b.id === e.block);
+  if (t && e.field) t = (t.fields as Record<string, Record<string, unknown>>)[e.field];
+  return String(t?.[e.prop] ?? "");
+}
+
+/** The naming rules, as soft warnings under a field. */
+function ruleNote(rule: "name" | "label" | undefined, v: string): string | null {
+  const words = v.trim().split(/\s+/).filter(Boolean).length;
+  if (!v.trim()) return "Không được để trống";
+  if (rule === "name" && words > 2) return "Quy tắc: tên section, block nên 1 từ";
+  if (rule === "label" && words > 3) return "Quy tắc: label tối đa 3 chữ";
+  return null;
+}
+
+/** Text that reads as text and edits in place, like a layer name in Figma. */
+function Text({
+  value,
+  onChange,
+  multiline,
+  className = "",
+  placeholder,
+  rule,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  multiline?: boolean;
+  className?: string;
+  placeholder?: string;
+  rule?: "name" | "label";
+}) {
+  const note = rule ? ruleNote(rule, value) : null;
+  const common = {
+    className: `edit ${className} ${note ? "flag" : ""}`,
+    value,
+    placeholder,
+    spellCheck: false,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" && !multiline) (e.target as HTMLElement).blur();
+      e.stopPropagation();
+    },
+  };
+  return (
+    <span className={`editWrap ${multiline ? "wide" : ""}`} title={note ?? undefined}>
+      {multiline ? (
+        <textarea {...common} rows={Math.max(1, Math.ceil(value.length / 34))} />
+      ) : (
+        <input {...common} size={Math.max(4, value.length + 3)} />
+      )}
+      {note && <span className="note">{note}</span>}
+    </span>
+  );
+}
+
+/** A layer name: double-click to rename, Enter or click away to keep, Esc to drop. */
+function InlineName({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [on, setOn] = useState(false);
+  const [draft, setDraft] = useState(value);
+  if (!on)
+    return (
+      <span
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          setDraft(value);
+          setOn(true);
+        }}
+      >
+        {value}
+      </span>
+    );
+  return (
+    <input
+      className="inline"
+      autoFocus
+      value={draft}
+      onFocus={(e) => e.target.select()}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        if (draft.trim()) onChange(draft.trim());
+        setOn(false);
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        if (e.key === "Escape") setOn(false);
+      }}
+    />
+  );
+}
+
+// ── Saving ───────────────────────────────────────────────────────────────
+
+type SaveState =
+  | { kind: "idle" }
+  | { kind: "saving" }
+  | { kind: "deploying"; sha: string; phase: Phase; since: number }
+  | { kind: "live"; sha: string }
+  | { kind: "signedOut" }
+  | { kind: "error"; message: string };
+
+function SaveBar({
+  pending,
+  save,
+  setSave,
+  edits,
+  setEdits,
+}: {
+  pending: number;
+  save: SaveState;
+  setSave: (s: SaveState) => void;
+  edits: Record<string, Edit>;
+  setEdits: (e: Record<string, Edit>) => void;
+}) {
+  // Follow the commit to the website, as the CMS does.
+  useEffect(() => {
+    if (save.kind !== "deploying") return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const live = await liveSha();
+        if (!live) return;
+        const { phase } = await phaseOf(save.sha, live);
+        if (stop) return;
+        if (phase === "live") setSave({ kind: "live", sha: save.sha });
+        else if (phase !== save.phase) setSave({ ...save, phase });
+      } catch {}
+    };
+    const id = setInterval(tick, 4000);
+    void tick();
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+  }, [save, setSave]);
+
+  const blocked = Object.values(edits).some((e) => (e.prop === "name" || e.prop === "label") && !e.value.trim());
+
+  const doSave = async () => {
+    setSave({ kind: "saving" });
+    const list = Object.values(edits);
+    const first = list[0];
+    const headline = list.length === 1 ? `Map: rename ${first.scope}${first.block ? ` › ${first.block}` : ""}${first.field ? ` › ${first.field}` : ""} ${first.prop}` : `Map: ${list.length} renames`;
+    try {
+      const sha = await saveEdits(list, headline);
+      setEdits({});
+      setSave({ kind: "deploying", sha, phase: "queued", since: Date.now() });
+    } catch (err) {
+      if (err instanceof SignedOut) setSave({ kind: "signedOut" });
+      else setSave({ kind: "error", message: String((err as Error).message ?? err) });
+    }
+  };
+
+  if (save.kind === "saving") return <span className="saveMsg">Đang lưu lên GitHub…</span>;
+  if (save.kind === "deploying") {
+    const at = stepOf(save.phase);
+    if (save.phase === "failed" || save.phase === "canceled")
+      return <span className="saveMsg bad">Build lỗi ở commit {short(save.sha)}. Website vẫn chạy bản cũ.</span>;
+    return <span className="saveMsg">Đã lưu {short(save.sha)} · Bước {Math.min(at + 1, STEPS.length)}/{STEPS.length}: {STEPS[Math.min(at, STEPS.length - 1)]}…</span>;
+  }
+  if (save.kind === "live" && !pending) return <span className="saveMsg good">Đã lên website ✓ · tải lại trang để thấy bản mới</span>;
+  if (save.kind === "signedOut")
+    return (
+      <span className="saveMsg bad">
+        Chưa đăng nhập GitHub. <a href="/keystatic" target="_blank" rel="noreferrer">Đăng nhập ở CMS</a> rồi bấm Lưu lại.
+        <button onClick={doSave}>Lưu</button>
+      </span>
+    );
+  if (!pending) return save.kind === "error" ? <span className="saveMsg bad">{save.message}</span> : null;
+  return (
+    <span className="saveMsg">
+      {save.kind === "error" && <span className="bad">{save.message} · </span>}
+      {pending} thay đổi chưa lưu
+      <button onClick={() => setEdits({})}>Huỷ</button>
+      <button className="primary" disabled={blocked} onClick={doSave}>Lưu</button>
+    </span>
   );
 }
 

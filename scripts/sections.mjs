@@ -1,5 +1,6 @@
 // Writes design/SECTIONS.md from design/sections.json, the section map.
-// `node scripts/sections.mjs --check` fails when the file is stale.
+// Not committed (see .gitignore): /map edits sections.json in place, so the
+// readable copy is written fresh before every dev run and build.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const map = JSON.parse(readFileSync("design/sections.json", "utf8"));

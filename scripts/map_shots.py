@@ -130,7 +130,8 @@ def main():
         "$description": "Written by scripts/map_shots.py for the /map canvas. Do not edit by hand.",
         "taken": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "commit": commit,
-        "sectionsHash": hashlib.sha1((ROOT / "design/sections.json").read_bytes()).hexdigest()[:10],
+        # Ids and their order only, as app/map/page.tsx computes it: renames do not stale the pictures.
+        "sectionsHash": hashlib.sha1("|".join(f"{s['id']}:{','.join(b['id'] for b in s['blocks'])}" for s in MAP["sections"]).encode()).hexdigest()[:10],
         "boards": result,
     }
     (ROOT / "design/map.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")

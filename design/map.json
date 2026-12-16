@@ -2,7 +2,7 @@
  "$description": "Written by scripts/map_shots.py for the /map canvas. Do not edit by hand.",
  "taken": "2026-12-16T06:58+00:00",
  "commit": "c0a14e5",
- "sectionsHash": "d85d16c9d2",
+ "sectionsHash": "0f72ea7fb8",
  "boards": {
   "desktop": [
    {
