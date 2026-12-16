@@ -90,10 +90,10 @@ export function contentWarnings(files: Map<string, Saved>): string[] {
   const out: string[] = [];
   const items = (path: string) => (files.get(path)?.items as Record<string, string>[] | undefined) ?? null;
 
-  const posters = items("content/posters.json");
+  const posters = items("content/hero.json");
   if (posters && posters.length < 4)
     out.push(
-      `Poster: chỉ có ${posters.length} ảnh, mà Hero luôn bay 4 tờ cùng lúc, nên sẽ có tờ trùng ảnh. Nên có từ 4 ảnh trở lên.`,
+      `Hero › Posters: chỉ có ${posters.length} ảnh, mà luôn có 4 tờ bay cùng lúc, nên sẽ có tờ trùng ảnh. Nên có từ 4 ảnh trở lên.`,
     );
 
   const works = items("content/works.json");
@@ -101,21 +101,21 @@ export function contentWarnings(files: Map<string, Saved>): string[] {
     const holes = works.flatMap((w) =>
       (["year", "kind", "title"] as const).filter((k) => PLACEHOLDER.test(w[k] ?? "")).map((k) => `${w.title || "?"}: ${k === "year" ? "Năm" : k === "kind" ? "Loại" : "Tên"}`),
     );
-    if (holes.length) out.push(`Works còn ${holes.length} ô đang là chữ tạm trong ngoặc: ${holes.slice(0, 4).join(", ")}${holes.length > 4 ? "…" : ""}.`);
+    if (holes.length) out.push(`Works › Projects còn ${holes.length} ô đang là chữ tạm trong ngoặc: ${holes.slice(0, 4).join(", ")}${holes.length > 4 ? "…" : ""}.`);
     const noLink = works.filter((w) => !w.href || w.href === "#").length;
-    if (noLink) out.push(`Works: ${noLink} project chưa có link, nút VIEW của chúng sẽ không bấm được.`);
+    if (noLink) out.push(`Works › Projects: ${noLink} project chưa có link, nút VIEW của chúng sẽ không bấm được.`);
   }
 
   const services = items("content/services.json");
   if (services) {
     const temp = services.filter((s) => PLACEHOLDER.test(s.title ?? "")).length;
-    if (temp) out.push(`Services còn ${temp} dịch vụ có tên tạm trong ngoặc.`);
+    if (temp) out.push(`Services › Cards còn ${temp} service có tên tạm trong ngoặc.`);
     const noAlt = services.filter((s) => !s.alt).length;
-    if (noAlt) out.push(`Services: ${noAlt} ảnh chưa có mô tả, người dùng trình đọc màn hình sẽ không biết ảnh là gì.`);
+    if (noAlt) out.push(`Services › Cards: ${noAlt} ảnh chưa có mô tả, người dùng trình đọc màn hình sẽ không biết ảnh là gì.`);
   }
 
   const about = files.get("content/about.json") as { photoAlt?: string } | undefined;
-  if (about && !about.photoAlt) out.push("About: ảnh chưa có mô tả.");
+  if (about && !about.photoAlt) out.push("About › Photo: ảnh chưa có mô tả.");
   return out;
 }
 

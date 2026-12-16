@@ -1,4 +1,5 @@
 import { config, fields, singleton } from "@keystatic/core";
+import { field, titleOf, type SectionId } from "./lib/sections";
 
 /**
  * The CMS behind /keystatic.
@@ -12,6 +13,9 @@ import { config, fields, singleton } from "@keystatic/core";
  * What is not here on purpose: the big headlines, whose words are cut into
  * masked lines and placed by hand off the Figma frames, and every number in
  * design/tokens.json. Those are composition, not copy.
+ *
+ * Every title, label and hint below comes from design/sections.json, the
+ * section map: rename a section or a field there, not here.
  */
 
 const REPO = "dictnotd11/portd" as const;
@@ -21,152 +25,180 @@ const storage =
     ? ({ kind: "local" } as const)
     : ({ kind: "github", repo: REPO } as const);
 
-const image = (folder: string, label: string, description?: string) =>
+type Where = SectionId | "site";
+
+const image = (where: Where, path: string, folder: string) =>
   fields.image({
-    label,
-    description,
+    label: field(where, path).label,
+    description: field(where, path).hint,
     directory: `public/content/${folder}`,
     publicPath: `/content/${folder}/`,
     validation: { isRequired: true },
   });
 
-const text = (label: string, description?: string) =>
-  fields.text({ label, description, validation: { isRequired: true } });
+const text = (where: Where, path: string) =>
+  fields.text({ label: field(where, path).label, description: field(where, path).hint, validation: { isRequired: true } });
 
-const longText = (label: string, description?: string) =>
-  fields.text({ label, description, multiline: true, validation: { isRequired: true } });
+const longText = (where: Where, path: string) =>
+  fields.text({
+    label: field(where, path).label,
+    description: field(where, path).hint,
+    multiline: true,
+    validation: { isRequired: true },
+  });
+
+const optionalText = (where: Where, path: string) =>
+  fields.text({ label: field(where, path).label, description: field(where, path).hint });
+
+/** A list's own label, hint and the name of one row when it has no title yet. */
+const list = (where: Where, path: string) => {
+  const f = field(where, path);
+  return { label: f.label, description: f.hint, item: f.item ?? f.label };
+};
+
+const posters = list("hero", "items");
+const services = list("services", "items");
+const works = list("works", "items");
+const notes = list("lively", "items");
+const socials = list("site", "socials");
 
 export default config({
   storage,
   ui: {
     brand: { name: "Dict portfolio" },
     navigation: {
-      "Trang": ["site", "about"],
-      "Danh sách": ["posters", "services", "works", "notes"],
+      "Section": ["hero", "about", "services", "works", "lively"],
+      "Dùng chung": ["site"],
     },
   },
   singletons: {
     site: singleton({
-      label: "Thông tin chung",
+      label: titleOf("site"),
       path: "content/site",
+      format: { data: "json" },
+      schema: {
+        bio: longText("site", "bio"),
+        email: text("site", "email"),
+        zalo: text("site", "zalo"),
+        socials: fields.array(
+          fields.object({
+            label: text("site", "socials.label"),
+            href: fields.url({ label: field("site", "socials.href").label, validation: { isRequired: true } }),
+          }),
+          { label: socials.label, description: socials.description, itemLabel: (p) => p.fields.label.value || socials.item },
+        ),
+      },
+    }),
+
+    hero: singleton({
+      label: titleOf("hero"),
+      path: "content/hero",
       format: { data: "json" },
       schema: {
         intro: fields.object(
           {
-            lead: text("Tên", "Chữ đậm đầu câu ở Hero, ví dụ Dict"),
-            quiet: text("Phần nhạt", "Ngay sau tên, ví dụ (aka Ngan)"),
-            rest: longText("Phần còn lại của câu"),
+            lead: text("hero", "intro.lead"),
+            quiet: text("hero", "intro.quiet"),
+            rest: longText("hero", "intro.rest"),
           },
-          { label: "Câu giới thiệu ở Hero" },
+          { label: field("hero", "intro").label, description: field("hero", "intro").hint },
         ),
-        bio: longText("Bio", "Đoạn văn dùng ở About, Services, Contact và các thẻ ghi chú"),
-        email: text("Email"),
-        zalo: text("Dòng Zalo"),
-        socials: fields.array(
-          fields.object({ label: text("Tên mạng"), href: fields.url({ label: "Link", validation: { isRequired: true } }) }),
-          { label: "Mạng xã hội", itemLabel: (p) => p.fields.label.value || "Mạng xã hội" },
+        // The pictures keep their folder (public/content/posters) and their
+        // field name, so every saved picture path stays what it was.
+        items: fields.array(
+          fields.object({
+            title: text("hero", "items.title"),
+            image: image("hero", "items.image", "posters"),
+          }),
+          {
+            label: posters.label,
+            description: posters.description,
+            validation: { length: { min: 1 } },
+            itemLabel: (p) => p.fields.title.value || posters.item,
+          },
         ),
       },
     }),
 
     about: singleton({
-      label: "About",
+      label: titleOf("about"),
       path: "content/about",
       format: { data: "json" },
       schema: {
-        photo: image("about", "Ảnh About", "Khung dọc, chủ thể ở giữa. Ảnh được cắt vừa khung theo kiểu cover."),
-        photoAlt: text("Mô tả ảnh", "Cho người dùng trình đọc màn hình"),
-      },
-    }),
-
-    posters: singleton({
-      label: "Poster bay ở Hero",
-      path: "content/posters",
-      format: { data: "json" },
-      schema: {
-        items: fields.array(
-          fields.object({
-            title: text("Tên"),
-            image: image("posters", "Ảnh", "Tỉ lệ ngang khoảng 1.55:1, ví dụ 1545×1000. WebP nhẹ dưới 100KB."),
-          }),
-          {
-            label: "Poster",
-            description: "Hero luôn có 4 tờ bay cùng lúc, mỗi tờ đổi sang ảnh kế tiếp khi vòng lại. Nên có từ 4 ảnh trở lên, ít hơn thì sẽ thấy hai tờ trùng ảnh. Kéo để đổi thứ tự xuất hiện.",
-            validation: { length: { min: 1 } },
-            itemLabel: (p) => p.fields.title.value || "Poster" },
-        ),
+        photo: image("about", "photo", "about"),
+        photoAlt: text("about", "photoAlt"),
       },
     }),
 
     services: singleton({
-      label: "Services",
+      label: titleOf("services"),
       path: "content/services",
       format: { data: "json" },
       schema: {
         items: fields.array(
           fields.object({
-            title: text("Tên dịch vụ"),
-            body: longText("Mô tả"),
-            image: image("services", "Ảnh", "Khung dọc. Ảnh được cắt vừa khung theo kiểu cover."),
-            alt: fields.text({ label: "Mô tả ảnh" }),
+            title: text("services", "items.title"),
+            body: longText("services", "items.body"),
+            image: image("services", "items.image", "services"),
+            alt: optionalText("services", "items.alt"),
           }),
           {
-            label: "Dịch vụ",
+            label: services.label,
+            description: services.description,
             validation: { length: { min: 1 } },
-            description: "Dịch vụ đầu tiên là cái hiện sẵn trước khi section chạy. Thêm hay bớt thì quãng chạy tự đổi theo.",
-            itemLabel: (p) => p.fields.title.value || "Dịch vụ",
+            itemLabel: (p) => p.fields.title.value || services.item,
           },
         ),
       },
     }),
 
     works: singleton({
-      label: "Works",
+      label: titleOf("works"),
       path: "content/works",
       format: { data: "json" },
       schema: {
         items: fields.array(
           fields.object({
-            title: text("Tên project"),
-            year: text("Năm"),
-            kind: text("Loại", "Ví dụ UI/UX, Web Design, Branding"),
-            href: text("Link nút VIEW", "Để # khi chưa có case study"),
-            image: image("works", "Thumbnail", "Tỉ lệ ngang khoảng 1.55:1, giống ảnh poster."),
+            title: text("works", "items.title"),
+            year: text("works", "items.year"),
+            kind: text("works", "items.kind"),
+            href: text("works", "items.href"),
+            image: image("works", "items.image", "works"),
           }),
           {
-            label: "Project",
+            label: works.label,
+            description: works.description,
             validation: { length: { min: 1 } },
-            description: "Thứ tự ở đây là thứ tự chạy của carousel, trên cả desktop và mobile.",
-            itemLabel: (p) => p.fields.title.value || "Project",
+            itemLabel: (p) => p.fields.title.value || works.item,
           },
         ),
       },
     }),
 
-    notes: singleton({
-      label: "Thẻ ghi chú (Make It Lively)",
-      path: "content/notes",
+    lively: singleton({
+      label: titleOf("lively"),
+      path: "content/lively",
       format: { data: "json" },
       schema: {
         items: fields.array(
           fields.object({
             tone: fields.select({
-              label: "Màu thẻ",
+              label: field("lively", "items.tone").label,
               options: [
-                { label: "Xanh lime", value: "lime" },
-                { label: "Kem", value: "cream" },
+                { label: field("lively", "items.tone.lime").label, value: "lime" },
+                { label: field("lively", "items.tone.cream").label, value: "cream" },
               ],
               defaultValue: "lime",
             }),
-            label: text("Dòng nhỏ phía trên"),
-            title: longText("Tiêu đề", "Xuống dòng ở đâu thì trên thẻ xuống dòng ở đó"),
-            body: longText("Nội dung"),
+            label: text("lively", "items.label"),
+            title: longText("lively", "items.title"),
+            body: longText("lively", "items.body"),
           }),
           {
-            label: "Thẻ",
+            label: notes.label,
+            description: notes.description,
             validation: { length: { min: 4, max: 4 } },
-            description: "Luôn đủ 4 thẻ: desktop dùng cả 4, mobile dùng nội dung của 3 thẻ đầu.",
-            itemLabel: (p) => p.fields.title.value.split("\n")[0] || "Thẻ",
+            itemLabel: (p) => p.fields.title.value.split("\n")[0] || notes.item,
           },
         ),
       },

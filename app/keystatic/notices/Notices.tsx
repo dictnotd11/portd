@@ -27,11 +27,15 @@ import { checkOnOpen, state } from "./watch";
 type Profile = { name: string; shape: "landscape" | "portrait"; ratio?: number; minW: number };
 
 const PROFILES: Record<string, Profile> = {
-  posters: { name: "Poster", shape: "landscape", ratio: 1.545, minW: 1200 },
-  works: { name: "Thumbnail Works", shape: "landscape", ratio: 1.545, minW: 1200 },
-  services: { name: "Ảnh Services", shape: "portrait", minW: 800 },
-  about: { name: "Ảnh About", shape: "portrait", minW: 800 },
+  // Keyed by the CMS entry (the singleton in the URL); names follow design/sections.json.
+  hero: { name: "Hero › Posters", shape: "landscape", ratio: 1.545, minW: 1200 },
+  works: { name: "Works › Projects", shape: "landscape", ratio: 1.545, minW: 1200 },
+  services: { name: "Services › Cards", shape: "portrait", minW: 800 },
+  about: { name: "About › Photo", shape: "portrait", minW: 800 },
 };
+
+// One array for the server snapshot: a fresh [] each render loops React.
+const noToasts: Toast[] = [];
 
 const KB = 1024;
 const size = (b: number) => (b >= KB * KB ? `${(b / KB / KB).toFixed(1)} MB` : `${Math.round(b / KB)} KB`);
@@ -298,7 +302,7 @@ const ICON: Record<Toast["tone"], string> = {
 };
 
 export default function Notices() {
-  const toasts = useSyncExternalStore(subscribe, getToasts, () => []);
+  const toasts = useSyncExternalStore(subscribe, getToasts, () => noToasts);
   const unsaved = useWatchPage();
   const mac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
 

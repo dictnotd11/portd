@@ -33,10 +33,10 @@ const PERIOD = {
 
 const TOP = 3841.91;
 
-export default function SkillMobile({ top }: { top: number }) {
+export default function LivelyMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - TOP);
   return (
-    <section id="m-lively" data-section="m-skill" className="msec" style={{ top: r(top), height: r(800) }}>
+    <section id="m-lively" data-section="m-lively" className="msec" style={{ top: r(top), height: r(800) }}>
       <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }}>Make It</h2>
       <p className="mt m90" style={{ left: r(107.92), top: y(3980.9) }}>Lively</p>
 

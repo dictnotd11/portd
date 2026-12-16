@@ -5,12 +5,14 @@
   "scripts": {
     "tokens": "node scripts/tokens.mjs",
     "tokens:check": "node scripts/tokens.mjs --check",
-    "dev": "node scripts/tokens.mjs && node scripts/copy-rive-wasm.mjs && next dev",
+    "dev": "node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "prebuild": "node scripts/tokens.mjs && node scripts/copy-rive-wasm.mjs",
-    "cms:setup": "node scripts/cms-setup.mjs"
+    "prebuild": "node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs",
+    "cms:setup": "node scripts/cms-setup.mjs",
+    "sections": "node scripts/sections.mjs",
+    "sections:check": "node scripts/sections.mjs --check"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

@@ -4,16 +4,16 @@
 
 import siteData from "@/content/site.json";
 import aboutData from "@/content/about.json";
-import postersData from "@/content/posters.json";
+import heroData from "@/content/hero.json";
 import servicesData from "@/content/services.json";
 import worksData from "@/content/works.json";
-import notesData from "@/content/notes.json";
+import notesData from "@/content/lively.json";
 
 /** The hero's own line. The About section's longer bio is `bio`. */
 export const intro = {
-  lead: `${siteData.intro.lead.trim()} `,
-  quiet: siteData.intro.quiet.trim(),
-  rest: ` ${siteData.intro.rest.trim()}`,
+  lead: `${heroData.intro.lead.trim()} `,
+  quiet: heroData.intro.quiet.trim(),
+  rest: ` ${heroData.intro.rest.trim()}`,
 };
 
 export const bio: string = siteData.bio;
@@ -42,7 +42,7 @@ export const nav: { label: string; href: string; state: "active" | "inactive" }[
  * asking for a picture, not a colour to show when there is none — a sheet
  * with nothing on it is simply not drawn.
  */
-export const posters: { title: string; image: string }[] = postersData.items;
+export const posters: { title: string; image: string }[] = heroData.items;
 
 export const socials: { label: string; href: string }[] = siteData.socials;
 
@@ -52,7 +52,7 @@ export const zalo: string = siteData.zalo;
 /**
  * The services the section runs through, left to right.
  *
- * TO FILL THIS IN: open /keystatic → Services. The first one is the service the frame
+ * TO FILL THIS IN: open /keystatic → 03 · Services. The first one is the service the frame
  * is drawn with, so it is the one you see before the section starts moving.
  *
  * The section reads the length of this list and nothing else: the track, how
@@ -76,7 +76,7 @@ export const services: { title: string; body: string; image: string; alt: string
 /**
  * The projects the Works section runs through.
  *
- * TO FILL THIS IN: open /keystatic → Works. The section reads the length of
+ * TO FILL THIS IN: open /keystatic → 04 · Works. The section reads the length of
  * this array, so adding or removing a project changes how far the carousel
  * runs, which image sits in which slot and what the row under the headline
  * says, with no other edit anywhere.

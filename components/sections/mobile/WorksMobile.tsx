@@ -38,7 +38,7 @@ export const M_REEL_GEO: ReelGeo = {
 export const M_REEL_RUN = reelRun(M_REEL_GEO);
 
 /** The section is the frame's own height; the run is room made below it. */
-export const M_PROJECTS_H = 701.91;
+export const M_WORKS_H = 701.91;
 
 const BAND = { left: 24, top: 548, width: 342, height: 88 } as const;
 
@@ -49,19 +49,19 @@ const SLOTS = [
   { i: works.length, w: works[0] },
 ];
 
-export default function ProjectsMobile({ top }: { top: number }) {
+export default function WorksMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 2340);
   return (
     <section
       id="m-works"
-      data-section="m-projects"
+      data-section="m-works"
       data-reelgeo={JSON.stringify(M_REEL_GEO)}
       data-run={M_REEL_RUN}
       data-focus="19,636"
       className="msec held"
-      style={{ top: r(top), height: r(M_PROJECTS_H + M_REEL_RUN) }}
+      style={{ top: r(top), height: r(M_WORKS_H + M_REEL_RUN) }}
     >
-      <div data-stick className="worksStick" style={{ height: r(M_PROJECTS_H) }}>
+      <div data-stick className="worksStick" style={{ height: r(M_WORKS_H) }}>
         <p className="mt m37i" style={{ left: r(24), top: y(2359) }}>(works)</p>
         <h2 className="mt m78" style={{ left: r(24), top: y(2432) }}>8+ Projects</h2>
         <p className="mt m78" style={{ left: r(24), top: y(2500) }}>Websites</p>

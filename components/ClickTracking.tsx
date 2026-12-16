@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
+import { sectionOf } from "@/lib/sections";
 
 /**
  * Counts every click on a button or link, by the words on it.
@@ -21,14 +22,6 @@ import { track } from "@vercel/analytics";
  */
 
 // The phone board's sections carry their own names; both boards report under one.
-const SECTION: Record<string, string> = {
-  "m-projects": "works",
-  "m-services": "services",
-  "m-skill": "lively",
-  "m-about": "about",
-  "m-footer": "contact",
-};
-
 function labelOf(el: HTMLElement): string {
   const named = el.dataset.click || el.getAttribute("aria-label");
   if (named) return named;
@@ -43,7 +36,8 @@ function labelOf(el: HTMLElement): string {
 function whereOf(el: HTMLElement): string {
   const sec = el.closest<HTMLElement>("[data-section]")?.dataset.section ?? "page";
   const phone = sec.startsWith("m-") || (sec === "hero" && !!el.closest(".msec"));
-  const name = SECTION[sec] ?? sec;
+  // Phone sections are m-<id>, the same ids as desktop (design/sections.json).
+  const name = sectionOf(sec);
   return `${name} · ${phone ? "phone" : "desktop"}`;
 }
 

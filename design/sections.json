@@ -1,0 +1,170 @@
+{
+  "$description": "Bản đồ section của portfolio. Nguồn duy nhất cho: tên section và block, thứ tự, label và hướng dẫn của mọi ô trong CMS (/keystatic), tên trong analytics. Sửa ở đây rồi chạy npm run sections (tự chạy trước dev và build), nó viết lại design/SECTIONS.md.",
+  "rules": [
+    "Mỗi section có một id duy nhất, dùng y hệt ở desktop, phone, CMS, analytics và khi trao đổi.",
+    "Tên section là chữ tiếng Anh ngắn, 1 từ. Trong CMS có số thứ tự đứng trước, theo thứ tự trên trang: 01 · Hero.",
+    "Block là một phần nhìn thấy được trong section, gọi bằng 1 danh từ tiếng Anh: Hero › Posters.",
+    "Label ô nhập là danh từ tiếng Việt, tối đa 3 chữ, không mô tả hành vi. Cách hiển thị, kích thước ảnh, quy tắc số lượng đặt ở hint.",
+    "Block có cms null là phần cố định trong code (headline, nav): sửa bằng cách nhắn Claude."
+  ],
+  "global": {
+    "id": "site",
+    "no": "00",
+    "name": "Chung",
+    "what": "Nội dung dùng ở nhiều section. Contact không có ô riêng, lấy hết ở đây.",
+    "fields": {
+      "bio": { "label": "Bio", "hint": "Đoạn văn dùng ở About, Services, Lively và Contact." },
+      "email": { "label": "Email", "hint": "Hiện ở Hero › Nav và Contact." },
+      "zalo": { "label": "Zalo", "hint": "Dòng ngay dưới email ở Contact, ví dụ or Zalo (0966…)." },
+      "socials": { "label": "Mạng xã hội", "hint": "Hiện ở Hero › Nav và Contact.", "item": "Mạng xã hội" },
+      "socials.label": { "label": "Tên" },
+      "socials.href": { "label": "Link" }
+    }
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "no": "01",
+      "name": "Hero",
+      "onPage": "Interface Designer · Long for Super Workaholic",
+      "desktop": "components/sections/Hero.tsx",
+      "phone": "components/sections/HeroMobile.tsx",
+      "blocks": [
+        { "id": "headline", "name": "Headline", "cms": null, "what": "Interface Designer, Long for Super Workaholic, Make Your Product Brand" },
+        { "id": "nav", "name": "Nav", "cms": null, "what": "Thanh điều hướng và link mạng xã hội (link lấy từ 00 · Chung)" },
+        {
+          "id": "intro",
+          "name": "Intro",
+          "cms": "hero",
+          "what": "Câu giới thiệu: Dict (aka Ngan) is an UIUX Designer…",
+          "fields": {
+            "intro": { "label": "Intro", "hint": "Câu giới thiệu dưới headline." },
+            "intro.lead": { "label": "Tên", "hint": "Chữ đậm đầu câu, ví dụ Dict." },
+            "intro.quiet": { "label": "Biệt danh", "hint": "Chữ nhạt ngay sau tên, ví dụ (aka Ngan)." },
+            "intro.rest": { "label": "Câu mô tả" }
+          }
+        },
+        {
+          "id": "posters",
+          "name": "Posters",
+          "cms": "hero",
+          "what": "Các tờ poster bay lên từ đáy màn hình",
+          "fields": {
+            "items": { "label": "Posters", "item": "Poster", "hint": "Luôn có 4 tờ bay cùng lúc, mỗi tờ đổi sang ảnh kế tiếp khi vòng lại. Nên có từ 4 ảnh trở lên, ít hơn sẽ thấy hai tờ trùng ảnh. Kéo để đổi thứ tự." },
+            "items.title": { "label": "Tên" },
+            "items.image": { "label": "Ảnh", "hint": "Ngang khoảng 1.55:1, ví dụ 1545×1000. WebP dưới 100 KB." }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "no": "02",
+      "name": "About",
+      "onPage": "Greeting, This is Dict",
+      "desktop": "components/sections/About.tsx",
+      "phone": "components/sections/mobile/AboutMobile.tsx",
+      "blocks": [
+        { "id": "headline", "name": "Headline", "cms": null, "what": "Greeting, This is… just graduated, Currently…" },
+        { "id": "bio", "name": "Bio", "cms": "site", "what": "Đoạn văn, sửa ở 00 · Chung › Bio" },
+        {
+          "id": "photo",
+          "name": "Photo",
+          "cms": "about",
+          "what": "Ảnh chân dung",
+          "fields": {
+            "photo": { "label": "Ảnh", "hint": "Khung dọc, chủ thể ở giữa, ảnh được cắt vừa khung." },
+            "photoAlt": { "label": "Mô tả ảnh", "hint": "Cho người dùng trình đọc màn hình." }
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "no": "03",
+      "name": "Services",
+      "onPage": "Clients find Me For Services",
+      "desktop": "components/sections/Services.tsx",
+      "phone": "components/sections/mobile/ServicesMobile.tsx",
+      "blocks": [
+        { "id": "headline", "name": "Headline", "cms": null, "what": "Clients find Me For Services" },
+        {
+          "id": "cards",
+          "name": "Cards",
+          "cms": "services",
+          "what": "Các thẻ dịch vụ chạy ngang khi cuộn",
+          "fields": {
+            "items": { "label": "Services", "item": "Service", "hint": "Service đầu tiên hiện sẵn trước khi section chạy. Thêm hay bớt thì quãng chạy tự đổi theo." },
+            "items.title": { "label": "Tên" },
+            "items.body": { "label": "Mô tả" },
+            "items.image": { "label": "Ảnh", "hint": "Khung dọc, ảnh được cắt vừa khung." },
+            "items.alt": { "label": "Mô tả ảnh", "hint": "Cho người dùng trình đọc màn hình." }
+          }
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "no": "04",
+      "name": "Works",
+      "onPage": "Most Works · Websites and Apps",
+      "desktop": "components/sections/Works.tsx",
+      "phone": "components/sections/mobile/WorksMobile.tsx",
+      "blocks": [
+        { "id": "headline", "name": "Headline", "cms": null, "what": "Most Works, Website Design and Mobile Apps" },
+        {
+          "id": "projects",
+          "name": "Projects",
+          "cms": "works",
+          "what": "Carousel project, mỗi project có nút VIEW",
+          "fields": {
+            "items": { "label": "Projects", "item": "Project", "hint": "Thứ tự ở đây là thứ tự chạy của carousel, cả desktop và mobile." },
+            "items.title": { "label": "Tên" },
+            "items.year": { "label": "Năm" },
+            "items.kind": { "label": "Loại", "hint": "Ví dụ UI/UX, Web Design, Branding." },
+            "items.href": { "label": "Link VIEW", "hint": "Để # khi chưa có case study, nút VIEW sẽ mờ." },
+            "items.image": { "label": "Thumbnail", "hint": "Ngang khoảng 1.55:1, giống ảnh poster." }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lively",
+      "no": "05",
+      "name": "Lively",
+      "onPage": "Make It Lively",
+      "desktop": "components/sections/Lively.tsx",
+      "phone": "components/sections/mobile/LivelyMobile.tsx",
+      "blocks": [
+        { "id": "headline", "name": "Headline", "cms": null, "what": "Make It Lively, My partner…" },
+        {
+          "id": "notes",
+          "name": "Notes",
+          "cms": "lively",
+          "what": "4 thẻ ghi chú màu lime và kem",
+          "fields": {
+            "items": { "label": "Notes", "item": "Note", "hint": "Luôn đủ 4 note: desktop dùng cả 4, mobile dùng 3 note đầu." },
+            "items.tone": { "label": "Màu" },
+            "items.tone.lime": { "label": "Lime" },
+            "items.tone.cream": { "label": "Kem" },
+            "items.label": { "label": "Nhãn", "hint": "Dòng chữ nhỏ trên cùng của note." },
+            "items.title": { "label": "Tiêu đề", "hint": "Xuống dòng ở đâu thì trên note xuống dòng ở đó." },
+            "items.body": { "label": "Nội dung" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "no": "06",
+      "name": "Contact",
+      "onPage": "This could be a GoodBye",
+      "desktop": "components/sections/Contact.tsx",
+      "phone": "components/sections/mobile/ContactMobile.tsx",
+      "blocks": [
+        { "id": "headline", "name": "Headline", "cms": null, "what": "This could be a GoodBye, A Chance For Us to say…" },
+        { "id": "links", "name": "Links", "cms": "site", "what": "Email, Zalo, mạng xã hội, sửa ở 00 · Chung" }
+      ]
+    }
+  ]
+}

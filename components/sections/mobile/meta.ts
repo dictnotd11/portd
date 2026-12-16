@@ -6,7 +6,7 @@
  * is exactly as tall as the design and every section sits where it is drawn.
  */
 import { HEIGHT as M_HERO_H } from "../HeroMobile";
-import { M_PROJECTS_H, M_REEL_RUN } from "./ProjectsMobile";
+import { M_WORKS_H, M_REEL_RUN } from "./WorksMobile";
 import { M_SERVICES_H, M_SVC_RUN } from "./ServicesMobile";
 
 /**
@@ -28,9 +28,9 @@ export const M_HEIGHTS = {
   // The two that hold the page are as tall as what they draw plus the scroll
   // they hold it for; see components/sections/index.ts.
   services: M_SERVICES_H + M_SVC_RUN,
-  projects: M_PROJECTS_H + M_REEL_RUN,
-  skill: 800,
-  footer: 800,
+  works: M_WORKS_H + M_REEL_RUN,
+  lively: 800,
+  contact: 800,
 } as const;
 
 export type MSectionId = keyof typeof M_HEIGHTS;
@@ -39,9 +39,9 @@ export const M_ACTIVE: MSectionId[] = [
   "hero",
   "about",
   "services",
-  "projects",
-  "skill",
-  "footer",
+  "works",
+  "lively",
+  "contact",
 ];
 
 export const M_WIDTH = 390;
