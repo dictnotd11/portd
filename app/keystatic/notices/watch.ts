@@ -296,19 +296,40 @@ function saveFailed(title: string, body: string[], actions?: { label: string; on
   show({ id: "save-error", tone: "error", title, body, actions });
 }
 
-async function onCommitResponse(res: Response, body: string) {
+/**
+ * `text` is the response body, read before Keystatic got the response back:
+ * urql aborts its request the moment it has read the body itself, and a copy
+ * read after that comes back empty. An empty or unreadable body on a 2xx is
+ * not a refusal — GitHub only refuses with `errors` or a non-2xx status.
+ */
+async function onCommitResponse(status: number, text: string | null, body: string) {
   // A 401 makes Keystatic refresh the token and send the save again; the
   // refresh watcher below speaks only if that refresh fails.
-  if (res.status === 401) return;
-  const j = (await res.clone().json().catch(() => null)) as {
+  if (status === 401) return;
+  let j: {
     data?: { createCommitOnBranch?: { ref?: { target?: { oid?: string } } } };
     errors?: GqlError[];
-  } | null;
-  const oid = j?.data?.createCommitOnBranch?.ref?.target?.oid;
-  if (oid && !j?.errors?.length) {
+  } | null = null;
+  try {
+    j = text ? JSON.parse(text) : null;
+  } catch {
+    j = null;
+  }
+  const ok = status >= 200 && status < 300;
+  if (ok && !j?.errors?.length) {
     dismiss("saving");
     dismiss("save-error");
-    track(oid);
+    let oid = j?.data?.createCommitOnBranch?.ref?.target?.oid;
+    if (!oid) {
+      try {
+        const h = await headCommit();
+        oid = h.sha;
+      } catch {
+        /* fall through: no commit to follow */
+      }
+    }
+    if (oid) track(oid);
+    else show({ id: "deploy", tone: "success", title: "Đã lưu lên GitHub", body: ["Website sẽ cập nhật sau khoảng 1 phút."] });
     warnContent(savedFiles(body, true));
     return;
   }
@@ -328,7 +349,7 @@ async function onCommitResponse(res: Response, body: string) {
     ]);
   saveFailed("Chưa lưu được", [
     "GitHub từ chối lần lưu này. Phần đang sửa vẫn còn, bạn bấm Save lần nữa.",
-    `Chi tiết: ${err?.message ?? `HTTP ${res.status}`}`,
+    `Chi tiết: ${err?.message ?? `HTTP ${status}`}`,
   ]);
 }
 
@@ -366,7 +387,11 @@ if (typeof window !== "undefined" && !window.__cmsWatch) {
       throw e;
     }
     if (res.ok) remember();
-    if (isCommit) void onCommitResponse(res, body);
+    if (isCommit) {
+      // Read our copy in full before Keystatic gets the response (see onCommitResponse).
+      const text = await res.clone().text().catch(() => null);
+      void onCommitResponse(res.status, text, body);
+    }
     else if (isLocal) onLocalResponse(res, body);
     else if (isRefresh && !res.ok) {
       dismiss("saving");
