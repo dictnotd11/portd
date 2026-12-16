@@ -330,13 +330,13 @@ img { display: block; }
 /* Each row of project detail sits in the same place; one is shown at a time. */
 .workRow {
   position: absolute;
-  /* Full band height, so one step of translateY(100%) is exactly one row out
-     of the mask however tall the title inside happens to set it. */
   height: 100%;
   left: 0;
   top: 0;
   width: 100%;
 }
+/* A piece's mask wraps its content in a shift span; the picture fills it. */
+.workRow [data-part] > .revealShift { height: 100%; }
 
 /* ---------- parallax layers ---------- */
 /* A plain box over the whole section that carries nothing but the drift.

@@ -143,31 +143,35 @@ export default function Works({ top }: { top: number }) {
         </div>
       </div>
 
-      {/* The band is the mask: one row stands in it, the rest wait below the
-          edge, so with motion off the frame still shows exactly one project. */}
-      <div data-rows data-block="projects" style={{ position: "absolute", left: r(287), top: r(697), width: r(796), height: r(96), overflow: "hidden" }}>
+      {/* One row on stage, the rest stacked behind it and hidden, so with
+          script off the frame still shows exactly one project. Each piece
+          (data-part) is its own mask for the change: see reel() in
+          lib/scroll.ts. */}
+      <div data-rows data-block="projects" style={{ position: "absolute", left: r(287), top: r(697), width: r(796), height: r(96) }}>
         {works.map((w, i) => (
           <div
             key={i}
             className="workRow"
             data-rowitem={i}
             style={{ display: "flex", gap: r(98), alignItems: "center",
-                     transform: i === 0 ? undefined : "translateY(100%)" }}
+                     visibility: i === 0 ? undefined : "hidden" }}
           >
-            <p className="cap20" style={{ margin: 0 }}>{w.year}</p>
+            <p className="cap20" data-part style={{ margin: 0 }}>{w.year}</p>
             <div style={{ width: r(311), display: "flex", flexDirection: "column", gap: r(10) }}>
-              <p className="cap20" style={{ margin: 0 }}>{w.kind}</p>
-              <p style={{ margin: 0, fontSize: r(32), lineHeight: 0.9, letterSpacing: r(-0.64), color: "var(--color-ink)" }}>
+              <p className="cap20" data-part style={{ margin: 0 }}>{w.kind}</p>
+              <p data-part style={{ margin: 0, fontSize: r(32), lineHeight: 0.9, letterSpacing: r(-0.64), color: "var(--color-ink)" }}>
                 {w.title}
               </p>
             </div>
-            <div style={{ width: r(105), height: r(96), overflow: "hidden", flex: "none" }}>
+            <div data-part style={{ width: r(105), height: r(96), overflow: "hidden", flex: "none" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img decoding="async" src={w.image} alt="" aria-hidden style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}
-            <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
+            <span data-part style={{ display: "block", flex: "none" }}>
+              <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
+            </span>
           </div>
         ))}
       </div>

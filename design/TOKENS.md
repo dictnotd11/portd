@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-201 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+203 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -307,12 +307,14 @@ The Works reel.
 | `motion.reel.settle` | 420ms | Time it takes to settle on the nearest project. |
 | `motion.reel.rest` | 140ms | How long the scroll rests before it settles. |
 | `motion.reel.snap` | 0.55 | How strongly it lingers near each project while scrolling, 0 to 1. |
-| `motion.reel.rowRoll` | 420ms | The project row rolling to the next project. |
+| `motion.reel.rowLeave` | 420ms | Works › Projects: each piece of the outgoing project's row going up behind its own top edge (ease.leave). |
+| `motion.reel.rowEnter` | 720ms | Works › Projects: each piece of the incoming project's row rising from behind its own lower edge (ease.out). |
+| `motion.reel.rowStagger` | 70ms | Works › Projects: between the pieces of one row, left to right (year, type, title, picture, VIEW). |
+| `motion.reel.rowGap` | 340ms | Works › Projects: how long after a piece of the old row starts leaving its counterpart in the new row starts rising; long enough that the two never share the spot. |
 | `motion.reel.rise` | 1150ms | The middle project rising into its window. |
 | `motion.reel.riseFrom` | 12 | How far below it starts, as a percentage of its height. |
 | `motion.reel.hold` | 850ms | When the two beside it come out. |
 | `motion.reel.spread` | 1350ms | Their way out from behind it. |
-| `motion.reel.row` | 1100ms | The project row coming up with them. |
 
 ### motion.reel.desktopRun
 

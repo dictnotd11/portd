@@ -90,21 +90,23 @@ export default function WorksMobile({ top }: { top: number }) {
           </div>
         </div>
 
-        {/* The band is the mask: one row stands in it, the rest wait below. */}
-        <div data-rows data-block="projects" style={{ position: "absolute", left: r(BAND.left), top: r(BAND.top), width: r(BAND.width), height: r(BAND.height), overflow: "hidden" }}>
+        {/* One row on stage, the rest hidden behind it; each data-part is its own mask (reel() in lib/scroll.ts). */}
+        <div data-rows data-block="projects" style={{ position: "absolute", left: r(BAND.left), top: r(BAND.top), width: r(BAND.width), height: r(BAND.height) }}>
           {works.map((w, i) => (
             <div
               key={w.title}
               className="workRow"
               data-rowitem={i}
-              style={{ display: "flex", gap: r(18), alignItems: "center", transform: i === 0 ? undefined : "translateY(100%)" }}
+              style={{ display: "flex", gap: r(18), alignItems: "center", visibility: i === 0 ? undefined : "hidden" }}
             >
-              <p className="mcap11" style={{ margin: 0, width: r(44), flex: "none" }}>{w.year}</p>
+              <p className="mcap11" data-part style={{ margin: 0, width: r(44), flex: "none" }}>{w.year}</p>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: r(6) }}>
-                <p className="mcap11" style={{ margin: 0 }}>{w.kind}</p>
-                <p className="m24 wrapText" style={{ margin: 0 }}>{w.title}</p>
+                <p className="mcap11" data-part style={{ margin: 0 }}>{w.kind}</p>
+                <p className="m24 wrapText" data-part style={{ margin: 0 }}>{w.title}</p>
               </div>
-              <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
+              <span data-part style={{ display: "block", flex: "none" }}>
+                <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
+              </span>
             </div>
           ))}
         </div>

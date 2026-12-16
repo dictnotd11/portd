@@ -658,34 +658,59 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     });
   };
 
-  // The row under the headline is a mask reveal driven straight off the reel:
-  // each line sits one band-height away per project, clamped, so the one
-  // belonging to the middle slot stands in the band and its neighbours are
-  // just behind the edges. No state, so it can never fall out of step.
-  // The markup parks the waiting rows with translateY(100%) so the page is
-  // right without script; GSAP would keep that percentage and stack its own
-  // offset on top of it, so it is cleared before the reveal takes over.
-  gsap.set(rowItems, { clearProps: "transform" });
-  const rollRows = (at: number) => {
-    rowItems.forEach((el, i) => {
-      gsap.set(el, { yPercent: gsap.utils.clamp(-100, 100, (i - at) * 100) });
+  // The row under the headline: one project's year, type, title, picture and
+  // VIEW at a time, changed by mask reveal (owner, 2026-12-16; reference
+  // text-17-650). Every piece sits behind its own mask: the outgoing row's
+  // pieces go up behind their top edges, then the incoming row's rise from
+  // behind their lower edges, left to right, a line at a time, as type does
+  // everywhere else on the page. The rows are stacked in one place; only the
+  // one on stage is visible, so a hidden row's VIEW can never take a click.
+  // The markup parks the waiting rows (hidden, pieces lowered) so the page is
+  // right without script; that inline transform is cleared before GSAP takes
+  // over, or it would stack its own offset on top of the percentage.
+  const parts = rowItems.map((el) => [...el.querySelectorAll<HTMLElement>("[data-part]")]);
+  parts.flat().forEach((el) => gsap.set(el, { clearProps: "transform" }));
+  const masks = parts.map((ps) => ps.map((el) => maskUp(el, M.mask.bleed)));
+  const shifts = masks.map((ms) => ms.map((m) => m.shift));
+  kills.push(() => masks.flat().forEach((m) => m.done()));
+  const ROW = { leave: M.reel.rowLeave, enter: M.reel.rowEnter, stagger: M.reel.rowStagger, gap: M.reel.rowGap } as const;
+  const park = (i: number) => {
+    gsap.killTweensOf(shifts[i]);
+    gsap.set(shifts[i], { yPercent: CLEAR_LIFT });
+    gsap.set(rowItems[i], { visibility: "hidden" });
+  };
+  rowItems.forEach((_, i) => park(i));
+  /** The project whose row is on stage; -1 before the reel opens. */
+  let onStage = -1;
+  /** Puts project `k`'s row on stage; `cut` skips the motion (reduced motion, a jump). */
+  const swap = (k: number, cut = instant) => {
+    if (k === onStage) return;
+    const was = onStage;
+    onStage = k;
+    rowItems.forEach((_, i) => { if (i !== k && i !== was) park(i); });
+    if (was >= 0) {
+      if (cut) park(was);
+      else {
+        gsap.killTweensOf(shifts[was]);
+        gsap.to(shifts[was], {
+          yPercent: -CLEAR_LIFT, duration: ROW.leave, ease: M.ease.leave, stagger: ROW.stagger,
+          onComplete: () => { if (onStage !== was) park(was); },
+        });
+      }
+    }
+    if (k < 0) return;
+    gsap.killTweensOf(shifts[k]);
+    gsap.set(rowItems[k], { visibility: "visible" });
+    if (cut) gsap.set(shifts[k], { yPercent: 0 });
+    else gsap.fromTo(shifts[k], { yPercent: CLEAR_LIFT }, {
+      yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger, delay: was >= 0 ? ROW.gap : 0,
     });
   };
-  // The reel's position is continuous, the line underneath is not: it settles
-  // on whichever project is nearest the middle and rolls there, so the reader
-  // never has two half lines in the band at rest.
-  const row = { k: 0 };
-  const rollTo = gsap.quickTo(row, "k", {
-    duration: M.reel.rowRoll,
-    ease: M.ease.out,
-    onUpdate: () => rollRows(row.k),
-  });
+  /** The row follows the reel only once the opening has brought the first one up. */
+  let rowsOpen = false;
+  const follow = (at: number) => { if (rowsOpen) swap(Math.round(at)); };
 
   render();
-  // The row under the reel arrives with the words, not before them: until the
-  // reel opens every row waits below the band's edge.
-  row.k = -1;
-  rollRows(row.k);
 
   // --- the thumbnails arrive ------------------------------------------------
   /**
@@ -728,8 +753,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     }, 0);
   }
   show.set(wings, { autoAlpha: 1 }, WORKS_IN.hold);
-  // The row of words comes up as the wings come out.
-  show.to(row, { k: 0, duration: OPENING.row, ease: M.ease.out, onUpdate: () => rollRows(row.k) }, WORKS_IN.hold);
+  // The first project's row comes up as the wings come out.
+  show.call(() => { rowsOpen = true; swap(0); follow(place.at); }, [], WORKS_IN.hold);
   show.to(wings, {
     x: 0,
     duration: WORKS_IN.spread,
@@ -772,6 +797,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     peek = null;
     show.progress(1);
     ready = true;
+    rowsOpen = true;
+    if (onStage < 0) swap(Math.round(place.at), true);
   };
   if (instant) opened_already();
 
@@ -824,7 +851,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     }
     place.at = shown;
     render();
-    rollTo(Math.round(shown));
+    follow(shown);
   };
   gsap.ticker.add(step);
 
@@ -867,7 +894,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     shown = reach;
     place.at = shown;
     render();
-    if (opened) rollTo(Math.round(shown));
+    if (opened) follow(shown);
   });
 
   // The thumbnails breathe: each one drifts up and down a few pixels and
@@ -917,7 +944,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
 const SNAP = M.reel.snap;
 
 /** The opening, in seconds, beyond what the section's geometry declares. */
-const OPENING = { rise: M.reel.rise, row: M.reel.row } as const;
+const OPENING = { rise: M.reel.rise } as const;
 
 /** The thumbnails' breathing, in design pixels, degrees and seconds. */
 const FLOAT = {
