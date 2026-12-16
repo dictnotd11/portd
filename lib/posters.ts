@@ -224,9 +224,9 @@ export const STATIONS = N;
 /** A bent sheet in its own coordinates, before it is put anywhere. */
 type Shaped = { lx: Float64Array; ly: Float64Array; rx: Float64Array; ry: Float64Array; mx: number; my: number };
 
-function shapeSheet(time: number, seed: number, alive: number, T: PosterTuning): Shaped {
+function shapeSheet(time: number, seed: number, alive: number, T: PosterTuning, bendBy = 1): Shaped {
   // --- how this sheet is behaving right now -------------------------------
-  const bend = 1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7);
+  const bend = (1 + alive * T.bendBreath * Math.sin(T.bendSpeed * time + seed * 1.7)) * bendBy;
   const waveAmp = alive * T.waveAmp * (1 + 0.4 * Math.sin(0.37 * time + seed));
   const waveK = T.waveK + 0.35 * Math.sin(0.21 * time + seed * 2.3);
   const omega = T.waveSpeed + 0.22 * seed;
@@ -342,7 +342,14 @@ export function buildSheet(
  * Where a sheet sits when it is put somewhere directly rather than on an arc:
  * its centre, its turn and its size, in the board's design pixels.
  */
-export type Place = { x: number; y: number; spin: number; scale: number };
+export type Place = {
+  x: number;
+  y: number;
+  spin: number;
+  scale: number;
+  /** How much of the design's bend the sheet holds: 1 is the design's. */
+  bend?: number;
+};
 
 /**
  * One poster at a given place. The paper moves exactly as the hero's does;
@@ -356,7 +363,7 @@ export function sheetAt(
   T: PosterTuning = DEFAULT_TUNING,
   lean = 0,
 ): Sheet {
-  const sh = shapeSheet(time, seed, alive, T);
+  const sh = shapeSheet(time, seed, alive, T, at.bend ?? 1);
   const spin = at.spin + alive * T.spinWobble * Math.sin(0.73 * time + seed) + lean;
   return placeSheet(sh, at.x, at.y, spin, at.scale);
 }

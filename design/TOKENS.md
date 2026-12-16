@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-230 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+232 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -472,6 +472,15 @@ Idle: each sheet floats up and down in its place, out of step with the others, w
 | `motion.rail.bob.y` | 9 | How far it rises and falls, in board pixels at the middle slot's size. |
 | `motion.rail.bob.turn` | 0.022 | Radians it rocks as it floats. |
 | `motion.rail.bob.period` | 4600ms | One rise and fall. |
+
+### motion.rail.curve
+
+A sheet flying the rail's axis bends with it: it curls into a tight turn and flattens on a straight. At the slots it holds the design's bend.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.curve.bend` | 1.1 | How strongly the sheet answers the axis's curvature. |
+| `motion.rail.curve.max` | 0.55 | The most the bend may grow or shrink, as a share of the design's. |
 
 ### motion.rail
 
