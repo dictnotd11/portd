@@ -97,6 +97,19 @@ are in `public/content/<part>/`. `keystatic.config.ts` defines the fields;
 `lib/content.ts` is the only module that reads the files. The big headlines
 and everything in `design/tokens.json` stay in code: they are composition.
 
+### What the admin tells you
+
+`app/keystatic/notices/` adds Vietnamese notices beside Keystatic, which says
+almost nothing on its own: saving, saved, save refused (offline, session
+expired, app not installed, main locked, other), the website build (building,
+live, failed with the Vercel log, slow, replaced by a newer save), Save held
+back by empty fields, nothing to save, unsaved changes (pill and a guard on
+leaving), the conflict dialog, editing a branch other than main, the network,
+each picture chosen (weight, format, ratio, resolution), and content worth a
+second look after a save. Build results come from the statuses Vercel writes
+on each GitHub commit and from `/api/cms/live`, which names the commit the
+site serves; no Vercel token is involved.
+
 ### One-time GitHub setup for the live admin
 
 The live admin needs a GitHub App with access to this repo, and its four
