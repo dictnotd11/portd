@@ -1,13 +1,13 @@
 "use client";
 
 import gsap from "gsap";
-import { maskUp, type Unmask } from "./maskup";
+import { liftOf, maskUp, type Unmask } from "./maskup";
 import { lineSplit } from "./lines";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
+import { BEAT, CLEAR, DUR, EASE, STAGGER } from "./motion";
 import { holdSection, type HoldState } from "./hold";
 import { tokens } from "./tokens";
 import { arrived } from "./arrival";
@@ -147,7 +147,7 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
     // off for the whole lift and appeared at the end of it.
     const masks = els.map((el) => maskUp(el, M.mask.bleed));
     undoMasks.push(() => masks.forEach((m) => m.done()));
-    tl.from(masks.map((m) => m.shift), { yPercent: CLEAR_LIFT, duration, stagger }, time);
+    tl.from(masks.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration, stagger }, time);
   };
 
   /** Copy: one line at a time, each from behind its own edge. */
@@ -273,6 +273,7 @@ function depth(section: HTMLElement, kills: Kill[]) {
           start: "top bottom",
           end: "bottom top",
           scrub: GLIDE,
+          onRefresh: settleScrub,
         },
       },
     );
@@ -301,6 +302,27 @@ function depth(section: HTMLElement, kills: Kill[]) {
  * play — and so is anything already riding a depth layer or a card.
  */
 const DRIFT = M.scroll.drift;
+
+/**
+ * A refresh in the middle of a scrub's catch-up left it where it was. The
+ * Services hold folds away and back with a refresh (see services()), so a
+ * long jump back up the page (an anchor, the top of the page) stopped the
+ * hero's lines part way: About sat 16 px high and (say hola!) 16 px low until
+ * the next scroll, then jumped (2026-12-17). After every refresh a scrubbed
+ * drift glides on to where the scroll now puts it.
+ */
+function settleScrub(self: ScrollTrigger) {
+  // Read on the next frame: inside the refresh the trigger's own progress is
+  // not yet the new scroll's.
+  requestAnimationFrame(() => {
+    const a = self.animation;
+    if (!a) return;
+    const want = self.progress;
+    if (Math.abs(a.progress() - want) < 0.0005) return;
+    if (self.getTween()?.isActive()) return; // the scrub is still carrying it there
+    gsap.to(a, { progress: want, duration: GLIDE, ease: "power3.out" });
+  });
+}
 
 function drift(section: HTMLElement, kills: Kill[]) {
   if (section.querySelector("[data-stick]")) return;
@@ -351,6 +373,7 @@ function drift(section: HTMLElement, kills: Kill[]) {
           start: first ? "top top" : "top bottom",
           end: "bottom top",
           scrub: GLIDE,
+          onRefresh: settleScrub,
         },
       },
     );
@@ -679,7 +702,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   const ROW = { leave: M.reel.rowLeave, enter: M.reel.rowEnter, stagger: M.reel.rowStagger, gap: M.reel.rowGap } as const;
   const park = (i: number) => {
     gsap.killTweensOf(shifts[i]);
-    gsap.set(shifts[i], { yPercent: CLEAR_LIFT });
+    gsap.set(shifts[i], { yPercent: (_: number, el: Element) => liftOf(el) });
     gsap.set(rowItems[i], { visibility: "hidden" });
   };
   rowItems.forEach((_, i) => park(i));
@@ -700,7 +723,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
         // new row is about to take, and two titles would cross there.
         gsap.to(shifts[was], {
           yPercent: (_: number, el: HTMLElement) =>
-            Number(gsap.getProperty(el, "yPercent")) > 0.5 ? CLEAR_LIFT : -CLEAR_LIFT,
+            Number(gsap.getProperty(el, "yPercent")) > 0.5 ? liftOf(el) : -liftOf(el),
           duration: ROW.leave, ease: M.ease.leave, stagger: ROW.stagger,
           onComplete: () => { if (onStage !== was) park(was); },
         });
@@ -710,7 +733,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     gsap.killTweensOf(shifts[k]);
     gsap.set(rowItems[k], { visibility: "visible" });
     if (cut) gsap.set(shifts[k], { yPercent: 0 });
-    else gsap.fromTo(shifts[k], { yPercent: CLEAR_LIFT }, {
+    else gsap.fromTo(shifts[k], { yPercent: (_: number, el: Element) => liftOf(el) }, {
       yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger, delay: was >= 0 ? ROW.gap : 0,
     });
   };
@@ -1242,7 +1265,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
     exits.forEach((e) => {
       if (!e.mask) return;
-      gsap.set(e.mask.shift, { yPercent: SVC_SINK * (leave(clamp01((intro - e.at) / (1 - e.at))) as number) });
+      gsap.set(e.mask.shift, { yPercent: SVC_SINK * (Number(e.mask.shift.dataset.reach) || 1) * (leave(clamp01((intro - e.at) / (1 - e.at))) as number) });
     });
 
     const sunk = leave(clamp01(intro)) as number;

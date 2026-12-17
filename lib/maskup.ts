@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import { CLEAR_LIFT } from "./motion";
 
 /**
  * A mask reveal that cannot change where the text breaks.
@@ -26,6 +27,67 @@ export type Unmask = () => void;
  * clipped tails. Dropping the edge a quarter of an em clears them, and the
  * line simply goes behind it a few pixels lower down.
  */
+/**
+ * The baseline of the last line of text inside `root`, from its line boxes
+ * and the font's own ascent and descent. The board's type is trimmed to its
+ * baseline, so a box that holds all its words ends at that baseline; one that
+ * ends above it has words hanging out of it. The roll's second copy is left
+ * out: the roll keeps it hidden below the first.
+ */
+let ruler: CanvasRenderingContext2D | null = null;
+function lastBaseline(root: HTMLElement): number | null {
+  let best: { bottom: number; base: number } | null = null;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const host = n.parentElement;
+    if (!n.textContent?.trim() || !host || host.closest(".rollNext")) continue;
+    range.selectNodeContents(n);
+    const rects = [...range.getClientRects()].filter((q) => q.width >= 0.5);
+    const q = rects[rects.length - 1];
+    if (!q || (best && q.bottom <= best.bottom)) continue;
+    ruler ??= document.createElement("canvas").getContext("2d");
+    if (!ruler) return null;
+    const cs = getComputedStyle(host);
+    ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ruler.measureText("H");
+    const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    best = { bottom: q.bottom, base: q.top + (q.height - (a + d)) / 2 + a };
+  }
+  return best ? best.base : null;
+}
+
+/**
+ * How far, in yPercent of the shift, a masked piece is parked or sent out:
+ * the house distance (motion.mask.clearLift), stretched for words taller than
+ * their own box (see maskUp).
+ */
+/** The top of the ink of the first line inside `root` (its tallest glyph). */
+function firstInkTop(root: HTMLElement): number | null {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const host = n.parentElement;
+    if (!n.textContent?.trim() || !host || host.closest(".rollNext")) continue;
+    range.selectNodeContents(n);
+    const q = [...range.getClientRects()].find((r) => r.width >= 0.5);
+    if (!q) continue;
+    ruler ??= document.createElement("canvas").getContext("2d");
+    if (!ruler) return null;
+    const cs = getComputedStyle(host);
+    ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ruler.measureText(n.textContent.trim());
+    const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    return q.top + (q.height - (a + d)) / 2 + a - m.actualBoundingBoxAscent;
+  }
+  return null;
+}
+
+export function liftOf(shift: Element): number {
+  const k = Number((shift as HTMLElement).dataset?.reach) || 1;
+  return CLEAR_LIFT * k;
+}
+
 export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: Unmask } {
   // An inline element (a red button inside a plain span, as in Footer › Links)
   // cannot hold the block span: the block breaks the inline box into empty
@@ -43,7 +105,42 @@ export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: 
   el.appendChild(shift);
   // Open at the top for ascenders and at the sides for the swash italic's
   // tail; closed at the bottom, which is the edge the line comes up behind.
-  gsap.set(el, { clipPath: `inset(-45% -0.45em ${-bleed}em -0.45em)` });
+  // The mask is the element's box, but what it holds can be taller than that
+  // box: a two-line button (About › Button, graduation / project) sits in a
+  // box trimmed to one line, so its second line was cut off for the whole
+  // rise and popped in at the end (owner, 2026-12-17). The lower edge is let
+  // down to the last line's baseline, then the usual bleed below it.
+  const box = el.getBoundingClientRect();
+  const base = lastBaseline(shift);
+  const below = base === null ? 0 : Math.max(0, base - box.bottom);
+  // The box itself is left alone (padding it changed how Firefox trims the
+  // type and the words dropped 3-4 px for the length of the mask). The clip
+  // reaches past the box instead, and the shift records how much taller its
+  // words are than its box, so a rise or a leave is measured in the words'
+  // height (liftOf), not the box's, and starts or ends fully out of sight.
+  const h = shift.getBoundingClientRect().height;
+  // The top is open by 45% of the box for ascenders; a face whose capitals
+  // reach higher than that (Swear's bold italic on a short box) is let out
+  // to its own ink, or the last pixels of every capital popped in at the end.
+  const ink = firstInkTop(shift);
+  const above = ink === null ? 0 : Math.max(0, box.top - 0.45 * box.height - ink);
+  const bottomEdge = below > 0.5 ? `calc(${-bleed}em - ${below.toFixed(1)}px)` : `${-bleed}em`;
+  const topEdge = above > 0.5 ? `calc(-45% - ${above.toFixed(1)}px)` : "-45%";
+  // How far a piece must travel to be fully out of sight, below the lower
+  // edge on the way in and above the upper edge on the way out, measured on
+  // its ink. The house distance (clearLift, in the shift's height) is a
+  // minimum; a piece that would still show a sliver there goes further.
+  if (h > 0) {
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const lowEdge = box.bottom + bleed * fs + below;
+    const highEdge = box.top - 0.45 * box.height - above;
+    const inkTop = ink ?? box.top;
+    const inkBottom = (base ?? box.bottom) + 0.35 * fs;
+    const need = Math.max(lowEdge - inkTop, inkBottom - highEdge) + 1;
+    const k = Math.max(1, need / ((CLEAR_LIFT / 100) * h));
+    if (k > 1.001) shift.dataset.reach = k.toFixed(3);
+  }
+  gsap.set(el, { clipPath: `inset(${topEdge} -0.45em ${bottomEdge} -0.45em)` });
   return {
     shift,
     done: () => {

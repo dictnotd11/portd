@@ -1,0 +1,105 @@
+window.__maskAudit = () => {
+  const out = [];
+  const px = (v, ref) => v.endsWith('%') ? parseFloat(v) / 100 * ref : parseFloat(v);
+  const cv = document.createElement('canvas').getContext('2d');
+  // Ink box of the visible text inside el (rest position): per text node, per line rect.
+  const ink = (el) => {
+    let top = 1e9, bottom = -1e9, left = 1e9, right = -1e9;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim()) continue;
+      const host = n.parentElement;
+      if (host.closest('.rollNext')) continue; // the roll's second copy, hidden by the roll
+      const cs = getComputedStyle(host);
+      cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const rects = [...r.getClientRects()];
+      // one rect per line fragment; text of that fragment is unknown, use the whole node's ink (conservative)
+      const m = cv.measureText(n.data.trim());
+      const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      for (const q of rects) {
+        if (q.width < 0.5) continue;
+        const base = q.top + (q.height - (fa + fd)) / 2 + fa;
+        top = Math.min(top, base - m.actualBoundingBoxAscent);
+        bottom = Math.max(bottom, base + m.actualBoundingBoxDescent);
+        left = Math.min(left, q.left); right = Math.max(right, q.right);
+      }
+    }
+    return top < 1e9 ? { top, bottom, left, right } : null;
+  };
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('[data-cursor="off"], .cursor, svg, canvas')) continue;
+    const cs = getComputedStyle(el);
+    const cp = cs.clipPath;
+    if (!cp || !cp.startsWith('inset(')) continue;
+    if (!el.textContent.trim()) continue;
+    const isMask = el.querySelector(':scope > .revealShift, :scope > .revealWord, :scope > .revealLine') || /mask/.test(el.className);
+    if (!isMask) continue;
+    const sec = el.closest('[data-section]')?.dataset.section || 'intro';
+    const key = sec + ' · ' + el.textContent.trim().slice(0, 24);
+    const issues = [];
+    if (cs.display === 'inline' && [...el.children].some(c => getComputedStyle(c).display !== 'inline')) issues.push('block inside inline');
+    const moved = [...el.querySelectorAll('*')].filter(d => d.style.transform);
+    const saved = moved.map(d => d.style.transform);
+    moved.forEach(d => d.style.setProperty('transform', 'none'));
+    const t = ink(el);
+    moved.forEach((d, i) => d.style.transform = saved[i]);
+    const b = el.getBoundingClientRect();
+    if (b.width < 1 || b.height < 1) issues.push(`mask box ${b.width.toFixed(1)}x${b.height.toFixed(1)}`);
+    if (t) {
+      const vals = cp.slice(6, -1).split(/\s+(?![^(]*\))/).filter(Boolean);
+      const [top, right = top, bottom = top, left = right] = vals;
+      const reg = { top: b.top + px(top, b.height), bottom: b.bottom - px(bottom, b.height), left: b.left + px(left, b.width), right: b.right - px(right, b.width) };
+      const fs = parseFloat(cs.fontSize) || 16;
+      const over = { top: reg.top - t.top, bottom: t.bottom - reg.bottom, left: reg.left - t.left, right: t.right - reg.right };
+      for (const k in over) if (over[k] > 1) issues.push(`${k} ink cut ${over[k].toFixed(1)}px (${(over[k] / fs).toFixed(2)}em)`);
+    }
+    if (issues.length) out.push({ key, cls: el.className.toString().slice(0, 30), display: cs.display, clip: cp, issues });
+  }
+  return out;
+};
+window.__rest = new Map();
+const __firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.data.trim() && !n.parentElement.closest('.rollNext')) { const r = document.createRange(); r.selectNodeContents(n); const q = r.getClientRects()[0]; if (q) { const pb = el.parentElement.getBoundingClientRect(); return { n, x: q.left - pb.left, y: q.top - pb.top }; } } } return null; };
+window.__record = () => {
+  for (const el of document.querySelectorAll('.revealShift')) {
+    const host = el.parentElement; if (!host || window.__rest.has(host)) continue;
+    const moved = [...host.querySelectorAll('*')].filter(d => d.style.transform); const saved = moved.map(d => d.style.transform);
+    moved.forEach(d => d.style.setProperty('transform', 'none'));
+    const f = __firstText(host);
+    moved.forEach((d, i) => d.style.transform = saved[i]);
+    if (f) window.__rest.set(host, f);
+  }
+};
+window.__jumps = () => {
+  const out = [];
+  for (const [host, f] of window.__rest) {
+    if (host.querySelector(':scope > .revealShift') || !host.isConnected || !f.n.isConnected) continue;
+    if (host.closest('[data-rowitem]') || host.closest('[data-part]')) continue;
+    const r = document.createRange(); r.selectNodeContents(f.n); const q = r.getClientRects()[0]; if (!q) continue;
+    const pb = host.parentElement.getBoundingClientRect(); const dx = q.left - pb.left - f.x, dy = q.top - pb.top - f.y;
+    if (Math.abs(dx) > 0.75 || Math.abs(dy) > 0.75) out.push({ cls: host.className + ' < ' + host.parentElement.className, text: host.textContent.trim().slice(0, 24), sec: host.closest('[data-section]')?.dataset.section, dx: +dx.toFixed(1), dy: +dy.toFixed(1) });
+  }
+  return out;
+};
+window.__parkedPeek = () => {
+  const out = [];
+  const px = (v, ref) => v.endsWith('%') ? parseFloat(v) / 100 * ref : parseFloat(v);
+  for (const sh of document.querySelectorAll('.revealShift')) {
+    const m = /translate\(0%, ([-\d.]+)%\)/.exec(sh.style.transform); if (!m) continue;
+    const yp = parseFloat(m[1]); const park = 185 * (Number(sh.dataset.reach) || 1); if (Math.abs(yp) < park - 1) continue; // only a piece fully parked or sent out // only fully parked/sent pieces
+    const el = sh.parentElement; const cs = getComputedStyle(el); const cp = cs.clipPath; if (!cp.startsWith('inset(')) continue;
+    const b = el.getBoundingClientRect();
+    const calcPx = (v, ref) => { if (!v.startsWith('calc')) return px(v, ref); const p = /(-?[\d.]+)%/.exec(v), q = /- ([\d.]+)px/.exec(v), e = /(-?[\d.]+)em/.exec(v); return (p ? parseFloat(p[1]) / 100 * ref : 0) + (e ? parseFloat(e[1]) * parseFloat(cs.fontSize) : 0) - (q ? parseFloat(q[1]) : 0); };
+    const vals = cp.slice(6, -1).split(/\s+(?![^(]*\))/).filter(Boolean);
+    const [top, right = top, bottom = top] = vals;
+    const regTop = b.top + calcPx(top, b.height), regBot = b.bottom - calcPx(bottom, b.height);
+    const r = document.createRange(); r.selectNodeContents(sh); const rects = [...r.getClientRects()].filter(q => q.width > 0.5 && !(q.height > 0 && false));
+    // visible text (not the roll's hidden copy)
+    let tTop = 1e9, tBot = -1e9; const w = document.createTreeWalker(sh, NodeFilter.SHOW_TEXT); let n;
+    const cv2 = document.createElement('canvas').getContext('2d'); while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.rollNext')) continue; const c2 = getComputedStyle(n.parentElement); cv2.font = `${c2.fontStyle} ${c2.fontWeight} ${c2.fontSize} ${c2.fontFamily}`; const mm = cv2.measureText(n.data.trim()); const fa = mm.fontBoundingBoxAscent, fd = mm.fontBoundingBoxDescent; const rr = document.createRange(); rr.selectNodeContents(n); for (const q of rr.getClientRects()) { if (q.width < .5) continue; const base = q.top + (q.height - (fa + fd)) / 2 + fa; tTop = Math.min(tTop, base - mm.actualBoundingBoxAscent); tBot = Math.max(tBot, base + mm.actualBoundingBoxDescent); } }
+    const inside = yp > 0 ? regBot - tTop : tBot - regTop; // overlap with the open region
+    if (inside > 1) out.push({ text: el.textContent.trim().slice(0, 20), yp, overlap: +inside.toFixed(1), sec: el.closest('[data-section]')?.dataset.section });
+  }
+  return out;
+};

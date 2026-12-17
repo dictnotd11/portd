@@ -1,10 +1,10 @@
 "use client";
 
 import gsap from "gsap";
-import { maskUp } from "./maskup";
+import { liftOf, maskUp } from "./maskup";
 import { lineSplit } from "./lines";
 import { SplitText } from "gsap/SplitText";
-import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
+import { BEAT, CLEAR, DUR, EASE, STAGGER } from "./motion";
 import { tokens } from "./tokens";
 import { arrived, underCover } from "./arrival";
 
@@ -50,7 +50,7 @@ export function intro(board: HTMLElement) {
     // off for the whole lift and appeared at the end of it.
     const masks = els.map((el) => maskUp(el, M.mask.bleed));
     undoMasks.push(() => masks.forEach((m) => m.done()));
-    tl.from(masks.map((m) => m.shift), { yPercent: CLEAR_LIFT, duration, stagger }, time);
+    tl.from(masks.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration, stagger }, time);
   };
 
   /** Copy: one line at a time, each from behind its own edge. */
