@@ -152,6 +152,22 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
   will-change: transform, clip-path;
 }
 .cursorInk { background: none; }
+/* A name carried on the lens (the Works page's middle poster, Figma 44:2742):
+   white, centred, its lines as lib/cursorLabel.ts breaks them. */
+.cursorLabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-white);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+.cursorLabel span { display: block; }
 .cursorInkWord {
   position: absolute;
   left: 0;

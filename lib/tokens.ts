@@ -212,6 +212,10 @@ export const tokens = {
       magnet: 0.14,
       jag: 5,
       jagScale: 0.06,
+      labelSize: 24,
+      labelMaxWidth: 190,
+      labelPadX: 48,
+      labelPadY: 44,
       jagSpeed: 0.9,
     },
     posters: {

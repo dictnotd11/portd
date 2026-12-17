@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
+import { breakLines } from "@/lib/cursorLabel";
 
 /**
  * The cursor: a short trail of pink blobs that runs after the pointer and
@@ -23,6 +24,11 @@ import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
  * lens leans a little toward the pointer and follows the button if the page
  * scrolls under it. Over anything clickable that is too
  * big to wrap (a card, a rail) the head swells instead.
+ *
+ * Over a place that names something (`data-cursor-label`: the Works page's
+ * middle poster) the lens follows the pointer and carries that name in white,
+ * as big as the name needs: set in as few lines as fit, evenly, never ending
+ * on an orphan word (lib/cursorLabel.ts). Figma 44:2742.
  *
  * Only for a mouse or trackpad — a finger has no cursor — and with motion
  * turned down the trail is dropped and the head simply sits on the pointer.
@@ -103,6 +109,45 @@ export default function Cursor() {
         // Next frame, roll it, so it rolls in step with the word underneath.
         requestAnimationFrame(() => c.classList.add("cursorInkRoll"));
       };
+      // The name on the lens, when the pointer is over something that names
+      // itself. Set as real text in the ink layer and measured there.
+      let labelEl: Element | null = null;
+      let labelText = "";
+      let labelNode: HTMLElement | null = null;
+      const labelBox = { w: 0, h: 0 };
+      let measure: CanvasRenderingContext2D | null = null;
+      const widthOf = (str: string) => {
+        if (!measure) measure = document.createElement("canvas").getContext("2d");
+        if (!measure) return str.length * C.labelSize * 0.5;
+        measure.font = `400 ${C.labelSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-sans") || "sans-serif"}`;
+        // Tracking is -0.05em, as the frame sets it.
+        return measure.measureText(str).width - 0.05 * C.labelSize * Math.max(0, str.length - 1);
+      };
+      const setLabel = (text: string) => {
+        if (text === labelText && labelNode) return;
+        if (!labelNode) {
+          labelNode = document.createElement("div");
+          labelNode.className = "cursorLabel";
+          labelNode.style.fontSize = `${C.labelSize}px`;
+          ink.appendChild(labelNode);
+        }
+        labelNode.replaceChildren(
+          ...breakLines(text, widthOf, C.labelMaxWidth).map((line) => {
+            const span = document.createElement("span");
+            span.textContent = line;
+            return span;
+          }),
+        );
+        labelText = text;
+        labelBox.w = labelNode.offsetWidth;
+        labelBox.h = labelNode.offsetHeight;
+      };
+      const dropLabel = () => { labelNode?.replaceChildren(); labelText = ""; };
+      // Leaving the name, the lens closes with the name still on it; it is
+      // cleared once the lens has shrunk away (drawLens).
+      const dropLabelSoon = () => {};
+      const pickLabel = (t: Element | null) =>
+        t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
       let boil = 0;
       const pickWrap = (t: Element | null) => {
@@ -117,6 +162,7 @@ export default function Cursor() {
         if (lens.w < 1 || lens.h < 1) {
           setLens("visibility", "hidden");
           dropCopy();
+          dropLabel();
           return;
         }
         const j = still ? 0 : C.jag;
@@ -129,6 +175,11 @@ export default function Cursor() {
         setLens("height", `${h + 2 * j}px`);
         setLens("transform", `translate3d(${lens.x - ox}px, ${lens.y - oy}px, 0)`);
         setLens("clipPath", tornPolygon(lens.x, lens.y, w, h, { pad: j, amp, grain: C.jagScale, boil }));
+        if (labelNode && labelText) {
+          // The name sits in the middle of the lens; the torn edge clips it
+          // while the lens is still opening.
+          labelNode.style.transform = `translate3d(${ox - labelBox.w / 2}px, ${oy - labelBox.h / 2}px, 0)`;
+        }
         if (copy && copyOf) {
           const b = copyOf.getBoundingClientRect();
           copy.style.width = `${b.width}px`;
@@ -155,7 +206,7 @@ export default function Cursor() {
           const k = still ? 1 : 1 - Math.exp(-dt / b.lag);
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
-          const want = wrapEl ? 0 : i === 0 && hot ? C.hotScale : 1;
+          const want = wrapEl || labelEl ? 0 : i === 0 && hot ? C.hotScale : 1;
           b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
@@ -163,7 +214,14 @@ export default function Cursor() {
         // The lens: zoom out round the button, leaning toward the pointer; or
         // back down into the pointer once there is no button.
         let tx = aim.x, ty = aim.y, tw = 0, th = 0;
-        if (wrapEl) {
+        if (labelEl) {
+          // The name can change under a still pointer (the page scrolled to
+          // the next project): it is read again every frame.
+          const name = labelEl.getAttribute("data-cursor-label") ?? "";
+          if (name !== labelText) setLabel(name);
+          tw = labelBox.w + 2 * C.labelPadX;
+          th = labelBox.h + 2 * C.labelPadY;
+        } else if (wrapEl) {
           const b = wordBox(wrapEl);
           const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
           tx = cx + (aim.x - cx) * C.magnet;
@@ -176,10 +234,10 @@ export default function Cursor() {
         lens.y += (ty - lens.y) * kl;
         lens.w += (tw - lens.w) * kl;
         lens.h += (th - lens.h) * kl;
-        if (!wrapEl && lens.w < 1) lens.w = lens.h = 0;
+        if (!wrapEl && !labelEl && lens.w < 1) lens.w = lens.h = 0;
         boil += dt * C.jagSpeed;
         drawLens();
-        if (wrapEl && !still) moving = true; // the edge keeps boiling
+        if ((wrapEl || labelEl) && !still) moving = true; // the edge keeps boiling
         if (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1) moving = true;
         // At rest the loop stops; the next movement starts it again.
         frame = moving ? requestAnimationFrame(loop) : 0;
@@ -204,10 +262,16 @@ export default function Cursor() {
         }
         const t = e.target as Element | null;
         hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
-        const next = pickWrap(t);
+        const named = pickLabel(t);
+        const next = named ? null : pickWrap(t);
         // A lens that is not out yet starts at the pointer, so it grows from the cursor.
-        if (next && !wrapEl && lens.w < 1) { lens.x = aim.x; lens.y = aim.y; }
+        if ((next || named) && !wrapEl && !labelEl && lens.w < 1) { lens.x = aim.x; lens.y = aim.y; }
+        if (named) {
+          dropCopy();
+          setLabel(named.getAttribute("data-cursor-label") ?? "");
+        } else if (labelEl) dropLabelSoon();
         if (next && next !== copyOf) makeCopy(next);
+        labelEl = named;
         wrapEl = next;
         wake();
       };
@@ -216,7 +280,9 @@ export default function Cursor() {
         if (!inside) return;
         const t = document.elementFromPoint(aim.x, aim.y);
         hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
-        wrapEl = pickWrap(t);
+        labelEl = pickLabel(t);
+        wrapEl = labelEl ? null : pickWrap(t);
+        if (labelEl) { dropCopy(); setLabel(labelEl.getAttribute("data-cursor-label") ?? ""); }
         if (wrapEl && wrapEl !== copyOf) makeCopy(wrapEl);
         wake();
       };
@@ -226,6 +292,7 @@ export default function Cursor() {
         if (e.relatedTarget) return;
         inside = false;
         wrapEl = null;
+        labelEl = null;
         const head = blobs[0];
         const dx = e.clientX - head.x;
         const dy = e.clientY - head.y;
@@ -238,7 +305,7 @@ export default function Cursor() {
       const down = () => {
         blobs[0].scale *= C.pressScale;
         // A press squeezes the lens too, a touch, and it springs back.
-        if (wrapEl) { lens.w *= 0.94; lens.h *= 0.9; }
+        if (wrapEl || labelEl) { lens.w *= 0.94; lens.h *= 0.9; }
         wake();
       };
 
@@ -255,6 +322,9 @@ export default function Cursor() {
         blobs.forEach((b) => b.el.remove());
         lensEls.forEach((el) => (el.style.visibility = "hidden"));
         dropCopy();
+        labelNode?.remove();
+        labelNode = null;
+        labelText = "";
         host.style.opacity = "0";
         document.documentElement.classList.remove("cursorOn");
       };

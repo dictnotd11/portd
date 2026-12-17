@@ -38,9 +38,14 @@ export type Pose = {
   cv: number;
 };
 
-/** Columns across the curl and rows down the sheet of the drawn mesh. */
-export const COLS = 32;
-export const ROWS = 6;
+/**
+ * Columns across and rows down the sheet of the drawn mesh. The sheet bows
+ * both ways, so both need to be fine: with six rows a sheet bowed a radian
+ * down its height turned a sixth of a radian at every row, and showed it as
+ * a row of creases. At this density no step turns more than about 0.05 rad.
+ */
+export const COLS = 44;
+export const ROWS = 30;
 
 /**
  * The sheet as a mesh, ready to draw: for each vertex its place on the board
