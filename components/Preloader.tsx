@@ -217,7 +217,7 @@ export default function Preloader() {
         const tick = (now: number) => {
           quiet = now - last < 24 ? quiet + 1 : 0;
           last = now;
-          if (quiet >= 2 || now - t0 > 500) resolve();
+          if (quiet >= 3 || now - t0 > 700) resolve();
           else requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -227,17 +227,8 @@ export default function Preloader() {
       // Scenes 1–2: she pops straight up at once, before anything else is
       // ready: a fast stretch up from under the edge, a small overshoot,
       // settled. The copy joins her when the type is in.
-      // The page is still waking (hydration, the Rive file, the posters): the
-      // pop waits for two quiet frames in a row (at most half a second), or it
-      // runs while nothing is drawn and she seems to appear already up.
-      await calm();
-      if (killed) return;
-      const popAt = performance.now();
-      const pop = gsap.to(st, travel(POSE.s2, P.rise, { x: 0, y: -14 }, "power2.out"));
-      tweens.push(pop);
       await fontsReady();
       if (killed) return;
-      const late = (performance.now() - popAt) / 1000;
 
       // ---- the hello copy, behind its masks, as the Hero's entrance does it ----
       const c = copy.current!;
@@ -261,6 +252,26 @@ export default function Preloader() {
       gsap.set(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el) });
       gsap.set(lines.lines, { yPercent: CLEAR });
 
+      // The page is still waking (hydration, the Rive file, the posters), and
+      // splitting the copy above is heavy too: the rise waits for all that and
+      // then for two quiet frames in a row (at most half a second), or it runs
+      // while nothing is drawn and she seems to appear already up.
+      await calm();
+      if (killed) return;
+      const popAt = performance.now();
+      // The rise reads as a reach (owner, 2026-12-17: "rướn lên"): she starts
+      // slowly enough to be seen leaving the edge, stretches tall as she
+      // speeds up, overshoots a touch and squashes as she stops.
+      const pop = gsap.to(st, v({
+        keyframes: [
+          { y: POSE.s2.y + 120, x: POSE.s2.x - 10, sx: 0.92, sy: 1.12, duration: P.rise * 0.6, ease: "power2.in" },
+          { y: POSE.s2.y - 14, x: POSE.s2.x, sx: 0.95, sy: 1.07, duration: P.rise * 0.4, ease: "power2.out" },
+          { y: POSE.s2.y, sx: 1.04, sy: 0.96, duration: P.settle * 0.3, ease: "sine.inOut" },
+          { sx: 1, sy: 1, duration: P.settle * 0.5, ease: "back.out(2)" },
+        ],
+      }));
+      tweens.push(pop);
+      const late = 0;
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
       tweens.push(tl);
 
