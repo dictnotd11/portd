@@ -1,5 +1,5 @@
 /**
- * Flight: where the hero's posters go when the reader scrolls on.
+ * ExtraPoster (id flight): the passage between Hero and About.
  *
  * WHAT THE DESIGN DRAWS
  * Port 2028 › Frame 5 (node 27:1079), the section between Hero and About:
@@ -9,7 +9,8 @@
  * rail, fitted by script to its outline on the frame (IoU 0.95–0.98).
  *
  * THE FLIGHT
- * The sheets fly the line from the bottom left (in) to the top right (out).
+ * The sheets come down past the screen's right edge, where the hero's last
+ * poster left it, and fly the line right to left, out past the left edge.
  * A sheet's place is a number u: 0 the top-right slot, 1, 2, 3 the others
  * down to the bottom left; -1 and 4 places off the screen found by carrying
  * the line on straight past its ends until the whole sheet is past the
@@ -19,7 +20,7 @@
  * in a slot is exactly the drawn one.
  *
  * Nothing fades and nothing is cut mid-page: a sheet comes in past the
- * screen's left edge and goes out past its right edge, and the canvas runs
+ * screen's right edge and goes out past its left edge, and the canvas runs
  * above and below the section far enough (`extentOf`) that no sheet ever
  * crosses the canvas's own edge on the way.
  */
@@ -28,7 +29,7 @@ import { type Pose, paperMesh } from "./paper3d";
 export type FlightPath = {
   /** The section, in its board's design pixels. */
   board: { w: number; h: number };
-  /** The designed sheets, from the way out (top right) to the way in. */
+  /** The designed sheets, from the top right (where they come in) to the bottom left. */
   slots: Pose[];
   /** The lens the sheets are seen through, in board pixels. */
   focal: number;
@@ -169,7 +170,8 @@ function knotsOf(path: FlightPath): Knots {
   };
   path.slots.forEach(reach);
   // Past an end slot the sheet carries on along the line, as it is, until it
-  // is wholly past the screen's side edge: right going out, left coming in.
+  // is wholly past the screen's side edge: right before it comes in, left
+  // once it has gone.
   const walk = (end: (typeof rel)[number], dir: -1 | 1) => {
     for (let d = 10; d < 8000; d += 10) {
       const s = end.s + dir * d;

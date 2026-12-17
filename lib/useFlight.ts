@@ -15,29 +15,34 @@ import { loadArt } from "./art";
 const TAU = Math.PI * 2;
 
 /**
- * Runs the Flight section: the hero's posters lined up on the owner's line.
+ * Runs ExtraPoster: the passage between Hero and About.
  *
- * THE PUSH (the Works rail's physics, lib/useRail.ts)
- * How far the page has been scrolled picks a whole place on the line: every
- * `step` board pixels of scroll moves the deck on by one sheet. The deck is
- * not scrubbed to the scroll; it is pushed there through two springs in a row
- * (a guide eases to the target, the deck follows the guide), so it sets off
- * gently, travels and settles gently whatever the scroll did on the way. In
- * flight a sheet tips into the air and the air curls it a little further,
- * both levelling off (tanh) however fast the reader scrolls.
+ * ONE RUN, NOT A LOOP
+ * The reader only passes through here. `count` posters come down past the
+ * screen's right edge, where the hero's last poster left it, and run right to
+ * left along the owner's line and out past the left edge — once. Poster k
+ * stands at place u = at − k on the line (lib/flight.ts: 0 the top-right
+ * slot, 3 the bottom-left one, −1 past the right edge, 4 past the left), so
+ * they follow one another one slot apart.
  *
- * IDLE
- * At rest every sheet floats in its place: it rises and falls, rocks and its
- * curl breathes, each on its own slow beat. The spring, lean, curl and float
- * read the Works rail's live values (lib/railTuning.ts), so the two decks fly
- * the same paper in the same air.
+ * THE SCROLL
+ * `at` is set by how far the page has been scrolled: −1 at the top of the
+ * page (the first poster still past the right edge), 3 when the section is
+ * in the middle of the window (the four on the line exactly as Frame 5 draws
+ * them, the fifth waiting past the right edge like its Vector 4), and on at
+ * the same rate until the last has gone out past the left.
  *
- * Nothing fades: a sheet comes in past the screen's left edge and goes out
- * past its right edge. Reduced motion holds the drawn frame.
+ * THE PHYSICS (the Works rail's, lib/useRail.ts)
+ * The deck is not scrubbed to the scroll: it follows it through two springs
+ * in a row (a guide eases to the scroll, the deck follows the guide), so it
+ * sets off gently and settles gently. In flight a sheet tips into the air and
+ * the air curls it a little further, both levelling off (tanh); at rest it
+ * floats. Spring, lean, curl and float read the Works rail's live values
+ * (lib/railTuning.ts). Nothing fades: a sheet comes in past the screen's
+ * right edge and goes out past its left. Reduced motion holds Frame 5.
  */
 export function useFlight(
   path: FlightPath,
-  stepOf: () => number,
   refs: { section: React.RefObject<HTMLElement | null>; canvas: React.RefObject<HTMLCanvasElement | null> },
 ) {
   useEffect(() => {
@@ -66,8 +71,15 @@ export function useFlight(
     const ro = new ResizeObserver(fit);
     ro.observe(el);
 
-    /** Which place the scroll asks for: one more sheet every `step` board pixels. */
-    const aim = () => Math.max(0, Math.round(window.scrollY / unit / stepOf()));
+    const COUNT = tokens.motion.flight.count;
+    /** The place the scroll asks for: −1 at the top, 3 with the section mid-window. */
+    const DESIGN = 3;
+    const aim = () => {
+      const y = window.scrollY / unit;
+      const top = (sec.getBoundingClientRect().top + window.scrollY) / unit;
+      const mid = Math.max(200, top + path.board.h / 2 - window.innerHeight / unit / 2);
+      return Math.min(COUNT - 1 + K + 1, -1 + ((DESIGN + 1) * y) / mid);
+    };
 
     let target = aim();
     let at = target, speed = 0;
@@ -87,13 +99,13 @@ export function useFlight(
       if (!onScreen) return;
 
       if (reduced) {
-        at = guide = target = 0; speed = guideSpeed = 0;
+        at = guide = target = DESIGN; speed = guideSpeed = 0;
       } else {
         const omega = TAU * railTuning.pushFrequency * 1.6;
         const zeta = railTuning.pushDamping;
         // Far behind (a long jump down the page) it skips what would only
-        // pass off screen: it never chases more than three places.
-        if (Math.abs(target - at) > 3) { at = target - Math.sign(target - at) * 3; guide = at; guideSpeed = speed = 0; }
+        // pass off screen: it never chases more than two places.
+        if (Math.abs(target - at) > 2) { at = target - Math.sign(target - at) * 2; guide = at; guideSpeed = speed = 0; }
         let left = dt;
         while (left > 0) {
           const h = Math.min(left, 1 / 240);
@@ -128,13 +140,12 @@ export function useFlight(
       const focal = path.focal * railTuning.perspective;
       const mid = path.slots[1].s;
 
-      // Sheet m stands at place u = m - at: the deck moves toward place 0
-      // (the top right) as the reader scrolls down. The one coming in is drawn
-      // first, the one going out last, so the deck overlaps the way it flies.
-      const lo = Math.ceil(at - 1), hi = Math.floor(at + K);
-      for (let m = hi; m >= lo; m--) {
-        const u = m - at;
-        if (u < -1 || u > K) continue;
+      // Poster m stands at place u = at − m: the run moves right to left as
+      // the reader scrolls down. The one going out is drawn first, the one
+      // coming in last, so the deck overlaps the way it flies.
+      for (let m = 0; m < COUNT; m++) {
+        const u = at - m;
+        if (u <= -1 || u >= K) continue;
         const pose = flightPose(u, path);
         if (!reduced) {
           const ph = m * 2.399;
@@ -166,5 +177,5 @@ export function useFlight(
       ro.disconnect();
       io.disconnect();
     };
-  }, [path, stepOf, refs.section, refs.canvas]);
+  }, [path, refs.section, refs.canvas]);
 }

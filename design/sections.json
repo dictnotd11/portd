@@ -112,8 +112,8 @@
     {
       "id": "flight",
       "no": "02",
-      "name": "Flight",
-      "onPage": "Hàng poster bay trên đường cong, giữa Hero và About",
+      "name": "ExtraPoster",
+      "onPage": "Đoạn chuyển giữa Hero và About: poster bay xuống từ mép phải rồi chạy sang trái",
       "desktop": "components/sections/Flight.tsx",
       "phone": "components/sections/Flight.tsx",
       "blocks": [
@@ -121,7 +121,7 @@
           "id": "posters",
           "name": "Posters",
           "cms": null,
-          "what": "Poster của Hero › Posters xếp hàng bay theo đường cong; cuộn để đẩy hàng đi. Ảnh sửa ở 01 · Hero › Posters."
+          "what": "Poster của Hero › Posters bay xuống từ mép phải màn hình (chỗ tờ cuối của Hero rời đi), chạy từ phải sang trái theo đường cong rồi ra khỏi mép trái, một lượt khi cuộn qua. Ảnh sửa ở 01 · Hero › Posters."
         }
       ]
     },
