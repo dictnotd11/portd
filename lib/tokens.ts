@@ -278,6 +278,8 @@ export const tokens = {
       jump: 0.45,
       holeClose: 0.3,
       fall: 0.35,
+      anticipate: 0.16,
+      settle: 0.45,
       wait: 6,
     },
     rail: {

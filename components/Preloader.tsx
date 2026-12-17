@@ -44,31 +44,42 @@ const P = M.preloader;
  * scenes 4–7 sit where the Hero is, at the top of the board.
  */
 
-type Pose = { x: number; y: number; turn: number; k: number; sx: number };
+type Pose = { x: number; y: number; turn: number; k: number };
 
 const CLOSE_K = 620.402 / 163; // the frames' close-up: 3.806, turned 13.66°
 const CLOSE_TURN = 13.66;
 const REST = { x: 639 + ART_MID.x, y: 243 + ART_MID.y }; // = the Hero's Pinky
 
-const close = (x: number, y: number): Pose => ({ x, y, turn: CLOSE_TURN, k: CLOSE_K, sx: 1 });
+const close = (x: number, y: number): Pose => ({ x, y, turn: CLOSE_TURN, k: CLOSE_K });
+const at = (x: number, y: number): Pose => ({ x, y, turn: 0, k: 1 });
 const POSE = {
   enter: close(-300, 1250), // beyond the corner
   s1: close(151.93, 759.22),
   s2: close(231.93, 669.22),
   s3: close(231.93, 704.22),
   gone: close(231.93, 1180), // below the bottom edge
-  under: { x: REST.x, y: REST.y + 230, turn: 0, k: 1, sx: 1 }, // inside the hole
-  peek: { x: REST.x, y: REST.y + 60, turn: 0, k: 1, sx: 1 },
-  jump: { x: REST.x, y: REST.y - 50, turn: 0, k: 1, sx: 0.924 },
-  rest: { x: REST.x, y: REST.y, turn: 0, k: 1, sx: 1 },
+  under: at(REST.x, REST.y + 230), // inside the hole
+  peek: at(REST.x, REST.y + 60),
+  jump: at(REST.x, REST.y - 50),
+  rest: at(REST.x, REST.y),
 } satisfies Record<string, Pose>;
 
 /** Where the pupil is, against its place at rest (asset units). */
 const LOOK = {
-  ahead: { x: 2.962, y: -10.413 }, // scenes 1–2: up and at the reader
-  down: { x: -1.594, y: 4.214 }, // scene 3: down to the corner
+  ahead: { x: 2.962, y: -10.413 }, // scenes 1–2: up and at the reader (Figma)
+  words: { x: 7, y: -12 }, // a glance up and right, at the copy as it comes in
+  down: { x: -1.594, y: 4.214 }, // scene 3: down to the corner (Figma)
+  up: { x: 0, y: -12 }, // scene 5: looking up out of the hole
   rest: { x: 0, y: 0 },
 };
+
+/**
+ * Her feet, in asset units: squash and stretch happen about them, so she
+ * flattens onto the ground and grows up from it instead of shrinking into her
+ * middle. Volume is kept roughly: wider means shorter.
+ */
+const FOOT = { x: 79, y: 144 };
+const EYE_MID = { x: EYE.cx, y: EYE.cy };
 
 /** The hole, scene 4: 204 × 34 at (720, 377); 134 × 22 as she leaves it. */
 const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
@@ -77,13 +88,17 @@ const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
  *  the hole shows above its mouth and over its dark, not under the floor. */
 const HOLE_CLIP = `M-2000 -2000H3440V${HOLE.cy}H${HOLE.cx + HOLE.rx}A${HOLE.rx} ${HOLE.ry} 0 0 1 ${HOLE.cx - HOLE.rx} ${HOLE.cy}H-2000Z`;
 
-const poseAttr = (p: Pose, dy = 0) =>
-  `translate(${p.x} ${p.y + dy}) rotate(${p.turn}) scale(${p.k * p.sx} ${p.k}) translate(${-ART_MID.x} ${-ART_MID.y})`;
+type State = Pose & { dy: number; sx: number; sy: number; skew: number };
+const poseAttr = (p: State) =>
+  `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
+  `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
+const START: State = { ...POSE.enter, dy: 0, sx: 0.86, sy: 1.16, skew: 0 };
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<SVGGElement>(null);
   const pupil = useRef<SVGGElement>(null);
+  const eye = useRef<SVGGElement>(null);
   const shadow = useRef<SVGGElement>(null);
   const hole = useRef<SVGEllipseElement>(null);
   const holeGroup = useRef<SVGGElement>(null);
@@ -105,16 +120,37 @@ export default function Preloader() {
     const closeDy = (window.innerHeight * 16) / remPx - 800;
 
     // One state the tweens move; the SVG is written from it every frame.
-    const st = { ...POSE.enter, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0 };
+    const st = { ...START, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0, blink: 1 };
     const draw = () => {
-      body.current?.setAttribute("transform", poseAttr(st, st.dy));
+      body.current?.setAttribute("transform", poseAttr(st));
       pupil.current?.setAttribute("transform", `translate(${st.lx} ${st.ly})`);
+      eye.current?.setAttribute(
+        "transform",
+        `translate(${EYE_MID.x} ${EYE_MID.y}) scale(1 ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y})`,
+      );
       shadow.current?.setAttribute(
         "transform",
         `translate(${SHADOW.cx} ${SHADOW.cy}) scale(${st.shadow}) translate(${-SHADOW.cx} ${-SHADOW.cy})`,
       );
     };
-    const to = (p: Pose, extra: gsap.TweenVars) => ({ x: p.x, y: p.y, turn: p.turn, k: p.k, sx: p.sx, onUpdate: draw, ...extra });
+    /** A tween of the state that redraws as it goes. */
+    const v = (vars: gsap.TweenVars): gsap.TweenVars => ({ onUpdate: draw, ...vars });
+    /** Moving somewhere and settling there: a stretch along the way, a small
+     *  overshoot, then a squash and a rebound that come to rest at 1 × 1. */
+    const travel = (p: Pose, d: number, over = { x: 0, y: 0 }, ease: string = EASE.out) =>
+      v({
+        keyframes: [
+          { x: p.x + over.x, y: p.y + over.y, turn: p.turn, k: p.k, sx: 0.94, sy: 1.08, duration: d, ease },
+          { x: p.x, y: p.y, sx: 1.06, sy: 0.94, duration: P.settle * 0.35, ease: "sine.inOut" },
+          { sx: 1, sy: 1, duration: P.settle * 0.65, ease: "back.out(2.6)" },
+        ],
+      });
+    /** A blink: the eye shuts and opens again. */
+    const blink = () =>
+      v({ keyframes: [{ blink: 0.08, duration: 0.07, ease: "power2.in" }, { blink: 1, duration: 0.12, ease: "power2.out" }] });
+    /** Breathing while she stands: up a little, back down. */
+    const breathe = (times: number) =>
+      v({ sy: 1.03, sx: 0.985, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: times * 2 - 1 });
     draw();
 
     const finish = () => {
@@ -150,54 +186,100 @@ export default function Preloader() {
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
       tweens.push(tl);
 
-      // Scene 1
-      tl.to(st, to(POSE.s1, { duration: P.rise }), 0);
-      // Scene 2: on to face the reader; the copy starts with her.
-      tl.to(st, to(POSE.s2, { duration: P.greet, ease: "power2.inOut" }), "s2");
-      // The copy is painted only while it moves or stands: parked behind its
-      // masks, the tails of the swash and the descenders reach past them.
+      // Scene 1: up from beyond the corner on a stretch, past her mark and back.
+      tl.to(st, travel(POSE.s1, P.rise, { x: 14, y: -22 }), 0);
+      // Scene 2: a dip to push off, up on to face the reader, settle.
+      tl.addLabel("s2", P.rise + P.settle);
+      tl.to(st, v({ sx: 1.05, sy: 0.93, duration: P.anticipate, ease: "sine.out" }), "s2");
+      tl.to(st, travel(POSE.s2, P.greet, { x: 0, y: -16 }, "power2.out"), `s2+=${P.anticipate}`);
+      // The copy starts with her; she glances up at it, then back at the reader.
       tl.call(() => c.setAttribute("data-armed", ""), [], "s2");
       tl.to(words.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, "s2");
       tl.to(lifts.map((m) => m.shift), { yPercent: 0, duration: DUR.text, stagger: STAGGER.group }, `s2+=${BEAT * M.heroCue.eyebrow}`);
       tl.to(lines.lines, { yPercent: 0, duration: DUR.text, stagger: STAGGER.line }, `s2+=${BEAT * M.heroCue.body}`);
+      tl.to(st, v({ lx: LOOK.words.x, ly: LOOK.words.y, duration: 0.3, ease: EASE.settle }), "s2+=0.15");
+      tl.to(st, v({ lx: LOOK.ahead.x, ly: LOOK.ahead.y, duration: 0.35, ease: EASE.settle }), "s2+=1.15");
+      const settled = P.anticipate + P.greet + P.settle;
+      const textIn = BEAT * M.heroCue.body + DUR.text + STAGGER.line * Math.max(0, lines.lines.length - 1);
+      // Standing while the reader reads: she breathes and blinks.
+      tl.to(st, breathe(1), `s2+=${settled}`);
+      tl.to(st, blink(), "s2+=1.6");
       // Held whole for reading.
-      tl.addLabel("s3", `+=${P.textHold}`);
-      // Scene 3: the copy leaves upward; she looks down and sinks.
+      tl.addLabel("s3", `s2+=${Math.max(settled, textIn) + P.textHold}`);
+      // Scene 3: the copy leaves upward; she looks down, crouches and sinks.
       const out = { duration: M.transition.nameOut, ease: EASE.settle, stagger: M.transition.nameOutStagger };
       tl.to(words.words, { yPercent: -CLEAR, ...out }, "s3");
       tl.to(lifts.map((m) => m.shift), { yPercent: -CLEAR_LIFT, ...out }, "s3");
       tl.to(lines.lines, { yPercent: -CLEAR, ...out }, "s3");
-      tl.call(() => c.removeAttribute("data-armed"));
-      tl.to(st, { lx: LOOK.down.x, ly: LOOK.down.y, duration: P.look, ease: EASE.settle, onUpdate: draw }, "s3");
-      tl.to(st, to(POSE.s3, { duration: P.look, ease: EASE.settle }), "s3");
-      tl.to(st, to(POSE.gone, { duration: P.sink, ease: "power2.in" }), `s3+=${P.look}`);
-      // Scene 4: the hole, from a flat line. The close-up is gone; the rest
-      // of the story sits on the Hero, at the top of the board.
+      // Gone from view the moment the last piece is behind its mask: parked
+      // there, descender tails reach under the next edge.
+      const pieces = Math.max(words.words.length, lifts.length, lines.lines.length);
+      tl.call(() => c.removeAttribute("data-armed"), [], `s3+=${M.transition.nameOut * 0.8 + M.transition.nameOutStagger * (pieces - 1)}`);
+      tl.to(st, v({ lx: LOOK.down.x, ly: LOOK.down.y, duration: P.look, ease: EASE.settle }), "s3");
+      tl.to(st, v({ x: POSE.s3.x, y: POSE.s3.y, sx: 1.1, sy: 0.88, duration: P.look + P.anticipate, ease: "power2.out" }), "s3");
+      tl.to(st, v({ y: POSE.gone.y, sx: 0.88, sy: 1.18, duration: P.sink, ease: "power3.in" }), `s3+=${P.look + P.anticipate}`);
+      // Scene 4: the hole, from a flat line, a touch too wide and back. The
+      // close-up is gone; the rest sits on the Hero, at the top of the board.
       tl.add(() => {
-        Object.assign(st, POSE.under, { dy: 0, lx: LOOK.rest.x, ly: LOOK.rest.y });
+        Object.assign(st, POSE.under, { dy: 0, sx: 0.9, sy: 1.12, lx: LOOK.up.x, ly: LOOK.up.y });
         holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
         draw();
       });
-      tl.fromTo(hole.current!, { attr: { rx: 0, ry: 0 } }, { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole });
-      // Scene 5: peeking up out of it.
-      tl.to(st, to(POSE.peek, { duration: P.peek }));
+      tl.to(hole.current!, {
+        keyframes: [
+          { attr: { rx: HOLE.rx * 1.12, ry: HOLE.ry * 1.2 }, duration: P.hole * 0.6, ease: EASE.out },
+          { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
+        ],
+      });
+      // Scene 5: popping up to peek, looking up.
+      tl.to(st, travel(POSE.peek, P.peek, { x: 0, y: -14 }));
       await tl.then();
       if (killed) return;
 
-      // She waits, looking up, until the Rive Pinky has drawn.
-      await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);
-      if (killed) return;
+      // She waits, looking up, until the Rive Pinky has drawn: breathing,
+      // blinking, glancing about.
+      let isReady = false;
+      const ready = Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]).then(() => (isReady = true));
+      if (!isReady) {
+        const idle = gsap.timeline({ repeat: -1 });
+        tweens.push(idle);
+        idle.to(st, breathe(1));
+        idle.to(st, blink(), 0.5);
+        idle.to(st, v({ lx: -6, ly: -11, duration: 0.25, ease: EASE.settle }), 0.8);
+        idle.to(st, v({ lx: 6, ly: -11, duration: 0.3, ease: EASE.settle }), 1.4);
+        idle.to(st, v({ lx: LOOK.up.x, ly: LOOK.up.y, duration: 0.25, ease: EASE.settle }), 1.9);
+        await ready;
+        idle.kill();
+        if (killed) return;
+        gsap.to(st, v({ sx: 1, sy: 1, lx: LOOK.up.x, ly: LOOK.up.y, blink: 1, duration: 0.15 }));
+      }
 
-      // Scene 6: the jump; the hole closes behind her.
+      // Scene 6: a crouch, the jump on a stretch, the hole closing behind her.
       const tl2 = gsap.timeline();
       tweens.push(tl2);
-      tl2.to(st, to(POSE.jump, { duration: P.jump, ease: "power2.out" }), 0);
-      tl2.add(() => holeGroup.current?.removeAttribute("clip-path"), P.jump * 0.6);
-      tl2.to(hole.current!, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, 0);
-      tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, P.jump * 0.6);
-      // Scene 7: onto her place in the Hero; her shadow grows under her.
-      tl2.to(st, to(POSE.rest, { duration: P.fall, ease: "power2.in" }), P.jump);
-      tl2.to(st, { shadow: 1, duration: P.fall, ease: EASE.settle, onUpdate: draw }, P.jump);
+      tl2.to(st, v({ y: POSE.peek.y + 10, sx: 1.12, sy: 0.84, duration: P.anticipate, ease: "power2.out" }), 0);
+      tl2.addLabel("up", P.anticipate);
+      tl2.to(st, v({ keyframes: [
+        { x: POSE.jump.x, y: POSE.jump.y, sx: 0.924, sy: 1.12, duration: P.jump * 0.75, ease: "power3.out" },
+        { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
+      ] }), "up");
+      tl2.to(st, v({ lx: LOOK.rest.x, ly: LOOK.rest.y, duration: P.jump * 0.6, ease: EASE.settle }), "up");
+      tl2.to(hole.current!, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, "up");
+      tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
+      tl2.add(() => holeGroup.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
+      // Scene 7: down on a stretch, a squash as she lands, a rebound, rest.
+      // Her shadow grows as she comes down and spreads on the impact.
+      tl2.addLabel("down", `up+=${P.jump}`);
+      tl2.to(st, v({ keyframes: [
+        { y: POSE.rest.y, sx: 0.95, sy: 1.08, duration: P.fall, ease: "power2.in" },
+        { sx: 1.14, sy: 0.86, duration: 0.08, ease: "power2.out" },
+        { sx: 0.97, sy: 1.04, duration: P.settle * 0.35, ease: "sine.inOut" },
+        { sx: 1, sy: 1, duration: P.settle * 0.65, ease: "back.out(2.6)" },
+      ] }), "down");
+      tl2.to(st, v({ keyframes: [
+        { shadow: 1.1, duration: P.fall + 0.08, ease: "power2.in" },
+        { shadow: 1, duration: P.settle, ease: EASE.settle },
+      ] }), "down");
       await tl2.then();
       finish();
     };
@@ -224,7 +306,7 @@ export default function Preloader() {
           </defs>
           <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx="0" ry="0" fill="#3E3E3E" />
           <g ref={holeGroup}>
-            <g ref={body} transform={poseAttr(POSE.enter)}>
+            <g ref={body} transform={poseAttr(START)}>
               <g ref={shadow} transform="scale(0)">
                 <ellipse
                   cx={SHADOW.cx}
@@ -236,7 +318,7 @@ export default function Preloader() {
                 />
               </g>
               <path d={BODY_D} fill="#E11768" />
-              <g mask="url(#plEye)">
+              <g ref={eye} mask="url(#plEye)">
                 <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
                 <g ref={pupil} transform={`translate(${LOOK.ahead.x} ${LOOK.ahead.y})`}>
                   <circle cx={PUPIL.cx} cy={PUPIL.cy} r={PUPIL.r} fill="#000000" />

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-260 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+262 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -465,6 +465,8 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.jump` | 450ms | Scene 6: the jump, to 50 px above her landing, a little narrower (0.924). The hole closes as she leaves it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
 | `motion.preloader.fall` | 350ms | Scene 7: falling on to her place in the Hero; her shadow grows under her. The Rive file takes over on the next frame. |
+| `motion.preloader.anticipate` | 160ms | The crouch before a move: before she sinks (scene 3) and before she jumps (scene 6), she squashes down for this long first. |
+| `motion.preloader.settle` | 450ms | The follow-through after she arrives somewhere: the overshoot and the squash and rebound that settle her (scenes 1, 2, 5 and the landing). |
 | `motion.preloader.wait` | 6000ms | The longest she waits in the hole for the Rive file and the type before she jumps anyway. |
 
 ### motion.rail.desktopRun

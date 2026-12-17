@@ -80,8 +80,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               // desktop board, once a visit. Painted from the first frame;
               // if the script never takes it over it lets go after 15 s.
               "try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];" +
-              "if(!e.classList.contains('arriving')&&location.pathname==='/'&&!location.hash&&w>=" + BREAKPOINT +
-              "&&(!n||n.type==='navigate')&&!sessionStorage.getItem('" + PRELOAD_KEY + "')){" +
+              // `/?preloader` plays it again on demand, reloads included.
+              "var f=/[?&]preloader(=|&|$)/.test(location.search);" +
+              "if(!e.classList.contains('arriving')&&location.pathname==='/'&&w>=" + BREAKPOINT +
+              "&&(f||(!location.hash&&(!n||n.type==='navigate')&&!sessionStorage.getItem('" + PRELOAD_KEY + "')))){" +
               "sessionStorage.setItem('" + PRELOAD_KEY + "','1');e.classList.add('preloading');" +
               "setTimeout(function(){e.classList.remove('preloading')},15000);}}catch(_){}" +
               "}})();",
