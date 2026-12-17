@@ -44,9 +44,9 @@ type Refs = {
  * THE PUSH
  * How far the reader has scrolled picks a whole project (aimAt): past half a
  * step, the next one. The deck is not scrubbed to the scroll. It is pushed
- * there by a spring, so it gathers speed, carries a little past its place and
- * settles, whatever the scroll did on the way; scroll on several steps at
- * once and it runs through them in one movement.
+ * there along an S (two springs in a row): it sets off gently, travels and
+ * settles gently, whatever the scroll did on the way; scroll on several
+ * steps at once and it runs through them in one movement.
  *
  * IDLE
  * Settled, every sheet floats in its place like paper held up by air: it
@@ -145,6 +145,12 @@ export function useRail(
     let target = aimRaw();
     let at = target;      // where the deck is, in projects
     let speed = 0;        // projects per second
+    // The push runs through a guide that eases toward the target first; the
+    // deck follows the guide. Two springs in a row make an S: the deck sets
+    // off gently, travels, and settles gently, like an eased After Effects
+    // move, and a new target mid-flight bends the curve instead of kicking it.
+    let guide = target;
+    let guideSpeed = 0;
     let lean = 0;
     let shownIndex = -1;
     const born = performance.now();
@@ -173,6 +179,7 @@ export function useRail(
         const within = (window.scrollY - scrollFor(raw)) / unit;
         jump(scrollFor(raw - k, within));
         at -= k;
+        guide -= k;
         target -= k;
         raw -= k;
       }
@@ -181,23 +188,29 @@ export function useRail(
       if (shown !== shownIndex) { shownIndex = shown; setIndex(shown); }
       if (!onScreen) return;
 
-      const omega = TAU * railTuning.pushFrequency;
+      // Each of the two springs is quicker than one would be, so the whole
+      // move takes about as long as the single spring did.
+      const omega = TAU * railTuning.pushFrequency * 1.6;
       const zeta = railTuning.pushDamping;
       if (reduced) {
-        at = target; speed = 0;
+        at = guide = target; speed = guideSpeed = 0;
       } else {
         // A deck far behind its target (a jump of many projects) skips the
         // ones that would only pass off screen: it never chases more than three.
-        if (Math.abs(target - at) > 3) at = target - Math.sign(target - at) * 3;
+        if (Math.abs(target - at) > 3) { at = target - Math.sign(target - at) * 3; guide = at; guideSpeed = 0; speed = 0; }
         // Integrated in small steps, so a long frame cannot throw it.
         let left = dt;
         while (left > 0) {
           const h = Math.min(left, 1 / 240);
-          speed += (-omega * omega * (at - target) - 2 * zeta * omega * speed) * h;
+          guideSpeed += (-omega * omega * (guide - target) - 2 * zeta * omega * guideSpeed) * h;
+          guide += guideSpeed * h;
+          speed += (-omega * omega * (at - guide) - 2 * zeta * omega * speed) * h;
           at += speed * h;
           left -= h;
         }
-        if (Math.abs(at - target) < 1e-4 && Math.abs(speed) < 1e-3) { at = target; speed = 0; }
+        if (Math.abs(at - target) < 1e-4 && Math.abs(speed) < 1e-3 && Math.abs(guideSpeed) < 1e-3) {
+          at = guide = target; speed = guideSpeed = 0;
+        }
         const follow = 1 - Math.exp(-dt / R.push.leanLag);
         // Both answer the speed, and both level off: paper in a stronger wind
         // tips and curls a little more, never into a tube.
@@ -249,8 +262,11 @@ export function useRail(
           // In flight: it tips into the air and the air curls it further.
           pose.pitch += lean;
           pose.roll += lean * 0.5;
-          pose.cv += Math.sign(pose.cv || 1) * curlAir;
-          pose.cu += Math.sign(pose.cu || 1) * curlAir * 0.5;
+          // Wind deepens the bow the sheet already has. Through a sheet whose
+          // bow changes sides (hollow to swelling) it fades to nothing and
+          // comes back on the other side, instead of jumping across.
+          pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;
+          pose.cu += Math.tanh(pose.cu / 0.25) * curlAir * 0.5;
         }
         const mesh = paperMesh(pose, focal);
         if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;
