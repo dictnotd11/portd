@@ -145,9 +145,9 @@ Each curve is stored as a cubic Bézier for CSS and tools; $extensions name the 
 | --- | --- | --- |
 | `motion.ease.out` | power3.out ≈ cubic-bezier(0.215, 0.61, 0.355, 1) | The house ease: almost every entrance. |
 | `motion.ease.settle` | power2.out ≈ cubic-bezier(0.25, 0.46, 0.45, 0.94) | Things that settle with a little weight. |
-| `motion.ease.nameIn` | power3.out ≈ cubic-bezier(0.165, 0.84, 0.44, 1) | The page transition's name rising letter by letter: the house entrance curve, kept apart so it can be tuned on its own. |
+| `motion.ease.nameIn` | expo.out ≈ cubic-bezier(0.19, 1, 0.22, 1) | The page transition's name rising letter by letter: the house entrance curve, kept apart so it can be tuned on its own. |
 | `motion.ease.nameOut` | power2.out ≈ cubic-bezier(0.25, 0.46, 0.45, 0.94) | The page transition's name leaving upward: moves the moment the pink is down to nameOutAt. |
-| `motion.ease.spread` | sine.inOut ≈ cubic-bezier(0.445, 0.05, 0.55, 0.95) | The page transition's pink spreading and drawing back, eased on how much of the screen it covers: gentle at both ends and never rushing through the middle, so the flood is felt. |
+| `motion.ease.spread` | expo.inOut ≈ cubic-bezier(1, 0, 0, 1) | The page transition's pink spreading and drawing back, eased on how much of the screen it covers: gentle at both ends and never rushing through the middle, so the flood is felt. |
 | `motion.ease.inOut` | power3.inOut ≈ cubic-bezier(0.645, 0.045, 0.355, 1) | Wipes, and the reel's wings coming out. |
 | `motion.ease.pull` | power2.inOut ≈ cubic-bezier(0.455, 0.03, 0.515, 0.955) | The note cards' automatic pull. |
 | `motion.ease.leave` | power2.in ≈ cubic-bezier(0.55, 0.085, 0.68, 0.53) | Type sinking away as Services takes the page. |
@@ -429,18 +429,18 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.transition.expand` | 1400ms | The lens flooding out to cover the screen. Ease: motion.ease.spread. |
-| `motion.transition.nameAt` | 0.5 | How much of the screen the pink covers when the page's name starts to rise, as it spreads: half. |
-| `motion.transition.nameHold` | 900ms | The name held whole on the full pink before the page goes. |
-| `motion.transition.nameIn` | 1100ms | Each letter of the page's name rising from behind its mask, the house entrance: motion.ease.out, as long as a display word (motion.duration.display). |
-| `motion.transition.nameInStagger` | 55ms | Between letters rising: the house word stagger (motion.stagger.word). |
-| `motion.transition.hold` | 500ms | The new page held under full pink, name up, after its type is ready. |
+| `motion.transition.expand` | 1500ms | The lens flooding out to cover the screen. Ease: motion.ease.spread. |
+| `motion.transition.nameAt` | 0.6 | How much of the screen the pink covers when the page's name starts to rise, as it spreads: half. |
+| `motion.transition.nameHold` | 1400ms | The name held whole on the full pink before the page goes. |
+| `motion.transition.nameIn` | 1600ms | Each letter of the page's name rising from behind its mask, the house entrance: motion.ease.out, as long as a display word (motion.duration.display). |
+| `motion.transition.nameInStagger` | 35ms | Between letters rising: the house word stagger (motion.stagger.word). |
+| `motion.transition.hold` | 0ms | The new page held under full pink, name up, after its type is ready. |
 | `motion.transition.nameOut` | 600ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.settle, so the letters move the moment the pink is down to nameOutAt (the house exit, power2.in, stood still for its first fifth and read as leaving far later). |
-| `motion.transition.nameOutAt` | 0.8 | How much of the screen the pink still covers when the letters start to leave, as it draws back (owner, 2026-12-17: 80%). Sooner if its edge would reach the name first, so no letter is cut before it leaves. |
+| `motion.transition.nameOutAt` | 1 | How much of the screen the pink still covers when the letters start to leave, as it draws back (owner, 2026-12-17: 1, the moment the pink starts to draw back). Sooner if its edge would reach the name first, so no letter is cut before it leaves. |
 | `motion.transition.nameOutStagger` | 45ms | Between letters leaving. |
-| `motion.transition.shrink` | 1600ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
-| `motion.transition.travel` | 155 | How far a letter of the name travels behind its mask, as a percentage of its own height: the house clear (motion.mask.clear). The mask reaches 0.15 em above and 0.2 em below the line. |
-| `motion.transition.jag` | 9 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
+| `motion.transition.shrink` | 1000ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
+| `motion.transition.travel` | 110 | How far a letter of the name travels behind its mask, as a percentage of its own height: the house clear (motion.mask.clear). The mask reaches 0.15 em above and 0.2 em below the line. |
+| `motion.transition.jag` | 20 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
 | `motion.transition.jagScale` | 0.022 | Grain of the torn edge on the big shape: turbulence cells per px. |
 | `motion.transition.wait` | 2500ms | The longest the new page keeps the pink up waiting for its fonts. |
 
@@ -449,7 +449,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.desktopRun.lead` | 120px | Scroll on the first project before the deck can move. |
-| `motion.rail.desktopRun.step` | 480px | Scroll per project: past half of it the deck is pushed on to the next. |
+| `motion.rail.desktopRun.step` | 360px | Scroll per project: past half of it the deck is pushed on to the next. |
 | `motion.rail.desktopRun.tail` | 200px | Scroll on the last project before the page ends. |
 
 ### motion.rail.phoneRun
@@ -457,7 +457,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.phoneRun.lead` | 80px |  |
-| `motion.rail.phoneRun.step` | 340px |  |
+| `motion.rail.phoneRun.step` | 180px |  |
 | `motion.rail.phoneRun.tail` | 140px |  |
 
 ### motion.rail.push
@@ -466,10 +466,10 @@ A push is a spring: the deck eases toward the next place and settles there. Damp
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.push.frequency` | 1.1 | How quick the spring is, in swings per second. |
-| `motion.rail.push.damping` | 0.95 | 1 settles with no carry-past; lower carries further past and swings back. |
-| `motion.rail.push.lean` | 0.12 | Radians a sheet tips into the air per project-per-second of speed. |
-| `motion.rail.push.curl` | 0.1 | Radians the air curls a sheet further per project-per-second of speed. |
+| `motion.rail.push.frequency` | 0.85 | How quick the spring is, in swings per second. |
+| `motion.rail.push.damping` | 1.25 | 1 settles with no carry-past; lower carries further past and swings back. |
+| `motion.rail.push.lean` | 0 | Radians a sheet tips into the air per project-per-second of speed. |
+| `motion.rail.push.curl` | 0 | Radians the air curls a sheet further per project-per-second of speed. |
 | `motion.rail.push.leanLag` | 160ms | Time the lean and the curl take to follow the speed. |
 
 ### motion.rail.bob
@@ -478,10 +478,10 @@ Idle: each sheet floats in its place, out of step with the others, like paper he
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.bob.y` | 5 | How far it rises and falls, in board pixels at the middle slot's size. |
-| `motion.rail.bob.turn` | 0.03 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
-| `motion.rail.bob.curl` | 0.06 | Radians its curl breathes. |
-| `motion.rail.bob.period` | 5200ms | One rise and fall. |
+| `motion.rail.bob.y` | 8 | How far it rises and falls, in board pixels at the middle slot's size. |
+| `motion.rail.bob.turn` | 0.025 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
+| `motion.rail.bob.curl` | 0.04 | Radians its curl breathes. |
+| `motion.rail.bob.period` | 8100ms | One rise and fall. |
 
 ### motion.rail.size
 
@@ -489,8 +489,8 @@ How the deck's sizes are drawn out of the design. Tunable live on /works.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.size.contrast` | 1 | How much smaller the two side sheets are than the middle one, as a power of their designed ratio: 1 the design, 0 all the same size, above 1 a stronger contrast. |
-| `motion.rail.size.falloff` | 1 | How fast a sheet keeps shrinking past a side slot on its way off the screen, against the rate it shrank from the middle: 0 not at all, above 1 it recedes faster. |
+| `motion.rail.size.contrast` | 2.85 | How much smaller the two side sheets are than the middle one, as a power of their designed ratio: 1 the design, 0 all the same size, above 1 a stronger contrast. |
+| `motion.rail.size.falloff` | 4 | How fast a sheet keeps shrinking past a side slot on its way off the screen, against the rate it shrank from the middle: 0 not at all, above 1 it recedes faster. |
 
 ### motion.rail
 
@@ -498,8 +498,8 @@ The Works page: the hero's poster deck run as a picker. One project at a time st
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.perspective` | 1 | How strong the perspective is, against the lens the design was fitted with (1400 px on desktop): above 1 flatter, below 1 deeper. Tunable live on /works. |
-| `motion.rail.shade` | 0.12 | How much the paper darkens where it turns away from the viewer, so the curl reads. 0 is flat colour. Tunable live on /works. |
+| `motion.rail.perspective` | 3 | How strong the perspective is, against the lens the design was fitted with (1400 px on desktop): above 1 flatter, below 1 deeper. Tunable live on /works. |
+| `motion.rail.shade` | 0 | How much the paper darkens where it turns away from the viewer, so the curl reads. 0 is flat colour. Tunable live on /works. |
 | `motion.rail.desktopMargin` | 640 | Board pixels a window can show above and below the desktop board (a tall window); a sheet is gone only past this. |
 | `motion.rail.phoneMarginX` | 170 | The same at the phone board's sides (a tablet in portrait). |
 | `motion.rail.phoneMarginY` | 320 | The same above and below the phone board. |
