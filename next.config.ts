@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
         source: "/fonts/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // Only a picture asked for with its content hash (lib/content.ts);
+        // the bare path can change under Keystatic and keeps the default.
+        source: "/content/:path*",
+        has: [{ type: "query", key: "v" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 };

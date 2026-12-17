@@ -8,6 +8,17 @@ import heroData from "@/content/hero.json";
 import servicesData from "@/content/services.json";
 import worksData from "@/content/works.json";
 import notesData from "@/content/lively.json";
+import versions from "./contentVersions.json";
+
+/**
+ * A picture's URL with its content hash (scripts/content-versions.mjs): a
+ * picture saved again under the same name gets a new URL, so the browser may
+ * keep each one for good (next.config.ts) instead of asking on every visit.
+ */
+const v = (path: string): string => {
+  const h = (versions as Record<string, string>)[path];
+  return h ? `${path}?v=${h}` : path;
+};
 
 /** The hero's own line. The About section's longer bio is `bio`. */
 export const intro = {
@@ -19,7 +30,7 @@ export const intro = {
 export const bio: string = siteData.bio;
 
 /** The picture in About, on both boards. */
-export const about: { photo: string; photoAlt: string } = aboutData;
+export const about: { photo: string; photoAlt: string } = { ...aboutData, photo: v(aboutData.photo) };
 
 export const nav: { label: string; href: string; state: "active" | "inactive" }[] = [
   { label: "Home", href: "#home", state: "active" },
@@ -42,7 +53,7 @@ export const nav: { label: string; href: string; state: "active" | "inactive" }[
  * asking for a picture, not a colour to show when there is none — a sheet
  * with nothing on it is simply not drawn.
  */
-export const posters: { title: string; image: string }[] = heroData.items;
+export const posters: { title: string; image: string }[] = heroData.items.map((p) => ({ ...p, image: v(p.image) }));
 
 export const socials: { label: string; href: string }[] = siteData.socials;
 
@@ -70,6 +81,7 @@ export const zalo: string = siteData.zalo;
 export const services: { title: string; body: string; image: string; alt: string }[] =
   (servicesData.items as { title: string; body: string; image: string; alt?: string }[]).map((s) => ({
     ...s,
+    image: v(s.image),
     alt: s.alt ?? "",
   }));
 
@@ -92,7 +104,7 @@ export const works: {
   title: string;
   href: string;
   image: string;
-}[] = worksData.items;
+}[] = worksData.items.map((w) => ({ ...w, image: v(w.image) }));
 
 export const notes: {
   tone: "lime" | "cream";

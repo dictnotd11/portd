@@ -1,4 +1,5 @@
-// Fails the build if the site could paint a fallback face and swap it
+// Fails the build if the site could paint a fallback face and swap it, or
+// load a canvas picture with no second chance (rule 7)
 // (owner, 2026-12-17: "không được phép mắc lại lỗi này"). Runs in prebuild and
 // as `npm run fonts:check`. Why each rule exists: lib/fonts.ts.
 //
@@ -55,7 +56,12 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
 for (const p of ["app", "components", "lib"].flatMap((d) => walk(join(root, d)))) {
   const rel = relative(root, p);
   if (rel === "lib/fonts.ts") continue;
-  if (readFileSync(p, "utf8").includes("document.fonts.ready")) fail.push(`${rel}: waits on document.fonts.ready; use fontsReady() from lib/fonts.ts`);
+  const src = readFileSync(p, "utf8");
+  if (src.includes("document.fonts.ready")) fail.push(`${rel}: waits on document.fonts.ready; use fontsReady() from lib/fonts.ts`);
+  // 7. A picture drawn on a canvas loads through loadArt (lib/art.ts), which
+  //    asks again when a request fails: a bare new Image() that failed once
+  //    left the hero's posters blank for the whole visit (2026-12-17).
+  if (rel !== "lib/art.ts" && !rel.startsWith("app/keystatic/") && /new Image\(/.test(src)) fail.push(`${rel}: new Image() with no retry; use loadArt() from lib/art.ts`);
 }
 
 // 6. A font file never changes under the same name: browsers keep it a year.

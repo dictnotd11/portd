@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
+import { loadArt, type Art } from "@/lib/art";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { posters } from "@/lib/content";
@@ -81,6 +83,11 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
   tuningRef.current = tuning;
   const canvas = useRef<HTMLCanvasElement>(null);
   const shown = useShown(canvas);
+  // The pictures the deck opens with go in the page's own <head>, so they
+  // load with the HTML instead of after the scripts (lib/art.ts).
+  for (let i = 0; i < Math.min(path.count, posters.length); i++) {
+    if (posters[i].image) preload(posters[i].image, { as: "image", fetchPriority: "high" });
+  }
 
   useEffect(() => {
     const el = canvas.current;
@@ -101,13 +108,8 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     // --- artwork ----------------------------------------------------------
     // Decoded once and kept. Until one is ready the sheet shows its paper
     // colour, so a poster is never a hole in the page.
-    const art: (HTMLImageElement | null)[] = posters.map((c) => {
-      if (!c.image) return null;
-      const img = new Image();
-      img.decoding = "async";
-      img.src = c.image;
-      return img;
-    });
+    // loadArt asks again for a picture whose request failed (lib/art.ts).
+    const art: (Art | null)[] = posters.map((c) => (c.image ? loadArt(c.image) : null));
 
     // --- the backing store ------------------------------------------------
     // The board is laid out in rem, so its pixel size follows the viewport.
@@ -142,11 +144,12 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     const last: (Box | null)[] = new Array(COUNT).fill(null);
 
     const draw = (i: number, carried: number, p: number, time: number, alive: number, step = 1, seed = i * 2.1, lean = 0) => {
-      const img = art[carried % posters.length];
+      const a = art[carried % posters.length];
       // A poster is its artwork and nothing else. The flat green the frame
       // carries is a note asking for a picture, not a state to fall back on,
       // so a sheet with no picture to put on it is not drawn at all.
-      if (!img || !img.complete || !img.naturalWidth) return null;
+      if (!a || !a.ok()) return null;
+      const img = a.img;
       const sheet = buildSheet(p, time, seed, alive, tuningRef.current, path, lean);
       // Off the board, it is not drawn at all — and on it, it is drawn at full
       // strength. Nothing fades: a sheet arrives by crossing an edge and
@@ -186,7 +189,11 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       };
       still();
       // Artwork decodes after the first paint; redraw when it lands.
-      art.forEach((img) => img?.decode().then(still).catch(() => {}));
+      art.forEach((a) => {
+        if (!a) return;
+        a.img.addEventListener("load", still);
+        if (a.ok()) a.img.decode().then(still).catch(() => {});
+      });
       const ro = new ResizeObserver(still);
       ro.observe(el);
       return () => ro.disconnect();

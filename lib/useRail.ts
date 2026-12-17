@@ -12,6 +12,7 @@ import { r as rem } from "./px";
 import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
 import { arrivedAt } from "./arrival";
+import { loadArt } from "@/lib/art";
 
 const R = tokens.motion.rail;
 const TAU = Math.PI * 2;
@@ -80,12 +81,8 @@ export function useRail(
     const reduced = prefersReducedMotion();
     const { w: W, h: H } = path.board;
 
-    const art = works.map((wk) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = wk.image;
-      return img;
-    });
+    // loadArt asks again for a picture whose request failed (lib/art.ts).
+    const art = works.map((wk) => loadArt(wk.image).img);
     // The back of a sheet is plain paper (color.paper), a shade darker.
     const paint = makePainter(el, art, [0.93, 0.93, 0.92]);
     let curlAir = 0;

@@ -18,3 +18,6 @@ public/rive/rive.wasm
 
 # Written from design/sections.json before dev and build; renames on /map would leave a committed copy stale.
 design/SECTIONS.md
+
+# Hashes of public/content pictures, written by scripts/content-versions.mjs before dev and build.
+lib/contentVersions.json
