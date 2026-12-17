@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-262 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+263 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -455,13 +455,14 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.preloader.rise` | 600ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
+| `motion.preloader.rise` | 450ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
 | `motion.preloader.greet` | 500ms | Scene 2: rising on to face the reader. The hello copy starts with it, on the house entrance (display words, eyebrow, caption, body lines). |
-| `motion.preloader.textHold` | 1200ms | Scene 2: the hello copy held whole once it is in, for reading. |
+| `motion.preloader.hiGap` | 300ms | Scene 2: Hi, comes in alone first; the rest of the hello starts this much later (owner, 2026-12-17). |
+| `motion.preloader.textHold` | 1100ms | Scene 2: the hello copy held whole once it is in, for reading. |
 | `motion.preloader.look` | 350ms | Scene 3: the copy leaving upward behind its masks while she looks down at the corner she came from. |
-| `motion.preloader.sink` | 500ms | Scene 3: sinking back out of the bottom of the screen. |
+| `motion.preloader.sink` | 280ms | Scene 3: sinking back out of the bottom of the screen. |
 | `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
-| `motion.preloader.peek` | 400ms | Scene 5: peeking up out of the hole. She waits here, looking up, until the Rive file has drawn and the type is in. |
+| `motion.preloader.peek` | 260ms | Scene 5: peeking up out of the hole. She waits here, looking up, until the Rive file has drawn and the type is in. |
 | `motion.preloader.jump` | 450ms | Scene 6: the jump, to 50 px above her landing, a little narrower (0.924). The hole closes as she leaves it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
 | `motion.preloader.fall` | 350ms | Scene 7: falling on to her place in the Hero; her shadow grows under her. The Rive file takes over on the next frame. |

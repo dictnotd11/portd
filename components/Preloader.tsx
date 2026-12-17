@@ -53,7 +53,7 @@ const REST = { x: 639 + ART_MID.x, y: 243 + ART_MID.y }; // = the Hero's Pinky
 const close = (x: number, y: number): Pose => ({ x, y, turn: CLOSE_TURN, k: CLOSE_K });
 const at = (x: number, y: number): Pose => ({ x, y, turn: 0, k: 1 });
 const POSE = {
-  enter: close(-300, 1250), // beyond the corner
+  enter: close(191.93, 1240), // just under the bottom edge, below where she stops
   s1: close(151.93, 759.22),
   s2: close(231.93, 669.22),
   s3: close(231.93, 704.22),
@@ -96,7 +96,7 @@ type State = Pose & { dy: number; sx: number; sy: number; skew: number };
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
   `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
-const START: State = { ...POSE.enter, dy: 0, sx: 0.86, sy: 1.16, skew: 0 };
+const START: State = { ...POSE.enter, dy: 0, sx: 0.97, sy: 1.04, skew: 0 };
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
@@ -144,9 +144,9 @@ export default function Preloader() {
     const travel = (p: Pose, d: number, over = { x: 0, y: 0 }, ease: string = EASE.out) =>
       v({
         keyframes: [
-          { x: p.x + over.x, y: p.y + over.y, turn: p.turn, k: p.k, sx: 0.94, sy: 1.08, duration: d, ease },
-          { x: p.x, y: p.y, sx: 1.06, sy: 0.94, duration: P.settle * 0.35, ease: "sine.inOut" },
-          { sx: 1, sy: 1, duration: P.settle * 0.65, ease: "back.out(2.6)" },
+          { x: p.x + over.x, y: p.y + over.y, turn: p.turn, k: p.k, sx: 0.97, sy: 1.04, duration: d, ease },
+          { x: p.x, y: p.y, sx: 1.03, sy: 0.97, duration: P.settle * 0.3, ease: "sine.inOut" },
+          { sx: 1, sy: 1, duration: P.settle * 0.5, ease: "back.out(2)" },
         ],
       });
     /** A blink: the eye shuts and opens again. */
@@ -178,12 +178,49 @@ export default function Preloader() {
       html.classList.remove("pinkyHandover");
     };
 
+    /**
+     * While she greets (scenes 1–2) her eye follows the reader's pointer
+     * (owner, 2026-12-17): the pointer is read in her own drawing's
+     * coordinates, so her turn and squash are taken into account, and the
+     * pupil leans towards it from the middle of the eye, a little further the
+     * further away it is.
+     */
+    let following = true;
+    let stopGlances = () => {};
+    const PUPIL_MID = { x: EYE.cx - PUPIL.cx, y: EYE.cy - PUPIL.cy }; // pupil centred in the eye
+    const REACH = 6; // how far the pupil leans, asset units
+    const lookX = gsap.quickTo(st, "lx", { duration: 0.3, ease: "power3.out", onUpdate: draw });
+    const lookY = gsap.quickTo(st, "ly", { duration: 0.3, ease: "power3.out", onUpdate: draw });
+    const onPointer = (e: PointerEvent) => {
+      const g = body.current;
+      if (!following || !g) return;
+      const m = g.getScreenCTM();
+      if (!m) return;
+      stopGlances();
+      // The eye's middle in her (undeformed) asset units; the pointer brought there.
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      const dx = p.x - EYE.cx;
+      const dy = p.y - EYE.cy;
+      const d = Math.hypot(dx, dy) || 1;
+      const lean = Math.min(REACH, d / 10);
+      lookX(PUPIL_MID.x + (dx / d) * lean);
+      lookY(PUPIL_MID.y + (dy / d) * lean);
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    undo.push(() => window.removeEventListener("pointermove", onPointer));
+
     const run = async () => {
       await fontsReady();
       if (killed) return;
 
       // ---- the hello copy, behind its masks, as the Hero's entrance does it ----
       const c = copy.current!;
+      const hi = SplitText.create([...c.querySelectorAll<HTMLElement>('[data-pl="hi"]')], {
+        type: "words",
+        mask: "words",
+        wordsClass: "revealWord",
+      });
+      undo.push(() => hi.revert());
       const words = SplitText.create([...c.querySelectorAll<HTMLElement>('[data-pl="display"]')], {
         type: "words",
         mask: "words",
@@ -194,7 +231,7 @@ export default function Preloader() {
       undo.push(() => lifts.forEach((m) => m.done()));
       const lines = lineSplit([...c.querySelectorAll<HTMLElement>('[data-pl="body"]')]);
       undo.push(lines.revert);
-      gsap.set(words.words, { yPercent: CLEAR });
+      gsap.set([...hi.words, ...words.words], { yPercent: CLEAR });
       gsap.set(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el) });
       gsap.set(lines.lines, { yPercent: CLEAR });
 
@@ -203,17 +240,26 @@ export default function Preloader() {
 
       // Scenes 1–2: one rise from beyond the corner up to face the reader (the
       // frames' two poses are points on it), a little past her mark and back.
-      tl.to(st, travel(POSE.s2, P.rise + P.greet, { x: 6, y: -16 }), 0);
-      tl.addLabel("s2", P.rise);
+      // A quick pop straight up, a small overshoot, settled.
+      tl.to(st, travel(POSE.s2, P.rise, { x: 0, y: -18 }, "power3.out"), 0);
+      tl.addLabel("s2", P.rise * 0.6);
       // The copy starts with her; she glances up at it, then back at the reader.
       tl.call(() => c.setAttribute("data-armed", ""), [], "s2");
-      tl.to(words.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, "s2");
-      tl.to(lifts.map((m) => m.shift), { yPercent: 0, duration: DUR.text, stagger: STAGGER.group }, `s2+=${BEAT * M.heroCue.eyebrow}`);
-      tl.to(lines.lines, { yPercent: 0, duration: DUR.text, stagger: STAGGER.line }, `s2+=${BEAT * M.heroCue.body}`);
-      tl.to(st, v({ lx: LOOK.words.x, ly: LOOK.words.y, duration: 0.3, ease: EASE.settle }), "s2+=0.15");
-      tl.to(st, v({ lx: LOOK.ahead.x, ly: LOOK.ahead.y, duration: 0.35, ease: EASE.settle }), "s2+=1.15");
-      const settled = P.greet + P.settle;
-      const textIn = BEAT * M.heroCue.body + DUR.text + STAGGER.line * Math.max(0, lines.lines.length - 1);
+      // Hi, alone first, then the rest of the hello a beat later.
+      tl.to(hi.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, "s2");
+      tl.to(words.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, `s2+=${P.hiGap}`);
+      tl.to(lifts.map((m) => m.shift), { yPercent: 0, duration: DUR.text, stagger: STAGGER.group }, `s2+=${P.hiGap + BEAT * M.heroCue.eyebrow}`);
+      tl.to(lines.lines, { yPercent: 0, duration: DUR.text, stagger: STAGGER.line }, `s2+=${P.hiGap + BEAT * M.heroCue.body}`);
+      // Her own glances, unless the reader's pointer has her attention.
+      const glances = [
+        gsap.to(st, v({ lx: LOOK.words.x, ly: LOOK.words.y, duration: 0.3, ease: EASE.settle })),
+        gsap.to(st, v({ lx: LOOK.ahead.x, ly: LOOK.ahead.y, duration: 0.35, ease: EASE.settle })),
+      ];
+      tl.add(glances[0], "s2+=0.15");
+      tl.add(glances[1], "s2+=1.15");
+      stopGlances = () => glances.forEach((g) => g.kill());
+      const settled = P.settle;
+      const textIn = P.hiGap + BEAT * M.heroCue.body + DUR.text + STAGGER.line * Math.max(0, lines.lines.length - 1);
       // Standing while the reader reads: she breathes and blinks.
       tl.to(st, breathe(1), `s2+=${settled}`);
       tl.to(st, blink(), "s2+=1.6");
@@ -221,17 +267,18 @@ export default function Preloader() {
       tl.addLabel("s3", `s2+=${Math.max(settled, textIn) + P.textHold}`);
       // Scene 3: the copy leaves upward; she looks down, crouches and sinks.
       const out = { duration: M.transition.nameOut, ease: EASE.settle, stagger: M.transition.nameOutStagger };
-      tl.to(words.words, { yPercent: -CLEAR, ...out }, "s3");
+      tl.call(() => (following = false), [], "s3");
+      tl.to([...hi.words, ...words.words], { yPercent: -CLEAR, ...out }, "s3");
       tl.to(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => -liftOf(el), ...out }, "s3");
       tl.to(lines.lines, { yPercent: -CLEAR, ...out }, "s3");
       // Gone from view the moment the last piece is behind its mask: parked
       // there, descender tails reach under the next edge.
-      const pieces = Math.max(words.words.length, lifts.length, lines.lines.length);
+      const pieces = Math.max(hi.words.length + words.words.length, lifts.length, lines.lines.length);
       tl.call(() => c.removeAttribute("data-armed"), [], `s3+=${M.transition.nameOut * 0.8 + M.transition.nameOutStagger * (pieces - 1)}`);
       tl.to(st, v({ lx: LOOK.down.x, ly: LOOK.down.y, duration: P.look, ease: EASE.settle }), "s3");
       tl.to(st, v({ x: POSE.s3.x, y: POSE.s3.y, duration: P.look, ease: EASE.settle }), "s3");
       // Down she goes; her body narrows a touch with the pull, no more.
-      tl.to(st, v({ y: POSE.gone.y, sx: 0.96, sy: 1.04, duration: P.sink, ease: "power3.in" }), `s3+=${P.look}`);
+      tl.to(st, v({ y: POSE.gone.y, sx: 0.96, sy: 1.04, duration: P.sink, ease: "power4.in" }), `s3+=${P.look * 0.6}`);
       // Scene 4: the hole, from a flat line, a touch too wide and back. The
       // close-up is gone; the rest sits on the Hero, at the top of the board.
       tl.add(() => {
@@ -247,11 +294,11 @@ export default function Preloader() {
       });
       // Scene 5: up out of the hole, once; a look left, a look right, then at
       // the reader, and a blink.
-      tl.to(st, travel(POSE.peek, P.peek, { x: 0, y: -10 }));
-      tl.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.22, ease: EASE.settle }), "+=0.05");
-      tl.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.3, ease: "power2.inOut" }), "+=0.28");
-      tl.to(st, v({ lx: LOOK.front.x, ly: LOOK.front.y, duration: 0.22, ease: EASE.settle }), "+=0.28");
-      tl.to(st, blink(), "+=0.12");
+      tl.to(st, travel(POSE.peek, P.peek, { x: 0, y: -8 }, "power4.out"));
+      tl.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.18, ease: EASE.settle }), `-=${P.settle * 0.6}`);
+      tl.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.24, ease: "power2.inOut" }), "+=0.22");
+      tl.to(st, v({ lx: LOOK.front.x, ly: LOOK.front.y, duration: 0.18, ease: EASE.settle }), "+=0.22");
+      tl.to(st, blink(), "+=0.08");
       await tl.then();
       if (killed) return;
 
@@ -356,7 +403,7 @@ export default function Preloader() {
         {/* Scene 2's copy, as the frame sets it. */}
         <div ref={copy} className="preloader__copy">
           <p className="t d60 d60i" data-pl="lift" style={{ left: r(64), top: r(41) }}>(dict)</p>
-          <p className="t d140" data-pl="display" style={{ left: r(392), top: r(41) }}>Hi,</p>
+          <p className="t d140" data-pl="hi" style={{ left: r(392), top: r(41) }}>Hi,</p>
           <p className="t d160" data-pl="display" style={{ left: r(713), top: r(44) }}>Visitors</p>
           <p className="t d140" data-pl="display" style={{ left: r(737), top: r(159) }}>Glad that</p>
           <p className="t d140" data-pl="display" style={{ left: r(737), top: r(277) }}>you’re</p>
