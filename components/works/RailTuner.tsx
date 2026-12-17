@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { KNOBS, type Knob, type RailTuning, railDefaults, setRailTuning } from "@/lib/railTuning";
 import { SignedOut, saveTokens } from "@/lib/tokenSave";
+import { isOwner } from "@/lib/owner";
 
 const DRAFT = "portd.railTuning.v2";
 
@@ -12,9 +13,8 @@ const differs = (a: number, b: number) => Math.abs(a - b) > 1e-9;
 /**
  * The owner's panel for the Works rail.
  *
- * Shown to whoever is signed in to the CMS in this browser (the same
- * `cms-was-signed-in` mark the deploy status uses), or with ?tune in the
- * address. Every slider moves the posters as it is dragged. Nothing leaves
+ * Shown only to the owner: GitHub must say the account signed in to the CMS
+ * in this browser can push to the repo (lib/owner.ts). Visitors never see it. Every slider moves the posters as it is dragged. Nothing leaves
  * the browser until Lưu: that commits the changed numbers to
  * design/tokens.json on main, and the site rebuilds with them (about a
  * minute; the deploy status in the corner follows it). Until then a draft is
@@ -28,11 +28,11 @@ export default function RailTuner() {
   const [state, setState] = useState<{ kind: "idle" | "saving" | "saved" | "error"; text?: string }>({ kind: "idle" });
 
   useEffect(() => {
-    let ok = false;
-    try { ok = localStorage.getItem("cms-was-signed-in") === "1"; } catch {}
-    if (new URLSearchParams(location.search).has("tune")) ok = true;
-    setAllowed(ok);
-    if (!ok) return;
+    // Only the owner: GitHub says the signed-in account can push (lib/owner.ts).
+    let on = true;
+    isOwner().then((ok) => {
+    if (!on || !ok) return;
+    setAllowed(true);
     try {
       const raw = localStorage.getItem(DRAFT);
       if (raw) {
@@ -44,6 +44,8 @@ export default function RailTuner() {
         setRailTuning(next);
       }
     } catch {}
+    });
+    return () => { on = false; };
   }, [live]);
 
   const change = (k: Knob, v: number) => {

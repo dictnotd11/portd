@@ -6,6 +6,7 @@ import {
   readDraft, setTransitionTuning, transitionDefaults,
 } from "@/lib/transitionTuning";
 import { SignedOut, saveTokens, type TokenChange } from "@/lib/tokenSave";
+import { isOwner } from "@/lib/owner";
 
 const clone = (t: TransitionTuning): TransitionTuning => ({ ...t });
 const same = (a: number | string, b: number | string) =>
@@ -33,9 +34,8 @@ function hereName(): string {
 /**
  * The owner's panel for the page transition.
  *
- * Shown to whoever is signed in to the CMS in this browser (the same
- * `cms-was-signed-in` mark the deploy status uses), or with ?tune in the
- * address. A change takes effect on the next run: Chạy thử plays the whole
+ * Shown only to the owner: GitHub must say the account signed in to the CMS
+ * in this browser can push to the repo (lib/owner.ts). Visitors never see it. A change takes effect on the next run: Chạy thử plays the whole
  * transition here without leaving the page, and a press on any button that
  * goes to another page plays it for real (the draft is kept in this browser,
  * so the page it lands on uses it too). Nothing leaves the browser until Lưu:
@@ -51,22 +51,17 @@ export default function TransitionTuner() {
   const runRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let ok = false;
-    try { ok = localStorage.getItem("cms-was-signed-in") === "1"; } catch {}
-    // ?tune once is enough for the visit: the panel follows to the page a
-    // transition lands on.
-    try {
-      if (new URLSearchParams(location.search).has("tune")) sessionStorage.setItem("portd.tune", "1");
-      if (sessionStorage.getItem("portd.tune") === "1") ok = true;
-    } catch {
-      if (new URLSearchParams(location.search).has("tune")) ok = true;
-    }
-    setAllowed(ok);
-    if (!ok) return;
-    try { setOpen(sessionStorage.getItem("portd.transitionTuner.open") === "1"); } catch {}
-    const d = readDraft();
-    setT(d);
-    setTransitionTuning(d);
+    // Only the owner: GitHub says the signed-in account can push (lib/owner.ts).
+    let live = true;
+    isOwner().then((ok) => {
+      if (!live || !ok) return;
+      setAllowed(true);
+      try { setOpen(sessionStorage.getItem("portd.transitionTuner.open") === "1"); } catch {}
+      const d = readDraft();
+      setT(d);
+      setTransitionTuning(d);
+    });
+    return () => { live = false; };
   }, []);
 
   const keep = (next: TransitionTuning) => {

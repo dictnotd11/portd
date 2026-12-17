@@ -9,6 +9,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { fontsReady } from "@/lib/fonts";
 import { PREVIEW_EVENT, type PreviewDetail, applyDraft, transitionTuning as P } from "@/lib/transitionTuning";
+import { knownOwner } from "@/lib/owner";
 
 /**
  * The page transition.
@@ -204,7 +205,8 @@ export default function PageTransition() {
 
     // The owner's draft from the panel (components/TransitionTuner.tsx), if
     // this browser has one: the page a transition lands on plays with it too.
-    applyDraft();
+    // Only once this visit knows it is the owner's (lib/owner.ts).
+    if (knownOwner()) applyDraft();
 
     /** The window's middle and a circle round it that covers the window. */
     const fullAtMiddle = (): Shape => {

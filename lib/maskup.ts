@@ -27,6 +27,15 @@ export type Unmask = () => void;
  * line simply goes behind it a few pixels lower down.
  */
 export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: Unmask } {
+  // An inline element (a red button inside a plain span, as in Footer › Links)
+  // cannot hold the block span: the block breaks the inline box into empty
+  // fragments, the clip is cut from those, and the word showed as a sliver
+  // of its first letter for the whole rise, then popped in when the mask came
+  // down (owner, 2026-12-17). For the length of the mask it is an inline
+  // block, whose box is the whole word.
+  const wasInline = getComputedStyle(el).display === "inline";
+  const priorDisplay = el.style.display;
+  if (wasInline) el.style.display = "inline-block";
   const shift = document.createElement("span");
   shift.style.display = "block";
   shift.className = "revealShift";
@@ -42,6 +51,7 @@ export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: 
       gsap.set(shift, { clearProps: "transform" });
       while (shift.firstChild) el.insertBefore(shift.firstChild, shift);
       shift.remove();
+      if (wasInline) el.style.display = priorDisplay;
     },
   };
 }
