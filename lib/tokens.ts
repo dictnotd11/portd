@@ -274,8 +274,8 @@ export const tokens = {
         tail: 140,
       },
       push: {
-        frequency: 0.85,
-        damping: 1.25,
+        frequency: 0.45,
+        damping: 1.5,
         lean: 0,
         curl: 0,
         leanLag: 0.16,

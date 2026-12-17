@@ -466,8 +466,8 @@ A push is a spring: the deck eases toward the next place and settles there. Damp
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.push.frequency` | 0.85 | How quick the spring is, in swings per second. |
-| `motion.rail.push.damping` | 1.25 | 1 settles with no carry-past; lower carries further past and swings back. |
+| `motion.rail.push.frequency` | 0.45 | How quick the spring is, in swings per second. |
+| `motion.rail.push.damping` | 1.5 | 1 settles with no carry-past; lower carries further past and swings back. |
 | `motion.rail.push.lean` | 0 | Radians a sheet tips into the air per project-per-second of speed. |
 | `motion.rail.push.curl` | 0 | Radians the air curls a sheet further per project-per-second of speed. |
 | `motion.rail.push.leanLag` | 160ms | Time the lean and the curl take to follow the speed. |
