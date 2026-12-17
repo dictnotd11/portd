@@ -7,12 +7,12 @@ import { bio } from "@/lib/content";
 import { r } from "@/lib/px";
 import { capTop } from "@/lib/capline";
 import { fontsReady } from "@/lib/fonts";
-import { maskUp } from "@/lib/maskup";
+import { liftOf, maskUp } from "@/lib/maskup";
 import { lineSplit } from "@/lib/lines";
 import { markArrived } from "@/lib/arrival";
 import { pinkyReady } from "@/lib/pinky";
 import { tokens } from "@/lib/tokens";
-import { BEAT, CLEAR, CLEAR_LIFT, DUR, EASE, STAGGER } from "@/lib/motion";
+import { BEAT, CLEAR, DUR, EASE, STAGGER } from "@/lib/motion";
 import { ART_MID, BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
 
 gsap.registerPlugin(SplitText);
@@ -60,7 +60,9 @@ const POSE = {
   gone: close(231.93, 1180), // below the bottom edge
   under: at(REST.x, REST.y + 230), // inside the hole
   peek: at(REST.x, REST.y + 60),
-  jump: at(REST.x, REST.y - 50),
+  // The frames put her apex 50 above her landing; she goes a little higher
+  // (owner, 2026-12-17) so it reads as a jump, not a lift.
+  jump: at(REST.x, REST.y - 80),
   rest: at(REST.x, REST.y),
 } satisfies Record<string, Pose>;
 
@@ -69,7 +71,9 @@ const LOOK = {
   ahead: { x: 2.962, y: -10.413 }, // scenes 1–2: up and at the reader (Figma)
   words: { x: 7, y: -12 }, // a glance up and right, at the copy as it comes in
   down: { x: -1.594, y: 4.214 }, // scene 3: down to the corner (Figma)
-  up: { x: 0, y: -12 }, // scene 5: looking up out of the hole
+  left: { x: -9, y: -3 }, // scene 5: looking about out of the hole
+  right: { x: 9, y: -3 },
+  front: { x: 0.86, y: -8.42 }, // the pupil in the middle of the eye: at the reader
   rest: { x: 0, y: 0 },
 };
 
@@ -153,14 +157,25 @@ export default function Preloader() {
       v({ sy: 1.03, sx: 0.985, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: times * 2 - 1 });
     draw();
 
+    /** The landing: the overlay's ground goes and the page's motion starts at
+     *  once, while her drawing finishes its squash over the Rive Pinky (kept
+     *  hidden under it until then). */
+    let landed = false;
+    const land = () => {
+      if (landed) return;
+      landed = true;
+      el.classList.add("landed");
+      html.classList.add("pinkyHandover");
+      html.classList.remove("preloading");
+      markArrived();
+    };
     const finish = () => {
       if (killed) return;
       killed = true;
+      land();
       undo.forEach((u) => u());
-      el.classList.remove("live");
-      html.classList.remove("preloading");
-      // One frame after the overlay is gone, the page's motion starts.
-      requestAnimationFrame(() => markArrived());
+      el.classList.remove("live", "landed");
+      html.classList.remove("pinkyHandover");
     };
 
     const run = async () => {
@@ -180,18 +195,16 @@ export default function Preloader() {
       const lines = lineSplit([...c.querySelectorAll<HTMLElement>('[data-pl="body"]')]);
       undo.push(lines.revert);
       gsap.set(words.words, { yPercent: CLEAR });
-      gsap.set(lifts.map((m) => m.shift), { yPercent: CLEAR_LIFT });
+      gsap.set(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el) });
       gsap.set(lines.lines, { yPercent: CLEAR });
 
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
       tweens.push(tl);
 
-      // Scene 1: up from beyond the corner on a stretch, past her mark and back.
-      tl.to(st, travel(POSE.s1, P.rise, { x: 14, y: -22 }), 0);
-      // Scene 2: a dip to push off, up on to face the reader, settle.
-      tl.addLabel("s2", P.rise + P.settle);
-      tl.to(st, v({ sx: 1.05, sy: 0.93, duration: P.anticipate, ease: "sine.out" }), "s2");
-      tl.to(st, travel(POSE.s2, P.greet, { x: 0, y: -16 }, "power2.out"), `s2+=${P.anticipate}`);
+      // Scenes 1–2: one rise from beyond the corner up to face the reader (the
+      // frames' two poses are points on it), a little past her mark and back.
+      tl.to(st, travel(POSE.s2, P.rise + P.greet, { x: 6, y: -16 }), 0);
+      tl.addLabel("s2", P.rise);
       // The copy starts with her; she glances up at it, then back at the reader.
       tl.call(() => c.setAttribute("data-armed", ""), [], "s2");
       tl.to(words.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, "s2");
@@ -199,7 +212,7 @@ export default function Preloader() {
       tl.to(lines.lines, { yPercent: 0, duration: DUR.text, stagger: STAGGER.line }, `s2+=${BEAT * M.heroCue.body}`);
       tl.to(st, v({ lx: LOOK.words.x, ly: LOOK.words.y, duration: 0.3, ease: EASE.settle }), "s2+=0.15");
       tl.to(st, v({ lx: LOOK.ahead.x, ly: LOOK.ahead.y, duration: 0.35, ease: EASE.settle }), "s2+=1.15");
-      const settled = P.anticipate + P.greet + P.settle;
+      const settled = P.greet + P.settle;
       const textIn = BEAT * M.heroCue.body + DUR.text + STAGGER.line * Math.max(0, lines.lines.length - 1);
       // Standing while the reader reads: she breathes and blinks.
       tl.to(st, breathe(1), `s2+=${settled}`);
@@ -209,19 +222,20 @@ export default function Preloader() {
       // Scene 3: the copy leaves upward; she looks down, crouches and sinks.
       const out = { duration: M.transition.nameOut, ease: EASE.settle, stagger: M.transition.nameOutStagger };
       tl.to(words.words, { yPercent: -CLEAR, ...out }, "s3");
-      tl.to(lifts.map((m) => m.shift), { yPercent: -CLEAR_LIFT, ...out }, "s3");
+      tl.to(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => -liftOf(el), ...out }, "s3");
       tl.to(lines.lines, { yPercent: -CLEAR, ...out }, "s3");
       // Gone from view the moment the last piece is behind its mask: parked
       // there, descender tails reach under the next edge.
       const pieces = Math.max(words.words.length, lifts.length, lines.lines.length);
       tl.call(() => c.removeAttribute("data-armed"), [], `s3+=${M.transition.nameOut * 0.8 + M.transition.nameOutStagger * (pieces - 1)}`);
       tl.to(st, v({ lx: LOOK.down.x, ly: LOOK.down.y, duration: P.look, ease: EASE.settle }), "s3");
-      tl.to(st, v({ x: POSE.s3.x, y: POSE.s3.y, sx: 1.1, sy: 0.88, duration: P.look + P.anticipate, ease: "power2.out" }), "s3");
-      tl.to(st, v({ y: POSE.gone.y, sx: 0.88, sy: 1.18, duration: P.sink, ease: "power3.in" }), `s3+=${P.look + P.anticipate}`);
+      tl.to(st, v({ x: POSE.s3.x, y: POSE.s3.y, duration: P.look, ease: EASE.settle }), "s3");
+      // Down she goes; her body narrows a touch with the pull, no more.
+      tl.to(st, v({ y: POSE.gone.y, sx: 0.96, sy: 1.04, duration: P.sink, ease: "power3.in" }), `s3+=${P.look}`);
       // Scene 4: the hole, from a flat line, a touch too wide and back. The
       // close-up is gone; the rest sits on the Hero, at the top of the board.
       tl.add(() => {
-        Object.assign(st, POSE.under, { dy: 0, sx: 0.9, sy: 1.12, lx: LOOK.up.x, ly: LOOK.up.y });
+        Object.assign(st, POSE.under, { dy: 0, sx: 0.96, sy: 1.04, lx: LOOK.rest.x, ly: LOOK.rest.y });
         holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
         draw();
       });
@@ -231,8 +245,13 @@ export default function Preloader() {
           { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
         ],
       });
-      // Scene 5: popping up to peek, looking up.
-      tl.to(st, travel(POSE.peek, P.peek, { x: 0, y: -14 }));
+      // Scene 5: up out of the hole, once; a look left, a look right, then at
+      // the reader, and a blink.
+      tl.to(st, travel(POSE.peek, P.peek, { x: 0, y: -10 }));
+      tl.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.22, ease: EASE.settle }), "+=0.05");
+      tl.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.3, ease: "power2.inOut" }), "+=0.28");
+      tl.to(st, v({ lx: LOOK.front.x, ly: LOOK.front.y, duration: 0.22, ease: EASE.settle }), "+=0.28");
+      tl.to(st, blink(), "+=0.12");
       await tl.then();
       if (killed) return;
 
@@ -245,13 +264,13 @@ export default function Preloader() {
         tweens.push(idle);
         idle.to(st, breathe(1));
         idle.to(st, blink(), 0.5);
-        idle.to(st, v({ lx: -6, ly: -11, duration: 0.25, ease: EASE.settle }), 0.8);
-        idle.to(st, v({ lx: 6, ly: -11, duration: 0.3, ease: EASE.settle }), 1.4);
-        idle.to(st, v({ lx: LOOK.up.x, ly: LOOK.up.y, duration: 0.25, ease: EASE.settle }), 1.9);
+        idle.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.22, ease: EASE.settle }), 0.8);
+        idle.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.3, ease: "power2.inOut" }), 1.3);
+        idle.to(st, v({ lx: LOOK.front.x, ly: LOOK.front.y, duration: 0.22, ease: EASE.settle }), 1.9);
         await ready;
         idle.kill();
         if (killed) return;
-        gsap.to(st, v({ sx: 1, sy: 1, lx: LOOK.up.x, ly: LOOK.up.y, blink: 1, duration: 0.15 }));
+        gsap.to(st, v({ sx: 1, sy: 1, lx: LOOK.front.x, ly: LOOK.front.y, blink: 1, duration: 0.15 }));
       }
 
       // Scene 6: a crouch, the jump on a stretch, the hole closing behind her.
@@ -272,14 +291,12 @@ export default function Preloader() {
       tl2.addLabel("down", `up+=${P.jump}`);
       tl2.to(st, v({ keyframes: [
         { y: POSE.rest.y, sx: 0.95, sy: 1.08, duration: P.fall, ease: "power2.in" },
-        { sx: 1.14, sy: 0.86, duration: 0.08, ease: "power2.out" },
-        { sx: 0.97, sy: 1.04, duration: P.settle * 0.35, ease: "sine.inOut" },
-        { sx: 1, sy: 1, duration: P.settle * 0.65, ease: "back.out(2.6)" },
+        { sx: 1.12, sy: 0.88, duration: 0.07, ease: "power2.out" },
+        { sx: 1, sy: 1, duration: 0.18, ease: "back.out(2)" },
       ] }), "down");
-      tl2.to(st, v({ keyframes: [
-        { shadow: 1.1, duration: P.fall + 0.08, ease: "power2.in" },
-        { shadow: 1, duration: P.settle, ease: EASE.settle },
-      ] }), "down");
+      tl2.to(st, v({ shadow: 1, duration: P.fall, ease: "power2.in" }), "down");
+      // The moment she touches down the page is hers: no wait for the squash.
+      tl2.add(land, `down+=${P.fall}`);
       await tl2.then();
       finish();
     };

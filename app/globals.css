@@ -258,6 +258,10 @@ html.arriving .coverName { animation: coverLetGo 0s 10s forwards; }
 }
 html.preloading .preloader { visibility: visible; animation: coverLetGo 0s 15s forwards; }
 .preloader.live { visibility: visible; animation: none; }
+/* Touched down: the page shows and starts; only her drawing is left, over
+   the Rive Pinky, for the last few frames of the squash. */
+.preloader.landed { background: transparent; pointer-events: none; }
+html.pinkyHandover .pinkyRive { visibility: hidden; }
 html.preloading { overflow: hidden; }
 .preloader__board { position: absolute; left: 0; top: 0; width: 90rem; height: 50rem; }
 .preloader__art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
