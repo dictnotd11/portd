@@ -24,6 +24,7 @@ import { M_SERVICES_H, M_SVC_RUN } from "./ServicesMobile";
  */
 export const M_HEIGHTS = {
   hero: M_HERO_H,
+  flight: 343, // PHONE_FLIGHT.board.h in lib/flight.ts (817 × 0.42)
   about: 780,
   // The two that hold the page are as tall as what they draw plus the scroll
   // they hold it for; see components/sections/index.ts.
@@ -37,6 +38,7 @@ export type MSectionId = keyof typeof M_HEIGHTS;
 
 export const M_ACTIVE: MSectionId[] = [
   "hero",
+  "flight",
   "about",
   "services",
   "works",

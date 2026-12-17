@@ -1,6 +1,7 @@
 import About from "./About";
 import Contact from "./Contact";
 import Hero from "./Hero";
+import Flight from "./Flight";
 import Lively from "./Lively";
 import Services, { SVC_RUN } from "./Services";
 import Works, { WORKS_RUN } from "./Works";
@@ -23,6 +24,7 @@ export type { SectionId } from "./meta";
 
 const COMPONENTS: Record<SectionId, React.ComponentType<{ top: number }>> = {
   hero: Hero,
+  flight: Flight,
   about: About,
   services: Services,
   works: Works,

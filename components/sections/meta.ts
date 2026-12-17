@@ -7,6 +7,7 @@
  */
 export const HEIGHTS = {
   hero: 800,
+  flight: 817, // Port 2028 › Frame 5; DESK_FLIGHT.board.h in lib/flight.ts
   about: 817,
   services: 842,
   works: 989,
@@ -22,6 +23,7 @@ export type SectionId = keyof typeof HEIGHTS;
  */
 export const ACTIVE: SectionId[] = [
   "hero",
+  "flight",
   "about",
   "services",
   "works",

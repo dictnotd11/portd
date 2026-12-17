@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import HeroMobile from "./sections/HeroMobile";
+import { FlightMobile } from "./sections/Flight";
 import AboutMobile from "./sections/mobile/AboutMobile";
 import ServicesMobile from "./sections/mobile/ServicesMobile";
 import WorksMobile from "./sections/mobile/WorksMobile";
@@ -17,6 +18,7 @@ import { fontsReady } from "@/lib/fonts";
 
 const PARTS = {
   hero: HeroMobile,
+  flight: FlightMobile,
   about: AboutMobile,
   services: ServicesMobile,
   works: WorksMobile,
@@ -27,7 +29,7 @@ const PARTS = {
 /**
  * The board as drawn for 390.
  *
- * Seven sections of its own composition — not a reflow of the desktop one —
+ * Eight sections of its own composition — not a reflow of the desktop one —
  * laid out at the frame's own offsets on a stage as tall as the frame.
  */
 export default function Mobile() {

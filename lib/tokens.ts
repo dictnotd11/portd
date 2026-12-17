@@ -266,6 +266,10 @@ export const tokens = {
       jagScale: 0.022,
       wait: 2.5,
     },
+    flight: {
+      desktopStep: 320,
+      phoneStep: 220,
+    },
     rail: {
       desktopRun: {
         lead: 120,

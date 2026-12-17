@@ -110,8 +110,24 @@
       ]
     },
     {
-      "id": "about",
+      "id": "flight",
       "no": "02",
+      "name": "Flight",
+      "onPage": "Hàng poster bay trên đường cong, giữa Hero và About",
+      "desktop": "components/sections/Flight.tsx",
+      "phone": "components/sections/Flight.tsx",
+      "blocks": [
+        {
+          "id": "posters",
+          "name": "Posters",
+          "cms": null,
+          "what": "Poster của Hero › Posters xếp hàng bay theo đường cong; cuộn để đẩy hàng đi. Ảnh sửa ở 01 · Hero › Posters."
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "no": "03",
       "name": "About",
       "onPage": "Greeting, This is Dict",
       "desktop": "components/sections/About.tsx",
@@ -158,7 +174,7 @@
     },
     {
       "id": "services",
-      "no": "03",
+      "no": "04",
       "name": "Services",
       "onPage": "Clients find Me For Services",
       "desktop": "components/sections/Services.tsx",
@@ -210,7 +226,7 @@
     },
     {
       "id": "works",
-      "no": "04",
+      "no": "05",
       "name": "Works",
       "onPage": "Most Works · Websites and Apps",
       "desktop": "components/sections/Works.tsx",
@@ -257,7 +273,7 @@
     },
     {
       "id": "lively",
-      "no": "05",
+      "no": "06",
       "name": "MoreWorks",
       "onPage": "Make It Lively",
       "desktop": "components/sections/Lively.tsx",
@@ -307,7 +323,7 @@
     },
     {
       "id": "contact",
-      "no": "06",
+      "no": "07",
       "name": "Footer",
       "onPage": "This could be a GoodBye",
       "desktop": "components/sections/Contact.tsx",
@@ -344,7 +360,7 @@
     },
     {
       "id": "gallery",
-      "no": "07",
+      "no": "08",
       "name": "Gallery",
       "page": "/works",
       "onPage": "Creative Builder · Young Workaholic (phone: Passionate Crafter) · trang /works",

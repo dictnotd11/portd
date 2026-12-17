@@ -1,0 +1,243 @@
+/**
+ * Flight: where the hero's posters go when the reader scrolls on.
+ *
+ * WHAT THE DESIGN DRAWS
+ * Port 2028 › Frame 5 (node 27:1079), the section between Hero and About:
+ * a line the owner drew (Vector 5633) rising from the bottom left to the top
+ * right, and four green sheets riding it. Each sheet is a real bent sheet of
+ * paper seen in perspective (lib/paper3d.ts), the same model as the Works
+ * rail, fitted by script to its outline on the frame (IoU 0.95–0.98).
+ *
+ * THE FLIGHT
+ * The sheets fly the line from the bottom left (in) to the top right (out).
+ * A sheet's place is a number u: 0 the top-right slot, 1, 2, 3 the others
+ * down to the bottom left; -1 and 4 places off the screen found by carrying
+ * the line on straight past its ends until the whole sheet is past the
+ * screen's edge. Between slots the centre rides the line (plus each designed
+ * sheet's small offset from it, handed smoothly on) and the size, turn and
+ * curl pass smoothly from one designed pose to the next, so a sheet standing
+ * in a slot is exactly the drawn one.
+ *
+ * Nothing fades and nothing is cut mid-page: a sheet comes in past the
+ * screen's left edge and goes out past its right edge, and the canvas runs
+ * above and below the section far enough (`extentOf`) that no sheet ever
+ * crosses the canvas's own edge on the way.
+ */
+import { type Pose, paperMesh } from "./paper3d";
+
+export type FlightPath = {
+  /** The section, in its board's design pixels. */
+  board: { w: number; h: number };
+  /** The designed sheets, from the way out (top right) to the way in. */
+  slots: Pose[];
+  /** The lens the sheets are seen through, in board pixels. */
+  focal: number;
+  /** Points along the drawn line, from the way in to the way out. */
+  line: [number, number][];
+};
+
+// Vector 5633 sampled evenly along its length, on the frame's own pixels.
+const DESK_LINE: [number, number][] = [
+  [3.7, 789.1], [75.7, 697.9], [150.5, 607.9], [234.3, 525.8], [326.4, 461.0],
+  [427.5, 415.4], [538.5, 386.5], [653.3, 373.5], [770.3, 371.9], [887.3, 375.5],
+  [1004.6, 376.5], [1120.4, 367.6], [1231.0, 339.6], [1326.6, 284.1], [1402.4, 195.6],
+];
+
+// The four green sheets, fitted with a 1400 px lens (outline IoU in brackets).
+const DESK_SLOTS: Pose[] = [
+  // top right, half past the board's edge (0.969)
+  { x: 1345.78, y: 280.62, s: 1.0724, yaw: 0.0202, pitch: 0.3418, roll: -0.4700, cu: 0.9682, cv: -0.2732 },
+  // the big one (0.971)
+  { x: 901.28, y: 324.42, s: 1.2646, yaw: -0.2610, pitch: -0.5247, roll: -0.3118, cu: 0.9159, cv: -0.2589 },
+  // (0.952)
+  { x: 437.86, y: 465.41, s: 0.9557, yaw: -0.1063, pitch: 0.3856, roll: -0.3895, cu: 0.7830, cv: -0.2548 },
+  // bottom left, half past the board's edge (0.981)
+  { x: 83.50, y: 664.45, s: 0.9882, yaw: -0.2790, pitch: -0.5580, roll: -0.5423, cu: 1.0055, cv: -0.4619 },
+];
+
+export const DESK_FLIGHT: FlightPath = {
+  board: { w: 1440, h: 817 },
+  slots: DESK_SLOTS,
+  focal: 1400,
+  line: DESK_LINE,
+};
+
+/**
+ * The phone has no frame for this section. Its composition is the desktop
+ * one seen through a 390 window: the frame from x = 200 scaled by 0.42, so
+ * the big sheet sits right of centre, the next one comes up on the left, the
+ * one half off the bottom left waits at the edge, and the top-right one is
+ * already past the right edge. Same line, same poses, same lens to scale.
+ */
+const PK = 0.42;
+const PX0 = 200;
+const toPhone = (p: Pose): Pose => ({ ...p, x: (p.x - PX0) * PK, y: p.y * PK, s: p.s * PK });
+export const PHONE_FLIGHT: FlightPath = {
+  board: { w: 390, h: Math.round(817 * PK) },
+  slots: DESK_SLOTS.map(toPhone),
+  focal: 1400 * PK,
+  line: DESK_LINE.map(([x, y]) => [(x - PX0) * PK, y * PK]),
+};
+
+// --- the line as a table ---------------------------------------------------
+
+type Table = { x: Float64Array; y: Float64Array; s: Float64Array };
+
+/** A smooth curve through the points (Catmull-Rom), sampled densely, and
+ *  carried on straight past both ends far enough for any window. Measured
+ *  along its length, running from the way out to the way in. */
+function tabulate(pts: [number, number][]): Table {
+  const P = [...pts].reverse();
+  const ext = [
+    [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]],
+    ...P,
+    [2 * P[P.length - 1][0] - P[P.length - 2][0], 2 * P[P.length - 1][1] - P[P.length - 2][1]],
+  ];
+  const xs: number[] = [], ys: number[] = [];
+  for (let i = 1; i < ext.length - 2; i++) {
+    const [p0, p1, p2, p3] = [ext[i - 1], ext[i], ext[i + 1], ext[i + 2]];
+    for (let k = 0; k < 40; k++) {
+      const t = k / 40, t2 = t * t, t3 = t2 * t;
+      xs.push(0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3));
+      ys.push(0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3));
+    }
+  }
+  xs.push(P[P.length - 1][0]); ys.push(P[P.length - 1][1]);
+  const run = (fx: number, fy: number, dx: number, dy: number) => {
+    const k = Math.hypot(dx, dy) || 1;
+    return Array.from({ length: 500 }, (_, j) => [fx + (dx / k) * 8 * (j + 1), fy + (dy / k) * 8 * (j + 1)]);
+  };
+  const n = xs.length;
+  const head = run(xs[0], ys[0], xs[0] - xs[6], ys[0] - ys[6]).reverse();
+  const tail = run(xs[n - 1], ys[n - 1], xs[n - 1] - xs[n - 7], ys[n - 1] - ys[n - 7]);
+  const X = [...head.map((p) => p[0]), ...xs, ...tail.map((p) => p[0])];
+  const Y = [...head.map((p) => p[1]), ...ys, ...tail.map((p) => p[1])];
+  const S = new Float64Array(X.length);
+  for (let i = 1; i < X.length; i++) S[i] = S[i - 1] + Math.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]);
+  return { x: Float64Array.from(X), y: Float64Array.from(Y), s: S };
+}
+
+function pointOn(T: Table, s: number): [number, number] {
+  const S = T.s, n = S.length;
+  if (s <= 0) return [T.x[0], T.y[0]];
+  if (s >= S[n - 1]) return [T.x[n - 1], T.y[n - 1]];
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (S[mid] <= s) lo = mid; else hi = mid; }
+  const t = (s - S[lo]) / (S[hi] - S[lo] || 1);
+  return [T.x[lo] + (T.x[hi] - T.x[lo]) * t, T.y[lo] + (T.y[hi] - T.y[lo]) * t];
+}
+
+function nearestOn(T: Table, x: number, y: number) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < T.s.length; i++) {
+    const d = (T.x[i] - x) ** 2 + (T.y[i] - y) ** 2;
+    if (d < bd) { bd = d; best = i; }
+  }
+  return T.s[best];
+}
+
+// --- knots ---------------------------------------------------------------------
+
+type Knots = {
+  table: Table;
+  /** Distance along the line of each knot, u = -1 … K. */
+  s: number[];
+  /** Pose at each knot; x and y are the offset from the line. */
+  pose: Pose[];
+  /** How far a sheet ever reaches above and below the section. */
+  rise: number;
+  sink: number;
+};
+
+const KNOTS = new WeakMap<FlightPath, Knots>();
+function knotsOf(path: FlightPath): Knots {
+  const hit = KNOTS.get(path);
+  if (hit) return hit;
+  const T = tabulate(path.line);
+  const rel = path.slots.map((p) => {
+    const s = nearestOn(T, p.x, p.y);
+    const [ax, ay] = pointOn(T, s);
+    return { s, pose: { ...p, x: p.x - ax, y: p.y - ay } };
+  });
+  const { w } = path.board;
+  let top = 0, bottom = path.board.h;
+  const reach = (p: Pose) => {
+    const m = paperMesh(p, path.focal);
+    top = Math.min(top, m.y0);
+    bottom = Math.max(bottom, m.y1);
+    return m;
+  };
+  path.slots.forEach(reach);
+  // Past an end slot the sheet carries on along the line, as it is, until it
+  // is wholly past the screen's side edge: right going out, left coming in.
+  const walk = (end: (typeof rel)[number], dir: -1 | 1) => {
+    for (let d = 10; d < 8000; d += 10) {
+      const s = end.s + dir * d;
+      const [ax, ay] = pointOn(T, s);
+      const m = reach({ ...end.pose, x: ax + end.pose.x, y: ay + end.pose.y });
+      if (dir < 0 ? m.x0 > w + 4 : m.x1 < -4) return { s, pose: end.pose };
+    }
+    return { s: end.s + dir * 8000, pose: end.pose };
+  };
+  const all = [walk(rel[0], -1), ...rel, walk(rel[rel.length - 1], 1)];
+  const k: Knots = {
+    table: T,
+    s: all.map((a) => a.s),
+    pose: all.map((a) => a.pose),
+    rise: Math.ceil(-top + 24),
+    sink: Math.ceil(bottom - path.board.h + 24),
+  };
+  KNOTS.set(path, k);
+  return k;
+}
+
+/**
+ * How far the canvas must run above and below the section so that no sheet,
+ * anywhere on its way, crosses the canvas's edge (with the idle float's room).
+ */
+export function extentOf(path: FlightPath) {
+  const k = knotsOf(path);
+  return { rise: k.rise, sink: k.sink };
+}
+
+/** Smooth through the knot values (Catmull-Rom, ends held). */
+function smooth(v: number[], x: number) {
+  const last = v.length - 1;
+  const i = Math.max(0, Math.min(last - 1, Math.floor(x)));
+  const t = x - i;
+  const at = (j: number) => v[Math.max(0, Math.min(last, j))];
+  const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+}
+
+/** Through increasing values without ever turning back (monotone cubic). */
+function monotone(v: number[], x: number) {
+  const last = v.length - 1;
+  const d = v.slice(1).map((y, k) => y - v[k]);
+  const m = v.map((_, k) => (k === 0 ? d[0] : k === last ? d[last - 1] : d[k - 1] * d[k] <= 0 ? 0 : (2 * d[k - 1] * d[k]) / (d[k - 1] + d[k])));
+  const i = Math.max(0, Math.min(last - 1, Math.floor(x)));
+  const t = x - i, t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * v[i] + (t3 - 2 * t2 + t) * m[i] + (-2 * t3 + 3 * t2) * v[i + 1] + (t3 - t2) * m[i + 1];
+}
+
+/** Number of designed slots. */
+export const slotsOf = (path: FlightPath) => path.slots.length;
+
+/** The sheet's pose at place u (clamped to -1 … K, K the number of slots). */
+export function flightPose(u: number, path: FlightPath): Pose {
+  const K = knotsOf(path);
+  const x = Math.max(-1, Math.min(path.slots.length, u)) + 1;
+  const s = monotone(K.s, x);
+  const [ax, ay] = pointOn(K.table, s);
+  const pick = (f: (p: Pose) => number) => smooth(K.pose.map(f), x);
+  return {
+    x: ax + pick((p) => p.x),
+    y: ay + pick((p) => p.y),
+    s: Math.exp(pick((p) => Math.log(p.s))),
+    yaw: pick((p) => p.yaw),
+    pitch: pick((p) => p.pitch),
+    roll: pick((p) => p.roll),
+    cu: pick((p) => p.cu),
+    cv: pick((p) => p.cv),
+  };
+}

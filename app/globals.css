@@ -372,7 +372,19 @@ img { display: block; }
 /* The heroes do not clip top and bottom: the deck's canvas runs on under the
    next section, so a sheet rises from under the screen's edge instead of
    being cut by the hero's. The sides are still cut, by the board and page. */
-.heroOpen { overflow: visible; overflow: clip visible; }
+.heroOpen, .msec.heroOpen { overflow: visible; overflow: clip visible; }
+
+/* Flight's deck runs past the section's top and bottom (lib/flight.ts,
+   extentOf) so a sheet going out over the hero or coming in past About is
+   cut only by the screen's edge. */
+.flightOpen, .msec.flightOpen { overflow: visible; overflow: clip visible; }
+.flightDeck {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: var(--layer-posters);
+}
 
 /* ---------- the works reel ---------- */
 /* The layer the section is held by: it is fixed to the viewport while the
