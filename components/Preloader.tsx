@@ -209,12 +209,31 @@ export default function Preloader() {
     window.addEventListener("pointermove", onPointer, { passive: true });
     undo.push(() => window.removeEventListener("pointermove", onPointer));
 
+    const calm = () =>
+      new Promise<void>((resolve) => {
+        const t0 = performance.now();
+        let last = t0;
+        let quiet = 0;
+        const tick = (now: number) => {
+          quiet = now - last < 24 ? quiet + 1 : 0;
+          last = now;
+          if (quiet >= 2 || now - t0 > 500) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+
     const run = async () => {
       // Scenes 1–2: she pops straight up at once, before anything else is
       // ready: a fast stretch up from under the edge, a small overshoot,
       // settled. The copy joins her when the type is in.
+      // The page is still waking (hydration, the Rive file, the posters): the
+      // pop waits for two quiet frames in a row (at most half a second), or it
+      // runs while nothing is drawn and she seems to appear already up.
+      await calm();
+      if (killed) return;
       const popAt = performance.now();
-      const pop = gsap.to(st, travel(POSE.s2, P.rise, { x: 0, y: -12 }, "power4.out"));
+      const pop = gsap.to(st, travel(POSE.s2, P.rise, { x: 0, y: -14 }, "power2.out"));
       tweens.push(pop);
       await fontsReady();
       if (killed) return;
@@ -291,7 +310,7 @@ export default function Preloader() {
       // Scene 4: the hole, from a flat line, a touch too wide and back. The
       // close-up is gone; the rest sits on the Hero, at the top of the board.
       tl.add(() => {
-        Object.assign(st, POSE.under, { dy: 0, sx: 0.96, sy: 1.04, lx: LOOK.rest.x, ly: LOOK.rest.y });
+        Object.assign(st, POSE.under, { dy: 0, sx: 1, sy: 1, lx: LOOK.rest.x, ly: LOOK.rest.y });
         holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
         draw();
       });
@@ -301,39 +320,19 @@ export default function Preloader() {
           { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
         ],
       });
-      // Scene 5: up out of the hole, once; a look left, a look right, then at
-      // the reader, and a blink.
-      tl.to(st, travel(POSE.peek, P.peek, { x: 0, y: -8 }, "power4.out"));
-      tl.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.18, ease: EASE.settle }), `-=${P.settle * 0.6}`);
-      tl.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.24, ease: "power2.inOut" }), "+=0.22");
-      tl.to(st, v({ lx: LOOK.front.x, ly: LOOK.front.y, duration: 0.18, ease: EASE.settle }), "+=0.22");
-      tl.to(st, blink(), "+=0.08");
       await tl.then();
       if (killed) return;
 
-      // She waits, looking up, until the Rive Pinky has drawn: breathing,
-      // blinking, glancing about.
-      let isReady = false;
-      const ready = Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]).then(() => (isReady = true));
-      if (!isReady) {
-        const idle = gsap.timeline({ repeat: -1 });
-        tweens.push(idle);
-        idle.to(st, breathe(1));
-        idle.to(st, blink(), 0.5);
-        idle.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.22, ease: EASE.settle }), 0.8);
-        idle.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.3, ease: "power2.inOut" }), 1.3);
-        idle.to(st, v({ lx: LOOK.front.x, ly: LOOK.front.y, duration: 0.22, ease: EASE.settle }), 1.9);
-        await ready;
-        idle.kill();
-        if (killed) return;
-        gsap.to(st, v({ sx: 1, sy: 1, lx: LOOK.front.x, ly: LOOK.front.y, blink: 1, duration: 0.15 }));
-      }
+      // The hole is open. If the Rive Pinky has not drawn yet, the hole waits
+      // for it (at most motion.preloader.wait); then she comes straight out.
+      await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);
+      if (killed) return;
 
-      // Scene 6: a crouch, the jump on a stretch, the hole closing behind her.
+      // Scenes 5–6 in one move (owner, 2026-12-17): out of the hole and up in
+      // a single jump on a stretch, the hole closing behind her.
       const tl2 = gsap.timeline();
       tweens.push(tl2);
-      tl2.to(st, v({ y: POSE.peek.y + 10, sx: 1.12, sy: 0.84, duration: P.anticipate, ease: "power2.out" }), 0);
-      tl2.addLabel("up", P.anticipate);
+      tl2.addLabel("up", 0);
       tl2.to(st, v({ keyframes: [
         { x: POSE.jump.x, y: POSE.jump.y, sx: 0.924, sy: 1.12, duration: P.jump * 0.75, ease: "power3.out" },
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },

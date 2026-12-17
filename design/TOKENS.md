@@ -455,14 +455,14 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.preloader.rise` | 320ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
+| `motion.preloader.rise` | 450ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
 | `motion.preloader.greet` | 500ms | Scene 2: rising on to face the reader. The hello copy starts with it, on the house entrance (display words, eyebrow, caption, body lines). |
 | `motion.preloader.hiGap` | 300ms | Scene 2: Hi, comes in alone first; the rest of the hello starts this much later (owner, 2026-12-17). |
 | `motion.preloader.textHold` | 1100ms | Scene 2: the hello copy held whole once it is in, for reading. |
 | `motion.preloader.look` | 350ms | Scene 3: the copy leaving upward behind its masks while she looks down at the corner she came from. |
 | `motion.preloader.sink` | 280ms | Scene 3: sinking back out of the bottom of the screen. |
 | `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
-| `motion.preloader.peek` | 260ms | Scene 5: peeking up out of the hole. She waits here, looking up, until the Rive file has drawn and the type is in. |
+| `motion.preloader.peek` | 260ms | Unused since 2026-12-17: she no longer peeks; she jumps straight out of the hole (scenes 5–6 in one move). |
 | `motion.preloader.jump` | 450ms | Scene 6: the jump, to 50 px above her landing, a little narrower (0.924). The hole closes as she leaves it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
 | `motion.preloader.fall` | 350ms | Scene 7: falling on to her place in the Hero; her shadow grows under her. The Rive file takes over on the next frame. |
