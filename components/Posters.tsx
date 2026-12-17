@@ -228,8 +228,8 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
      * starts to scroll, every sheet that is off the screen is parked — never
      * pushed up again while the page is scrolled — and no sheet starts a new
      * lap. Only the ones on screen carry on round the arc and out past the
-     * right edge, and they are handed on to ExtraPoster (lib/handoff.ts),
-     * which brings them down and runs them along its line. Back at the top,
+     * right edge; the one nearest the way out is handed on (lib/handoff.ts),
+     * and ExtraPoster's run picks up from it through the whole list. Back at the top,
      * the parked ones are let go again once they are out of sight, so the
      * deck fills back up by crossing an edge, never by popping in.
      */

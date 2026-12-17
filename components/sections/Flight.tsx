@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { DESK_FLIGHT, PHONE_FLIGHT, extentOf, type FlightPath } from "@/lib/flight";
 import { useFlight } from "@/lib/useFlight";
-import { tokens } from "@/lib/tokens";
+import { FLIGHT_RUN, M_FLIGHT_RUN } from "@/lib/flightRun";
 import { r } from "@/lib/px";
 
 /**
@@ -27,7 +27,7 @@ function Deck({ path, run, id, top, className }: { path: FlightPath; run: number
   return (
     // Taller than it draws by its run: the layer inside sticks, held in the
     // middle of the window, for that much scroll (owner, 2026-12-17: hold
-    // until the posters left on the line have run out).
+    // until the whole list has run out).
     <section ref={section} data-section={id} className={className} style={{ top: r(top), height: r(H + run) }}>
       <div ref={stick} className="flightStick" style={{ height: r(H), top: `calc(50vh - ${r(H / 2)})` }}>
         <canvas
@@ -49,10 +49,6 @@ export default function Flight({ top }: { top: number }) {
 export function FlightMobile({ top }: { top: number }) {
   return <Deck path={PHONE_FLIGHT} run={M_FLIGHT_RUN} id="m-flight" top={top} className="msec flightOpen" />;
 }
-
-/** The scroll each board's section is held for, in its design pixels. */
-export const FLIGHT_RUN = tokens.motion.flight.desktopRun;
-export const M_FLIGHT_RUN = tokens.motion.flight.phoneRun;
 
 /** Heights for the layouts, which the server reads. */
 export const FLIGHT_H = DESK_FLIGHT.board.h;

@@ -19,22 +19,25 @@ const TAU = Math.PI * 2;
  * Runs ExtraPoster: the passage between Hero and About.
  *
  * WHICH POSTERS
- * Only the hero's own, and only the ones still on screen when the reader
- * started to scroll (lib/handoff.ts): the hero stops dealing at that moment,
- * the sheets on screen go out past its right edge, and these are them coming
- * down. Poster k (the one nearest the hero's way out first) stands at place
- * u = at − k on the line (lib/flight.ts: 0 the top-right slot, 3 the bottom-
- * left one, −1 past the right edge, 4 past the left), one slot apart. Until
- * the hero has said (a page reloaded part-way down, reduced motion) it flies
- * the deck's opening hand.
+ * Every poster in Hero › Posters (owner, 2026-12-17), in the list's order,
+ * starting from the one the hero let go last: when the reader starts to
+ * scroll the hero stops dealing and the sheets on its screen go out past its
+ * right edge (lib/handoff.ts says which was nearest the way out); the run
+ * picks up from that one and carries on through the whole list. Poster k
+ * stands at place u = at − k on the line (lib/flight.ts: 0 the top-right
+ * slot, 3 the bottom-left one, −1 past the right edge, 4 past the left), one
+ * slot apart. A page opened part-way down starts from the list's first.
  *
- * ONE RUN, HELD
- * The section is taller than it draws by its run and its layer is sticky,
- * held in the middle of the window, so the page stays on it until the last
- * poster has gone. `at` is set by the scroll: at the top of the page the
- * first poster is just past the right edge, at the end of the hold the last
- * has just gone past the left (visibleSpan), evenly between — so however
- * many posters are left, they use the whole hold and none of it is empty.
+ * ONE RUN, HELD, NOT REPLAYED
+ * The section is taller than it draws by its run (one step per poster,
+ * lib/flightRun.ts) and its layer is sticky, held in the middle of the
+ * window, so the page stays on it until the last poster has gone. `at` is set
+ * by the scroll: at the top of the page the first poster is just past the
+ * right edge, at the end of the hold the last has just gone past the left
+ * (visibleSpan), evenly between. Once the hold is over the run is done: the
+ * reader scrolling back up finds the line empty and nothing plays again
+ * (owner, 2026-12-17). Only going all the way back to the top of the page,
+ * where the hero deals again, sets it up for a new run.
  *
  * THE PHYSICS (the Works rail's, lib/useRail.ts)
  * The deck follows the scroll through two springs in a row (a guide eases to
@@ -67,11 +70,12 @@ export function useFlight(
     // The hero numbers its pictures over all posters; the painter over those with one.
     const artOf = new Map<number, number>();
     posters.forEach((p, i) => { if (p.image) artOf.set(i, artOf.size); });
-    /** The pictures in the run, the one nearest the hero's way out first. */
+    /** The pictures in the run: the whole list, from the one the hero let go last. */
     const run = (): number[] => {
       const said = reduced ? null : handedOn();
-      const list = said ?? Array.from({ length: Math.min(K, posters.length) }, (_, i) => i);
-      return list.map((i) => artOf.get(i)).filter((i): i is number => i !== undefined);
+      const from = said && said.length ? said[0] : 0;
+      const order = posters.map((_, k) => (from + k) % posters.length);
+      return order.map((i) => artOf.get(i)).filter((i): i is number => i !== undefined);
     };
     // The back of a sheet is plain paper (color.paper), a shade darker.
     const paint = makePainter(el, art, [0.93, 0.93, 0.92]);
@@ -91,11 +95,15 @@ export function useFlight(
     const DESIGN = 3;
     const SPAN = visibleSpan(path);
     /** The place the scroll asks for: −1 at the top, the last poster out at the end of the hold. */
+    /** Once the hold is over the run is done, and stays done on the way back up. */
+    let done = false;
     const aim = (count: number) => {
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
       const end = top + sec.offsetHeight - board.offsetHeight - (parseFloat(getComputedStyle(board).top) || 0);
-      const q = Math.max(0, Math.min(1, y / Math.max(1, end)));
+      if (y >= end - 1) done = true;
+      else if (y < 4) done = false;
+      const q = done ? 1 : Math.max(0, Math.min(1, y / Math.max(1, end)));
       // The first poster sets off from just past the right edge; the last
       // has just gone past the left one as the hold ends.
       return SPAN.from + (count - 1 + SPAN.to - SPAN.from) * q;
@@ -120,7 +128,10 @@ export function useFlight(
       target = aim(pics_.length);
       if (!onScreen) return;
 
-      if (reduced) {
+      if (done && !reduced) {
+        // Done: every poster has gone out past the left; the line stays empty.
+        at = guide = target; speed = guideSpeed = 0; lean = curlAir = 0;
+      } else if (reduced) {
         at = guide = target = DESIGN; speed = guideSpeed = 0;
       } else {
         const omega = TAU * railTuning.pushFrequency * 1.6;

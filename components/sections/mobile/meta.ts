@@ -8,7 +8,7 @@
 import { HEIGHT as M_HERO_H } from "../HeroMobile";
 import { M_WORKS_H, M_REEL_RUN } from "./WorksMobile";
 import { M_SERVICES_H, M_SVC_RUN } from "./ServicesMobile";
-import { tokens } from "@/lib/tokens";
+import { M_FLIGHT_RUN } from "@/lib/flightRun";
 
 /**
  * Two of these are taller than the frame draws them, and on purpose: the
@@ -26,7 +26,7 @@ import { tokens } from "@/lib/tokens";
 export const M_HEIGHTS = {
   hero: M_HERO_H,
   // PHONE_FLIGHT.board.h in lib/flight.ts (817 × 0.42), plus the scroll it holds for.
-  flight: 343 + tokens.motion.flight.phoneRun,
+  flight: 343 + M_FLIGHT_RUN,
   about: 780,
   // The two that hold the page are as tall as what they draw plus the scroll
   // they hold it for; see components/sections/index.ts.

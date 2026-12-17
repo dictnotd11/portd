@@ -451,12 +451,12 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 ### motion.flight
 
-ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): only the hero's posters still on screen when the reader starts to scroll come down past the screen's right edge and run right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
+ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every poster in Hero › Posters, starting from the one the hero let go last, comes down past the screen's right edge and runs right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have, and does not run again on the way back up. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.flight.desktopRun` | 1200 | Board pixels of scroll the desktop section is held for (sticky), so the posters still on the line can run out past the left edge. |
-| `motion.flight.phoneRun` | 900 | The same on the phone. |
+| `motion.flight.desktopStep` | 200 | Board pixels of hold per poster in Hero › Posters: the desktop section is held (sticky) for this × the number of posters, so the whole list runs out past the left edge. |
+| `motion.flight.phoneStep` | 150 | The same on the phone. |
 
 ### motion.preloader
 

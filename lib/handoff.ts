@@ -4,14 +4,13 @@
  * The moment the reader starts to scroll, the hero stops dealing: a sheet
  * that is off the screen then is never brought up again, and none starts a
  * new lap while the page is scrolled (components/Posters.tsx). The ones still
- * on screen carry on round the arc and out past the right edge, and those —
- * and only those — come down into ExtraPoster and run its line right to left
- * (lib/useFlight.ts). This is the list: the pictures they carry, the one
- * nearest the way out first.
+ * on screen carry on round the arc and out past the right edge. This is the
+ * list of the pictures they carry, the one nearest the way out first:
+ * ExtraPoster starts its run from that one and carries on through the whole
+ * of Hero › Posters (lib/useFlight.ts).
  *
  * Until the hero has seen a scroll start (a page reloaded part-way down, or
- * reduced motion) there is no list, and ExtraPoster falls back to the deck's
- * opening hand.
+ * reduced motion) there is no list, and ExtraPoster starts from the first.
  */
 let remaining: number[] | null = null;
 const listeners = new Set<() => void>();

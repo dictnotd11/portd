@@ -268,8 +268,8 @@ export const tokens = {
       wait: 2.5,
     },
     flight: {
-      desktopRun: 1200,
-      phoneRun: 900,
+      desktopStep: 200,
+      phoneStep: 150,
     },
     preloader: {
       rise: 0.8,
