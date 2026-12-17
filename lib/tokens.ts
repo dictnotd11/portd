@@ -283,6 +283,10 @@ export const tokens = {
         curl: 0.06,
         period: 5.2,
       },
+      size: {
+        contrast: 1,
+        falloff: 1,
+      },
       perspective: 1,
       shade: 0.12,
       desktopMargin: 640,

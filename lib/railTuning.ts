@@ -15,6 +15,8 @@ import { tokens } from "./tokens";
 const R = tokens.motion.rail;
 
 export type RailTuning = {
+  sizeContrast: number;
+  sizeFalloff: number;
   perspective: number;
   shade: number;
   bobY: number;
@@ -30,6 +32,8 @@ export type RailTuning = {
 };
 
 export const railDefaults = (): RailTuning => ({
+  sizeContrast: R.size.contrast,
+  sizeFalloff: R.size.falloff,
   perspective: R.perspective,
   shade: R.shade,
   bobY: R.bob.y,
@@ -66,7 +70,7 @@ export type Knob = {
   key: keyof RailTuning;
   label: string;
   hint: string;
-  group: "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Cuộn";
+  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Cuộn";
   path: string[];
   min: number;
   max: number;
@@ -75,6 +79,10 @@ export type Knob = {
 };
 
 export const KNOBS: Knob[] = [
+  { key: "sizeContrast", label: "Chênh kích thước với poster giữa", hint: "1: như thiết kế. 0: ba poster to bằng nhau. Lớn hơn 1: hai poster bên càng nhỏ so với poster giữa.", group: "Kích thước",
+    path: ["motion", "rail", "size", "contrast"], min: 0, max: 3, step: 0.05 },
+  { key: "sizeFalloff", label: "Độ nhỏ dần khi bay xa", hint: "Poster teo nhanh cỡ nào khi rời slot bên để bay ra khỏi màn hình. 0: giữ nguyên cỡ. 1: như nhịp từ giữa ra bên. Lớn hơn: lùi xa nhanh hơn.", group: "Kích thước",
+    path: ["motion", "rail", "size", "falloff"], min: 0, max: 4, step: 0.05 },
   { key: "perspective", label: "Phối cảnh", hint: "1: như thiết kế. Nhỏ hơn: sâu hơn, gần mắt hơn. Lớn hơn: phẳng hơn.", group: "Tờ giấy",
     path: ["motion", "rail", "perspective"], min: 0.4, max: 3, step: 0.05 },
   { key: "shade", label: "Đổ sáng", hint: "Phần giấy quay đi tối lại bao nhiêu, để thấy rõ độ cuộn. 0: không đổ sáng.", group: "Tờ giấy",

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-239 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+241 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -479,6 +479,15 @@ Idle: each sheet floats in its place, out of step with the others, like paper he
 | `motion.rail.bob.turn` | 0.03 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
 | `motion.rail.bob.curl` | 0.06 | Radians its curl breathes. |
 | `motion.rail.bob.period` | 5200ms | One rise and fall. |
+
+### motion.rail.size
+
+How the deck's sizes are drawn out of the design. Tunable live on /works.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.size.contrast` | 1 | How much smaller the two side sheets are than the middle one, as a power of their designed ratio: 1 the design, 0 all the same size, above 1 a stronger contrast. |
+| `motion.rail.size.falloff` | 1 | How fast a sheet keeps shrinking past a side slot on its way off the screen, against the rate it shrank from the middle: 0 not at all, above 1 it recedes faster. |
 
 ### motion.rail
 

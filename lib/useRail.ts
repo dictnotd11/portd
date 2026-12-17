@@ -232,7 +232,7 @@ export function useRail(
         const m = base + o;              // which project, unwrapped
         const u = o - f;                 // where on the rail
         if (u <= -2 || u > 2) continue;
-        const pose = poseAt(u, path);
+        const pose = poseAt(u, path, { contrast: railTuning.sizeContrast, falloff: railTuning.sizeFalloff });
         if (!reduced) {
           // Idle: each sheet floats on its own slow cycle, out of step with
           // the others (the golden angle apart), and every part of the float

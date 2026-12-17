@@ -196,12 +196,29 @@ function offStage(p: Pose, path: RailPath) {
   return b.x0 > w + mx || b.x1 < -mx || b.y0 > h + my || b.y1 < -my;
 }
 
-const KNOTS = new WeakMap<RailPath, Knots>();
-function knotsOf(path: RailPath): Knots {
-  const hit = KNOTS.get(path);
+/**
+ * How the deck's sizes are drawn out of the design, both 1 by default:
+ * `contrast` how much smaller the two side sheets are than the middle one (as
+ * a power of their designed ratio: 0 all the same size, 2 twice the
+ * contrast), `falloff` how fast a sheet keeps shrinking once it is past a
+ * side slot on its way off the screen (0 not at all).
+ */
+export type Sizing = { contrast: number; falloff: number };
+const DESIGNED: Sizing = { contrast: 1, falloff: 1 };
+
+const KNOTS = new WeakMap<RailPath, Map<string, Knots>>();
+function knotsOf(path: RailPath, sizing: Sizing = DESIGNED): Knots {
+  const key = `${sizing.contrast.toFixed(3)}|${sizing.falloff.toFixed(3)}`;
+  let cache = KNOTS.get(path);
+  if (!cache) { cache = new Map(); KNOTS.set(path, cache); }
+  // A slider being dragged asks for many sizings; keep only the recent ones.
+  if (cache.size > 24) cache.clear();
+  const hit = cache.get(key);
   if (hit) return hit;
-  const T = tabulate(path.axis);
-  const { prev, current, next } = path.slots;
+  const T = tableOf(path);
+  const mid = path.slots.current.s;
+  const sized = (p: Pose): Pose => ({ ...p, s: mid * Math.pow(p.s / mid, sizing.contrast) });
+  const prev = sized(path.slots.prev), current = path.slots.current, next = sized(path.slots.next);
   const rel = (p: Pose) => {
     const s = nearestOn(T, p.x, p.y);
     const [ax, ay] = pointOn(T, s);
@@ -209,26 +226,34 @@ function knotsOf(path: RailPath): Knots {
   };
   const P = rel(prev), M = rel(current), N = rel(next);
 
-  // Past an end slot the sheet carries on along the axis, still shrinking at
-  // the rate it shrank coming from the middle, until it is off stage.
+  // Past an end slot the sheet carries on along the axis, shrinking at the
+  // rate it shrank coming from the middle times `falloff`, until it is off stage.
+  const shrink = (end: typeof P, d: number, pitch: number) =>
+    end.pose.s * Math.pow(end.pose.s / M.pose.s, (sizing.falloff * d) / pitch);
   const walk = (end: typeof P, dir: -1 | 1) => {
     const pitch = Math.abs(end.s - M.s) || 1;
     for (let d = 20; d < 6000; d += 10) {
       const s = end.s + dir * d;
       const [ax, ay] = pointOn(T, s);
-      const sz = end.pose.s * Math.pow(end.pose.s / M.pose.s, d / pitch);
-      const at = { ...end.pose, x: ax + end.pose.x, y: ay + end.pose.y, s: sz };
+      const at = { ...end.pose, x: ax + end.pose.x, y: ay + end.pose.y, s: shrink(end, d, pitch) };
       if (offStage(at, path)) {
         const d2 = d + 60;
-        return { s: end.s + dir * d2, pose: { ...end.pose, s: end.pose.s * Math.pow(end.pose.s / M.pose.s, d2 / pitch) } };
+        return { s: end.s + dir * d2, pose: { ...end.pose, s: shrink(end, d2, pitch) } };
       }
     }
     return { s: end.s + dir * 6000, pose: end.pose };
   };
   const all = [walk(P, -1), P, M, N, walk(N, 1)];
   const k: Knots = { table: T, s: all.map((a) => a.s), pose: all.map((a) => a.pose) };
-  KNOTS.set(path, k);
+  cache.set(key, k);
   return k;
+}
+
+const TABLES = new WeakMap<RailPath, Table>();
+function tableOf(path: RailPath): Table {
+  let t = TABLES.get(path);
+  if (!t) { t = tabulate(path.axis); TABLES.set(path, t); }
+  return t;
 }
 
 /** Smooth through five values at u = -2 … +2 (Catmull-Rom, ends held). */
@@ -251,8 +276,8 @@ function monotone(v: number[], x: number) {
 }
 
 /** The sheet's pose at rail position u (clamped to -2 … +2). */
-export function poseAt(u: number, path: RailPath): Pose {
-  const K = knotsOf(path);
+export function poseAt(u: number, path: RailPath, sizing: Sizing = DESIGNED): Pose {
+  const K = knotsOf(path, sizing);
   const x = Math.max(-2, Math.min(2, u)) + 2;
   const s = monotone(K.s, x);
   const [ax, ay] = pointOn(K.table, s);
