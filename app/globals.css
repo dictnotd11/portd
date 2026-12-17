@@ -226,8 +226,8 @@ html.arriving .coverName__line { display: inline; }
 html.arriving .coverName__line::after { content: var(--cover-name, ""); }
 html.arriving .coverName { animation: coverLetGo 0s 10s forwards; }
 
-/* Leaving: once the screen is pink the pressed button's word on the lens
-   goes, so only the page's name is on the pink. */
+/* Leaving: once a button is pressed the cursor and the button's word on its
+   lens go at once; the pink under it carries on from the lens's shape. */
 html.leaving .cursor { opacity: 0; }
 
 /* The nav points at sections of this one long board, so the jump is a glide. */

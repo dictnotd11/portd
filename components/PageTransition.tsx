@@ -22,7 +22,7 @@ import { fontsReady } from "@/lib/fonts";
  * The next page opens under the same pink with the name still up: the head
  * script in app/(site)/layout.tsx paints both before anything else. Once its
  * type is ready, the pink draws back in one run to nothing at the middle of
- * the screen, and half-way back the letters leave upward, one after another,
+ * the screen, and 80% of the way back the letters leave upward, one by one,
  * behind the tops of their masks. Both runs ease in and out
  * (motion.ease.spread), so the flood is felt. The page's own motion starts
  * only once the pink is gone (lib/arrival.ts), so a page that takes a moment
@@ -47,6 +47,20 @@ const POINTS = 240;
 const OTHER_ROOTS = /^\/(keystatic|map|api)(\/|$)/;
 
 type Shape = { x: number; y: number; w: number; h: number };
+
+/**
+ * When, in a run of `duration` on `ease`, the shape has gone `share` of its
+ * way: the nameAt / nameOutAt points are measured on the shape, not the clock.
+ */
+function timeAt(share: number, duration: number, ease: string): number {
+  const f = gsap.parseEase(ease);
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (f(mid) < share) lo = mid; else hi = mid;
+  }
+  return ((lo + hi) / 2) * duration;
+}
 
 /** The page's name as the pressed button says it: HOME → Home. */
 function pageName(link: HTMLAnchorElement): string {
@@ -166,10 +180,23 @@ export default function PageTransition() {
         gsap.ticker.add(tick);
         tween = gsap.timeline({ delay: T.hold, onComplete: done });
         // The pink goes back in one run, through its round blob, to nothing
-        // at the middle; half-way back the letters leave upward.
+        // at the middle; most of the way back the letters leave upward.
         tween.to(shape, { w: 0, h: 0, duration: T.shrink, ease: E.spread }, 0);
         if (letters.length) {
-          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.inOut, stagger: T.nameOutStagger }, T.shrink * T.nameOutAt);
+          // The letters leave when the pink has drawn back nameOutAt of its
+          // way — or sooner, the moment its edge would reach the name (a
+          // phone's pink is small), so no letter is cut before it leaves.
+          let reach = 0;
+          for (const g of letters) {
+            const r = g.parentElement!.getBoundingClientRect();
+            for (const [px, py] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]) {
+              reach = Math.max(reach, Math.hypot(px - cx, py - cy));
+            }
+          }
+          const R0 = shape.w / 2;
+          const touch = Math.max(0, 1 - (reach + 2 * T.jag) / R0);
+          const at = timeAt(Math.min(T.nameOutAt, touch), T.shrink, E.spread);
+          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.inOut, stagger: T.nameOutStagger }, at);
         }
       });
     }
@@ -213,6 +240,9 @@ export default function PageTransition() {
       if (!hit) return;
       e.preventDefault();
       leaving = true;
+      // Pressed: the button has done its work. The cursor and the word it
+      // drew on the lens go at once; the pink below takes the lens's place.
+      document.documentElement.classList.add("leaving");
       tween?.kill();
 
       // Start from the lens if it is out round this button; else from the
@@ -246,13 +276,11 @@ export default function PageTransition() {
       gsap.ticker.add(tick);
       tween = gsap.timeline({ onComplete: () => go(name) });
       tween.to(shape, { w: 2 * R, h: 2 * R, duration: T.expand, ease: E.spread }, 0);
-      // Half-way through the flood the pressed button's word on the lens
-      // goes and the page's name rises in the middle, letter by letter, seen
-      // only where the pink has reached. The page goes once the name has
-      // stood whole on the full pink for a moment.
-      tween.call(() => document.documentElement.classList.add("leaving"), [], T.expand * T.nameAt);
+      // Half-way through the flood the page's name rises in the middle,
+      // letter by letter, seen only where the pink has reached. The page goes
+      // once the name has stood whole on the full pink for a moment.
       if (letters.length) {
-        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.inOut, stagger: T.nameInStagger }, T.expand * T.nameAt);
+        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.inOut, stagger: T.nameInStagger }, timeAt(T.nameAt, T.expand, E.spread));
       }
       tween.to({}, { duration: T.nameHold });
     };

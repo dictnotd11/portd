@@ -427,15 +427,15 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.transition.expand` | 1400ms | The lens flooding out to cover the screen. Ease: motion.ease.spread. |
-| `motion.transition.nameAt` | 0.5 | How far into the flood the page's name starts to rise, as a share of expand: half-way, while the pink is still spreading. |
-| `motion.transition.nameHold` | 300ms | The name held whole on the full pink before the page goes. |
-| `motion.transition.nameIn` | 700ms | Each letter of the page's name rising from behind its mask. Ease: motion.ease.inOut. |
-| `motion.transition.nameInStagger` | 45ms | Between letters rising. |
-| `motion.transition.hold` | 300ms | The new page held under full pink, name up, after its type is ready. |
-| `motion.transition.nameOut` | 560ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.inOut. |
-| `motion.transition.nameOutAt` | 0.5 | How far into the shrink the letters start to leave, as a share of shrink: half-way back. |
-| `motion.transition.nameOutStagger` | 30ms | Between letters leaving. |
-| `motion.transition.shrink` | 1400ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
+| `motion.transition.nameAt` | 0.5 | How far the pink has spread when the page's name starts to rise, as a share of its way to covering the screen: half-way. |
+| `motion.transition.nameHold` | 900ms | The name held whole on the full pink before the page goes. |
+| `motion.transition.nameIn` | 1000ms | Each letter of the page's name rising from behind its mask. Ease: motion.ease.inOut. |
+| `motion.transition.nameInStagger` | 70ms | Between letters rising. |
+| `motion.transition.hold` | 500ms | The new page held under full pink, name up, after its type is ready. |
+| `motion.transition.nameOut` | 700ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.inOut. |
+| `motion.transition.nameOutAt` | 0.8 | How far the pink has drawn back when the letters start to leave, as a share of its way to nothing (owner, 2026-12-17: 80%). Sooner if the pink's edge would otherwise reach the name first, as it does on a phone, so the letters are never cut before they leave. |
+| `motion.transition.nameOutStagger` | 45ms | Between letters leaving. |
+| `motion.transition.shrink` | 1600ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
 | `motion.transition.travel` | 140 | How far a letter of the name travels behind its mask, as a percentage of its own height: the mask reaches 0.15 em above and 0.2 em below the line. |
 | `motion.transition.jag` | 9 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
 | `motion.transition.jagScale` | 0.022 | Grain of the torn edge on the big shape: turbulence cells per px. |
