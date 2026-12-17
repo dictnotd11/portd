@@ -29,6 +29,9 @@ export function dressSheet(ctx: CanvasRenderingContext2D, s: Sheet, img: HTMLIma
   const ih = img.naturalHeight;
   if (!iw || !ih) return;
   const strip = iw / (STATIONS - 1);
+  // Canvas pixels per board pixel, from the transform the caller set.
+  const m = ctx.getTransform();
+  const screen = Math.hypot(m.a, m.b);
   for (let i = 0; i < STATIONS - 1; i += step) {
     // The artwork runs along the spine from the sheet's last station to
     // its first. Laid the other way the basis is left handed and every
@@ -50,11 +53,15 @@ export function dressSheet(ctx: CanvasRenderingContext2D, s: Sheet, img: HTMLIma
     const ox = (ax + bx + cx + dx) / 4 - (ux + vx) / 2;
     const oy = (ay + by + cy + dy) / 4 - (uy + vy) / 2;
 
-    // Half a source pixel of overlap on each side; without it the strips
-    // show as hairlines wherever the sheet is stretched on screen.
+    // Neighbouring strips overlap by a screen pixel on each side; without it
+    // their antialiased edges show as hairlines. The overlap is counted on
+    // screen, not in the picture: a 1000 px picture on a 250 px sheet needs
+    // four of its own pixels to cover one of the screen's.
     const wide = (k - i) * strip;
-    const s0 = Math.max(0, j * strip - 0.5);
-    const s1 = Math.min(iw, j * strip + wide + 0.5);
+    const onScreen = Math.hypot(ux, uy) * screen || 1;
+    const lap = Math.max(1.5, (wide / onScreen) * 1.25);
+    const s0 = Math.max(0, j * strip - lap);
+    const s1 = Math.min(iw, j * strip + wide + lap);
     const d0 = (s0 - j * strip) / wide;
     const d1 = (s1 - j * strip) / wide;
 

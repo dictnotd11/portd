@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-231 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+242 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -473,6 +473,31 @@ Idle: each sheet floats up and down in its place, out of step with the others, w
 | `motion.rail.bob.y` | 9 | How far it rises and falls, in board pixels at the middle slot's size. |
 | `motion.rail.bob.turn` | 0.022 | Radians it rocks as it floats. |
 | `motion.rail.bob.period` | 4600ms | One rise and fall. |
+
+### motion.rail
+
+The Works page: the hero's poster deck run as a picker. One project at a time stands in the big middle slot; scrolling pushes the deck on by one.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.follow` | 0.4 | How much a sheet bends to the axis as it flies: 0 slides along it flat, 1 lies wholly on the curve. Tunable live on /works (owner panel). |
+
+### motion.rail.paper
+
+How the paper moves on the rail: the hero's flutter, with values of its own so the Works page can be calmer. Tunable live on /works.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.paper.amp` | 0.45 | How far the travelling wave swings the sheet, in radians. |
+| `motion.rail.paper.k` | 0.5 | Roughly how many wave crests sit on the sheet. |
+| `motion.rail.paper.speed` | 1.4 | How fast the wave runs across the sheet. |
+| `motion.rail.paper.ramp` | 1.7 | Higher keeps the leading edge calm and throws the tail about more. |
+| `motion.rail.paper.bendBreath` | 0.1 | How much the sheet's own bend breathes, as a share of it. |
+| `motion.rail.paper.bendSpeed` | 0.55 | How quickly it breathes. |
+| `motion.rail.paper.tiltAmp` | 0.32 | How far the sheet turns away from the viewer, in radians. |
+| `motion.rail.paper.tiltSpeed` | 0.4 | How quickly it turns. |
+| `motion.rail.paper.tiltRipple` | 0.03 | How much the wave twists single cross-sections edge-on. |
+| `motion.rail.paper.settleIn` | 1.4 | Seconds the movement takes to come up from the design's still shape. |
 
 ### motion.rail
 

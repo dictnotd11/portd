@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { works } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { DEFAULT_TUNING } from "./posterTuning";
-import { aimAt, scaleOnRail, sheetOnRail, type RailPath } from "./rail";
+import { LOOPS, runOf, scaleOnRail, sheetOnRail, type RailPath } from "./rail";
+import { onRailTuning, railTuning } from "./railTuning";
+import { r as rem } from "./px";
 import { dressSheet, traceSheet } from "./sheetPaint";
 import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
@@ -30,6 +31,14 @@ type Refs = {
  * middle of that layer and is scaled down only when the window is too short
  * for it, as the held sections on the home page are (lib/hold.ts).
  *
+ * ENDLESS
+ * The run is LOOPS times the deck, and the page opens in the middle of it.
+ * The deck repeats every n projects, so whenever the scroll rests far from
+ * the middle the page is moved back towards it by a whole number of decks:
+ * the same project on the same spot, nothing on screen changes. Scrolled
+ * either way, it never reaches an end. (Waiting for the scroll to rest keeps
+ * the move from cutting a phone's momentum short.)
+ *
  * THE PUSH
  * How far the reader has scrolled picks a whole project (aimAt): past half a
  * step, the next one. The deck is not scrubbed to the scroll. It is pushed
@@ -47,7 +56,12 @@ type Refs = {
  * is the window's size whatever the board does, and a sheet runs off the
  * screen's own edge, not the board's.
  */
-export function useRail(path: RailPath, run: { lead: number; step: number; tail: number }, { section, board, canvas }: Refs) {
+export function useRail(
+  path: RailPath,
+  runIn: { lead: number; step: number; tail: number },
+  stepKey: "desktopStep" | "phoneStep",
+  { section, board, canvas }: Refs,
+) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -87,8 +101,8 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
         k = Math.max(sideways ? 0 : tokens.motion.hold.smallest, Math.min(1, room / (H * unit)));
       }
       brd.style.transform = `translate(-50%, -50%)${k < 0.999 ? ` scale(${k.toFixed(4)})` : ""}`;
-      // Pinned, the layer sticks only once its bottom edge meets the
-      // window's: that much scroll comes before the hold.
+      // A layer that sticks above the window's top edge needs that much
+      // scroll before the hold begins.
       lift = Math.max(0, -parseFloat(getComputedStyle(stick).top) || 0);
       secTop = sec.getBoundingClientRect().top + window.scrollY;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -100,10 +114,29 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
     ro.observe(el);
     window.addEventListener("resize", fit);
 
-    const aim = () => aimAt((window.scrollY - secTop - lift) / unit, run, n);
+    // --- the run: endless ---------------------------------------------------
+    const run = { ...runIn, step: railTuning[stepKey] };
+    const total = n * LOOPS;
+    const middle = n * Math.floor(LOOPS / 2);
+    const sizeRun = () => sec.style.setProperty("--run", rem(runOf(run, n)));
+    sizeRun();
+    /** Which project the scroll asks for, unwrapped: 0 … n·LOOPS-1. */
+    const aimRaw = () => {
+      const scrolled = (window.scrollY - secTop - lift) / unit;
+      return Math.max(0, Math.min(total - 1, Math.round((scrolled - run.lead) / run.step)));
+    };
+    /** Scroll to stand on unwrapped project p, at the same spot within its step. */
+    const scrollFor = (p: number, within = 0) => secTop + lift + (run.lead + p * run.step + within) * unit;
+    const jump = (y: number) => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+    // Open in the middle, on the project the page was on (a reload keeps it).
+    {
+      const p = aimRaw();
+      if (p < n || p >= total - n) jump(scrollFor(middle + (p % n)));
+    }
+    let lastScroll = performance.now();
 
     // --- state ------------------------------------------------------------
-    let target = aim();
+    let target = aimRaw();
     let at = target;      // where the deck is, in projects
     let speed = 0;        // projects per second
     let lean = 0;
@@ -114,18 +147,36 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { rootMargin: "100px 0px" });
     io.observe(el);
 
-    const omega = TAU * R.push.frequency;
-    const zeta = R.push.damping;
-    const bobY = R.bob.y / path.slots.current.scale;
+    // A change of the scroll per project keeps the reader on their project.
+    const offTuning = onRailTuning(() => {
+      if (railTuning[stepKey] === run.step) return;
+      run.step = railTuning[stepKey];
+      sizeRun();
+      jump(scrollFor(target));
+    });
 
     const frame = () => {
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      target = aim();
-      if (target !== shownIndex) { shownIndex = target; setIndex(target); }
+      // Far from the middle and at rest: move back by whole decks.
+      let raw = aimRaw();
+      const far = raw < n || raw >= total - n;
+      if (Math.abs(raw - middle) >= 2 * n && (far || now - lastScroll > 220)) {
+        const k = Math.trunc((raw - middle) / n) * n;
+        const within = (window.scrollY - scrollFor(raw)) / unit;
+        jump(scrollFor(raw - k, within));
+        at -= k;
+        target -= k;
+        raw -= k;
+      }
+      target = raw;
+      const shown = ((target % n) + n) % n;
+      if (shown !== shownIndex) { shownIndex = shown; setIndex(shown); }
       if (!onScreen) return;
 
+      const omega = TAU * railTuning.pushFrequency;
+      const zeta = railTuning.pushDamping;
       if (reduced) {
         at = target; speed = 0;
       } else {
@@ -138,14 +189,14 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
           left -= h;
         }
         if (Math.abs(at - target) < 1e-4 && Math.abs(speed) < 1e-3) { at = target; speed = 0; }
-        lean += (R.push.lean * speed - lean) * (1 - Math.exp(-dt / R.push.leanLag));
+        lean += (railTuning.pushLean * speed - lean) * (1 - Math.exp(-dt / R.push.leanLag));
       }
 
       // Under the page transition the rail holds still; it settles in from
       // the moment the pink has drawn back (lib/arrival.ts).
       const from = arrivedAt();
       const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
-      const settle = DEFAULT_TUNING.settleIn;
+      const settle = railTuning.paper.settleIn;
       const alive = reduced ? 0 : settle <= 0 ? 1 : Math.min(1, time / settle);
 
       // Board pixels → canvas pixels, read off the board as it is laid out.
@@ -169,7 +220,7 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
         const img = art[((m % n) + n) % n];
         if (!img.complete || !img.naturalWidth) continue;
         const ph = m * 2.399;            // out of step: the golden angle apart
-        const wave = (TAU * time) / R.bob.period + ph;
+        const wave = (TAU * time) / railTuning.bobPeriod + ph;
         const sheet = sheetOnRail(
           u,
           path,
@@ -177,8 +228,10 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
           m * 2.1,
           alive,
           lean,
-          reduced ? 0 : alive * R.bob.turn * Math.sin(wave + 1.1),
-          reduced ? 0 : alive * bobY * scaleOnRail(u, path) * Math.sin(wave),
+          reduced ? 0 : alive * railTuning.bobTurn * Math.sin(wave + 1.1),
+          reduced ? 0 : alive * (railTuning.bobY / path.slots.current.scale) * scaleOnRail(u, path) * Math.sin(wave),
+          railTuning.follow,
+          railTuning.paper,
         );
         if (sheet.x > vx1 || sheet.x + sheet.w < vx0 || sheet.y > vy1 || sheet.y + sheet.h < vy0) continue;
         ctx.save();
@@ -189,13 +242,17 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
       }
     };
 
-    const onScroll = () => { if (reduced) frame(); };
+    const onScroll = () => {
+      lastScroll = performance.now();
+      if (reduced) frame();
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     frame();
     gsap.ticker.add(frame);
     art.forEach((img) => img.decode().then(frame).catch(() => {}));
     return () => {
       gsap.ticker.remove(frame);
+      offTuning();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
       ro.disconnect();
@@ -203,7 +260,7 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
       brd.style.transform = "";
       sec.classList.remove("pin");
     };
-  }, [path, run, section, board, canvas]);
+  }, [path, runIn, stepKey, section, board, canvas]);
 
   return index;
 }

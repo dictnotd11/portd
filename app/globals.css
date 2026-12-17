@@ -651,11 +651,11 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
   overflow: clip;
 }
 /* Pinned (the phone): the layer is at least the board's height and sticks
-   with its bottom edge on the window's, so the board is never shrunk; on a
-   short window the page scrolls down to the board's foot before it holds.
-   svh, so Safari's bars sliding away do not move it mid-hold. */
+   at the window's top, so the board is never shrunk. The scroll is endless
+   and opens mid-run, so what a short window shows is the board's top: the
+   headline, the nav and the rail; the bio below runs past the window. */
 .gallery.pin { height: calc(max(100svh, var(--bh)) + var(--run)); }
-.gallery.pin .galleryStick { height: max(100svh, var(--bh)); top: min(0px, calc(100svh - var(--bh))); }
+.gallery.pin .galleryStick { height: max(100svh, var(--bh)); top: 0; }
 .galleryBoard {
   position: absolute;
   left: 50%;
@@ -678,3 +678,25 @@ a.railHit { cursor: pointer; }
 @supports not (overflow: clip) {
   .galleryStick { overflow: hidden; }
 }
+
+/* The owner's tuning panel on /works (components/works/RailTuner.tsx). A
+   tool, not part of the board: plain system type, fixed to the window. */
+.railTuner { position: fixed; right: 16px; bottom: 16px; z-index: calc(var(--layer-cursor) - 2); font: 13px/1.35 system-ui, -apple-system, sans-serif; color: #222; }
+.railTunerToggle, .railTunerActions button { font: inherit; border: 1px solid rgba(0,0,0,.18); background: #fff; color: #222; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.railTunerToggle { display: block; margin-left: auto; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.railTunerPanel { width: 340px; max-height: min(78vh, 720px); overflow: auto; margin-top: 8px; background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 8px 32px rgba(0,0,0,.18); }
+.railTunerPanel h3 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #888; }
+.railTunerPanel label { display: grid; grid-template-columns: 1fr 52px; gap: 2px 8px; margin: 8px 0; align-items: center; }
+.railTunerPanel label input { grid-column: 1 / -1; width: 100%; }
+.railTunerName { font-weight: 600; }
+.railTunerVal { text-align: right; font-variant-numeric: tabular-nums; color: #555; }
+.railTunerHint { grid-column: 1 / -1; color: #888; font-size: 12px; }
+.railTunerPanel label.moved .railTunerName::after { content: " •"; color: var(--color-pink); }
+.railTunerNote { margin: 0 0 4px; color: #666; }
+.railTunerActions { display: flex; gap: 8px; margin-top: 14px; }
+.railTunerActions button { flex: 1; }
+.railTunerActions button.primary { background: var(--color-pink); color: #fff; border-color: var(--color-pink); }
+.railTunerActions button:disabled { opacity: .45; cursor: default; }
+.railTunerState { margin: 10px 0 0; }
+.railTunerState.error { color: #b00020; }
+.railTunerState.saved { color: #1b7f3b; }

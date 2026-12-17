@@ -1,0 +1,125 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { KNOBS, type Knob, type RailTuning, railDefaults, setRailTuning } from "@/lib/railTuning";
+import { SignedOut, saveTokens } from "@/lib/tokenSave";
+
+const DRAFT = "portd.railTuning";
+
+const clone = (t: RailTuning): RailTuning => ({ ...t, paper: { ...t.paper } });
+const differs = (a: number, b: number) => Math.abs(a - b) > 1e-9;
+
+/**
+ * The owner's panel for the Works rail.
+ *
+ * Shown to whoever is signed in to the CMS in this browser (the same
+ * `cms-was-signed-in` mark the deploy status uses), or with ?tune in the
+ * address. Every slider moves the posters as it is dragged. Nothing leaves
+ * the browser until Lưu: that commits the changed numbers to
+ * design/tokens.json on main, and the site rebuilds with them (about a
+ * minute; the deploy status in the corner follows it). Until then a draft is
+ * kept in this browser so a reload does not lose it.
+ */
+export default function RailTuner() {
+  const live = useMemo(railDefaults, []);
+  const [allowed, setAllowed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [t, setT] = useState<RailTuning>(() => clone(live));
+  const [state, setState] = useState<{ kind: "idle" | "saving" | "saved" | "error"; text?: string }>({ kind: "idle" });
+
+  useEffect(() => {
+    let ok = false;
+    try { ok = localStorage.getItem("cms-was-signed-in") === "1"; } catch {}
+    if (new URLSearchParams(location.search).has("tune")) ok = true;
+    setAllowed(ok);
+    if (!ok) return;
+    try {
+      const raw = localStorage.getItem(DRAFT);
+      if (raw) {
+        const d = JSON.parse(raw) as RailTuning;
+        const next = clone({ ...live, ...d, paper: { ...live.paper, ...(d.paper ?? {}) } });
+        setT(next);
+        setRailTuning(next);
+      }
+    } catch {}
+  }, [live]);
+
+  const change = (k: Knob, v: number) => {
+    const next = clone(t);
+    k.set(next, v);
+    setT(next);
+    setRailTuning(next);
+    setState({ kind: "idle" });
+    try { localStorage.setItem(DRAFT, JSON.stringify(next)); } catch {}
+  };
+
+  const changed = KNOBS.filter((k) => differs(k.get(t), k.get(live)));
+
+  const reset = () => {
+    const next = clone(live);
+    setT(next);
+    setRailTuning(next);
+    setState({ kind: "idle" });
+    try { localStorage.removeItem(DRAFT); } catch {}
+  };
+
+  const save = async () => {
+    if (!changed.length) return;
+    setState({ kind: "saving" });
+    try {
+      const sha = await saveTokens(
+        changed.map((k) => ({ path: k.path, value: k.get(t), ms: k.ms })),
+        `Works rail: ${changed.map((k) => k.key).join(", ")} tuned on /works`,
+      );
+      try { localStorage.removeItem(DRAFT); } catch {}
+      setState({ kind: "saved", text: `Đã lưu (${sha.slice(0, 7)}). Website đang build lại, khoảng 1 phút nữa bản mới sẽ chạy.` });
+    } catch (err) {
+      setState({
+        kind: "error",
+        text: err instanceof SignedOut
+          ? "Chưa đăng nhập GitHub. Mở /keystatic, đăng nhập, rồi bấm Lưu lại."
+          : `Chưa lưu được: ${String((err as Error)?.message ?? err)}`,
+      });
+    }
+  };
+
+  if (!allowed) return null;
+
+  const groups = [...new Set(KNOBS.map((k) => k.group))];
+  return (
+    <div className="railTuner" data-no-track>
+      <button className="railTunerToggle" onClick={() => setOpen((o) => !o)}>
+        {open ? "Đóng" : "Chỉnh poster"}{changed.length ? ` · ${changed.length}` : ""}
+      </button>
+      {open && (
+        <div className="railTunerPanel">
+          <p className="railTunerNote">Kéo là poster đổi ngay. Chỉ áp dụng cho trang này cho tới khi bấm Lưu.</p>
+          {groups.map((g) => (
+            <section key={g}>
+              <h3>{g}</h3>
+              {KNOBS.filter((k) => k.group === g).map((k) => {
+                const v = k.get(t);
+                const moved = differs(v, k.get(live));
+                return (
+                  <label key={k.key} className={moved ? "moved" : undefined} title={k.hint}>
+                    <span className="railTunerName">{k.label}</span>
+                    <span className="railTunerVal">{Number(v.toFixed(3))}</span>
+                    <input type="range" min={k.min} max={k.max} step={k.step} value={v} onChange={(e) => change(k, Number(e.target.value))} />
+                    <span className="railTunerHint">{k.hint}</span>
+                  </label>
+                );
+              })}
+            </section>
+          ))}
+          <div className="railTunerActions">
+            <button onClick={reset} disabled={!changed.length || state.kind === "saving"}>Về bản đang chạy</button>
+            <button onClick={save} disabled={!changed.length || state.kind === "saving"} className="primary">
+              {state.kind === "saving" ? "Đang lưu…" : `Lưu lên site${changed.length ? ` (${changed.length})` : ""}`}
+            </button>
+          </div>
+          {state.text && <p className={`railTunerState ${state.kind}`}>{state.text}</p>}
+        </div>
+      )}
+    </div>
+  );
+}

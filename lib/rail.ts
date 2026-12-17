@@ -31,7 +31,7 @@
  * measurements of both are blended, which is also how the sheet changes size.
  * The paper's own flutter rides on top, measured the same way each frame.
  */
-import { DEFAULT_TUNING } from "./posterTuning";
+import { DEFAULT_TUNING, type PosterTuning } from "./posterTuning";
 import { type Place, type Sheet, sheetAt } from "./posters";
 import { tokens } from "./tokens";
 
@@ -54,8 +54,8 @@ export type RailPath = {
   /**
    * How the board meets a window too short for it while the page is held.
    * scale: shrunk about its middle until it fits (the desktop, as the home
-   * page's held sections are). pin: kept at full size, the page scrolls down
-   * to the board's bottom edge and holds there (the phone).
+   * page's held sections are). pin: kept at full size, held by its top edge
+   * so what runs past a short window is its foot (the phone).
    */
   fit: "scale" | "pin";
 };
@@ -261,13 +261,13 @@ function fromAxis(T: Table, s: number, along: number, off: number): [number, num
  * as the sheet travels (none past the end slots: there the sheet is wholly
  * the axis's).
  */
-type Held = { a: Float64Array; o: Float64Array; dx: Float64Array; dy: Float64Array };
+type Held = { a: Float64Array; o: Float64Array; dx: Float64Array; dy: Float64Array; c: number; sn: number };
 
-function heldAt(K: Knots, j: number, time: number, seed: number, alive: number, lean: number, rock: number): Held {
+function heldAt(K: Knots, j: number, time: number, seed: number, alive: number, lean: number, rock: number, paper: PosterTuning): Held {
   const end = j === 0 || j === 4;
   const slotIx = Math.max(1, Math.min(3, j));
   const slot = K.slots[slotIx - 1];
-  const sh = sheetAt({ ...slot, spin: slot.spin + rock }, time, seed, alive, DEFAULT_TUNING, lean);
+  const sh = sheetAt({ ...slot, spin: slot.spin + rock }, time, seed, alive, paper, lean);
   const N = sh.lx.length;
   // Left edge then right edge, one array.
   const xs = [...sh.lx, ...sh.rx], ys = [...sh.ly, ...sh.ry];
@@ -284,11 +284,15 @@ function heldAt(K: Knots, j: number, time: number, seed: number, alive: number, 
     const [bx, by] = fromAxis(K.table, s0, along, off);
     dx[i] = xs[i] - bx; dy[i] = ys[i] - by;
   }
-  return { a, o, dx, dy };
+  return { a, o, dx, dy, c, sn };
 }
 
 /**
  * One poster on the rail at position u, bent along the axis.
+ *
+ * `follow` is how much it bends: at 0 the sheet slides along the axis flat,
+ * keeping the shape and turn its slot gives it; at 1 every point lies on the
+ * curve as described above. Either way the slots are the designed sheets.
  *
  * `lean` and `rock` are small turns of the sheet in its slot before it is
  * laid on the axis (the lean into a push, the rock of the idle float); `lift`
@@ -303,21 +307,31 @@ export function sheetOnRail(
   lean = 0,
   rock = 0,
   lift = 0,
+  follow = 1,
+  paper: PosterTuning = DEFAULT_TUNING,
 ): Sheet {
   const K = knotsOf(path);
   const x = Math.max(-2, Math.min(2, u)) + 2;
   const i = Math.max(0, Math.min(3, Math.floor(x)));
   const f = x - i;
-  const A = heldAt(K, i, time, seed, alive, lean, rock);
-  const B = f > 1e-6 ? heldAt(K, i + 1, time, seed, alive, lean, rock) : A;
+  const A = heldAt(K, i, time, seed, alive, lean, rock, paper);
+  const B = f > 1e-6 ? heldAt(K, i + 1, time, seed, alive, lean, rock, paper) : A;
   const s = monotone(K.s, x);
   const N = A.a.length / 2;
   const lx = new Float64Array(N), ly = new Float64Array(N), rx = new Float64Array(N), ry = new Float64Array(N);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const mix = (p: Float64Array, q: Float64Array, k: number) => p[k] + (q[k] - p[k]) * f;
+  const [px, py] = pointOn(K.table, s);
+  // The flat sheet: each knot's reading laid out on that knot's own frame,
+  // moved along with the point of the axis under the sheet.
+  const flat = (H: Held, k: number): [number, number] =>
+    [px + H.a[k] * H.c - H.o[k] * H.sn, py + H.a[k] * H.sn + H.o[k] * H.c];
   for (let k = 0; k < 2 * N; k++) {
     const [bx, by] = fromAxis(K.table, s, mix(A.a, B.a, k), mix(A.o, B.o, k));
-    const X = bx + mix(A.dx, B.dx, k), Y = by + mix(A.dy, B.dy, k) + lift;
+    const cx = bx + mix(A.dx, B.dx, k), cy = by + mix(A.dy, B.dy, k);
+    const [fa, fb] = flat(A, k), [ga, gb] = flat(B, k);
+    const qx = fa + (ga - fa) * f, qy = fb + (gb - fb) * f;
+    const X = qx + (cx - qx) * follow, Y = qy + (cy - qy) * follow + lift;
     if (k < N) { lx[k] = X; ly[k] = Y; } else { rx[k - N] = X; ry[k - N] = Y; }
     if (X < x0) x0 = X; if (X > x1) x1 = X;
     if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
@@ -334,11 +348,12 @@ export function scaleOnRail(u: number, path: RailPath) {
   return K.scale[i] * Math.pow(K.scale[i + 1] / K.scale[i], x - i);
 }
 
+/**
+ * The deck repeats this many times down the page, and the page keeps the
+ * reader in the middle of it (lib/useRail.ts): scrolling is endless.
+ */
+export const LOOPS = 24;
+
 /** How much scroll the page holds for a deck of `count`, in board pixels. */
 export const runOf = (run: { lead: number; step: number; tail: number }, count: number) =>
-  run.lead + run.step * Math.max(0, count - 1) + run.tail;
-
-/** The project the scroll asks for: whole numbers only, a push per step. */
-export function aimAt(scrolled: number, run: { lead: number; step: number }, count: number) {
-  return Math.max(0, Math.min(count - 1, Math.round((scrolled - run.lead) / run.step)));
-}
+  run.lead + run.step * Math.max(1, count * LOOPS - 1) + run.tail;

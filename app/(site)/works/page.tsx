@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Gallery from "@/components/sections/Gallery";
 import GalleryMobile from "@/components/sections/mobile/GalleryMobile";
+import RailTuner from "@/components/works/RailTuner";
 
 export const metadata: Metadata = {
   title: "Works — Dict",
@@ -18,6 +19,7 @@ export default function WorksPage() {
       <div className="mobStage">
         <GalleryMobile />
       </div>
+      <RailTuner />
     </main>
   );
 }

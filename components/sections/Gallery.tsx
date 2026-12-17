@@ -36,7 +36,7 @@ export default function Gallery() {
   const section = useRef<HTMLElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const index = useRail(DESK_RAIL, RUN, { section, board, canvas });
+  const index = useRail(DESK_RAIL, RUN, "desktopStep", { section, board, canvas });
 
   useEffect(() => {
     const el = section.current;

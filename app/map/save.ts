@@ -30,7 +30,7 @@ export function applyEdits<T>(map: T, edits: Edit[]): { map: T; missed: Edit[] }
   return { map: out as unknown as T, missed };
 }
 
-async function token(): Promise<string | null> {
+export async function token(): Promise<string | null> {
   const t = ghToken();
   if (t) return t;
   // Keystatic's own refresh: the long-lived refresh token is an httpOnly cookie.
@@ -40,7 +40,7 @@ async function token(): Promise<string | null> {
 
 export class SignedOut extends Error {}
 
-async function graphql<T>(t: string, query: string, variables: Json): Promise<T> {
+export async function graphql<T>(t: string, query: string, variables: Json): Promise<T> {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: { authorization: `Bearer ${t}`, "content-type": "application/json" },
@@ -55,7 +55,7 @@ async function graphql<T>(t: string, query: string, variables: Json): Promise<T>
 const [owner, name] = REPO.split("/");
 const PATH = "design/sections.json";
 
-const b64 = (s: string) => {
+export const b64 = (s: string) => {
   const bytes = new TextEncoder().encode(s);
   let bin = "";
   bytes.forEach((b) => (bin += String.fromCharCode(b)));
