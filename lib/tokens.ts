@@ -50,6 +50,7 @@ export const tokens = {
     posters: 4,
     nav: 3,
     transition: 99,
+    preloader: 98,
     cursor: 100,
   },
   motion: {
@@ -269,6 +270,22 @@ export const tokens = {
     flight: {
       desktopRun: 1200,
       phoneRun: 900,
+    },
+    preloader: {
+      rise: 0.8,
+      greet: 0.5,
+      hiGap: 0.3,
+      textHold: 1.1,
+      look: 0.35,
+      sink: 0.28,
+      hole: 0.35,
+      peek: 0.26,
+      jump: 0.45,
+      holeClose: 0.3,
+      fall: 0.35,
+      anticipate: 0.16,
+      settle: 0.45,
+      wait: 6,
     },
     rail: {
       desktopRun: {

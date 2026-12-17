@@ -18,3 +18,17 @@ export const BODY = { w: 158, h: 144 } as const;
 
 /** The width the design draws Pinky at, shadow included. */
 export const DESIGN_W = 163;
+
+/**
+ * Resolves once a Rive Pinky has drawn her first frame on the page. The
+ * preloader (components/Preloader.tsx) lands its own drawing of her on the
+ * Hero's Pinky and hands over only once the file is there to take over.
+ */
+let readyNow: (() => void) | null = null;
+const ready: Promise<void> =
+  typeof window === "undefined" ? Promise.resolve() : new Promise<void>((r) => (readyNow = r));
+export const pinkyReady = () => ready;
+export function markPinkyReady() {
+  readyNow?.();
+  readyNow = null;
+}

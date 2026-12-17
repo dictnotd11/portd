@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ART, BODY, DESIGN_W, RIVE_BODY } from "@/lib/pinky";
+import { ART, BODY, DESIGN_W, RIVE_BODY, markPinkyReady } from "@/lib/pinky";
 import { r } from "@/lib/px";
 import { useShown } from "@/lib/useShown";
 
@@ -68,7 +68,11 @@ export default function Pinky({
         // Contain would letterbox that back to a uniform fit, drawing Pinky 4%
         // small and 3px off, and taking her hit areas with her.
         layout: new Layout({ fit: Fit.Fill, alignment: Alignment.Center }),
-        onLoad: () => rive.current?.resizeDrawingSurfaceToCanvas?.(),
+        onLoad: () => {
+          rive.current?.resizeDrawingSurfaceToCanvas?.();
+          // Two frames: the first draw lands on the one after the load.
+          requestAnimationFrame(() => requestAnimationFrame(markPinkyReady));
+        },
       }) as unknown as RiveLike;
     });
     return () => {

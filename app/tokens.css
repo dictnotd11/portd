@@ -26,6 +26,7 @@
   --layer-posters: 4;
   --layer-nav: 3;
   --layer-transition: 99;
+  --layer-preloader: 98;
   --layer-cursor: 100;
   --motion-duration-display: 1100ms;
   --motion-duration-text: 720ms;

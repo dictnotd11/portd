@@ -6,7 +6,7 @@ import { lineSplit } from "./lines";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, CLEAR, DUR, EASE, STAGGER } from "./motion";
 import { tokens } from "./tokens";
-import { arrived, underCover } from "./arrival";
+import { arrived, waiting } from "./arrival";
 
 const M = tokens.motion;
 
@@ -98,7 +98,7 @@ export function intro(board: HTMLElement) {
 
   // Opened by the page transition: everything is behind its mask now, under
   // the pink, and the entrance waits for the pink to come round (lib/arrival.ts).
-  if (underCover()) {
+  if (waiting()) {
     tl.pause();
     arrived().then(() => tl.play());
   }

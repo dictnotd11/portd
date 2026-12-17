@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-250 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+265 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -123,6 +123,7 @@ Stacking order inside a section, bottom to top.
 | `layer.posters` | 4 | The hero's poster deck flies over everything. |
 | `layer.nav` | 3 | The Go to rows: over the figures' hit areas (a Works rail poster lay over HOME on the phone /works and took the tap), under the poster canvas. |
 | `layer.transition` | 99 | The pink page transition and the page name on it: over the page, under the cursor. |
+| `layer.preloader` | 98 | The preloader on the home page's first open: over the page, under the transition and the cursor. |
 | `layer.cursor` | 100 | The cursor, over the whole page. |
 
 ### motion.duration
@@ -456,6 +457,27 @@ ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): only th
 | --- | --- | --- |
 | `motion.flight.desktopRun` | 1200 | Board pixels of scroll the desktop section is held for (sticky), so the posters still on the line can run out past the left edge. |
 | `motion.flight.phoneRun` | 900 | The same on the phone. |
+
+### motion.preloader
+
+The home page's first open in a visit, desktop board (Figma Port 2028 › Preloader, scenes 1–7). Pinky rises close up at the bottom left, greets the reader while the hello copy comes in by mask, looks down and sinks; a hole opens, she peeks out of it, jumps and lands where the Hero draws her, and the Rive file takes over. The page's motion waits for the landing (lib/arrival.ts). components/Preloader.tsx.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.preloader.rise` | 800ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
+| `motion.preloader.greet` | 500ms | Scene 2: rising on to face the reader. The hello copy starts with it, on the house entrance (display words, eyebrow, caption, body lines). |
+| `motion.preloader.hiGap` | 300ms | Scene 2: Hi, comes in alone first; the rest of the hello starts this much later (owner, 2026-12-17). |
+| `motion.preloader.textHold` | 1100ms | Scene 2: the hello copy held whole once it is in, for reading. |
+| `motion.preloader.look` | 350ms | Scene 3: the copy leaving upward behind its masks while she looks down at the corner she came from. |
+| `motion.preloader.sink` | 280ms | Scene 3: sinking back out of the bottom of the screen. |
+| `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
+| `motion.preloader.peek` | 260ms | Unused since 2026-12-17: she no longer peeks; she jumps straight out of the hole (scenes 5–6 in one move). |
+| `motion.preloader.jump` | 450ms | Scene 6: the jump, to 50 px above her landing, a little narrower (0.924). The hole closes as she leaves it. |
+| `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
+| `motion.preloader.fall` | 350ms | Scene 7: falling on to her place in the Hero; her shadow grows under her. The Rive file takes over on the next frame. |
+| `motion.preloader.anticipate` | 160ms | The crouch before a move: before she sinks (scene 3) and before she jumps (scene 6), she squashes down for this long first. |
+| `motion.preloader.settle` | 450ms | The follow-through after she arrives somewhere: the overshoot and the squash and rebound that settle her (scenes 1, 2, 5 and the landing). |
+| `motion.preloader.wait` | 6000ms | The longest she waits in the hole for the Rive file and the type before she jumps anyway. |
 
 ### motion.rail.desktopRun
 
