@@ -268,7 +268,7 @@ export const tokens = {
       wait: 2.5,
     },
     preloader: {
-      rise: 0.6,
+      rise: 0.7,
       greet: 0.5,
       hiGap: 0.3,
       textHold: 1.1,

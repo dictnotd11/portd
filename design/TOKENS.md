@@ -455,7 +455,7 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.preloader.rise` | 600ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
+| `motion.preloader.rise` | 700ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
 | `motion.preloader.greet` | 500ms | Scene 2: rising on to face the reader. The hello copy starts with it, on the house entrance (display words, eyebrow, caption, body lines). |
 | `motion.preloader.hiGap` | 300ms | Scene 2: Hi, comes in alone first; the rest of the hello starts this much later (owner, 2026-12-17). |
 | `motion.preloader.textHold` | 1100ms | Scene 2: the hello copy held whole once it is in, for reading. |

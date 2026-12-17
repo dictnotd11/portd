@@ -53,7 +53,7 @@ const REST = { x: 639 + ART_MID.x, y: 243 + ART_MID.y }; // = the Hero's Pinky
 const close = (x: number, y: number): Pose => ({ x, y, turn: CLOSE_TURN, k: CLOSE_K });
 const at = (x: number, y: number): Pose => ({ x, y, turn: 0, k: 1 });
 const POSE = {
-  enter: close(191.93, 1240), // just under the bottom edge, below where she stops
+  enter: close(80, 1150), // bottom left, wholly under the edge
   s1: close(151.93, 759.22),
   s2: close(231.93, 669.22),
   s3: close(231.93, 704.22),
@@ -264,9 +264,10 @@ export default function Preloader() {
       // speeds up, overshoots a touch and squashes as she stops.
       const pop = gsap.to(st, v({
         keyframes: [
-          { y: POSE.s2.y + 120, x: POSE.s2.x - 10, sx: 0.92, sy: 1.12, duration: P.rise * 0.6, ease: "power2.in" },
-          { y: POSE.s2.y - 14, x: POSE.s2.x, sx: 0.95, sy: 1.07, duration: P.rise * 0.4, ease: "power2.out" },
-          { y: POSE.s2.y, sx: 1.04, sy: 0.96, duration: P.settle * 0.3, ease: "sine.inOut" },
+          // Out of the bottom left corner at speed, stretched tall along the way.
+          { x: POSE.s2.x + 6, y: POSE.s2.y - 16, sx: 0.93, sy: 1.1, duration: P.rise, ease: "power1.out" },
+          // Over her mark by a touch, a squash as she stops, settled.
+          { x: POSE.s2.x, y: POSE.s2.y, sx: 1.04, sy: 0.96, duration: P.settle * 0.3, ease: "sine.inOut" },
           { sx: 1, sy: 1, duration: P.settle * 0.5, ease: "back.out(2)" },
         ],
       }));
