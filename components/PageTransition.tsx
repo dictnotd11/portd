@@ -14,7 +14,7 @@ import { fontsReady } from "@/lib/fonts";
  *
  * Press a button that goes to another page and the cursor's lens — the pink,
  * torn-edged shape already wrapped round that button — floods out from where
- * it stands until the screen is pink. Half-way through that flood the name of
+ * it stands until the screen is pink. When it covers half the screen the name of
  * the page it goes to rises in the middle, letter by letter, each from behind
  * its own mask and seen only where the pink has reached; the page goes once
  * the name has stood whole for a moment.
@@ -22,7 +22,7 @@ import { fontsReady } from "@/lib/fonts";
  * The next page opens under the same pink with the name still up: the head
  * script in app/(site)/layout.tsx paints both before anything else. Once its
  * type is ready, the pink draws back in one run to nothing at the middle of
- * the screen, and 80% of the way back the letters leave upward, one by one,
+ * the screen, and when it covers only 80% of the screen again the letters leave upward, one by one,
  * behind the tops of their masks. Both runs ease in and out
  * (motion.ease.spread), so the flood is felt. The page's own motion starts
  * only once the pink is gone (lib/arrival.ts), so a page that takes a moment
@@ -49,9 +49,69 @@ const OTHER_ROOTS = /^\/(keystatic|map|api)(\/|$)/;
 type Shape = { x: number; y: number; w: number; h: number };
 
 /**
- * When, in a run of `duration` on `ease`, the shape has gone `share` of its
- * way: the nameAt / nameOutAt points are measured on the shape, not the clock.
+ * How much of the window a shape (rounded box, corner = half its short side)
+ * covers: summed column by column, each column's chord through the shape
+ * cut to the window, so it stays smooth down to a pointer-sized blob.
  */
+function coverage({ x, y, w, h }: Shape): number {
+  if (w < 1 || h < 1) return 0;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const r = Math.min(w, h) / 2;
+  const hx = w / 2 - r, hy = h / 2 - r;
+  const COLS = 240;
+  let area = 0;
+  for (let i = 0; i < COLS; i++) {
+    const d = Math.max(0, Math.abs((i + 0.5) * vw / COLS - x) - hx);
+    if (d > r) continue;
+    const half = hy + Math.sqrt(r * r - d * d);
+    area += Math.max(0, Math.min(vh, y + half) - Math.max(0, y - half));
+  }
+  return area / (COLS * vh);
+}
+
+/**
+ * A run of the shape from `a` to `b`, driven by how much of the screen it
+ * covers rather than by its size. A circle bigger than the window has to
+ * shrink a long way before a corner shows and then uncovers the screen in a
+ * rush; eased on its size, the pink seemed to vanish in a blink. Eased on its
+ * coverage, the flood comes in and goes out at the pace of its ease, and the
+ * name's points (nameAt, nameOutAt) fall where the reader sees them.
+ */
+function coverRun(a: Shape, b: Shape) {
+  const N = 96;
+  const shapeAt = (p: number): Shape => ({ x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, w: a.w + (b.w - a.w) * p, h: a.h + (b.h - a.h) * p });
+  const cov = Array.from({ length: N + 1 }, (_, i) => coverage(shapeAt(i / N)));
+  const rising = cov[N] >= cov[0];
+  /** The shape where the pink covers `c` of the screen. */
+  const at = (c: number): Shape => {
+    if (rising) {
+      if (c <= cov[0]) return shapeAt(0);
+      for (let i = 1; i <= N; i++) {
+        if (cov[i] >= c) {
+          const k = cov[i] === cov[i - 1] ? 1 : (c - cov[i - 1]) / (cov[i] - cov[i - 1]);
+          return shapeAt((i - 1 + k) / N);
+        }
+      }
+      return shapeAt(1);
+    }
+    // Shrinking: the last moment the pink still covers `c`.
+    if (c >= cov[0]) {
+      let i = 0;
+      while (i < N && cov[i + 1] >= cov[0]) i++;
+      return shapeAt(i / N);
+    }
+    for (let i = 1; i <= N; i++) {
+      if (cov[i] <= c) {
+        const k = cov[i] === cov[i - 1] ? 1 : (cov[i - 1] - c) / (cov[i - 1] - cov[i]);
+        return shapeAt((i - 1 + k) / N);
+      }
+    }
+    return shapeAt(1);
+  };
+  return { from: cov[0], to: cov[N], at, coverOf: (p: number) => coverage(shapeAt(p)), shapeAt };
+}
+
+/** When, in a run of `duration` on `ease`, the eased progress reaches `share`. */
 function timeAt(share: number, duration: number, ease: string): number {
   const f = gsap.parseEase(ease);
   let lo = 0, hi = 1;
@@ -181,11 +241,16 @@ export default function PageTransition() {
         tween = gsap.timeline({ delay: T.hold, onComplete: done });
         // The pink goes back in one run, through its round blob, to nothing
         // at the middle; most of the way back the letters leave upward.
-        tween.to(shape, { w: 0, h: 0, duration: T.shrink, ease: E.spread }, 0);
+        const run = coverRun({ ...shape }, { ...shape, w: 0, h: 0 });
+        const cover = { c: 1 };
+        tween.to(cover, {
+          c: 0, duration: T.shrink, ease: E.spread,
+          onUpdate: () => Object.assign(shape, run.at(cover.c)),
+        }, 0);
         if (letters.length) {
-          // The letters leave when the pink has drawn back nameOutAt of its
-          // way — or sooner, the moment its edge would reach the name (a
-          // phone's pink is small), so no letter is cut before it leaves.
+          // The letters leave when the pink covers only nameOutAt of the
+          // screen again — or sooner, while its edge is still clear of the
+          // name (on a small screen), so no letter is cut before it leaves.
           let reach = 0;
           for (const g of letters) {
             const r = g.parentElement!.getBoundingClientRect();
@@ -194,9 +259,9 @@ export default function PageTransition() {
             }
           }
           const R0 = shape.w / 2;
-          const touch = Math.max(0, 1 - (reach + 2 * T.jag) / R0);
-          const at = timeAt(Math.min(T.nameOutAt, touch), T.shrink, E.spread);
-          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.inOut, stagger: T.nameOutStagger }, at);
+          const clear = run.coverOf(Math.max(0, 1 - (reach + 2 * T.jag) / R0));
+          const leaveAt = Math.max(T.nameOutAt, clear);
+          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.settle, stagger: T.nameOutStagger }, timeAt(1 - leaveAt, T.shrink, E.spread));
         }
       });
     }
@@ -275,12 +340,20 @@ export default function PageTransition() {
       gsap.set(letters, { yPercent: T.travel });
       gsap.ticker.add(tick);
       tween = gsap.timeline({ onComplete: () => go(name) });
-      tween.to(shape, { w: 2 * R, h: 2 * R, duration: T.expand, ease: E.spread }, 0);
-      // Half-way through the flood the page's name rises in the middle,
-      // letter by letter, seen only where the pink has reached. The page goes
+      const run = coverRun(from, { ...from, w: 2 * R, h: 2 * R });
+      const cover = { c: run.from };
+      tween.to(cover, {
+        c: 1, duration: T.expand, ease: E.spread,
+        onUpdate: () => Object.assign(shape, run.at(cover.c)),
+        onComplete: () => Object.assign(shape, run.shapeAt(1)),
+      }, 0);
+      // When the pink covers half the screen the page's name rises in the
+      // middle, letter by letter (the house entrance), seen only where the
+      // pink has reached. The page goes
       // once the name has stood whole on the full pink for a moment.
       if (letters.length) {
-        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.inOut, stagger: T.nameInStagger }, timeAt(T.nameAt, T.expand, E.spread));
+        const share = (T.nameAt - run.from) / Math.max(1e-6, 1 - run.from);
+        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.out, stagger: T.nameInStagger }, timeAt(share, T.expand, E.spread));
       }
       tween.to({}, { duration: T.nameHold });
     };

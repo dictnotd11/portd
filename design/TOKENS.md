@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-241 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+242 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -121,6 +121,7 @@ Stacking order inside a section, bottom to top.
 | `layer.figure` | 2 | Pictures, cards, the reel, anything on a depth layer. |
 | `layer.character` | 3 | Pinky, the Rive character. |
 | `layer.posters` | 4 | The hero's poster deck flies over everything. |
+| `layer.nav` | 3 | The Go to rows: over the figures' hit areas (a Works rail poster lay over HOME on the phone /works and took the tap), under the poster canvas. |
 | `layer.transition` | 99 | The pink page transition and the page name on it: over the page, under the cursor. |
 | `layer.cursor` | 100 | The cursor, over the whole page. |
 
@@ -144,7 +145,7 @@ Each curve is stored as a cubic Bézier for CSS and tools; $extensions name the 
 | --- | --- | --- |
 | `motion.ease.out` | power3.out ≈ cubic-bezier(0.215, 0.61, 0.355, 1) | The house ease: almost every entrance. |
 | `motion.ease.settle` | power2.out ≈ cubic-bezier(0.25, 0.46, 0.45, 0.94) | Things that settle with a little weight. |
-| `motion.ease.spread` | power2.inOut ≈ cubic-bezier(0.455, 0.03, 0.515, 0.955) | The page transition's pink spreading and drawing back: gentle at both ends, even through the middle, so the flood is felt. |
+| `motion.ease.spread` | sine.inOut ≈ cubic-bezier(0.445, 0.05, 0.55, 0.95) | The page transition's pink spreading and drawing back, eased on how much of the screen it covers: gentle at both ends and never rushing through the middle, so the flood is felt. |
 | `motion.ease.inOut` | power3.inOut ≈ cubic-bezier(0.645, 0.045, 0.355, 1) | Wipes, and the reel's wings coming out. |
 | `motion.ease.pull` | power2.inOut ≈ cubic-bezier(0.455, 0.03, 0.515, 0.955) | The note cards' automatic pull. |
 | `motion.ease.leave` | power2.in ≈ cubic-bezier(0.55, 0.085, 0.68, 0.53) | Type sinking away as Services takes the page. |
@@ -427,16 +428,16 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.transition.expand` | 1400ms | The lens flooding out to cover the screen. Ease: motion.ease.spread. |
-| `motion.transition.nameAt` | 0.5 | How far the pink has spread when the page's name starts to rise, as a share of its way to covering the screen: half-way. |
+| `motion.transition.nameAt` | 0.5 | How much of the screen the pink covers when the page's name starts to rise, as it spreads: half. |
 | `motion.transition.nameHold` | 900ms | The name held whole on the full pink before the page goes. |
-| `motion.transition.nameIn` | 1000ms | Each letter of the page's name rising from behind its mask. Ease: motion.ease.inOut. |
-| `motion.transition.nameInStagger` | 70ms | Between letters rising. |
+| `motion.transition.nameIn` | 1100ms | Each letter of the page's name rising from behind its mask, the house entrance: motion.ease.out, as long as a display word (motion.duration.display). |
+| `motion.transition.nameInStagger` | 55ms | Between letters rising: the house word stagger (motion.stagger.word). |
 | `motion.transition.hold` | 500ms | The new page held under full pink, name up, after its type is ready. |
-| `motion.transition.nameOut` | 700ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.inOut. |
-| `motion.transition.nameOutAt` | 0.8 | How far the pink has drawn back when the letters start to leave, as a share of its way to nothing (owner, 2026-12-17: 80%). Sooner if the pink's edge would otherwise reach the name first, as it does on a phone, so the letters are never cut before they leave. |
+| `motion.transition.nameOut` | 600ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.settle, so the letters move the moment the pink is down to nameOutAt (the house exit, power2.in, stood still for its first fifth and read as leaving far later). |
+| `motion.transition.nameOutAt` | 0.8 | How much of the screen the pink still covers when the letters start to leave, as it draws back (owner, 2026-12-17: 80%). Sooner if its edge would reach the name first, so no letter is cut before it leaves. |
 | `motion.transition.nameOutStagger` | 45ms | Between letters leaving. |
 | `motion.transition.shrink` | 1600ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
-| `motion.transition.travel` | 140 | How far a letter of the name travels behind its mask, as a percentage of its own height: the mask reaches 0.15 em above and 0.2 em below the line. |
+| `motion.transition.travel` | 155 | How far a letter of the name travels behind its mask, as a percentage of its own height: the house clear (motion.mask.clear). The mask reaches 0.15 em above and 0.2 em below the line. |
 | `motion.transition.jag` | 9 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
 | `motion.transition.jagScale` | 0.022 | Grain of the torn edge on the big shape: turbulence cells per px. |
 | `motion.transition.wait` | 2500ms | The longest the new page keeps the pink up waiting for its fonts. |

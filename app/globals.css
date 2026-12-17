@@ -309,7 +309,7 @@ img { display: block; }
 }
 
 /* ---------- nav tabs ---------- */
-.navRow { position: absolute; display: flex; gap: 0.625rem; align-items: flex-start; }
+.navRow { position: absolute; z-index: var(--layer-nav); display: flex; gap: 0.625rem; align-items: flex-start; }
 .tab { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 .tabLink { display: inline-block; transition: color var(--motion-duration-react) ease, opacity var(--motion-duration-react) ease; }
 .tabLink[data-state="active"] { color: var(--color-mute); cursor: default; }
