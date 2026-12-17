@@ -16,6 +16,15 @@
 /** The sessionStorage key the leaving page sets and the head script reads. */
 export const COVER_KEY = "portd:cover";
 
+/**
+ * The home page's first open in a visit plays the preloader instead
+ * (components/Preloader.tsx): the head script puts `preloading` on <html>
+ * and notes it here so the rest of the visit opens straight away. The page's
+ * motion waits for her landing exactly as it waits for the pink.
+ */
+export const PRELOAD_KEY = "portd:preloaded";
+
+let cover: boolean | null = null;
 let pending: boolean | null = null;
 let at = -1;
 const waiters: (() => void)[] = [];
@@ -26,21 +35,32 @@ const waiters: (() => void)[] = [];
  * transition may take the class down as soon as it has the pink in hand.
  */
 export function underCover(): boolean {
-  if (pending === null) {
-    pending = typeof document !== "undefined" && document.documentElement.classList.contains("arriving");
-  }
-  return pending;
+  read();
+  return !!cover;
+}
+
+/** Whether the page's motion still waits: under the pink, or the preloader. */
+export function waiting(): boolean {
+  read();
+  return !!pending;
+}
+
+function read() {
+  if (pending !== null) return;
+  const html = typeof document !== "undefined" ? document.documentElement.classList : null;
+  cover = !!html?.contains("arriving");
+  pending = cover || !!html?.contains("preloading");
 }
 
 /** Resolves once the page's motion may start: at once if it never waited. */
 export function arrived(): Promise<void> {
-  if (!underCover()) return Promise.resolve();
+  if (!waiting()) return Promise.resolve();
   return new Promise((resolve) => waiters.push(resolve));
 }
 
-/** The transition says the blob is round at the middle: let everything go. */
+/** The transition (or the preloader) is done: let everything go. */
 export function markArrived() {
-  underCover();
+  read();
   if (!pending) return;
   pending = false;
   at = performance.now();
@@ -52,6 +72,6 @@ export function markArrived() {
  * blob came round, or 0 if the page never waited. -1 while it still waits.
  */
 export function arrivedAt(): number {
-  if (underCover()) return -1;
+  if (waiting()) return -1;
   return at < 0 ? 0 : at;
 }

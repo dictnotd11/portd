@@ -50,6 +50,7 @@ export const tokens = {
     posters: 4,
     nav: 3,
     transition: 99,
+    preloader: 98,
     cursor: 100,
   },
   motion: {
@@ -265,6 +266,19 @@ export const tokens = {
       jag: 20,
       jagScale: 0.022,
       wait: 2.5,
+    },
+    preloader: {
+      rise: 0.6,
+      greet: 0.5,
+      textHold: 1.2,
+      look: 0.35,
+      sink: 0.5,
+      hole: 0.35,
+      peek: 0.4,
+      jump: 0.45,
+      holeClose: 0.3,
+      fall: 0.35,
+      wait: 6,
     },
     rail: {
       desktopRun: {

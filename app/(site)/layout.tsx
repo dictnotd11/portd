@@ -10,9 +10,9 @@ import OwnerDeployStatus from "@/components/OwnerDeployStatus";
 import PageTransition from "@/components/PageTransition";
 import TransitionTuner from "@/components/TransitionTuner";
 import RootScale from "@/components/RootScale";
-import { ROOT_SIZE_JS } from "@/lib/board";
+import { BREAKPOINT, ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
-import { COVER_KEY } from "@/lib/arrival";
+import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portd-nu.vercel.app"),
@@ -74,7 +74,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               // seconds is from some other visit.
               "try{var s=sessionStorage.getItem('" + COVER_KEY + "');if(s){sessionStorage.removeItem('" + COVER_KEY + "');" +
               "var o=JSON.parse(s);if(o&&Date.now()-o.t<15000){e.classList.add('arriving');" +
-              "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));}}}catch(_){}}})();",
+              "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));}}}catch(_){}" +
+              // The preloader (components/Preloader.tsx): the home page, opened
+              // fresh (not reloaded, not from history, no anchor), on the
+              // desktop board, once a visit. Painted from the first frame;
+              // if the script never takes it over it lets go after 15 s.
+              "try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];" +
+              "if(!e.classList.contains('arriving')&&location.pathname==='/'&&!location.hash&&w>=" + BREAKPOINT +
+              "&&(!n||n.type==='navigate')&&!sessionStorage.getItem('" + PRELOAD_KEY + "')){" +
+              "sessionStorage.setItem('" + PRELOAD_KEY + "','1');e.classList.add('preloading');" +
+              "setTimeout(function(){e.classList.remove('preloading')},15000);}}catch(_){}" +
+              "}})();",
           }}
         />
       </head>

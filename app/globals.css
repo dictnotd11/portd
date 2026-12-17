@@ -242,6 +242,28 @@ html.arriving .coverName__line { display: inline; }
 html.arriving .coverName__line::after { content: var(--cover-name, ""); }
 html.arriving .coverName { animation: coverLetGo 0s 10s forwards; }
 
+/* ---------- the preloader ----------
+   components/Preloader.tsx: the home page's first open in a visit, on the
+   desktop board. The head script puts `preloading` on <html> before the first
+   paint, so the page's own first frame is never seen; the script takes the
+   overlay over (`live`) and lets it go when Pinky has landed on the Hero. If
+   the script never comes, it lets go after fifteen seconds. */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-preloader);
+  background: var(--color-bg);
+  overflow: hidden;
+  visibility: hidden;
+}
+html.preloading .preloader { visibility: visible; animation: coverLetGo 0s 15s forwards; }
+.preloader.live { visibility: visible; animation: none; }
+html.preloading { overflow: hidden; }
+.preloader__board { position: absolute; left: 0; top: 0; width: 90rem; height: 50rem; }
+.preloader__art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.preloader__copy:not([data-armed]) p { visibility: hidden; }
+@media (max-width: 1023.98px) { .preloader { display: none; } }
+
 /* Leaving: once a button is pressed the cursor and the button's word on its
    lens go at once; the pink under it carries on from the lens's shape. */
 html.leaving .cursor { opacity: 0; }
