@@ -12,7 +12,10 @@ import { SignedOut, b64, graphql, token } from "../app/map/save";
 
 export { SignedOut };
 
-export type TokenChange = { path: string[]; value: number; ms?: boolean };
+export type TokenChange =
+  | { path: string[]; value: number; ms?: boolean }
+  /** An ease: its cubic Bézier ($value) and the GSAP name the code uses ($extensions). */
+  | { path: string[]; ease: string; bezier: [number, number, number, number] };
 
 const PATH = "design/tokens.json";
 
@@ -28,6 +31,18 @@ export function applyToText(text: string, changes: TokenChange[]): string {
     }
     const v = out.indexOf('"$value"', at);
     if (v < 0) throw new Error(`Không tìm thấy giá trị của ${c.path.join(".")}`);
+    if ("ease" in c) {
+      const arr = /^"\$value":\s*\[[^\]]*\]/.exec(out.slice(v));
+      if (!arr) throw new Error(`Giá trị của ${c.path.join(".")} không phải một đường cong`);
+      const bez = `"$value": [${c.bezier.map((n) => Number(n.toFixed(4))).join(", ")}]`;
+      out = out.slice(0, v) + bez + out.slice(v + arr[0].length);
+      const g = out.indexOf('"gsap"', v);
+      const name = /^"gsap":\s*"[^"]*"/.exec(out.slice(g));
+      // Each ease is written on one line: its name must be on the same one.
+      if (g < 0 || g > out.indexOf("\n", v) || !name) throw new Error(`Không tìm thấy tên ease của ${c.path.join(".")}`);
+      out = out.slice(0, g) + `"gsap": "${c.ease}"` + out.slice(g + name[0].length);
+      continue;
+    }
     const tail = out.slice(v);
     // A plain number, or a duration/dimension object whose "value" is the number.
     const num = /^"\$value":\s*(?:\{\s*"value":\s*)?(-?[\d.]+)/.exec(tail);
@@ -42,7 +57,7 @@ export function applyToText(text: string, changes: TokenChange[]): string {
 const [owner, name] = REPO.split("/");
 
 /** Commits the changes to main; returns the commit's sha. Retries once if main moved. */
-export async function saveTokens(changes: TokenChange[], headline: string): Promise<string> {
+export async function saveTokens(changes: TokenChange[], headline: string, body = "Tuned on /works."): Promise<string> {
   const t = await token();
   if (!t) throw new SignedOut();
   for (let attempt = 0; ; attempt++) {
@@ -63,7 +78,7 @@ export async function saveTokens(changes: TokenChange[], headline: string): Prom
         {
           input: {
             branch: { repositoryNameWithOwner: REPO, branchName: BRANCH },
-            message: { headline, body: "Tuned on /works." },
+            message: { headline, body },
             expectedHeadOid: head,
             fileChanges: { additions: [{ path: PATH, contents: b64(next) }] },
           },

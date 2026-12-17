@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-242 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+244 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -145,6 +145,8 @@ Each curve is stored as a cubic Bézier for CSS and tools; $extensions name the 
 | --- | --- | --- |
 | `motion.ease.out` | power3.out ≈ cubic-bezier(0.215, 0.61, 0.355, 1) | The house ease: almost every entrance. |
 | `motion.ease.settle` | power2.out ≈ cubic-bezier(0.25, 0.46, 0.45, 0.94) | Things that settle with a little weight. |
+| `motion.ease.nameIn` | power3.out ≈ cubic-bezier(0.165, 0.84, 0.44, 1) | The page transition's name rising letter by letter: the house entrance curve, kept apart so it can be tuned on its own. |
+| `motion.ease.nameOut` | power2.out ≈ cubic-bezier(0.25, 0.46, 0.45, 0.94) | The page transition's name leaving upward: moves the moment the pink is down to nameOutAt. |
 | `motion.ease.spread` | sine.inOut ≈ cubic-bezier(0.445, 0.05, 0.55, 0.95) | The page transition's pink spreading and drawing back, eased on how much of the screen it covers: gentle at both ends and never rushing through the middle, so the flood is felt. |
 | `motion.ease.inOut` | power3.inOut ≈ cubic-bezier(0.645, 0.045, 0.355, 1) | Wipes, and the reel's wings coming out. |
 | `motion.ease.pull` | power2.inOut ≈ cubic-bezier(0.455, 0.03, 0.515, 0.955) | The note cards' automatic pull. |

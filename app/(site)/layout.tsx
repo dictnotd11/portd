@@ -8,6 +8,7 @@ import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
 import OwnerDeployStatus from "@/components/OwnerDeployStatus";
 import PageTransition from "@/components/PageTransition";
+import TransitionTuner from "@/components/TransitionTuner";
 import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
@@ -82,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Anchors />
         {children}
         <PageTransition />
+        <TransitionTuner />
         <Cursor />
         <ClickTracking />
         <OwnerDeployStatus />

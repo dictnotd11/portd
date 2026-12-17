@@ -106,7 +106,8 @@ export default function Cursor() {
       const lens = { x: -999, y: -999, w: 0, h: 0 };
       let boil = 0;
       const pickWrap = (t: Element | null) => {
-        const el = t?.closest?.(WRAP) ?? null;
+        // Owner tools (the tuning panels) opt out: a lens over a slider is in the way.
+        const el = t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.(WRAP) ?? null);
         if (!el) return null;
         const b = wordBox(el);
         return b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight ? el : null;
@@ -202,7 +203,7 @@ export default function Cursor() {
           host.style.opacity = "1";
         }
         const t = e.target as Element | null;
-        hot = !!t?.closest?.(HOT);
+        hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
         const next = pickWrap(t);
         // A lens that is not out yet starts at the pointer, so it grows from the cursor.
         if (next && !wrapEl && lens.w < 1) { lens.x = aim.x; lens.y = aim.y; }
@@ -214,7 +215,7 @@ export default function Cursor() {
       const rescan = () => {
         if (!inside) return;
         const t = document.elementFromPoint(aim.x, aim.y);
-        hot = !!t?.closest?.(HOT);
+        hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
         wrapEl = pickWrap(t);
         if (wrapEl && wrapEl !== copyOf) makeCopy(wrapEl);
         wake();

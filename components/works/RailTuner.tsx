@@ -89,7 +89,7 @@ export default function RailTuner() {
 
   const groups = [...new Set(KNOBS.map((k) => k.group))];
   return (
-    <div className="railTuner" data-no-track>
+    <div className="railTuner" data-no-track data-cursor="off">
       <button className="railTunerToggle" onClick={() => setOpen((o) => !o)}>
         {open ? "Đóng" : "Chỉnh poster"}{changed.length ? ` · ${changed.length}` : ""}
       </button>

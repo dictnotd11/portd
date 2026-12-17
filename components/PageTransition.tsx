@@ -8,6 +8,7 @@ import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { fontsReady } from "@/lib/fonts";
+import { PREVIEW_EVENT, type PreviewDetail, applyDraft, transitionTuning as P } from "@/lib/transitionTuning";
 
 /**
  * The page transition.
@@ -171,7 +172,7 @@ export default function PageTransition() {
     /** The radius of a circle round (x, y) that covers the whole window, torn edge included. */
     const coverRadius = (x: number, y: number) => {
       const vw = window.innerWidth, vh = window.innerHeight;
-      return Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) + T.jag * 2;
+      return Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) + P.jag * 2;
     };
 
     /** Draw the shape: the cursor's own tear while it is button-sized, a coarser one as it grows. */
@@ -184,7 +185,7 @@ export default function PageTransition() {
       }
       // Blend from the lens's tear to the screen's as the short side grows.
       const k = Math.min(1, Math.max(0, (Math.min(w, h) - 80) / 400));
-      const pad = C.jag + (T.jag - C.jag) * k;
+      const pad = C.jag + (P.jag - C.jag) * k;
       const grain = C.jagScale + (T.jagScale - C.jagScale) * k;
       const amp = pad * Math.min(1, Math.min(w, h) / 40);
       el.style.visibility = "visible";
@@ -201,12 +202,94 @@ export default function PageTransition() {
       draw();
     };
 
+    // The owner's draft from the panel (components/TransitionTuner.tsx), if
+    // this browser has one: the page a transition lands on plays with it too.
+    applyDraft();
+
+    /** The window's middle and a circle round it that covers the window. */
+    const fullAtMiddle = (): Shape => {
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      const R = coverRadius(cx, cy);
+      return { x: cx, y: cy, w: 2 * R, h: 2 * R };
+    };
+
+    /**
+     * The pink floods out of `from` until it covers the window; when it
+     * covers nameAt of the screen the name rises letter by letter (seen only
+     * where the pink has reached), and once it has stood whole for nameHold
+     * `then` runs.
+     */
+    const flood = (from: Shape, name: string, then: () => void) => {
+      boil = lensNow.boil;
+      shape = { ...from };
+      const R = coverRadius(from.x, from.y);
+      const letters = setName(nameHost, name);
+      gsap.set(letters, { yPercent: P.travel });
+      gsap.ticker.remove(tick);
+      gsap.ticker.add(tick);
+      tween = gsap.timeline({ onComplete: then });
+      const run = coverRun(from, { ...from, w: 2 * R, h: 2 * R });
+      const cover = { c: run.from };
+      tween.to(cover, {
+        c: 1, duration: P.expand, ease: P.spreadEase,
+        onUpdate: () => Object.assign(shape, run.at(cover.c)),
+        onComplete: () => Object.assign(shape, run.shapeAt(1)),
+      }, 0);
+      if (letters.length) {
+        const share = Math.max(0, (P.nameAt - run.from) / Math.max(1e-6, 1 - run.from));
+        tween.to(letters, { yPercent: 0, duration: P.nameIn, ease: P.nameInEase, stagger: P.nameInStagger }, timeAt(Math.min(1, share), P.expand, P.spreadEase));
+      }
+      tween.to({}, { duration: P.nameHold });
+    };
+
+    /**
+     * From full pink at the middle with the name up: after `hold` the pink
+     * draws back in one run to nothing, and when it covers only nameOutAt of
+     * the screen the letters leave upward. `then` runs once it is gone.
+     */
+    const drawBack = (letters: HTMLElement[], then: () => void) => {
+      shape = fullAtMiddle();
+      const cx = shape.x, cy = shape.y;
+      gsap.ticker.remove(tick);
+      gsap.ticker.add(tick);
+      tween = gsap.timeline({
+        delay: P.hold,
+        onComplete: () => {
+          gsap.ticker.remove(tick);
+          shape.w = shape.h = 0;
+          draw();
+          setName(nameHost, "");
+          then();
+        },
+      });
+      const run = coverRun({ ...shape }, { ...shape, w: 0, h: 0 });
+      const cover = { c: 1 };
+      tween.to(cover, {
+        c: 0, duration: P.shrink, ease: P.spreadEase,
+        onUpdate: () => Object.assign(shape, run.at(cover.c)),
+      }, 0);
+      if (letters.length) {
+        // The letters leave when the pink covers only nameOutAt of the
+        // screen again — or sooner, while its edge is still clear of the
+        // name (on a small screen), so no letter is cut before it leaves.
+        let reach = 0;
+        for (const g of letters) {
+          const r = g.parentElement!.getBoundingClientRect();
+          for (const [px, py] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]) {
+            reach = Math.max(reach, Math.hypot(px - cx, py - cy));
+          }
+        }
+        const R0 = shape.w / 2;
+        const clear = run.coverOf(Math.max(0, 1 - (reach + 2 * P.jag) / R0));
+        const leaveAt = Math.min(1, Math.max(P.nameOutAt, clear));
+        tween.to(letters, { yPercent: -P.travel, duration: P.nameOut, ease: P.nameOutEase, stagger: P.nameOutStagger }, timeAt(1 - leaveAt, P.shrink, P.spreadEase));
+      }
+    };
+
     // ---- arriving: the pink is up; draw it back once the page is ready ----
     if (underCover()) {
       const still = prefersReducedMotion();
-      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-      const R = coverRadius(cx, cy);
-      shape = { x: cx, y: cy, w: 2 * R, h: 2 * R };
+      shape = fullAtMiddle();
       draw();
       // The script has the pink and the name now; the head's full-screen
       // stand-ins can go. The name is set again, letter by letter, where the
@@ -227,42 +310,17 @@ export default function PageTransition() {
         () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
       );
       ready.then(() => {
-        const done = () => {
-          gsap.ticker.remove(tick);
+        // One frame after the pink is gone, so whatever the page does as its
+        // motion wakes, it never holds a blob on screen.
+        const done = () => requestAnimationFrame(() => markArrived());
+        if (still) {
           shape.w = shape.h = 0;
           draw();
           setName(nameHost, "");
-          // One frame after the pink is gone, so whatever the page does as
-          // its motion wakes, it never holds a blob on screen.
-          requestAnimationFrame(() => markArrived());
-        };
-        if (still) { done(); return; }
-        gsap.ticker.add(tick);
-        tween = gsap.timeline({ delay: T.hold, onComplete: done });
-        // The pink goes back in one run, through its round blob, to nothing
-        // at the middle; most of the way back the letters leave upward.
-        const run = coverRun({ ...shape }, { ...shape, w: 0, h: 0 });
-        const cover = { c: 1 };
-        tween.to(cover, {
-          c: 0, duration: T.shrink, ease: E.spread,
-          onUpdate: () => Object.assign(shape, run.at(cover.c)),
-        }, 0);
-        if (letters.length) {
-          // The letters leave when the pink covers only nameOutAt of the
-          // screen again — or sooner, while its edge is still clear of the
-          // name (on a small screen), so no letter is cut before it leaves.
-          let reach = 0;
-          for (const g of letters) {
-            const r = g.parentElement!.getBoundingClientRect();
-            for (const [px, py] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]) {
-              reach = Math.max(reach, Math.hypot(px - cx, py - cy));
-            }
-          }
-          const R0 = shape.w / 2;
-          const clear = run.coverOf(Math.max(0, 1 - (reach + 2 * T.jag) / R0));
-          const leaveAt = Math.max(T.nameOutAt, clear);
-          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.settle, stagger: T.nameOutStagger }, timeAt(1 - leaveAt, T.shrink, E.spread));
+          done();
+          return;
         }
+        drawBack(letters, done);
       });
     }
 
@@ -328,34 +386,12 @@ export default function PageTransition() {
           from = { x: keyed ? r.left + r.width / 2 : e.clientX, y: keyed ? r.top + r.height / 2 : e.clientY, w: s, h: s };
         }
       }
-      boil = lensNow.boil;
-      shape = { ...from };
-      const R = coverRadius(from.x, from.y);
       const go = (name: string) => {
         try { sessionStorage.setItem(COVER_KEY, JSON.stringify({ t: Date.now(), name })); } catch { /* private mode: the page opens without the pink */ }
         location.assign(hit.url.href);
       };
       const name = pageName(hit.link);
-      const letters = setName(nameHost, name);
-      gsap.set(letters, { yPercent: T.travel });
-      gsap.ticker.add(tick);
-      tween = gsap.timeline({ onComplete: () => go(name) });
-      const run = coverRun(from, { ...from, w: 2 * R, h: 2 * R });
-      const cover = { c: run.from };
-      tween.to(cover, {
-        c: 1, duration: T.expand, ease: E.spread,
-        onUpdate: () => Object.assign(shape, run.at(cover.c)),
-        onComplete: () => Object.assign(shape, run.shapeAt(1)),
-      }, 0);
-      // When the pink covers half the screen the page's name rises in the
-      // middle, letter by letter (the house entrance), seen only where the
-      // pink has reached. The page goes
-      // once the name has stood whole on the full pink for a moment.
-      if (letters.length) {
-        const share = (T.nameAt - run.from) / Math.max(1e-6, 1 - run.from);
-        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.out, stagger: T.nameInStagger }, timeAt(share, T.expand, E.spread));
-      }
-      tween.to({}, { duration: T.nameHold });
+      flood(from, name, () => go(name));
     };
 
     // Back to this page from the next one: the browser may hand back the page
@@ -372,7 +408,25 @@ export default function PageTransition() {
       document.documentElement.classList.remove("leaving");
     };
 
+    // The owner's panel asks for one run on this page, nowhere to go: the
+    // flood from its button, then straight into the draw-back.
+    const preview = (e: Event) => {
+      if (leaving) return;
+      const d = (e as CustomEvent<PreviewDetail>).detail;
+      leaving = true;
+      tween?.kill();
+      document.documentElement.classList.add("leaving");
+      flood({ x: d.x, y: d.y, w: d.w, h: d.h }, d.name, () => {
+        const letters = Array.from(nameHost.querySelectorAll<HTMLElement>(".coverName__glyph"));
+        drawBack(letters, () => {
+          leaving = false;
+          document.documentElement.classList.remove("leaving");
+        });
+      });
+    };
+
     document.addEventListener("click", click);
+    window.addEventListener(PREVIEW_EVENT, preview);
     document.addEventListener("pointerover", prefetch, { passive: true });
     document.addEventListener("touchstart", prefetch, { passive: true });
     window.addEventListener("pageshow", shown);
@@ -381,6 +435,7 @@ export default function PageTransition() {
       document.removeEventListener("pointerover", prefetch);
       document.removeEventListener("touchstart", prefetch);
       window.removeEventListener("pageshow", shown);
+      window.removeEventListener(PREVIEW_EVENT, preview);
       gsap.ticker.remove(tick);
       tween?.kill();
     };

@@ -65,6 +65,8 @@ export const tokens = {
     ease: {
       out: "power3.out",
       settle: "power2.out",
+      nameIn: "power3.out",
+      nameOut: "power2.out",
       spread: "sine.inOut",
       inOut: "power3.inOut",
       pull: "power2.inOut",

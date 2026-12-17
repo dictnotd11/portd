@@ -702,3 +702,14 @@ a.railHit { cursor: pointer; }
 .railTunerState { margin: 10px 0 0; }
 .railTunerState.error { color: #b00020; }
 .railTunerState.saved { color: #1b7f3b; }
+
+/* The page transition's panel (components/TransitionTuner.tsx): owner only,
+   top right so it never meets the rail's panel (bottom right) or the deploy
+   status (bottom left). It shares the rail panel's look. Under the pink
+   (layer.transition), so Chạy thử is seen whole. */
+.transitionTuner { position: fixed; right: 16px; top: 16px; z-index: calc(var(--layer-transition) - 1); font: 13px/1.35 system-ui, -apple-system, sans-serif; color: #222; }
+.transitionTunerBar { display: flex; gap: 8px; justify-content: flex-end; }
+.transitionTunerRun { font: inherit; border: 1px solid var(--color-pink); background: var(--color-pink); color: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.transitionTuner .railTunerToggle { margin-left: 0; }
+.transitionTuner .railTunerPanel { width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 90px); }
+.railTunerPanel label select { grid-column: 1 / -1; width: 100%; font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(0,0,0,.18); background: #fff; color: #222; }
