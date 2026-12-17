@@ -7,16 +7,19 @@
  * this is:
  *
  *   · the sheet is the project picture's own rectangle, 1.545 : 1;
- *   · it curls round one axis, across its width, into an arc of even
- *     curvature (`curl` is half the angle the arc spans, in radians; 0 is
- *     flat, the sign says which way it bows);
+ *   · it bows two ways at once, like a poster mocked up on a swelling
+ *     surface: across its width (`cu`) and down its height (`cv`), each an
+ *     arc of even curvature given as half the angle it spans, in radians
+ *     (0 flat; the sign says which way it bows, so the two together make it
+ *     bulge or hollow);
  *   · it is turned by yaw (about the vertical), pitch (about the horizontal)
  *     and roll (in the picture plane), in that order;
  *   · it is seen through a lens of focal length `focal` board pixels, centred
  *     on the sheet, so its near side grows and its far side shrinks.
  *
- * The three sheets each Works frame draws are poses of exactly this sheet,
- * fitted by script to the green shapes (IoU 0.90–0.98 on both boards).
+ * The three sheets the owner drew for the Works page (Figma 44:2707–2709,
+ * with a cross on each showing which way the picture swells) are poses of
+ * exactly this sheet, fitted by script to the shapes and to the crosses.
  */
 
 export const PAPER = { w: 357, h: 231 } as const;
@@ -30,7 +33,9 @@ export type Pose = {
   yaw: number;
   pitch: number;
   roll: number;
-  curl: number;
+  /** Bow across the width, and down the height, in radians. */
+  cu: number;
+  cv: number;
 };
 
 /** Columns across the curl and rows down the sheet of the drawn mesh. */
@@ -61,10 +66,11 @@ export function paperMesh(p: Pose, focal: number): Mesh {
   const px = new Float32Array(n), py = new Float32Array(n), w = new Float32Array(n);
   const u = new Float32Array(n), v = new Float32Array(n), face = new Float32Array(n);
   const W = PAPER.w, H = PAPER.h;
-  const k = Math.abs(p.curl) > 1e-5 ? p.curl / (W / 2) : 0;
-  // The bent sheet sits about its own depth centre, so turning it pivots
-  // round the middle of the paper, not round the chord of the arc.
-  const zMid = k ? (1 - Math.sin(p.curl) / p.curl) / k : 0;
+  const ku = Math.abs(p.cu) > 1e-5 ? p.cu / (W / 2) : 0;
+  const kv = Math.abs(p.cv) > 1e-5 ? p.cv / (H / 2) : 0;
+  // The bowed sheet sits about its own depth centre, so turning it pivots
+  // round the middle of the paper, not round the plane of its corners.
+  const zMid = (ku ? (1 - Math.sin(p.cu) / p.cu) / ku : 0) + (kv ? (1 - Math.sin(p.cv) / p.cv) / kv : 0);
   const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw);
   const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch);
   const cr = Math.cos(p.roll), sr = Math.sin(p.roll);
@@ -81,13 +87,16 @@ export function paperMesh(p: Pose, focal: number): Mesh {
   let i = 0;
   for (let r = 0; r <= ROWS; r++) {
     const fv = r / ROWS;
-    const Y = (fv - 0.5) * H;
+    const b = (fv - 0.5) * H;
+    const tv = b * kv;
+    const Y = kv ? Math.sin(tv) / kv : b;
+    const Zv = kv ? (1 - Math.cos(tv)) / kv : 0;
     for (let c = 0; c <= COLS; c++, i++) {
       const fu = c / COLS;
       const a = (fu - 0.5) * W;
-      const th = a * k;
-      const X = k ? Math.sin(th) / k : a;
-      const Z = (k ? (1 - Math.cos(th)) / k : 0) - zMid;
+      const tu = a * ku;
+      const X = ku ? Math.sin(tu) / ku : a;
+      const Z = (ku ? (1 - Math.cos(tu)) / ku : 0) + Zv - zMid;
       const [qx, qy, qz] = rot(X * p.s, Y * p.s, Z * p.s);
       const ww = (focal + qz) / focal;
       px[i] = p.x + qx / ww;
@@ -95,10 +104,11 @@ export function paperMesh(p: Pose, focal: number): Mesh {
       w[i] = ww;
       u[i] = fu;
       v[i] = fv;
-      // The paper's normal there, turned the same way; its depth part is how
-      // squarely the paper faces the viewer.
-      const [, , nz] = rot(-Math.sin(th), 0, Math.cos(th));
-      face[i] = Math.abs(nz);
+      // The paper's normal there (the cross of its two bowed directions),
+      // turned the same way; its depth part is how squarely it faces us.
+      const su = Math.sin(tu), cuu = Math.cos(tu), sv = Math.sin(tv), cvv = Math.cos(tv);
+      const [nx, ny, nz] = rot(-su * cvv, -cuu * sv, cuu * cvv);
+      face[i] = Math.abs(nz) / (Math.hypot(nx, ny, nz) || 1);
       if (px[i] < x0) x0 = px[i]; if (px[i] > x1) x1 = px[i];
       if (py[i] < y0) y0 = py[i]; if (py[i] > y1) y1 = py[i];
     }

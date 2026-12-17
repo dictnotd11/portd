@@ -6,7 +6,7 @@
  * moments of its flight: a real sheet of paper, curled and turned in space
  * and seen in perspective (lib/paper3d.ts). Each is fitted by script to that
  * model (IoU 0.90–0.98): where it is, how big, how it is turned (yaw, pitch,
- * roll) and how far it curls. The big one in the middle is the project being
+ * roll) and how it bows, across and down. The big one in the middle is the project being
  * looked at; the next one waits on one side, the last went out on the other.
  *
  * THE AXIS
@@ -79,17 +79,20 @@ function through(pts: [number, number][]): Seg[] {
   return out;
 }
 
-// Fitted to frame 39:140 (Vector 5629, 5630, 5631) with a 1400 px lens.
+// Fitted to the owner's reference (Figma 44:2707–2709, placed on frame 39:140
+// as its middle sheet is) with a 1400 px lens: the outlines (IoU 0.91–0.92)
+// and the cross on each sheet, which fixes which way the picture bows.
 const DESK_SLOTS: RailPath["slots"] = {
-  next: { x: 1189.82, y: 760.95, s: 1.1615, yaw: 0.0867, pitch: 0.6694, roll: -0.34, curl: 0.5104 },
-  current: { x: 1055.1, y: 383.33, s: 1.732, yaw: -0.6307, pitch: -0.2785, roll: -0.4106, curl: -0.7483 },
-  prev: { x: 857.24, y: 52.18, s: 1.0766, yaw: -0.0714, pitch: 0.7991, roll: -0.1496, curl: -0.5504 },
+  next: { x: 1173.45, y: 836.04, s: 1.7282, yaw: 0.9045, pitch: -0.2280, roll: 0.0512, cu: -0.4260, cv: -0.6127 },
+  current: { x: 1082.64, y: 376.90, s: 1.7432, yaw: -0.7157, pitch: -0.2407, roll: -0.4183, cu: -0.3213, cv: 0.3967 },
+  prev: { x: 885.87, y: -24.91, s: 1.5863, yaw: -0.8329, pitch: 0.1621, roll: 0.1628, cu: -0.3226, cv: -1.1036 },
 };
-// Fitted to frame 39:416 (Group 2147203215) with the same lens, scaled to the board.
+// Fitted to frame 39:416 (Group 2147203215) with the same lens scaled to the
+// board; each keeps the bows of its desktop counterpart (IoU 0.86–0.90).
 const PHONE_SLOTS: RailPath["slots"] = {
-  next: { x: -75.68, y: 414.72, s: 0.7824, yaw: -0.5521, pitch: -0.3574, roll: -0.3184, curl: -1.2283 },
-  current: { x: 187.0, y: 370.15, s: 0.9136, yaw: -0.5596, pitch: -0.4014, roll: -0.3513, curl: -1.3602 },
-  prev: { x: 379.41, y: 295.45, s: 0.3499, yaw: -0.6102, pitch: -0.222, roll: -0.5512, curl: -0.6056 },
+  next: { x: -48.84, y: 425.42, s: 0.6969, yaw: -0.5549, pitch: -0.1934, roll: -0.2828, cu: -0.4260, cv: -0.6127 },
+  current: { x: 225.03, y: 372.42, s: 0.8329, yaw: -0.7383, pitch: -0.3482, roll: -0.4136, cu: -0.3213, cv: 0.3967 },
+  prev: { x: 387.12, y: 296.07, s: 0.4059, yaw: -0.8343, pitch: -0.1640, roll: -0.6454, cu: -0.3226, cv: -1.1036 },
 };
 
 export const DESK_RAIL: RailPath = {
@@ -290,7 +293,8 @@ export function poseAt(u: number, path: RailPath, sizing: Sizing = DESIGNED): Po
     yaw: pick((p) => p.yaw),
     pitch: pick((p) => p.pitch),
     roll: pick((p) => p.roll),
-    curl: pick((p) => p.curl),
+    cu: pick((p) => p.cu),
+    cv: pick((p) => p.cv),
   };
 }
 

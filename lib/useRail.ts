@@ -244,11 +244,13 @@ export function useRail(
           pose.yaw += a * railTuning.bobTurn * Math.sin(w * 0.71 + ph + 1.3);
           pose.pitch += a * railTuning.bobTurn * Math.sin(w * 0.89 + ph + 2.1);
           pose.roll += a * railTuning.bobTurn * 0.6 * Math.sin(w * 0.53 + ph + 0.4);
-          pose.curl += a * railTuning.bobCurl * Math.sin(w * 0.77 + ph + 2.7);
+          pose.cv += a * railTuning.bobCurl * Math.sin(w * 0.77 + ph + 2.7);
+          pose.cu += a * railTuning.bobCurl * 0.6 * Math.sin(w * 0.61 + ph + 0.9);
           // In flight: it tips into the air and the air curls it further.
           pose.pitch += lean;
           pose.roll += lean * 0.5;
-          pose.curl += Math.sign(pose.curl || 1) * curlAir;
+          pose.cv += Math.sign(pose.cv || 1) * curlAir;
+          pose.cu += Math.sign(pose.cu || 1) * curlAir * 0.5;
         }
         const mesh = paperMesh(pose, focal);
         if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;
