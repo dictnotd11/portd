@@ -276,10 +276,6 @@ export const tokens = {
         turn: 0.022,
         period: 4.6,
       },
-      curve: {
-        bend: 1.1,
-        max: 0.55,
-      },
       desktopMargin: 640,
       phoneMarginX: 170,
       phoneMarginY: 320,

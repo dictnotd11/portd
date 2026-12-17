@@ -5,8 +5,7 @@ import gsap from "gsap";
 import { works } from "./content";
 import { prefersReducedMotion } from "./motion";
 import { DEFAULT_TUNING } from "./posterTuning";
-import { sheetAt } from "./posters";
-import { aimAt, placeAt, type RailPath } from "./rail";
+import { aimAt, scaleOnRail, sheetOnRail, type RailPath } from "./rail";
 import { dressSheet, traceSheet } from "./sheetPaint";
 import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
@@ -169,21 +168,17 @@ export function useRail(path: RailPath, run: { lead: number; step: number; tail:
         if (u <= -2 || u > 2) continue;
         const img = art[((m % n) + n) % n];
         if (!img.complete || !img.naturalWidth) continue;
-        const place = placeAt(u, path);
         const ph = m * 2.399;            // out of step: the golden angle apart
-        const bob = reduced ? 0 : alive * Math.sin((TAU * time) / R.bob.period + ph);
-        const sheet = sheetAt(
-          {
-            x: place.x,
-            y: place.y + bobY * place.scale * bob,
-            spin: place.spin + (reduced ? 0 : alive * R.bob.turn * Math.sin((TAU * time) / R.bob.period + ph + 1.1)),
-            scale: place.scale,
-          },
+        const wave = (TAU * time) / R.bob.period + ph;
+        const sheet = sheetOnRail(
+          u,
+          path,
           time,
           m * 2.1,
           alive,
-          DEFAULT_TUNING,
           lean,
+          reduced ? 0 : alive * R.bob.turn * Math.sin(wave + 1.1),
+          reduced ? 0 : alive * bobY * scaleOnRail(u, path) * Math.sin(wave),
         );
         if (sheet.x > vx1 || sheet.x + sheet.w < vx0 || sheet.y > vy1 || sheet.y + sheet.h < vy0) continue;
         ctx.save();
