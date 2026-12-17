@@ -63,12 +63,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "if(matchMedia('(prefers-reduced-motion: no-preference)').matches){" +
               "e.classList.add('mwait');setTimeout(function(){e.classList.remove('mwait')},3000);" +
               // Opened by the page transition (components/PageTransition.tsx):
-              // the leaving page flooded the screen pink and left a note.
-              // This page opens under the same pink, painted full before
-              // anything else, and draws it back once its type is ready. A
-              // note older than fifteen seconds is from some other visit.
+              // the leaving page flooded the screen pink, put this page's
+              // name up and left a note. This page opens under the same pink
+              // with the same name, painted before anything else, and draws
+              // them back once its type is ready. A note older than fifteen
+              // seconds is from some other visit.
               "try{var s=sessionStorage.getItem('" + COVER_KEY + "');if(s){sessionStorage.removeItem('" + COVER_KEY + "');" +
-              "if(Date.now()-(+s)<15000)e.classList.add('arriving');}}catch(_){}}})();",
+              "var o=JSON.parse(s);if(o&&Date.now()-o.t<15000){e.classList.add('arriving');" +
+              "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));}}}catch(_){}}})();",
           }}
         />
       </head>

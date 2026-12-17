@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-230 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+231 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -121,7 +121,7 @@ Stacking order inside a section, bottom to top.
 | `layer.figure` | 2 | Pictures, cards, the reel, anything on a depth layer. |
 | `layer.character` | 3 | Pinky, the Rive character. |
 | `layer.posters` | 4 | The hero's poster deck flies over everything. |
-| `layer.transition` | 99 | The pink page transition: over the page, under the cursor, so the pressed button's white word stays on it. |
+| `layer.transition` | 99 | The pink page transition and the page name on it: over the page, under the cursor. |
 | `layer.cursor` | 100 | The cursor, over the whole page. |
 
 ### motion.duration
@@ -421,17 +421,18 @@ How the paper moves. Live-tunable on /lab.
 
 ### motion.transition
 
-Moving to another page. The cursor's lens round the pressed button floods out from where it is until the screen is pink; the next page opens under that pink, which draws back into a near-round blob at the middle of the screen, and only then does the page's own motion start. Screen px; components/PageTransition.tsx.
+Moving to another page. The cursor's lens round the pressed button floods out from where it is until the screen is pink, and the name of the page it goes to rises letter by letter from behind its mask in the middle. The next page opens under that pink with the name still up; as the pink starts to draw back, the letters leave upward letter by letter, and the pink shrinks in one run to nothing at the middle of the screen. Only then does the page's own motion start. Screen px; components/PageTransition.tsx.
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.transition.expand` | 720ms | The lens flooding out to cover the screen. Ease: motion.ease.inOut. |
-| `motion.transition.hold` | 140ms | The new page held under full pink after its type is ready, before the pink draws back. |
-| `motion.transition.shrink` | 900ms | The pink drawing back into the blob at the middle. Ease: motion.ease.inOut. |
-| `motion.transition.rest` | 120ms | The blob sits round at the middle; the page's motion starts as it goes. |
-| `motion.transition.vanish` | 320ms | The blob shrinking away into its own centre. Ease: motion.ease.leave. |
-| `motion.transition.restSize` | 112 | The blob at the middle of the screen, desktop board. |
-| `motion.transition.restSizePhone` | 80 | The same on the phone board. |
+| `motion.transition.nameIn` | 600ms | Each letter of the page's name rising from behind its mask once the screen is pink. Ease: motion.ease.out. The page goes as the last letter lands. |
+| `motion.transition.nameInStagger` | 45ms | Between letters rising. |
+| `motion.transition.hold` | 140ms | The new page held under full pink, name up, after its type is ready. |
+| `motion.transition.nameOut` | 480ms | Each letter pushed up behind the top of its mask as the pink starts to draw back. Ease: motion.ease.leave. |
+| `motion.transition.nameOutStagger` | 35ms | Between letters leaving. |
+| `motion.transition.shrink` | 1000ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.inOut. The page's motion starts when it is gone. |
+| `motion.transition.travel` | 140 | How far a letter of the name travels behind its mask, as a percentage of its own height: the mask reaches 0.15 em above and 0.2 em below the line. |
 | `motion.transition.jag` | 9 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
 | `motion.transition.jagScale` | 0.022 | Grain of the torn edge on the big shape: turbulence cells per px. |
 | `motion.transition.wait` | 2500ms | The longest the new page keeps the pink up waiting for its fonts. |

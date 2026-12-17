@@ -13,11 +13,20 @@ import { tokens } from "@/lib/tokens";
  *
  * Press a button that goes to another page and the cursor's lens — the pink,
  * torn-edged shape already wrapped round that button — floods out from where
- * it stands until the screen is pink. The next page opens under that pink
- * (the head script in app/(site)/layout.tsx paints it full before anything
- * else), and once its type is ready the pink draws back into a near-round
- * blob at the middle of the screen. The page's own motion starts only then
- * (lib/arrival.ts), as the blob shrinks away.
+ * it stands until the screen is pink. The name of the page it goes to then
+ * rises in the middle, letter by letter, each from behind its own mask, and
+ * the page goes as the last letter lands.
+ *
+ * The next page opens under the same pink with the name still up: the head
+ * script in app/(site)/layout.tsx paints both before anything else. Once its
+ * type is ready, the pink starts drawing back and the letters leave upward,
+ * one after another, behind the tops of their masks; the pink shrinks in one
+ * run to nothing at the middle of the screen. The page's own motion starts
+ * only once the pink is gone (lib/arrival.ts), so a page that takes a moment
+ * to wake its motion never leaves a pink blob standing in the middle.
+ *
+ * The name is the pressed button's own word (HOME → Home), or a link's
+ * `data-page-name` where its word is not the page's name.
  *
  * On a phone there is no cursor, so the shape floods out of the tapped
  * button's own box, the size the lens would have been.
@@ -36,12 +45,47 @@ const OTHER_ROOTS = /^\/(keystatic|map|api)(\/|$)/;
 
 type Shape = { x: number; y: number; w: number; h: number };
 
+/** The page's name as the pressed button says it: HOME → Home. */
+function pageName(link: HTMLAnchorElement): string {
+  const own = link.dataset.pageName;
+  if (own) return own;
+  const face = link.querySelector(".rollFace:not(.rollNext)") ?? link;
+  const words = (face.textContent ?? "").replace(/\s+/g, " ").trim();
+  return words.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+}
+
+/**
+ * The name, set letter by letter, each letter in a mask of its own. Written
+ * into the board's own name line (desktop or phone, whichever is showing),
+ * in place of the head's stand-in. Returns the letters that move.
+ */
+function setName(host: HTMLElement, name: string): HTMLElement[] {
+  const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
+  const line = host.querySelector<HTMLElement>(phone ? ".coverName__phone" : ".coverName__desk");
+  host.querySelectorAll(".coverName__line").forEach((l) => l.replaceChildren());
+  if (!line || !name) return [];
+  const moving: HTMLElement[] = [];
+  for (const ch of Array.from(name)) {
+    const mask = document.createElement("span");
+    mask.className = "coverName__mask";
+    const glyph = document.createElement("span");
+    glyph.className = "coverName__glyph";
+    glyph.textContent = ch === " " ? "\u00a0" : ch;
+    mask.appendChild(glyph);
+    line.appendChild(mask);
+    moving.push(glyph);
+  }
+  return moving;
+}
+
 export default function PageTransition() {
   const ref = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const nameHost = nameRef.current;
+    if (!el || !nameHost) return;
     let boil = lensNow.boil;
     let shape: Shape = { x: 0, y: 0, w: 0, h: 0 };
     let tween: gsap.core.Timeline | null = null;
@@ -83,10 +127,15 @@ export default function PageTransition() {
       const R = coverRadius(cx, cy);
       shape = { x: cx, y: cy, w: 2 * R, h: 2 * R };
       draw();
-      // The script has the pink now; the head's full-screen stand-in can go.
+      // The script has the pink and the name now; the head's full-screen
+      // stand-ins can go. The name is set again, letter by letter, where the
+      // stand-in stood.
+      const said = getComputedStyle(document.documentElement).getPropertyValue("--cover-name").trim();
+      let name = "";
+      try { name = said ? JSON.parse(said) : ""; } catch { name = ""; }
+      const letters = setName(nameHost, name);
       document.documentElement.classList.remove("arriving");
-      const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
-      const rest = phone ? T.restSizePhone : T.restSize;
+      document.documentElement.style.removeProperty("--cover-name");
 
       const ready = Promise.race([
         document.fonts.ready,
@@ -97,25 +146,24 @@ export default function PageTransition() {
         () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
       );
       ready.then(() => {
-        if (still) {
+        const done = () => {
+          gsap.ticker.remove(tick);
           shape.w = shape.h = 0;
           draw();
-          markArrived();
-          return;
-        }
+          setName(nameHost, "");
+          // One frame after the pink is gone, so whatever the page does as
+          // its motion wakes, it never holds a blob on screen.
+          requestAnimationFrame(() => markArrived());
+        };
+        if (still) { done(); return; }
         gsap.ticker.add(tick);
-        tween = gsap.timeline({
-          delay: T.hold,
-          onComplete: () => {
-            gsap.ticker.remove(tick);
-            shape.w = shape.h = 0;
-            draw();
-          },
-        });
-        tween.to(shape, { w: rest, h: rest, duration: T.shrink, ease: E.inOut });
-        // Round at the middle: the page's motion starts, and the blob goes.
-        tween.call(markArrived, [], `+=${T.rest}`);
-        tween.to(shape, { w: 0, h: 0, duration: T.vanish, ease: E.leave });
+        tween = gsap.timeline({ delay: T.hold, onComplete: done });
+        // The letters leave upward as the pink starts back; the pink goes in
+        // one run, through its round blob, to nothing at the middle.
+        if (letters.length) {
+          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.leave, stagger: T.nameOutStagger }, 0);
+        }
+        tween.to(shape, { w: 0, h: 0, duration: T.shrink, ease: E.inOut }, 0);
       });
     }
 
@@ -181,13 +229,22 @@ export default function PageTransition() {
       boil = lensNow.boil;
       shape = { ...from };
       const R = coverRadius(from.x, from.y);
-      const go = () => {
-        try { sessionStorage.setItem(COVER_KEY, String(Date.now())); } catch { /* private mode: the page opens without the pink */ }
+      const go = (name: string) => {
+        try { sessionStorage.setItem(COVER_KEY, JSON.stringify({ t: Date.now(), name })); } catch { /* private mode: the page opens without the pink */ }
         location.assign(hit.url.href);
       };
+      const name = pageName(hit.link);
+      const letters = setName(nameHost, name);
+      gsap.set(letters, { yPercent: T.travel });
       gsap.ticker.add(tick);
-      tween = gsap.timeline({ onComplete: go });
+      tween = gsap.timeline({ onComplete: () => go(name) });
       tween.to(shape, { w: 2 * R, h: 2 * R, duration: T.expand, ease: E.inOut });
+      // Pink everywhere: the pressed button's word on the lens goes, and the
+      // page's name rises in the middle, letter by letter.
+      tween.call(() => document.documentElement.classList.add("leaving"));
+      if (letters.length) {
+        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.out, stagger: T.nameInStagger });
+      }
     };
 
     // Back to this page from the next one: the browser may hand back the page
@@ -199,6 +256,8 @@ export default function PageTransition() {
       gsap.ticker.remove(tick);
       shape.w = shape.h = 0;
       draw();
+      setName(nameHost, "");
+      document.documentElement.classList.remove("leaving");
     };
 
     document.addEventListener("click", click);
@@ -215,5 +274,13 @@ export default function PageTransition() {
     };
   }, []);
 
-  return <div ref={ref} className="pageCover" aria-hidden />;
+  return (
+    <>
+      <div ref={ref} className="pageCover" aria-hidden />
+      <div ref={nameRef} className="coverName" aria-hidden>
+        <span className="coverName__line coverName__desk d160" />
+        <span className="coverName__line coverName__phone m90" />
+      </div>
+    </>
+  );
 }
