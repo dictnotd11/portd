@@ -210,8 +210,15 @@ export default function Preloader() {
     undo.push(() => window.removeEventListener("pointermove", onPointer));
 
     const run = async () => {
+      // Scenes 1–2: she pops straight up at once, before anything else is
+      // ready: a fast stretch up from under the edge, a small overshoot,
+      // settled. The copy joins her when the type is in.
+      const popAt = performance.now();
+      const pop = gsap.to(st, travel(POSE.s2, P.rise, { x: 0, y: -12 }, "power4.out"));
+      tweens.push(pop);
       await fontsReady();
       if (killed) return;
+      const late = (performance.now() - popAt) / 1000;
 
       // ---- the hello copy, behind its masks, as the Hero's entrance does it ----
       const c = copy.current!;
@@ -238,11 +245,7 @@ export default function Preloader() {
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
       tweens.push(tl);
 
-      // Scenes 1–2: one rise from beyond the corner up to face the reader (the
-      // frames' two poses are points on it), a little past her mark and back.
-      // A quick pop straight up, a small overshoot, settled.
-      tl.to(st, travel(POSE.s2, P.rise, { x: 0, y: -18 }, "power3.out"), 0);
-      tl.addLabel("s2", P.rise * 0.6);
+      tl.addLabel("s2", Math.max(0, P.rise * 0.6 - late));
       // The copy starts with her; she glances up at it, then back at the reader.
       tl.call(() => c.setAttribute("data-armed", ""), [], "s2");
       // Hi, alone first, then the rest of the hello a beat later.
@@ -268,6 +271,12 @@ export default function Preloader() {
       // Scene 3: the copy leaves upward; she looks down, crouches and sinks.
       const out = { duration: M.transition.nameOut, ease: EASE.settle, stagger: M.transition.nameOutStagger };
       tl.call(() => (following = false), [], "s3");
+      // Leaving upward, each piece is cut at the top of its own line: the masks
+      // are open above for ascenders, and a word on its way out showed above
+      // its line for a few frames, like a hop.
+      tl.call(() => {
+        gsap.set([...c.querySelectorAll<HTMLElement>("[data-pl]")], { clipPath: "inset(-0.12em -0.5em -0.6em -0.5em)" });
+      }, [], "s3");
       tl.to([...hi.words, ...words.words], { yPercent: -CLEAR, ...out }, "s3");
       tl.to(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => -liftOf(el), ...out }, "s3");
       tl.to(lines.lines, { yPercent: -CLEAR, ...out }, "s3");
