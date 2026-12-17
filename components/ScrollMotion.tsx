@@ -5,6 +5,7 @@ import { BREAKPOINT } from "@/lib/board";
 import { prefersReducedMotion } from "@/lib/motion";
 import { onScreen } from "@/lib/onscreen";
 import { wireBoard } from "@/lib/scroll";
+import { fontsReady } from "@/lib/fonts";
 
 /**
  * Mounts the scroll score over a board.
@@ -43,7 +44,7 @@ export default function ScrollMotion({ root }: { root: React.RefObject<HTMLEleme
       }, 220);
     };
 
-    document.fonts.ready.then(wire);
+    fontsReady().then(wire);
     const mq = window.matchMedia(`(min-width: ${BREAKPOINT}px)`);
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
     mq.addEventListener("change", wire);

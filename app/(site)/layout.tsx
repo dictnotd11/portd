@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
+import { FACES } from "@/lib/fonts";
 import "../globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Anchors from "@/components/Anchors";
@@ -38,8 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // to differ from the server's markup.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preload" href="/fonts/moraic-regular.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <link rel="preload" href="/fonts/swear-display-cilati.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* Every face, so none is first asked for mid-scroll (lib/fonts.ts). */}
+        {FACES.map((f) => (
+          <link key={f.file} rel="preload" fetchPriority="high" href={`/fonts/${f.file}`} as="font" type="font/woff2" crossOrigin="" />
+        ))}
         {/*
           The board's unit, set before the first paint. The stylesheet's rule
           uses 100vw, which counts the scrollbar; on a platform with classic

@@ -13,6 +13,7 @@ import Stage from "./Stage";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 import { onScreen } from "@/lib/onscreen";
+import { fontsReady } from "@/lib/fonts";
 
 const PARTS = {
   hero: HeroMobile,
@@ -41,7 +42,7 @@ export default function Mobile() {
     if (!el || prefersReducedMotion() || !onScreen(el)) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
-    document.fonts.ready.then(() => {
+    fontsReady().then(() => {
       if (!cancelled) cleanup = intro(el);
     });
     return () => {

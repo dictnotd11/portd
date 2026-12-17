@@ -7,6 +7,7 @@ import { BREAKPOINT } from "@/lib/board";
 import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
+import { fontsReady } from "@/lib/fonts";
 
 /**
  * The page transition.
@@ -138,7 +139,7 @@ export default function PageTransition() {
       document.documentElement.style.removeProperty("--cover-name");
 
       const ready = Promise.race([
-        document.fonts.ready,
+        fontsReady(),
         new Promise((r) => setTimeout(r, T.wait)),
       ]).then(
         // Two frames: the sections' entrances arm on the same fonts promise

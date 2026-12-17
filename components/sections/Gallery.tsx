@@ -13,6 +13,7 @@ import { r } from "@/lib/px";
 import Pinky from "../Pinky";
 import Tab from "../Tab";
 import RailHit from "../works/RailHit";
+import { fontsReady } from "@/lib/fonts";
 
 const RUN = tokens.motion.rail.desktopRun;
 /** Scroll the page holds while the deck runs through every project. */
@@ -43,7 +44,7 @@ export default function Gallery() {
     if (!el || prefersReducedMotion() || el.offsetParent === null) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
-    document.fonts.ready.then(() => {
+    fontsReady().then(() => {
       if (!cancelled) cleanup = intro(el);
     });
     return () => {

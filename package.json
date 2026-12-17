@@ -5,11 +5,12 @@
   "scripts": {
     "tokens": "node scripts/tokens.mjs",
     "tokens:check": "node scripts/tokens.mjs --check",
-    "dev": "node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs && next dev",
+    "dev": "node scripts/check-fonts.mjs && node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "prebuild": "node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs",
+    "prebuild": "node scripts/check-fonts.mjs && node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs",
+    "fonts:check": "node scripts/check-fonts.mjs",
     "cms:setup": "node scripts/cms-setup.mjs",
     "sections": "node scripts/sections.mjs",
     "map:shots": "python3 scripts/map_shots.py"

@@ -10,6 +10,7 @@ import Tab from "../Tab";
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
 import { capTop } from "@/lib/capline";
+import { fontsReady } from "@/lib/fonts";
 
 const HEIGHT = HEIGHTS.hero;
 
@@ -27,7 +28,7 @@ export default function Hero({ top }: { top: number }) {
     let cancelled = false;
     // Split after the real faces are in, or the word boxes are measured
     // against the fallback and jump when Moraic lands.
-    document.fonts.ready.then(() => {
+    fontsReady().then(() => {
       if (!cancelled) cleanup = intro(el);
     });
     return () => {

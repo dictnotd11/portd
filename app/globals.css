@@ -8,19 +8,21 @@
    Inter is the single fallback; the site is English only, and
    neither Moraic nor Swear Display carries Vietnamese diacritics.
    --------------------------------------------------------------- */
+/* font-display: block, never swap: a fallback painted and then swapped is
+   the jump the owner saw (2026-12-17). Checked at build: lib/fonts.ts. */
 @font-face {
   font-family: "Moraic";
   src: url("/fonts/moraic-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Moraic";
   src: url("/fonts/moraic-italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
-  font-display: swap;
+  font-display: block;
 }
 /* "Cilati" is Swear Display's swash cut — a family of its own, not an oblique,
    so it is registered as normal style to stop browsers synthesising a slant. */
@@ -29,14 +31,14 @@
   src: url("/fonts/swear-display-cilati.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Swear Display";
   src: url("/fonts/swear-display-bolditalic.woff2") format("woff2");
   font-weight: 700;
   font-style: italic;
-  font-display: swap;
+  font-display: block;
 }
 
 

@@ -13,6 +13,7 @@ import RedButton from "../../RedButton";
 import Tab from "../../Tab";
 import RailHit from "../../works/RailHit";
 import { WORKS_NAV } from "../Gallery";
+import { fontsReady } from "@/lib/fonts";
 
 const RUN = tokens.motion.rail.phoneRun;
 export const GALLERY_RUN_PHONE = runOf(RUN, works.length);
@@ -39,7 +40,7 @@ export default function GalleryMobile() {
     if (!el || prefersReducedMotion() || el.offsetParent === null) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
-    document.fonts.ready.then(() => {
+    fontsReady().then(() => {
       if (!cancelled) cleanup = intro(el);
     });
     return () => {
