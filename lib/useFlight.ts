@@ -4,50 +4,58 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { posters } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { flightPose, slotsOf, type FlightPath } from "./flight";
+import { flightPose, slotsOf, visibleSpan, type FlightPath } from "./flight";
 import { paperMesh } from "./paper3d";
 import { makePainter } from "./railGL";
 import { railTuning } from "./railTuning";
 import { tokens } from "./tokens";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
+import { handedOn } from "./handoff";
 
 const TAU = Math.PI * 2;
 
 /**
  * Runs ExtraPoster: the passage between Hero and About.
  *
- * ONE RUN, NOT A LOOP
- * The reader only passes through here. `count` posters come down past the
- * screen's right edge, where the hero's last poster left it, and run right to
- * left along the owner's line and out past the left edge — once. Poster k
- * stands at place u = at − k on the line (lib/flight.ts: 0 the top-right
- * slot, 3 the bottom-left one, −1 past the right edge, 4 past the left), so
- * they follow one another one slot apart.
+ * WHICH POSTERS
+ * Only the hero's own, and only the ones still on screen when the reader
+ * started to scroll (lib/handoff.ts): the hero stops dealing at that moment,
+ * the sheets on screen go out past its right edge, and these are them coming
+ * down. Poster k (the one nearest the hero's way out first) stands at place
+ * u = at − k on the line (lib/flight.ts: 0 the top-right slot, 3 the bottom-
+ * left one, −1 past the right edge, 4 past the left), one slot apart. Until
+ * the hero has said (a page reloaded part-way down, reduced motion) it flies
+ * the deck's opening hand.
  *
- * THE SCROLL
- * `at` is set by how far the page has been scrolled: −1 at the top of the
- * page (the first poster still past the right edge), 3 when the section is
- * in the middle of the window (the four on the line exactly as Frame 5 draws
- * them, the fifth waiting past the right edge like its Vector 4), and on at
- * the same rate until the last has gone out past the left.
+ * ONE RUN, HELD
+ * The section is taller than it draws by its run and its layer is sticky,
+ * held in the middle of the window, so the page stays on it until the last
+ * poster has gone. `at` is set by the scroll: at the top of the page the
+ * first poster is just past the right edge, at the end of the hold the last
+ * has just gone past the left (visibleSpan), evenly between — so however
+ * many posters are left, they use the whole hold and none of it is empty.
  *
  * THE PHYSICS (the Works rail's, lib/useRail.ts)
- * The deck is not scrubbed to the scroll: it follows it through two springs
- * in a row (a guide eases to the scroll, the deck follows the guide), so it
- * sets off gently and settles gently. In flight a sheet tips into the air and
- * the air curls it a little further, both levelling off (tanh); at rest it
- * floats. Spring, lean, curl and float read the Works rail's live values
- * (lib/railTuning.ts). Nothing fades: a sheet comes in past the screen's
- * right edge and goes out past its left. Reduced motion holds Frame 5.
+ * The deck follows the scroll through two springs in a row (a guide eases to
+ * the scroll, the deck follows the guide): it sets off gently and settles
+ * gently. In flight a sheet tips into the air and the air curls it a little
+ * further, both levelling off (tanh); at rest it floats. Spring, lean, curl
+ * and float read the Works rail's live values (lib/railTuning.ts). Nothing
+ * fades: a sheet comes in past the screen's right edge and goes out past its
+ * left. Reduced motion holds Frame 5.
  */
 export function useFlight(
   path: FlightPath,
-  refs: { section: React.RefObject<HTMLElement | null>; canvas: React.RefObject<HTMLCanvasElement | null> },
+  refs: {
+    section: React.RefObject<HTMLElement | null>;
+    stick: React.RefObject<HTMLElement | null>;
+    canvas: React.RefObject<HTMLCanvasElement | null>;
+  },
 ) {
   useEffect(() => {
-    const sec = refs.section.current, el = refs.canvas.current;
-    if (!sec || !el || sec.offsetParent === null) return;
+    const sec = refs.section.current, board = refs.stick.current, el = refs.canvas.current;
+    if (!sec || !board || !el || sec.offsetParent === null) return;
     const pics = posters.filter((p) => p.image);
     const n = pics.length;
     if (!n) return;
@@ -56,6 +64,15 @@ export function useFlight(
     const W = path.board.w;
 
     const art = pics.map((p) => loadArt(p.image).img);
+    // The hero numbers its pictures over all posters; the painter over those with one.
+    const artOf = new Map<number, number>();
+    posters.forEach((p, i) => { if (p.image) artOf.set(i, artOf.size); });
+    /** The pictures in the run, the one nearest the hero's way out first. */
+    const run = (): number[] => {
+      const said = reduced ? null : handedOn();
+      const list = said ?? Array.from({ length: Math.min(K, posters.length) }, (_, i) => i);
+      return list.map((i) => artOf.get(i)).filter((i): i is number => i !== undefined);
+    };
     // The back of a sheet is plain paper (color.paper), a shade darker.
     const paint = makePainter(el, art, [0.93, 0.93, 0.92]);
 
@@ -71,17 +88,21 @@ export function useFlight(
     const ro = new ResizeObserver(fit);
     ro.observe(el);
 
-    const COUNT = tokens.motion.flight.count;
-    /** The place the scroll asks for: −1 at the top, 3 with the section mid-window. */
     const DESIGN = 3;
-    const aim = () => {
-      const y = window.scrollY / unit;
-      const top = (sec.getBoundingClientRect().top + window.scrollY) / unit;
-      const mid = Math.max(200, top + path.board.h / 2 - window.innerHeight / unit / 2);
-      return Math.min(COUNT - 1 + K + 1, -1 + ((DESIGN + 1) * y) / mid);
+    const SPAN = visibleSpan(path);
+    /** The place the scroll asks for: −1 at the top, the last poster out at the end of the hold. */
+    const aim = (count: number) => {
+      const y = window.scrollY;
+      const top = sec.getBoundingClientRect().top + y;
+      const end = top + sec.offsetHeight - board.offsetHeight - (parseFloat(getComputedStyle(board).top) || 0);
+      const q = Math.max(0, Math.min(1, y / Math.max(1, end)));
+      // The first poster sets off from just past the right edge; the last
+      // has just gone past the left one as the hold ends.
+      return SPAN.from + (count - 1 + SPAN.to - SPAN.from) * q;
     };
 
-    let target = aim();
+    let pics_ = run();
+    let target = aim(pics_.length);
     let at = target, speed = 0;
     let guide = target, guideSpeed = 0;
     let lean = 0, curlAir = 0;
@@ -95,7 +116,8 @@ export function useFlight(
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      target = aim();
+      pics_ = run();
+      target = aim(pics_.length);
       if (!onScreen) return;
 
       if (reduced) {
@@ -132,7 +154,7 @@ export function useFlight(
       const alive = reduced ? 0 : Math.min(1, time / 1.4);
 
       // Board pixels → canvas pixels, read off the section as it is laid out.
-      const sr = sec.getBoundingClientRect(), cr = el.getBoundingClientRect();
+      const sr = board.getBoundingClientRect(), cr = el.getBoundingClientRect();
       const s = sr.width / W;
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
       const vx0 = (cr.left - sr.left) / s, vy0 = (cr.top - sr.top) / s;
@@ -143,7 +165,7 @@ export function useFlight(
       // Poster m stands at place u = at − m: the run moves right to left as
       // the reader scrolls down. The one going out is drawn first, the one
       // coming in last, so the deck overlaps the way it flies.
-      for (let m = 0; m < COUNT; m++) {
+      for (let m = 0; m < pics_.length; m++) {
         const u = at - m;
         if (u <= -1 || u >= K) continue;
         const pose = flightPose(u, path);
@@ -164,7 +186,7 @@ export function useFlight(
         }
         const mesh = paperMesh(pose, focal);
         if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;
-        paint.sheet(mesh, ((m % n) + n) % n, railTuning.shade);
+        paint.sheet(mesh, pics_[m], railTuning.shade);
       }
     };
 
@@ -177,5 +199,5 @@ export function useFlight(
       ro.disconnect();
       io.disconnect();
     };
-  }, [path, refs.section, refs.canvas]);
+  }, [path, refs.section, refs.stick, refs.canvas]);
 }

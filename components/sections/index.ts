@@ -2,6 +2,7 @@ import About from "./About";
 import Contact from "./Contact";
 import Hero from "./Hero";
 import Flight from "./Flight";
+import { tokens } from "@/lib/tokens";
 import Lively from "./Lively";
 import Services, { SVC_RUN } from "./Services";
 import Works, { WORKS_RUN } from "./Works";
@@ -16,7 +17,7 @@ export { ACTIVE, HEIGHTS } from "./meta";
  * is going to be before any script runs, so nothing moves under the reader
  * once it does and the browser can put a reloaded page back where it was.
  */
-const ROOM: Partial<Record<SectionId, number>> = { services: SVC_RUN, works: WORKS_RUN };
+const ROOM: Partial<Record<SectionId, number>> = { flight: tokens.motion.flight.desktopRun, services: SVC_RUN, works: WORKS_RUN };
 const tall = (id: SectionId) => HEIGHTS[id] + (ROOM[id] ?? 0);
 
 export const stageHeight = ACTIVE.reduce((h, id) => h + tall(id), 0);

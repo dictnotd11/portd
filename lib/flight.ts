@@ -243,3 +243,30 @@ export function flightPose(u: number, path: FlightPath): Pose {
     cv: pick((p) => p.cv),
   };
 }
+
+/**
+ * The stretch of places on which a sheet is on the screen at all: from the
+ * last place where it is still wholly past the right edge to the first where
+ * it is wholly past the left. A run spends its scroll only on this, so the
+ * hold never shows an empty board while a sheet crosses a place nobody sees
+ * (on the phone the top-right slot is already past the edge).
+ */
+const SPANS = new WeakMap<FlightPath, { from: number; to: number }>();
+export function visibleSpan(path: FlightPath) {
+  const hit = SPANS.get(path);
+  if (hit) return hit;
+  const K = path.slots.length;
+  const w = path.board.w;
+  let from = -1, to = K;
+  for (let u = -1; u <= K; u += 0.01) {
+    const m = paperMesh(flightPose(u, path), path.focal);
+    if (m.x0 > w) from = u;
+  }
+  for (let u = K; u >= -1; u -= 0.01) {
+    const m = paperMesh(flightPose(u, path), path.focal);
+    if (m.x1 < 0) to = u;
+  }
+  const span = { from, to };
+  SPANS.set(path, span);
+  return span;
+}

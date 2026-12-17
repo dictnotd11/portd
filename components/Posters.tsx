@@ -24,6 +24,7 @@ import { dressSheet, traceSheet } from "@/lib/sheetPaint";
 import { useShown } from "@/lib/useShown";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
+import { handOn } from "@/lib/handoff";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -142,6 +143,8 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
      */
     type Box = { x: number; y: number; w: number; h: number };
     const last: (Box | null)[] = new Array(COUNT).fill(null);
+    /** Where a parked sheet would be if it were drawn. */
+    const parkedBox: (Box | null)[] = new Array(COUNT).fill(null);
 
     const draw = (i: number, carried: number, p: number, time: number, alive: number, step = 1, seed = i * 2.1, lean = 0) => {
       const a = art[carried % posters.length];
@@ -211,6 +214,32 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
      */
     const parked = new Array(COUNT).fill(-1);
     const edgeShows = () => el.getBoundingClientRect().bottom < window.innerHeight + 4;
+    /** Is this drawn box (board units) on the screen at all? */
+    const onScreenBox = (b: Box | null) => {
+      if (!b) return false;
+      const cr = el.getBoundingClientRect();
+      const k = cr.width / BOARD_W;
+      const x0 = cr.left + b.x * k, x1 = cr.left + (b.x + b.w) * k;
+      const y0 = cr.top + b.y * k, y1 = cr.top + (b.y + b.h) * k;
+      return x1 > 0 && x0 < window.innerWidth && y1 > 0 && y0 < window.innerHeight;
+    };
+    /**
+     * The scroll breaks the chain (owner, 2026-12-17). The moment the reader
+     * starts to scroll, every sheet that is off the screen is parked — never
+     * pushed up again while the page is scrolled — and no sheet starts a new
+     * lap. Only the ones on screen carry on round the arc and out past the
+     * right edge, and they are handed on to ExtraPoster (lib/handoff.ts),
+     * which brings them down and runs them along its line. Back at the top,
+     * the parked ones are let go again once they are out of sight, so the
+     * deck fills back up by crossing an edge, never by popping in.
+     */
+    let scrolled = false;
+    // Only a scroll that starts from the top is a hand-on. A page opened
+    // part-way down has shown no hero to hand on from: it parks the deck and
+    // leaves ExtraPoster to its opening hand.
+    let seenAtTop = false;
+    const lapsAt = (i: number, time: number) => Math.floor((time + OFFSETS[i] * CYCLE) / CYCLE);
+    const progressAt = (i: number, time: number) => ((time + OFFSETS[i] * CYCLE) / CYCLE) % 1;
     // Every poster starts on the first artwork, so the page opens on exactly
     // the composition the design draws. From then on each sheet picks up the
     // next one as it comes back round — one change every `interval` seconds.
@@ -287,6 +316,9 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     const tick = () => {
       if (!onScreen) return;
       const resized = fit();
+      // Where each sheet was drawn last frame, before the wipe forgets it:
+      // that is what tells which ones are on screen when the scroll starts.
+      const seen = last.slice();
       wipe(resized);
       const clock = deckClock();
       const d = pushed(clock);
@@ -311,6 +343,22 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       // The sweep rides on top of the clock, so the deck accelerates away
       // along the circle it already travels rather than sliding off sideways.
       const time = d + gone * LEAVE.sweep * CYCLE;
+      const nowScrolled = leaving > 0.0005;
+      if (nowScrolled && !scrolled) {
+        // Which sheets are still on screen as the scroll starts: those go on.
+        const going: { i: number; p: number }[] = [];
+        for (let i = 0; i < COUNT; i++) {
+          if (parked[i] === -1 && onScreenBox(seen[i])) going.push({ i, p: progressAt(i, time) });
+          else parked[i] = lapsAt(i, time);
+        }
+        going.sort((a, b) => b.p - a.p);
+        if (seenAtTop) handOn(going.map((g) => carrying[g.i]));
+      } else if (!nowScrolled && gone === 0) {
+        // Back at the top: a parked sheet out of sight is free to come round.
+        for (let i = 0; i < COUNT; i++) if (parked[i] !== -1 && !onScreenBox(parkedBox[i])) parked[i] = -1;
+      }
+      scrolled = nowScrolled;
+      if (!nowScrolled && seen.some(Boolean)) seenAtTop = true;
       for (let i = 0; i < COUNT; i++) {
         // Each sheet starts at the place the design puts it, a third of the
         // arc from the next, so the first frame drawn is the Figma frame and
@@ -326,10 +374,18 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
           handedOut = (handedOut + 1) % posters.length;
           carrying[i] = handedOut;
           laps[i] = lap;
-          parked[i] = edgeShows() ? lap : -1;
+          parked[i] = scrolled || edgeShows() ? lap : -1;
         } else if (lap < laps[i] - 1) laps[i] = lap;
         if (parked[i] !== -1 && lap < parked[i]) parked[i] = -1;
-        if (parked[i] !== -1) { last[i] = null; continue; }
+        if (parked[i] !== -1) {
+          // Keep where it would be, so coming back to the top can tell
+          // whether letting it go would show it popping in.
+          const a = art[carrying[i] % posters.length];
+          const sh = a ? buildSheet(arcAt(p, LEAD), clock, i * 2.1, 0, tuningRef.current, path) : null;
+          last[i] = null;
+          parkedBox[i] = sh ? { x: sh.x, y: sh.y, w: sh.w, h: sh.h } : null;
+          continue;
+        }
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
         last[i] = draw(i, carrying[i], arcAt(p, LEAD), clock, settle <= 0 ? 1 : Math.min(1, clock / settle), 1, i * 2.1, lean);

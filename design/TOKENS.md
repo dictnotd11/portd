@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-249 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+250 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -450,11 +450,12 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 ### motion.flight
 
-ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): posters come down past the screen's right edge where the hero's last poster left, and run right to left along the owner's line and out past the left edge, once, as the reader scrolls through. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
+ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): only the hero's posters still on screen when the reader starts to scroll come down past the screen's right edge and run right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.flight.count` | 5 | Posters in the run: the four the frame draws on the line and the one it draws waiting past the right edge (Vector 4). |
+| `motion.flight.desktopRun` | 1200 | Board pixels of scroll the desktop section is held for (sticky), so the posters still on the line can run out past the left edge. |
+| `motion.flight.phoneRun` | 900 | The same on the phone. |
 
 ### motion.rail.desktopRun
 

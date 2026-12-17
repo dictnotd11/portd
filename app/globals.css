@@ -378,6 +378,10 @@ img { display: block; }
    extentOf) so a sheet going out over the hero or coming in past About is
    cut only by the screen's edge. */
 .flightOpen, .msec.flightOpen { overflow: visible; overflow: clip visible; }
+.flightStick {
+  position: sticky;
+  width: 100%;
+}
 .flightDeck {
   position: absolute;
   left: 0;

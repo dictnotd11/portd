@@ -267,7 +267,8 @@ export const tokens = {
       wait: 2.5,
     },
     flight: {
-      count: 5,
+      desktopRun: 1200,
+      phoneRun: 900,
     },
     rail: {
       desktopRun: {

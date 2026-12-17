@@ -1,7 +1,7 @@
 {
  "$description": "Written by scripts/map_shots.py for the /map canvas. Do not edit by hand.",
- "taken": "2026-12-17T10:20+00:00",
- "commit": "32aec24",
+ "taken": "2026-12-17T10:51+00:00",
+ "commit": "1abb7f0",
  "sectionsHash": "aed1c86771",
  "boards": {
   "desktop": [
@@ -117,7 +117,7 @@
    {
     "id": "flight",
     "width": 1440,
-    "height": 817,
+    "height": 1000,
     "image": "/map/desktop-flight.webp",
     "blocks": {
      "posters": [
@@ -125,7 +125,7 @@
        0,
        0,
        1440,
-       817
+       1000
       ]
      ]
     },
@@ -580,15 +580,15 @@
    {
     "id": "flight",
     "width": 390,
-    "height": 343,
+    "height": 860,
     "image": "/map/phone-flight.webp",
     "blocks": {
      "posters": [
       [
        0,
-       0,
+       235,
        390,
-       343
+       443
       ]
      ]
     },
