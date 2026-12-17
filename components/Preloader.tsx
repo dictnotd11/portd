@@ -262,21 +262,21 @@ export default function Preloader() {
       // The rise reads as a reach (owner, 2026-12-17: "rướn lên"): she starts
       // slowly enough to be seen leaving the edge, stretches tall as she
       // speeds up, overshoots a touch and squashes as she stops.
-      const pop = gsap.to(st, v({
-        keyframes: [
-          // Out of the bottom left corner at speed, stretched tall along the way.
-          { x: POSE.s2.x + 6, y: POSE.s2.y - 16, sx: 0.93, sy: 1.1, duration: P.rise, ease: "power1.out" },
-          // Over her mark by a touch, a squash as she stops, settled.
-          { x: POSE.s2.x, y: POSE.s2.y, sx: 1.04, sy: 0.96, duration: P.settle * 0.3, ease: "sine.inOut" },
-          { sx: 1, sy: 1, duration: P.settle * 0.5, ease: "back.out(2)" },
-        ],
-      }));
+      // One smooth rise from nowhere to her mark (owner, 2026-12-17): no
+      // overshoot, no squash on arrival, just a reach that stretches her a
+      // little on the way and lets go as she stops. The copy waits for it.
+      const pop = gsap.timeline();
+      pop.to(st, v({ x: POSE.s2.x, y: POSE.s2.y, duration: P.rise, ease: "power2.inOut" }), 0);
+      pop.to(st, v({ keyframes: [
+        { sx: 0.95, sy: 1.06, duration: P.rise * 0.5, ease: "sine.out" },
+        { sx: 1, sy: 1, duration: P.rise * 0.5, ease: "sine.inOut" },
+      ] }), 0);
       tweens.push(pop);
       const late = 0;
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
       tweens.push(tl);
 
-      tl.addLabel("s2", Math.max(0, P.rise * 0.6 - late));
+      tl.addLabel("s2", Math.max(0, P.rise + 0.1 - late));
       // The copy starts with her; she glances up at it, then back at the reader.
       tl.call(() => c.setAttribute("data-armed", ""), [], "s2");
       // Hi, alone first, then the rest of the hello a beat later.
