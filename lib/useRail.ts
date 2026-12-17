@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { works } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { LOOPS, runOf, scaleOnRail, sheetOnRail, type RailPath } from "./rail";
+import { LOOPS, poseAt, runOf, type RailPath } from "./rail";
+import { paperMesh } from "./paper3d";
+import { makePainter } from "./railGL";
 import { onRailTuning, railTuning } from "./railTuning";
 import { r as rem } from "./px";
-import { dressSheet, traceSheet } from "./sheetPaint";
 import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
 import { arrivedAt } from "./arrival";
@@ -47,10 +48,17 @@ type Refs = {
  * once and it runs through them in one movement.
  *
  * IDLE
- * Settled, every sheet floats up and down in its place, out of step with the
- * others, while the paper keeps the flutter the hero's posters have (the same
- * sheet, the same tuning). Nothing fades: a sheet comes on and goes off by
- * crossing the screen's edge.
+ * Settled, every sheet floats in its place like paper held up by air: it
+ * rises and falls, rocks a little and its curl breathes, each on its own slow
+ * beat and out of step with the others. In flight it tips into the air and
+ * the air curls it a little further, both levelling off however fast the
+ * reader scrolls. Nothing fades: a sheet comes on and goes off by crossing the
+ * screen's edge.
+ *
+ * DRAWING
+ * Each sheet is a real bent sheet of paper seen in perspective
+ * (lib/paper3d.ts), drawn with WebGL (lib/railGL.ts) so the picture lies on
+ * the curve without warping.
  *
  * The canvas covers the held layer, which is the window, so its backing store
  * is the window's size whatever the board does, and a sheet runs off the
@@ -67,8 +75,6 @@ export function useRail(
   useEffect(() => {
     const sec = section.current, brd = board.current, el = canvas.current;
     if (!sec || !brd || !el || sec.offsetParent === null) return;
-    const ctx = el.getContext("2d");
-    if (!ctx) return;
     const n = works.length;
     if (!n) return;
     const reduced = prefersReducedMotion();
@@ -80,6 +86,9 @@ export function useRail(
       img.src = wk.image;
       return img;
     });
+    // The back of a sheet is plain paper (color.paper), a shade darker.
+    const paint = makePainter(el, art, [0.93, 0.93, 0.92]);
+    let curlAir = 0;
 
     // --- the board in the held layer -------------------------------------
     let unit = 1;
@@ -180,6 +189,9 @@ export function useRail(
       if (reduced) {
         at = target; speed = 0;
       } else {
+        // A deck far behind its target (a jump of many projects) skips the
+        // ones that would only pass off screen: it never chases more than three.
+        if (Math.abs(target - at) > 3) at = target - Math.sign(target - at) * 3;
         // Integrated in small steps, so a long frame cannot throw it.
         let left = dt;
         while (left > 0) {
@@ -189,56 +201,61 @@ export function useRail(
           left -= h;
         }
         if (Math.abs(at - target) < 1e-4 && Math.abs(speed) < 1e-3) { at = target; speed = 0; }
-        lean += (railTuning.pushLean * speed - lean) * (1 - Math.exp(-dt / R.push.leanLag));
+        const follow = 1 - Math.exp(-dt / R.push.leanLag);
+        // Both answer the speed, and both level off: paper in a stronger wind
+        // tips and curls a little more, never into a tube.
+        const tip = 0.35 * Math.tanh((railTuning.pushLean * speed) / 0.35);
+        const wind = 0.45 * Math.tanh((railTuning.pushCurl * Math.abs(speed)) / 0.45);
+        lean += (tip - lean) * follow;
+        curlAir += (wind - curlAir) * follow;
       }
 
       // Under the page transition the rail holds still; it settles in from
       // the moment the pink has drawn back (lib/arrival.ts).
       const from = arrivedAt();
       const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
-      const settle = railTuning.paper.settleIn;
-      const alive = reduced ? 0 : settle <= 0 ? 1 : Math.min(1, time / settle);
+      // The float comes up gently once the page is there, so the first frame is the design.
+      const alive = reduced ? 0 : Math.min(1, time / 1.4);
 
       // Board pixels → canvas pixels, read off the board as it is laid out.
       const br = brd.getBoundingClientRect(), cr = el.getBoundingClientRect();
       const s = br.width / W;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, el.width, el.height);
-      ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (br.left - cr.left), dpr * (br.top - cr.top));
+      paint.begin(dpr * s, dpr * (br.left - cr.left), dpr * (br.top - cr.top));
       // What of the board the canvas shows, for skipping what is off it.
       const vx0 = (cr.left - br.left) / s, vy0 = (cr.top - br.top) / s;
       const vx1 = vx0 + cr.width / s, vy1 = vy0 + cr.height / s;
+      const focal = path.focal * railTuning.perspective;
+      const mid = path.slots.current.s;
 
       const base = Math.floor(at);
       const f = at - base;
-      // The one leaving at the top is drawn first, the one arriving last:
-      // the deck overlaps the way it travels.
+      // The one leaving is drawn first, the one arriving last: the deck
+      // overlaps the way it travels.
       for (let o = -1; o <= 2; o++) {
         const m = base + o;              // which project, unwrapped
         const u = o - f;                 // where on the rail
         if (u <= -2 || u > 2) continue;
-        const img = art[((m % n) + n) % n];
-        if (!img.complete || !img.naturalWidth) continue;
-        const ph = m * 2.399;            // out of step: the golden angle apart
-        const wave = (TAU * time) / railTuning.bobPeriod + ph;
-        const sheet = sheetOnRail(
-          u,
-          path,
-          time,
-          m * 2.1,
-          alive,
-          lean,
-          reduced ? 0 : alive * railTuning.bobTurn * Math.sin(wave + 1.1),
-          reduced ? 0 : alive * (railTuning.bobY / path.slots.current.scale) * scaleOnRail(u, path) * Math.sin(wave),
-          railTuning.follow,
-          railTuning.paper,
-        );
-        if (sheet.x > vx1 || sheet.x + sheet.w < vx0 || sheet.y > vy1 || sheet.y + sheet.h < vy0) continue;
-        ctx.save();
-        traceSheet(ctx, sheet);
-        ctx.clip();
-        dressSheet(ctx, sheet, img);
-        ctx.restore();
+        const pose = poseAt(u, path);
+        if (!reduced) {
+          // Idle: each sheet floats on its own slow cycle, out of step with
+          // the others (the golden angle apart), and every part of the float
+          // on a different beat, so it never reads as a loop.
+          const ph = m * 2.399;
+          const w = (TAU * time) / railTuning.bobPeriod;
+          const a = alive;
+          pose.y += a * railTuning.bobY * (pose.s / mid) * Math.sin(w + ph);
+          pose.yaw += a * railTuning.bobTurn * Math.sin(w * 0.71 + ph + 1.3);
+          pose.pitch += a * railTuning.bobTurn * Math.sin(w * 0.89 + ph + 2.1);
+          pose.roll += a * railTuning.bobTurn * 0.6 * Math.sin(w * 0.53 + ph + 0.4);
+          pose.curl += a * railTuning.bobCurl * Math.sin(w * 0.77 + ph + 2.7);
+          // In flight: it tips into the air and the air curls it further.
+          pose.pitch += lean;
+          pose.roll += lean * 0.5;
+          pose.curl += Math.sign(pose.curl || 1) * curlAir;
+        }
+        const mesh = paperMesh(pose, focal);
+        if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;
+        paint.sheet(mesh, ((m % n) + n) % n, railTuning.shade);
       }
     };
 
@@ -253,6 +270,7 @@ export function useRail(
     return () => {
       gsap.ticker.remove(frame);
       offTuning();
+      paint.dispose();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
       ro.disconnect();

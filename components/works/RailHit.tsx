@@ -1,6 +1,5 @@
 import { works } from "@/lib/content";
-import { DEFAULT_TUNING } from "@/lib/posterTuning";
-import { sheetAt } from "@/lib/posters";
+import { paperMesh } from "@/lib/paper3d";
 import type { RailPath } from "@/lib/rail";
 import { r } from "@/lib/px";
 
@@ -17,10 +16,8 @@ import { r } from "@/lib/px";
  * link where it has one.
  */
 export default function RailHit({ path, index }: { path: RailPath; index: number }) {
-  const at = path.slots.current;
-  const s = sheetAt(at, 0, 0, 0, DEFAULT_TUNING);
-  const pad = 24 * at.scale;
-  const box = { left: s.x + pad, top: s.y + pad, width: s.w - 2 * pad, height: s.h - 2 * pad };
+  const m = paperMesh(path.slots.current, path.focal);
+  const box = { left: m.x0, top: m.y0, width: m.x1 - m.x0, height: m.y1 - m.y0 };
   const wk = works[index] ?? works[0];
   const style: React.CSSProperties = {
     position: "absolute",

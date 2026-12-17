@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-246 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+239 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -459,24 +459,26 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 ### motion.rail.push
 
-A push is a spring: the deck gathers speed toward the next place, carries a little past it and settles.
+A push is a spring: the deck eases toward the next place and settles there. Damping 1 stops without carrying past.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.push.frequency` | 1.35 | How quick the spring is, in swings per second. |
-| `motion.rail.push.damping` | 0.62 | 1 settles with no carry-past; lower carries further past and swings back. |
-| `motion.rail.push.lean` | 0.05 | Radians a sheet leans per project-per-second of speed. |
-| `motion.rail.push.leanLag` | 120ms | Time the lean takes to follow the speed. |
+| `motion.rail.push.frequency` | 1.1 | How quick the spring is, in swings per second. |
+| `motion.rail.push.damping` | 0.95 | 1 settles with no carry-past; lower carries further past and swings back. |
+| `motion.rail.push.lean` | 0.12 | Radians a sheet tips into the air per project-per-second of speed. |
+| `motion.rail.push.curl` | 0.1 | Radians the air curls a sheet further per project-per-second of speed. |
+| `motion.rail.push.leanLag` | 160ms | Time the lean and the curl take to follow the speed. |
 
 ### motion.rail.bob
 
-Idle: each sheet floats up and down in its place, out of step with the others, while the paper keeps the hero's flutter.
+Idle: each sheet floats in its place, out of step with the others, like paper held up by air: it rises and falls, rocks a little and its curl breathes.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.bob.y` | 9 | How far it rises and falls, in board pixels at the middle slot's size. |
-| `motion.rail.bob.turn` | 0.022 | Radians it rocks as it floats. |
-| `motion.rail.bob.period` | 4600ms | One rise and fall. |
+| `motion.rail.bob.y` | 5 | How far it rises and falls, in board pixels at the middle slot's size. |
+| `motion.rail.bob.turn` | 0.03 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
+| `motion.rail.bob.curl` | 0.06 | Radians its curl breathes. |
+| `motion.rail.bob.period` | 5200ms | One rise and fall. |
 
 ### motion.rail
 
@@ -484,31 +486,8 @@ The Works page: the hero's poster deck run as a picker. One project at a time st
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.follow` | 0.4 | How much a sheet bends to the axis as it flies: 0 slides along it flat, 1 lies wholly on the curve. Tunable live on /works (owner panel). |
-
-### motion.rail.paper
-
-How the paper moves on the rail: the hero's flutter, with values of its own so the Works page can be calmer. Tunable live on /works.
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `motion.rail.paper.amp` | 0.45 | How far the travelling wave swings the sheet, in radians. |
-| `motion.rail.paper.k` | 0.5 | Roughly how many wave crests sit on the sheet. |
-| `motion.rail.paper.speed` | 1.4 | How fast the wave runs across the sheet. |
-| `motion.rail.paper.ramp` | 1.7 | Higher keeps the leading edge calm and throws the tail about more. |
-| `motion.rail.paper.bendBreath` | 0.1 | How much the sheet's own bend breathes, as a share of it. |
-| `motion.rail.paper.bendSpeed` | 0.55 | How quickly it breathes. |
-| `motion.rail.paper.tiltAmp` | 0.32 | How far the sheet turns away from the viewer, in radians. |
-| `motion.rail.paper.tiltSpeed` | 0.4 | How quickly it turns. |
-| `motion.rail.paper.tiltRipple` | 0.03 | How much the wave twists single cross-sections edge-on. |
-| `motion.rail.paper.settleIn` | 1.4 | Seconds the movement takes to come up from the design's still shape. |
-
-### motion.rail
-
-The Works page: the hero's poster deck run as a picker. One project at a time stands in the big middle slot; scrolling pushes the deck on by one.
-
-| Token | Value | Use |
-| --- | --- | --- |
+| `motion.rail.perspective` | 1 | How strong the perspective is, against the lens the design was fitted with (1400 px on desktop): above 1 flatter, below 1 deeper. Tunable live on /works. |
+| `motion.rail.shade` | 0.12 | How much the paper darkens where it turns away from the viewer, so the curl reads. 0 is flat colour. Tunable live on /works. |
 | `motion.rail.desktopMargin` | 640 | Board pixels a window can show above and below the desktop board (a tall window); a sheet is gone only past this. |
 | `motion.rail.phoneMarginX` | 170 | The same at the phone board's sides (a tablet in portrait). |
 | `motion.rail.phoneMarginY` | 320 | The same above and below the phone board. |

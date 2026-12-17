@@ -1,38 +1,30 @@
 /**
- * The rail on the Works page: the poster deck of the hero, run as a picker.
+ * The rail on the Works page: the hero's poster deck run as a picker.
  *
  * WHAT THE DESIGN DRAWS
- * The three green sheets on each Works frame are the hero's own sheet, the
- * silhouette in lib/posters.ts, standing in three places (fitted by script,
- * IoU 0.82–0.94; all three at about the same turn). The big one in the middle
- * is the project being looked at; the next one waits on one side, the last
- * one went out on the other.
+ * The three green sheets on each Works frame are one poster seen at three
+ * moments of its flight: a real sheet of paper, curled and turned in space
+ * and seen in perspective (lib/paper3d.ts). Each is fitted by script to that
+ * model (IoU 0.90–0.98): where it is, how big, how it is turned (yaw, pitch,
+ * roll) and how far it curls. The big one in the middle is the project being
+ * looked at; the next one waits on one side, the last went out on the other.
  *
  * THE AXIS
- * The sheets do not travel in a straight line between those places. They fly
- * along an axis: on the desktop the line the owner drew over the frame
- * (Vector 5632, an S that comes down from above the board in a hook, runs
- * through all three sheets and leaves past the bottom right). The deck rises
- * along it: a project comes up from the bottom right, stands in the middle,
- * and goes out through the hook at the top.
+ * The sheets fly along an axis: on the desktop the line the owner drew over
+ * the frame (Vector 5632, an S that comes down from above the board in a
+ * hook, runs through all three sheets and leaves past the bottom right); on
+ * the phone, which has no drawn line, the smooth curve through its three
+ * sheets. A project comes up from the next slot, stands in the middle, and
+ * goes out past the previous one.
  *
- * A sheet's position on the rail is a number u: 0 is the middle slot, +1 the
+ * A sheet's place on the rail is a number u: 0 is the middle slot, +1 the
  * next, -1 the previous, ±2 a place off the screen found by walking the axis.
- *
- * HOW A SHEET FOLLOWS IT: IT BENDS, IT DOES NOT TURN
- * A sheet is not a card turned to face the way it goes. It is laid on the
- * axis like cloth on a rail: every point of it is held as a distance along
- * the axis and a distance off it, measured where the frame draws that sheet.
- * As the sheet travels, each point slides along the axis by the same amount
- * and keeps its distance off it, so the paper takes the shape of the curve
- * under it: it curls round the hook, straightens on the long run, and never
- * spins as a whole. Standing in a slot, every point is exactly where it was
- * measured, so the page at rest is the Figma frame; between two slots the
- * measurements of both are blended, which is also how the sheet changes size.
- * The paper's own flutter rides on top, measured the same way each frame.
+ * Its centre rides the axis (plus the small offset each designed sheet has
+ * from the line, handed smoothly from slot to slot); its size, turn and curl
+ * pass smoothly through the three designed poses. Standing in a slot, the
+ * sheet is exactly the designed one.
  */
-import { DEFAULT_TUNING, type PosterTuning } from "./posterTuning";
-import { type Place, type Sheet, sheetAt } from "./posters";
+import { type Pose, paperMesh } from "./paper3d";
 import { tokens } from "./tokens";
 
 /** One cubic Bézier: from, control, control, to. */
@@ -42,7 +34,9 @@ export type RailPath = {
   /** The board, in its own design pixels. */
   board: { w: number; h: number };
   /** Next (+1), current (0), previous (-1), as fitted to the frame. */
-  slots: { next: Place; current: Place; prev: Place };
+  slots: { next: Pose; current: Pose; prev: Pose };
+  /** The lens the sheets are seen through, in board pixels (lib/paper3d.ts). */
+  focal: number;
   /** The flight axis, running from the way out (previous) to the way in (next). */
   axis: Seg[];
   /**
@@ -85,22 +79,23 @@ function through(pts: [number, number][]): Seg[] {
   return out;
 }
 
+// Fitted to frame 39:140 (Vector 5629, 5630, 5631) with a 1400 px lens.
 const DESK_SLOTS: RailPath["slots"] = {
-  // Fitted to frame 39:140 (Vector 5629, 5630, 5631).
-  next: { x: 1202.9, y: 824.21, spin: 1.0561, scale: 1.1829 },
-  current: { x: 1091.19, y: 441.18, spin: 1.0656, scale: 1.5065 },
-  prev: { x: 847.28, y: 41.29, spin: 1.1135, scale: 1.0879 },
+  next: { x: 1189.82, y: 760.95, s: 1.1615, yaw: 0.0867, pitch: 0.6694, roll: -0.34, curl: 0.5104 },
+  current: { x: 1055.1, y: 383.33, s: 1.732, yaw: -0.6307, pitch: -0.2785, roll: -0.4106, curl: -0.7483 },
+  prev: { x: 857.24, y: 52.18, s: 1.0766, yaw: -0.0714, pitch: 0.7991, roll: -0.1496, curl: -0.5504 },
 };
+// Fitted to frame 39:416 (Group 2147203215) with the same lens, scaled to the board.
 const PHONE_SLOTS: RailPath["slots"] = {
-  // Fitted to frame 39:416 (Group 2147203215).
-  next: { x: -54.48, y: 445.59, spin: 1.1061, scale: 0.6545 },
-  current: { x: 215.92, y: 407.78, spin: 1.0657, scale: 0.7447 },
-  prev: { x: 386.92, y: 305.22, spin: 0.851, scale: 0.3099 },
+  next: { x: -75.68, y: 414.72, s: 0.7824, yaw: -0.5521, pitch: -0.3574, roll: -0.3184, curl: -1.2283 },
+  current: { x: 187.0, y: 370.15, s: 0.9136, yaw: -0.5596, pitch: -0.4014, roll: -0.3513, curl: -1.3602 },
+  prev: { x: 379.41, y: 295.45, s: 0.3499, yaw: -0.6102, pitch: -0.222, roll: -0.5512, curl: -0.6056 },
 };
 
 export const DESK_RAIL: RailPath = {
   board: { w: 1440, h: 800 },
   slots: DESK_SLOTS,
+  focal: 1400,
   axis: DESK_AXIS,
   margin: { x: 0, y: tokens.motion.rail.desktopMargin },
   fit: "scale",
@@ -109,6 +104,7 @@ export const DESK_RAIL: RailPath = {
 export const PHONE_RAIL: RailPath = {
   board: { w: 390, h: 839 },
   slots: PHONE_SLOTS,
+  focal: (390 * 1400) / 1440,
   // No line is drawn on the phone frame: the axis is the smooth curve through
   // its three sheets. (The desktop's S carried onto the phone curled tighter
   // than a sheet this size can follow, and the paper buckled between slots.)
@@ -183,16 +179,21 @@ type Knots = {
   table: Table;
   /** Distance along the axis of each knot, u = -2 … +2. */
   s: number[];
-  scale: number[];
-  /** The three designed sheets (knots 1, 2, 3). */
-  slots: Place[];
+  /** The pose at each knot; x and y are the offset from the axis. */
+  pose: Pose[];
 };
 
-function offStage(at: Place, path: RailPath) {
-  const s = sheetAt(at, 0, 0, 0, DEFAULT_TUNING);
+/** The sheet's outline on the board, for telling whether it is on stage. */
+function boundsOf(p: Pose, focal: number) {
+  const m = paperMesh(p, focal);
+  return { x0: m.x0, y0: m.y0, x1: m.x1, y1: m.y1 };
+}
+
+function offStage(p: Pose, path: RailPath) {
+  const b = boundsOf(p, path.focal);
   const { w, h } = path.board;
   const { x: mx, y: my } = path.margin;
-  return s.x > w + mx || s.x + s.w < -mx || s.y > h + my || s.y + s.h < -my;
+  return b.x0 > w + mx || b.x1 < -mx || b.y0 > h + my || b.y1 < -my;
 }
 
 const KNOTS = new WeakMap<RailPath, Knots>();
@@ -201,34 +202,42 @@ function knotsOf(path: RailPath): Knots {
   if (hit) return hit;
   const T = tabulate(path.axis);
   const { prev, current, next } = path.slots;
-  const sP = nearestOn(T, prev.x, prev.y), sM = nearestOn(T, current.x, current.y), sN = nearestOn(T, next.x, next.y);
+  const rel = (p: Pose) => {
+    const s = nearestOn(T, p.x, p.y);
+    const [ax, ay] = pointOn(T, s);
+    return { s, pose: { ...p, x: p.x - ax, y: p.y - ay } };
+  };
+  const P = rel(prev), M = rel(current), N = rel(next);
 
-  // Walk on past an end slot, away from the middle, until a sheet carried
-  // along there (shrinking as it goes, as it does between the slots) is off
-  // stage. Judged on the end slot's sheet moved along the axis, which is
-  // close enough to tell when it has left.
-  const walk = (end: Place, sEnd: number, dir: -1 | 1) => {
-    const pitch = Math.abs(sEnd - sM) || 1;
-    const [ex, ey] = pointOn(T, sEnd);
+  // Past an end slot the sheet carries on along the axis, still shrinking at
+  // the rate it shrank coming from the middle, until it is off stage.
+  const walk = (end: typeof P, dir: -1 | 1) => {
+    const pitch = Math.abs(end.s - M.s) || 1;
     for (let d = 20; d < 6000; d += 10) {
-      const [ax, ay] = pointOn(T, sEnd + dir * d);
-      const scale = end.scale * Math.pow(end.scale / current.scale, d / pitch);
-      if (offStage({ x: end.x + ax - ex, y: end.y + ay - ey, spin: end.spin, scale }, path)) {
-        const d2 = d + 80;
-        return { s: sEnd + dir * d2, scale: end.scale * Math.pow(end.scale / current.scale, d2 / pitch) };
+      const s = end.s + dir * d;
+      const [ax, ay] = pointOn(T, s);
+      const sz = end.pose.s * Math.pow(end.pose.s / M.pose.s, d / pitch);
+      const at = { ...end.pose, x: ax + end.pose.x, y: ay + end.pose.y, s: sz };
+      if (offStage(at, path)) {
+        const d2 = d + 60;
+        return { s: end.s + dir * d2, pose: { ...end.pose, s: end.pose.s * Math.pow(end.pose.s / M.pose.s, d2 / pitch) } };
       }
     }
-    return { s: sEnd + dir * 6000, scale: end.scale };
+    return { s: end.s + dir * 6000, pose: end.pose };
   };
-  const out = walk(prev, sP, -1), into = walk(next, sN, 1);
-  const k: Knots = {
-    table: T,
-    s: [out.s, sP, sM, sN, into.s],
-    scale: [out.scale, prev.scale, current.scale, next.scale, into.scale],
-    slots: [prev, current, next],
-  };
+  const all = [walk(P, -1), P, M, N, walk(N, 1)];
+  const k: Knots = { table: T, s: all.map((a) => a.s), pose: all.map((a) => a.pose) };
   KNOTS.set(path, k);
   return k;
+}
+
+/** Smooth through five values at u = -2 … +2 (Catmull-Rom, ends held). */
+function smooth(v: number[], x: number) {
+  const i = Math.max(0, Math.min(3, Math.floor(x)));
+  const t = x - i;
+  const at = (j: number) => v[Math.max(0, Math.min(4, j))];
+  const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
 }
 
 /** Through five increasing values without ever turning back (monotone cubic). */
@@ -241,111 +250,23 @@ function monotone(v: number[], x: number) {
   return (2 * t3 - 3 * t2 + 1) * v[i] + (t3 - 2 * t2 + t) * m[i] + (-2 * t3 + 3 * t2) * v[i + 1] + (t3 - t2) * m[i + 1];
 }
 
-/** A point held as (along, off) laid down at distance s: off is to the right of the way of travel. */
-function fromAxis(T: Table, s: number, along: number, off: number): [number, number] {
-  const [px, py] = pointOn(T, s + along);
-  const h = headingOn(T, s + along);
-  return [px - off * Math.sin(h), py + off * Math.cos(h)];
-}
-
-/**
- * A sheet as the axis holds it at knot j (1, 2, 3 are the slots).
- *
- * Each point is read against the axis's direction at the slot: how far along
- * it and how far off it. Read that way the coordinates are smooth across the
- * whole sheet, however tight the curve (a nearest-point reading jumps for a
- * point on the inside of a turn, and the paper tore along that seam).
- * Laid back down on the curved axis at the slot, the sheet would come out
- * bent by the curve already there; `dx`/`dy` is that difference, so the slot
- * gives back exactly the designed sheet, and it is handed from slot to slot
- * as the sheet travels (none past the end slots: there the sheet is wholly
- * the axis's).
- */
-type Held = { a: Float64Array; o: Float64Array; dx: Float64Array; dy: Float64Array; c: number; sn: number };
-
-function heldAt(K: Knots, j: number, time: number, seed: number, alive: number, lean: number, rock: number, paper: PosterTuning): Held {
-  const end = j === 0 || j === 4;
-  const slotIx = Math.max(1, Math.min(3, j));
-  const slot = K.slots[slotIx - 1];
-  const sh = sheetAt({ ...slot, spin: slot.spin + rock }, time, seed, alive, paper, lean);
-  const N = sh.lx.length;
-  // Left edge then right edge, one array.
-  const xs = [...sh.lx, ...sh.rx], ys = [...sh.ly, ...sh.ry];
-  const s0 = K.s[slotIx];
-  const [px, py] = pointOn(K.table, s0);
-  const h = headingOn(K.table, s0), c = Math.cos(h), sn = Math.sin(h);
-  const k = end ? K.scale[j] / K.scale[slotIx] : 1;
-  const a = new Float64Array(2 * N), o = new Float64Array(2 * N), dx = new Float64Array(2 * N), dy = new Float64Array(2 * N);
-  for (let i = 0; i < 2 * N; i++) {
-    const vx = xs[i] - px, vy = ys[i] - py;
-    const along = vx * c + vy * sn, off = -vx * sn + vy * c;
-    if (end) { a[i] = along * k; o[i] = off * k; continue; }
-    a[i] = along; o[i] = off;
-    const [bx, by] = fromAxis(K.table, s0, along, off);
-    dx[i] = xs[i] - bx; dy[i] = ys[i] - by;
-  }
-  return { a, o, dx, dy, c, sn };
-}
-
-/**
- * One poster on the rail at position u, bent along the axis.
- *
- * `follow` is how much it bends: at 0 the sheet slides along the axis flat,
- * keeping the shape and turn its slot gives it; at 1 every point lies on the
- * curve as described above. Either way the slots are the designed sheets.
- *
- * `lean` and `rock` are small turns of the sheet in its slot before it is
- * laid on the axis (the lean into a push, the rock of the idle float); `lift`
- * floats the whole sheet up and down.
- */
-export function sheetOnRail(
-  u: number,
-  path: RailPath,
-  time: number,
-  seed: number,
-  alive: number,
-  lean = 0,
-  rock = 0,
-  lift = 0,
-  follow = 1,
-  paper: PosterTuning = DEFAULT_TUNING,
-): Sheet {
+/** The sheet's pose at rail position u (clamped to -2 … +2). */
+export function poseAt(u: number, path: RailPath): Pose {
   const K = knotsOf(path);
   const x = Math.max(-2, Math.min(2, u)) + 2;
-  const i = Math.max(0, Math.min(3, Math.floor(x)));
-  const f = x - i;
-  const A = heldAt(K, i, time, seed, alive, lean, rock, paper);
-  const B = f > 1e-6 ? heldAt(K, i + 1, time, seed, alive, lean, rock, paper) : A;
   const s = monotone(K.s, x);
-  const N = A.a.length / 2;
-  const lx = new Float64Array(N), ly = new Float64Array(N), rx = new Float64Array(N), ry = new Float64Array(N);
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  const mix = (p: Float64Array, q: Float64Array, k: number) => p[k] + (q[k] - p[k]) * f;
-  const [px, py] = pointOn(K.table, s);
-  // The flat sheet: each knot's reading laid out on that knot's own frame,
-  // moved along with the point of the axis under the sheet.
-  const flat = (H: Held, k: number): [number, number] =>
-    [px + H.a[k] * H.c - H.o[k] * H.sn, py + H.a[k] * H.sn + H.o[k] * H.c];
-  for (let k = 0; k < 2 * N; k++) {
-    const [bx, by] = fromAxis(K.table, s, mix(A.a, B.a, k), mix(A.o, B.o, k));
-    const cx = bx + mix(A.dx, B.dx, k), cy = by + mix(A.dy, B.dy, k);
-    const [fa, fb] = flat(A, k), [ga, gb] = flat(B, k);
-    const qx = fa + (ga - fa) * f, qy = fb + (gb - fb) * f;
-    const X = qx + (cx - qx) * follow, Y = qy + (cy - qy) * follow + lift;
-    if (k < N) { lx[k] = X; ly[k] = Y; } else { rx[k - N] = X; ry[k - N] = Y; }
-    if (X < x0) x0 = X; if (X > x1) x1 = X;
-    if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
-  }
-  const pad = 24 * K.scale[i];
-  return { d: "", x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad, lx, ly, rx, ry };
-}
-
-/** How large a sheet is at rail position u. */
-export function scaleOnRail(u: number, path: RailPath) {
-  const K = knotsOf(path);
-  const x = Math.max(-2, Math.min(2, u)) + 2;
-  const i = Math.max(0, Math.min(3, Math.floor(x)));
-  return K.scale[i] * Math.pow(K.scale[i + 1] / K.scale[i], x - i);
+  const [ax, ay] = pointOn(K.table, s);
+  const pick = (f: (p: Pose) => number) => smooth(K.pose.map(f), x);
+  return {
+    x: ax + pick((p) => p.x),
+    y: ay + pick((p) => p.y),
+    // Size changes by ratio, so it never runs through zero.
+    s: Math.exp(pick((p) => Math.log(p.s))),
+    yaw: pick((p) => p.yaw),
+    pitch: pick((p) => p.pitch),
+    roll: pick((p) => p.roll),
+    curl: pick((p) => p.curl),
+  };
 }
 
 /**

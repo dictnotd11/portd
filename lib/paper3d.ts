@@ -1,0 +1,107 @@
+/**
+ * A poster as a real sheet of paper in space.
+ *
+ * The reference the owner gave (the After Effects "flying paper" set-up, a
+ * flat layer bent with CC Cylinder) is a rectangle of paper bent into part of
+ * a cylinder, turned in three dimensions and seen in perspective. That is all
+ * this is:
+ *
+ *   · the sheet is the project picture's own rectangle, 1.545 : 1;
+ *   · it curls round one axis, across its width, into an arc of even
+ *     curvature (`curl` is half the angle the arc spans, in radians; 0 is
+ *     flat, the sign says which way it bows);
+ *   · it is turned by yaw (about the vertical), pitch (about the horizontal)
+ *     and roll (in the picture plane), in that order;
+ *   · it is seen through a lens of focal length `focal` board pixels, centred
+ *     on the sheet, so its near side grows and its far side shrinks.
+ *
+ * The three sheets each Works frame draws are poses of exactly this sheet,
+ * fitted by script to the green shapes (IoU 0.90–0.98 on both boards).
+ */
+
+export const PAPER = { w: 357, h: 231 } as const;
+
+export type Pose = {
+  /** Centre on the board, in board pixels. */
+  x: number;
+  y: number;
+  /** Size: 1 is a 357 × 231 sheet. */
+  s: number;
+  yaw: number;
+  pitch: number;
+  roll: number;
+  curl: number;
+};
+
+/** Columns across the curl and rows down the sheet of the drawn mesh. */
+export const COLS = 32;
+export const ROWS = 6;
+
+/**
+ * The sheet as a mesh, ready to draw: for each vertex its place on the board
+ * (px, py), the perspective weight (w, 1 at the sheet's centre depth) so a
+ * renderer can map the picture without warping it, the picture coordinate
+ * (u, v), and how squarely the paper faces the viewer there (face, 0…1).
+ */
+export type Mesh = {
+  px: Float32Array;
+  py: Float32Array;
+  w: Float32Array;
+  u: Float32Array;
+  v: Float32Array;
+  face: Float32Array;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+};
+
+export function paperMesh(p: Pose, focal: number): Mesh {
+  const n = (COLS + 1) * (ROWS + 1);
+  const px = new Float32Array(n), py = new Float32Array(n), w = new Float32Array(n);
+  const u = new Float32Array(n), v = new Float32Array(n), face = new Float32Array(n);
+  const W = PAPER.w, H = PAPER.h;
+  const k = Math.abs(p.curl) > 1e-5 ? p.curl / (W / 2) : 0;
+  // The bent sheet sits about its own depth centre, so turning it pivots
+  // round the middle of the paper, not round the chord of the arc.
+  const zMid = k ? (1 - Math.sin(p.curl) / p.curl) / k : 0;
+  const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw);
+  const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch);
+  const cr = Math.cos(p.roll), sr = Math.sin(p.roll);
+  // R = Rz(roll) · Rx(pitch) · Ry(yaw)
+  const rot = (x: number, y: number, z: number): [number, number, number] => {
+    // yaw
+    const x1 = cy * x + sy * z, z1 = -sy * x + cy * z;
+    // pitch
+    const y2 = cp * y - sp * z1, z2 = sp * y + cp * z1;
+    // roll
+    return [cr * x1 - sr * y2, sr * x1 + cr * y2, z2];
+  };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  let i = 0;
+  for (let r = 0; r <= ROWS; r++) {
+    const fv = r / ROWS;
+    const Y = (fv - 0.5) * H;
+    for (let c = 0; c <= COLS; c++, i++) {
+      const fu = c / COLS;
+      const a = (fu - 0.5) * W;
+      const th = a * k;
+      const X = k ? Math.sin(th) / k : a;
+      const Z = (k ? (1 - Math.cos(th)) / k : 0) - zMid;
+      const [qx, qy, qz] = rot(X * p.s, Y * p.s, Z * p.s);
+      const ww = (focal + qz) / focal;
+      px[i] = p.x + qx / ww;
+      py[i] = p.y + qy / ww;
+      w[i] = ww;
+      u[i] = fu;
+      v[i] = fv;
+      // The paper's normal there, turned the same way; its depth part is how
+      // squarely the paper faces the viewer.
+      const [, , nz] = rot(-Math.sin(th), 0, Math.cos(th));
+      face[i] = Math.abs(nz);
+      if (px[i] < x0) x0 = px[i]; if (px[i] > x1) x1 = px[i];
+      if (py[i] < y0) y0 = py[i]; if (py[i] > y1) y1 = py[i];
+    }
+  }
+  return { px, py, w, u, v, face, x0, y0, x1, y1 };
+}

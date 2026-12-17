@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { KNOBS, type Knob, type RailTuning, railDefaults, setRailTuning } from "@/lib/railTuning";
 import { SignedOut, saveTokens } from "@/lib/tokenSave";
 
-const DRAFT = "portd.railTuning";
+const DRAFT = "portd.railTuning.v2";
 
-const clone = (t: RailTuning): RailTuning => ({ ...t, paper: { ...t.paper } });
+const clone = (t: RailTuning): RailTuning => ({ ...t });
 const differs = (a: number, b: number) => Math.abs(a - b) > 1e-9;
 
 /**
@@ -37,7 +37,9 @@ export default function RailTuner() {
       const raw = localStorage.getItem(DRAFT);
       if (raw) {
         const d = JSON.parse(raw) as RailTuning;
-        const next = clone({ ...live, ...d, paper: { ...live.paper, ...(d.paper ?? {}) } });
+        // Only keys the panel still has: a draft from an older panel is ignored where it no longer fits.
+        const next = clone(live);
+        for (const k of KNOBS) if (typeof (d as Record<string, unknown>)[k.key] === "number") next[k.key] = (d as Record<string, number>)[k.key];
         setT(next);
         setRailTuning(next);
       }
@@ -46,14 +48,14 @@ export default function RailTuner() {
 
   const change = (k: Knob, v: number) => {
     const next = clone(t);
-    k.set(next, v);
+    next[k.key] = v;
     setT(next);
     setRailTuning(next);
     setState({ kind: "idle" });
     try { localStorage.setItem(DRAFT, JSON.stringify(next)); } catch {}
   };
 
-  const changed = KNOBS.filter((k) => differs(k.get(t), k.get(live)));
+  const changed = KNOBS.filter((k) => differs(t[k.key], live[k.key]));
 
   const reset = () => {
     const next = clone(live);
@@ -68,7 +70,7 @@ export default function RailTuner() {
     setState({ kind: "saving" });
     try {
       const sha = await saveTokens(
-        changed.map((k) => ({ path: k.path, value: k.get(t), ms: k.ms })),
+        changed.map((k) => ({ path: k.path, value: t[k.key], ms: k.ms })),
         `Works rail: ${changed.map((k) => k.key).join(", ")} tuned on /works`,
       );
       try { localStorage.removeItem(DRAFT); } catch {}
@@ -98,8 +100,8 @@ export default function RailTuner() {
             <section key={g}>
               <h3>{g}</h3>
               {KNOBS.filter((k) => k.group === g).map((k) => {
-                const v = k.get(t);
-                const moved = differs(v, k.get(live));
+                const v = t[k.key];
+                const moved = differs(v, live[k.key]);
                 return (
                   <label key={k.key} className={moved ? "moved" : undefined} title={k.hint}>
                     <span className="railTunerName">{k.label}</span>
