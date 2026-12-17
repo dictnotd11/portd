@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-242 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+246 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -144,6 +144,7 @@ Each curve is stored as a cubic Bézier for CSS and tools; $extensions name the 
 | --- | --- | --- |
 | `motion.ease.out` | power3.out ≈ cubic-bezier(0.215, 0.61, 0.355, 1) | The house ease: almost every entrance. |
 | `motion.ease.settle` | power2.out ≈ cubic-bezier(0.25, 0.46, 0.45, 0.94) | Things that settle with a little weight. |
+| `motion.ease.spread` | power2.inOut ≈ cubic-bezier(0.455, 0.03, 0.515, 0.955) | The page transition's pink spreading and drawing back: gentle at both ends, even through the middle, so the flood is felt. |
 | `motion.ease.inOut` | power3.inOut ≈ cubic-bezier(0.645, 0.045, 0.355, 1) | Wipes, and the reel's wings coming out. |
 | `motion.ease.pull` | power2.inOut ≈ cubic-bezier(0.455, 0.03, 0.515, 0.955) | The note cards' automatic pull. |
 | `motion.ease.leave` | power2.in ≈ cubic-bezier(0.55, 0.085, 0.68, 0.53) | Type sinking away as Services takes the page. |
@@ -425,13 +426,16 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.transition.expand` | 720ms | The lens flooding out to cover the screen. Ease: motion.ease.inOut. |
-| `motion.transition.nameIn` | 600ms | Each letter of the page's name rising from behind its mask once the screen is pink. Ease: motion.ease.out. The page goes as the last letter lands. |
+| `motion.transition.expand` | 1400ms | The lens flooding out to cover the screen. Ease: motion.ease.spread. |
+| `motion.transition.nameAt` | 0.5 | How far into the flood the page's name starts to rise, as a share of expand: half-way, while the pink is still spreading. |
+| `motion.transition.nameHold` | 300ms | The name held whole on the full pink before the page goes. |
+| `motion.transition.nameIn` | 700ms | Each letter of the page's name rising from behind its mask. Ease: motion.ease.inOut. |
 | `motion.transition.nameInStagger` | 45ms | Between letters rising. |
-| `motion.transition.hold` | 140ms | The new page held under full pink, name up, after its type is ready. |
-| `motion.transition.nameOut` | 480ms | Each letter pushed up behind the top of its mask as the pink starts to draw back. Ease: motion.ease.leave. |
-| `motion.transition.nameOutStagger` | 35ms | Between letters leaving. |
-| `motion.transition.shrink` | 1000ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.inOut. The page's motion starts when it is gone. |
+| `motion.transition.hold` | 300ms | The new page held under full pink, name up, after its type is ready. |
+| `motion.transition.nameOut` | 560ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.inOut. |
+| `motion.transition.nameOutAt` | 0.5 | How far into the shrink the letters start to leave, as a share of shrink: half-way back. |
+| `motion.transition.nameOutStagger` | 30ms | Between letters leaving. |
+| `motion.transition.shrink` | 1400ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
 | `motion.transition.travel` | 140 | How far a letter of the name travels behind its mask, as a percentage of its own height: the mask reaches 0.15 em above and 0.2 em below the line. |
 | `motion.transition.jag` | 9 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
 | `motion.transition.jagScale` | 0.022 | Grain of the torn edge on the big shape: turbulence cells per px. |

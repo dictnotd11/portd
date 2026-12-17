@@ -76,15 +76,17 @@ export const lensNow = { x: 0, y: 0, w: 0, h: 0, boil: 0 };
 /**
  * A rounded box (corner = half its short side) with a torn edge, as a CSS
  * polygon in the coordinates of an element `pad` px larger on every side
- * than the box. `cx`, `cy` are the box's centre on screen, which seeds the
+ * than the box (or, with `screen`, of the window). `cx`, `cy` are the box's centre on screen, which seeds the
  * noise so the tear stays put on the page as the shape moves.
  */
 export function tornPolygon(
   cx: number, cy: number, w: number, h: number,
-  { pad, amp, grain, boil, points = EDGE_POINTS }: { pad: number; amp: number; grain: number; boil: number; points?: number },
+  { pad, amp, grain, boil, points = EDGE_POINTS, screen = false }: { pad: number; amp: number; grain: number; boil: number; points?: number; screen?: boolean },
 ) {
   const r = Math.min(w, h) / 2;
-  const ox = w / 2 + pad, oy = h / 2 + pad;
+  // `screen`: the polygon is for an element covering the window from its
+  // top-left corner, so the same shape can clip something else on screen.
+  const ox = screen ? cx : w / 2 + pad, oy = screen ? cy : h / 2 + pad;
   const len = 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * Math.PI * r;
   const pts: string[] = [];
   for (let i = 0; i < points; i++) {

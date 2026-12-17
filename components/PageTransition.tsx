@@ -14,15 +14,17 @@ import { fontsReady } from "@/lib/fonts";
  *
  * Press a button that goes to another page and the cursor's lens — the pink,
  * torn-edged shape already wrapped round that button — floods out from where
- * it stands until the screen is pink. The name of the page it goes to then
- * rises in the middle, letter by letter, each from behind its own mask, and
- * the page goes as the last letter lands.
+ * it stands until the screen is pink. Half-way through that flood the name of
+ * the page it goes to rises in the middle, letter by letter, each from behind
+ * its own mask and seen only where the pink has reached; the page goes once
+ * the name has stood whole for a moment.
  *
  * The next page opens under the same pink with the name still up: the head
  * script in app/(site)/layout.tsx paints both before anything else. Once its
- * type is ready, the pink starts drawing back and the letters leave upward,
- * one after another, behind the tops of their masks; the pink shrinks in one
- * run to nothing at the middle of the screen. The page's own motion starts
+ * type is ready, the pink draws back in one run to nothing at the middle of
+ * the screen, and half-way back the letters leave upward, one after another,
+ * behind the tops of their masks. Both runs ease in and out
+ * (motion.ease.spread), so the flood is felt. The page's own motion starts
  * only once the pink is gone (lib/arrival.ts), so a page that takes a moment
  * to wake its motion never leaves a pink blob standing in the middle.
  *
@@ -103,6 +105,7 @@ export default function PageTransition() {
       const { x, y, w, h } = shape;
       if (w < 1 || h < 1) {
         el.style.visibility = "hidden";
+        if (nameHost) nameHost.style.clipPath = "inset(50%)";
         return;
       }
       // Blend from the lens's tear to the screen's as the short side grows.
@@ -115,6 +118,9 @@ export default function PageTransition() {
       el.style.height = `${h + 2 * pad}px`;
       el.style.transform = `translate3d(${x - w / 2 - pad}px, ${y - h / 2 - pad}px, 0)`;
       el.style.clipPath = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS });
+      // The name is seen only where the pink is: it rises half-way through
+      // the flood and leaves half-way back, so the shape's edge crosses it.
+      if (nameHost) nameHost.style.clipPath = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS, screen: true });
     };
     const tick = () => {
       boil += gsap.ticker.deltaRatio(60) / 60 * C.jagSpeed;
@@ -159,12 +165,12 @@ export default function PageTransition() {
         if (still) { done(); return; }
         gsap.ticker.add(tick);
         tween = gsap.timeline({ delay: T.hold, onComplete: done });
-        // The letters leave upward as the pink starts back; the pink goes in
-        // one run, through its round blob, to nothing at the middle.
+        // The pink goes back in one run, through its round blob, to nothing
+        // at the middle; half-way back the letters leave upward.
+        tween.to(shape, { w: 0, h: 0, duration: T.shrink, ease: E.spread }, 0);
         if (letters.length) {
-          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.leave, stagger: T.nameOutStagger }, 0);
+          tween.to(letters, { yPercent: -T.travel, duration: T.nameOut, ease: E.inOut, stagger: T.nameOutStagger }, T.shrink * T.nameOutAt);
         }
-        tween.to(shape, { w: 0, h: 0, duration: T.shrink, ease: E.inOut }, 0);
       });
     }
 
@@ -239,13 +245,16 @@ export default function PageTransition() {
       gsap.set(letters, { yPercent: T.travel });
       gsap.ticker.add(tick);
       tween = gsap.timeline({ onComplete: () => go(name) });
-      tween.to(shape, { w: 2 * R, h: 2 * R, duration: T.expand, ease: E.inOut });
-      // Pink everywhere: the pressed button's word on the lens goes, and the
-      // page's name rises in the middle, letter by letter.
-      tween.call(() => document.documentElement.classList.add("leaving"));
+      tween.to(shape, { w: 2 * R, h: 2 * R, duration: T.expand, ease: E.spread }, 0);
+      // Half-way through the flood the pressed button's word on the lens
+      // goes and the page's name rises in the middle, letter by letter, seen
+      // only where the pink has reached. The page goes once the name has
+      // stood whole on the full pink for a moment.
+      tween.call(() => document.documentElement.classList.add("leaving"), [], T.expand * T.nameAt);
       if (letters.length) {
-        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.out, stagger: T.nameInStagger });
+        tween.to(letters, { yPercent: 0, duration: T.nameIn, ease: E.inOut, stagger: T.nameInStagger }, T.expand * T.nameAt);
       }
+      tween.to({}, { duration: T.nameHold });
     };
 
     // Back to this page from the next one: the browser may hand back the page
@@ -258,6 +267,7 @@ export default function PageTransition() {
       shape.w = shape.h = 0;
       draw();
       setName(nameHost, "");
+      nameHost.style.clipPath = "";
       document.documentElement.classList.remove("leaving");
     };
 
