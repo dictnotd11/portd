@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { posters } from "@/lib/content";
 import { flyTrains } from "@/lib/trains";
@@ -101,13 +101,14 @@ const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 
 /**
  * The loading count (owner, 2026-12-18; Figma 44:2790), top right. It marks
- * the whole preloader, not a wait before it: 00 as it opens, then 29, 56, 74,
- * 92 as it goes, and 100 as the home page takes over.
+ * the whole preloader, not a wait before it: 00 from the first paint, then
+ * three changes: as she jumps, half way through her flight, and 100 as the
+ * home page takes over.
  *
  * Each digit is its own column behind its own mask, exactly as tall as the
  * line. When the number goes up, a column whose digit changes pushes it up
  * and out while the next comes up from just under the mask, each column a
- * little after the one on its left, on a quintic ease. Steady:
+ * little after the one on its left, on a quintic ease out. Steady:
  *   · a column is as wide as its digit, and its width eases from the old
  *     digit's to the new one's with the same ease, so nothing beside it
  *     jumps when a narrow 1 and a wide 0 trade places;
@@ -118,13 +119,12 @@ const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
  *  (Figma 48:3215): the 1's top at 42, the last figure's swash ending at 1376. */
 const COUNT_TOP = -3;
 const COUNT_RIGHT = 71;
-const COUNT_EASE = "power4.inOut"; // quintic
+const COUNT_EASE = "power4.out"; // quintic, out: no creep before a digit leaves (owner: no bounce)
 /** How far a digit travels, in em: from just under the mask to its place.
  *  The figures' ink sits between 0.19 and 0.81 em of the line. */
 const TRAVEL = 0.85;
 
 function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
-  box.textContent = "";
   const widths = new Map<string, number>();
   const widthOf = (d: string) => {
     let w = widths.get(d);
@@ -141,7 +141,15 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
     return w;
   };
   type Col = { el: HTMLSpanElement; cur: HTMLSpanElement | null; d: string };
-  const cols: Col[] = [];
+  // The first paint's columns (00, from the markup): sized from their digit,
+  // which is then placed like any other.
+  const cols: Col[] = [...box.querySelectorAll<HTMLSpanElement>(".preloader__col")].map((el) => {
+    const cur = el.querySelector<HTMLSpanElement>(".preloader__digit");
+    const d = cur?.textContent ?? "";
+    el.style.width = `${widthOf(d)}px`;
+    cur?.classList.remove("is-flow");
+    return { el, cur, d };
+  });
   let busy = 0; // when the last change ends, performance.now() seconds
   const now = () => performance.now() / 1000;
   const schedule = (span: number) => {
@@ -209,6 +217,7 @@ export default function Preloader() {
   const holeGroup = useRef<SVGGElement>(null);
   const sheetsCanvas = useRef<HTMLCanvasElement>(null);
   const countEl = useRef<HTMLDivElement>(null);
+  const holeOpen = useRef<SVGGElement>(null);
   const dictEl = useRef<HTMLParagraphElement>(null);
   const boardEl = useRef<HTMLDivElement>(null);
   const occluder = useRef<SVGRectElement>(null);
@@ -279,57 +288,31 @@ export default function Preloader() {
       html.classList.remove("pinkyHandover");
     };
 
-    const calm = () =>
-      new Promise<void>((resolve) => {
-        const t0 = performance.now();
-        let last = t0;
-        let quiet = 0;
-        const tick = (now: number) => {
-          quiet = now - last < 24 ? quiet + 1 : 0;
-          last = now;
-          if (quiet >= 3 || now - t0 > 700) resolve();
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-
     const run = async () => {
       // Scenes 1–3 are cut (owner, 2026-12-18: the rise and the hello were
-      // more than the preloader needs). It opens on the Hero with the hole,
-      // she comes out of it, and the rest follows. The page is still waking
-      // (hydration, the Rive file, the posters): the hole waits for a few
-      // quiet frames, or it opens while nothing is drawn.
+      // more than the preloader needs). It opens on the Hero with the hole and
+      // the count at 00, both from the very first paint (CSS, globals.css), so
+      // nothing waits for the script (owner, 2026-12-18: no second of nothing
+      // first); she comes out of the hole as soon as she can.
       Object.assign(st, POSE.under, { dy: 0, sx: 1, sy: 1, lx: 0, ly: 0 });
-      holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
       draw();
-      // The count and (dict) are type: nothing shows before the fonts are in.
-      await fontsReady();
-      if (killed) return;
       const count = countOf(countEl.current!, tweens);
-      const dict = maskUp(dictEl.current!, M.mask.bleed);
-      undo.push(() => dict.done());
-      gsap.set(dict.shift, { yPercent: liftOf(dict.shift) });
-      dictEl.current!.style.visibility = "";
-      await calm();
-      if (killed) return;
-      // Scene 4: the hole, from a flat line, a touch too wide and back; the
-      // count comes up at 00.
-      const tl = gsap.timeline();
-      tweens.push(tl);
-      tl.to(hole.current!, {
-        keyframes: [
-          { attr: { rx: HOLE.rx * 1.12, ry: HOLE.ry * 1.2 }, duration: P.hole * 0.6, ease: EASE.out },
-          { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
-        ],
-      }, 0);
-      count.to("00");
-      await tl.then();
-      if (killed) return;
-      count.to("29");
+      // (dict) is type: it is set behind its mask once the fonts are in, which
+      // nothing else waits for.
+      const dictReady = fontsReady().then(() => {
+        if (killed) return null;
+        const dict = maskUp(dictEl.current!, M.mask.bleed);
+        undo.push(() => dict.done());
+        gsap.set(dict.shift, { yPercent: liftOf(dict.shift) });
+        dictEl.current!.style.visibility = "";
+        return dict;
+      });
 
-      // The hole is open. If the Rive Pinky has not drawn yet, the hole waits
-      // for it (at most motion.preloader.wait); then she comes straight out.
-      await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);
+      // Once the hole has opened (its CSS animation) she comes straight out.
+      // The Rive Pinky is only needed where she lands, so nothing waits for it
+      // here: the overlay waits for it at the very end instead.
+      const opening = holeOpen.current?.getAnimations?.()[0];
+      if (opening) await opening.finished.catch(() => {});
       if (killed) return;
 
       // Scenes 5–6 in one move (owner, 2026-12-17): out of the hole and up in
@@ -337,8 +320,7 @@ export default function Preloader() {
       // count is pushed up and out, and (dict) comes up at the top left, where
       // the Hero has it: it stays there for the Hero.
       const tl2 = gsap.timeline();
-      count.to("56");
-      tl2.to(dict.shift, { yPercent: 0, duration: DUR.text, ease: EASE.out }, 0);
+      tl2.call(() => void dictReady.then((dict) => dict && tweens.push(gsap.to(dict.shift, { yPercent: 0, duration: DUR.text, ease: EASE.out }))), [], 0);
       tweens.push(tl2);
       tl2.addLabel("up", 0);
       tl2.to(st, v({ keyframes: [
@@ -390,21 +372,31 @@ export default function Preloader() {
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
       tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
-      // The count marks the flight: 74 and 92 on the way, 100 at the very
-      // touchdown, as the home page takes over; then it goes up and out while
-      // the Hero's type comes up.
-      const two = P.count + P.countStagger; // a change of two columns
-      const three = P.count + 2 * P.countStagger; // 92 → 100
-      tl2.call(() => void count.to("74"), [], `up+=${two}`);
-      tl2.call(() => void count.to("92"), [], `up+=${2 * two}`);
+      // The count changes three times (owner, 2026-12-18): as she jumps, half
+      // way through the flight, and 100 at the very touchdown, as the home page
+      // takes over; then it goes up and out while the Hero's type comes up.
+      // The first two numbers are how far through the whole preloader it is
+      // at that moment, from the page's own start.
+      const three = P.count + 2 * P.countStagger; // 3 columns: 92 → 100
+      const startAt = performance.now() / 1000; // since the page started
+      const total = startAt + LAND;
+      const pct = (t: number) => String(Math.min(95, Math.max(5, Math.round((100 * t) / total)))).padStart(2, "0");
+      const first = pct(startAt);
+      let second = pct(startAt + LAND / 2);
+      if (second === first) second = String(Math.min(95, Number(first) + 23));
+      void count.to(first);
+      tl2.call(() => void count.to(second), [], `up+=${LAND / 2}`);
       let gone: Promise<void> = Promise.resolve();
-      tl2.call(() => { void count.to("100"); gone = count.out(); }, [], `up+=${Math.max(3 * two, LAND - three)}`);
+      tl2.call(() => { void count.to("100"); gone = count.out(); }, [], `up+=${Math.max(LAND / 2 + three, LAND - three)}`);
       tl2.add(land, `up+=${LAND}`);
       await tl2.then();
       if (killed) return;
       // The overlay (by now only the count and (dict) over the page) goes once
       // the count has.
       await gone;
+      // Her drawing stays over the Hero until the Rive Pinky under it has
+      // drawn (at most motion.preloader.wait from here).
+      await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);
       finish();
     };
 
@@ -417,7 +409,7 @@ export default function Preloader() {
   }, []);
 
   return (
-    <div ref={root} className="preloader" aria-hidden>
+    <div ref={root} className="preloader" aria-hidden style={{ "--pl-hole": `${P.hole}s`, "--pl-count": `${P.count}s` } as CSSProperties}>
       <canvas ref={sheetsCanvas} className="preloader__sheets" />
       <div ref={boardEl} className="preloader__board">
         <svg className="preloader__art" viewBox="0 0 1440 800" preserveAspectRatio="xMinYMin meet">
@@ -433,7 +425,9 @@ export default function Preloader() {
             </mask>
           </defs>
           <rect ref={occluder} x={HOLE.cx - 160} y={HOLE.cy} width="320" height="300" style={{ fill: "var(--color-bg)" }} visibility="hidden" />
-          <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx="0" ry="0" fill="#3E3E3E" />
+          <g ref={holeOpen} className="preloader__holeOpen">
+            <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx={HOLE.rx} ry={HOLE.ry} fill="#3E3E3E" />
+          </g>
           <g ref={holeGroup} clipPath="url(#plHoleClip)">
             <g ref={body} transform={poseAttr(START)}>
               <g ref={shadow} transform="scale(0)">
@@ -463,7 +457,7 @@ export default function Preloader() {
                 </g>
               </g>
               </g>
-              <g ref={swoosh} fill="none" stroke="#F27BAA" strokeWidth="9" strokeLinecap="round">
+              <g ref={swoosh} fill="none" stroke="var(--color-purple)" strokeWidth="9" strokeLinecap="round">
                 {SWOOSH.map(({ d, len }, k) => (
                   <path key={k} d={d} strokeDasharray={`${len * 0.35} ${len * 3}`} strokeDashoffset={len * 0.35} opacity="0" />
                 ))}
@@ -472,7 +466,13 @@ export default function Preloader() {
           </g>
         </svg>
         <p ref={dictEl} className="t d60 d60i" style={{ left: r(64), top: r(41), color: "var(--color-purple)", visibility: "hidden" }}>(dict)</p>
-        <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }} />
+        <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }}>
+          {["0", "0"].map((d, i) => (
+            <span key={i} className="preloader__col">
+              <span className="preloader__digit preloader__digit--first is-flow" style={{ animationDelay: `${i * P.countStagger}s` }}>{d}</span>
+            </span>
+          ))}
+        </div>
 
       </div>
     </div>
