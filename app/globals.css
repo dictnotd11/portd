@@ -263,6 +263,7 @@ html.preloading .preloader { visibility: visible; animation: coverLetGo 0s 15s f
 .preloader.landed { background: transparent; pointer-events: none; }
 html.pinkyHandover .pinkyRive { visibility: hidden; }
 html.preloading { overflow: hidden; }
+.preloader__sheets { position: absolute; inset: 0; width: 100%; height: 100%; }
 .preloader__board { position: absolute; left: 0; top: 0; width: 90rem; height: 50rem; }
 .preloader__art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .preloader__copy:not([data-armed]) p { visibility: hidden; }

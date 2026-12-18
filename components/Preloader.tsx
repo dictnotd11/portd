@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { bio, posters } from "@/lib/content";
+import { flyTrains } from "@/lib/trains";
 import { r } from "@/lib/px";
 import { capTop } from "@/lib/capline";
 import { fontsReady } from "@/lib/fonts";
@@ -119,19 +120,8 @@ type Pt = [number, number];
 const LEFT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [300, -330], [-330, 560], [GATHER.x, GATHER.y]];
 const RIGHT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [1140, -330], [1770, 560], [GATHER.x, GATHER.y]];
 const TRAIN = 3;
-const bez = (P: Pt[], t: number): Pt => {
-  const m = 1 - t;
-  const a = m * m * m, b = 3 * m * m * t, c = 3 * m * t * t, d = t * t * t;
-  return [a * P[0][0] + b * P[1][0] + c * P[2][0] + d * P[3][0], a * P[0][1] + b * P[1][1] + c * P[2][1] + d * P[3][1]];
-};
-/** A sheet's size along its flight: small out of the hole, biggest as it
- *  swings in front of the screen, a little smaller going under. */
-const trainScale = (u: number) =>
-  0.62 * (0.2 + 1.5 * Math.sin((Math.PI / 2) * Math.min(u / 0.62, 1)) ** 2 - 0.55 * Math.max(0, (u - 0.62) / 0.38) ** 2);
 /** Sheet k of side s: the lead of each train is drawn last, over the rest. */
 const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
-const SHEET_W = 357;
-const SHEET_H = 231;
 
 type State = Pose & { dy: number; sx: number; sy: number; skew: number; wide?: number };
 const poseAttr = (p: State) =>
@@ -148,7 +138,9 @@ export default function Preloader() {
   const hole = useRef<SVGEllipseElement>(null);
   const holeGroup = useRef<SVGGElement>(null);
   const copy = useRef<HTMLDivElement>(null);
-  const trains = useRef<SVGGElement>(null);
+  const sheetsCanvas = useRef<HTMLCanvasElement>(null);
+  const boardEl = useRef<HTMLDivElement>(null);
+  const occluder = useRef<SVGRectElement>(null);
   const swoosh = useRef<SVGGElement>(null);
 
   useEffect(() => {
@@ -224,9 +216,11 @@ export default function Preloader() {
       html.classList.remove("preloading");
       markArrived();
     };
+    let stopTrains = () => {};
     const finish = () => {
       if (killed) return;
       killed = true;
+      stopTrains();
       land();
       undo.forEach((u) => u());
       el.classList.remove("live", "landed");
@@ -401,7 +395,7 @@ export default function Preloader() {
       tweens.push(tl2);
       tl2.addLabel("up", 0);
       tl2.to(st, v({ keyframes: [
-        { x: POSE.jump.x, y: POSE.jump.y, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
+        { x: POSE.jump.x, y: POSE.jump.y - 60, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
       ] }), "up");
       tl2.to(st, v({ lx: LOOK.rest.x, ly: LOOK.rest.y, duration: P.jump * 0.6, ease: EASE.settle }), "up");
@@ -409,64 +403,47 @@ export default function Preloader() {
       tl2.to(st, v({ spin: 1, duration: P.spin, ease: "power2.inOut" }), `up+=${P.jump * 0.1}`);
       tl2.to(st, v({ streak: 1, duration: P.spin * 0.8, ease: "sine.inOut" }), `up+=${P.jump * 0.1 + P.spin * 0.1}`);
       tl2.to(hole.current!, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, "up");
-      tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
+      tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${Math.max(P.jump * 0.6, P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly * Math.sqrt(0.2))}`);
       tl2.add(() => holeGroup.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
-      // The trains: each sheet from the hole to the gathering point, as a
-      // swoosh with a fading trail; the last one goes under on her stomp.
-      const sheets = [...(trains.current?.querySelectorAll<SVGGElement>("[data-sheet]") ?? [])];
-      const TRAIL = [0, 0.03, 0.06]; // how far behind each layer of a sheet flies
-      const PEAK = 2 / P.trainFly; // power2.in's top speed (at the end), in u per second
-      sheets.forEach((g, i) => {
-        const { k, side } = SHEETS[i];
-        const path = side < 0 ? LEFT_PATH : RIGHT_PATH;
-        const layers = [...g.querySelectorAll<SVGGElement>("[data-layer]")].reverse(); // the sheet, then its trail
-        const f = { u: 0 };
-        let lastU = 0;
-        let lastT = 0;
-        const put = () => {
-          const u = f.u;
-          const now = performance.now() / 1000;
-          const speed = lastT ? Math.min(1, Math.abs(u - lastU) / Math.max(1e-3, now - lastT) / PEAK) : 0;
-          lastU = u;
-          lastT = now;
-          layers.forEach((layer, j) => {
-            const w = u - TRAIL[j] * speed;
-            if (w <= 0 || w >= 1 || (j > 0 && speed < 0.25)) { layer.setAttribute("visibility", "hidden"); return; }
-            layer.setAttribute("visibility", "visible");
-            if (j > 0) layer.setAttribute("opacity", String((j === 1 ? 0.35 : 0.15) * speed));
-            // Coming out of the hole it shows above the hole's mouth only.
-            if (w < 0.15) layer.setAttribute("clip-path", "url(#plHoleClip)");
-            else layer.removeAttribute("clip-path");
-            const [x, y] = bez(path, w);
-            (layer.firstElementChild as SVGGElement).setAttribute(
-              "transform",
-              `translate(${x} ${y}) rotate(${side * 12 * Math.sin(w * Math.PI * 2)}) scale(${trainScale(w)})`,
-            );
-          });
-        };
-        tl2.to(f, { u: 1, duration: P.trainFly, ease: "power2.in", onUpdate: put, onComplete: put }, `up+=${P.trainDelay + k * P.trainLag}`);
-      });
-      const STOMP = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
-      // Scene 7: a hang at the top, down on a light stretch, a small squash
-      // as she lands, a rebound, rest. Her shadow grows as she comes down.
+      // The trains: each sheet from the hole to the gathering point, drawn as
+      // real paper that tips, turns and bows with its speed (lib/trains.ts).
+      const flights = SHEETS.map(() => ({ u: 0 }));
+      SHEETS.forEach(({ k }, i) =>
+        tl2.to(flights[i], { u: 1, duration: P.trainFly, ease: "power2.in" }, `up+=${P.trainDelay + k * P.trainLag}`),
+      );
+      tl2.add(() => {
+        if (!sheetsCanvas.current || !boardEl.current) return;
+        stopTrains = flyTrains(
+          sheetsCanvas.current,
+          boardEl.current,
+          SHEETS.map(({ k, side }, i) => ({
+            path: side < 0 ? LEFT_PATH : RIGHT_PATH,
+            side,
+            image: posters[(side < 0 ? 0 : TRAIN) + k]?.image ?? posters[0]?.image ?? "",
+            flight: flights[i],
+          })).filter((t) => t.image),
+        );
+      }, "up");
+      // Coming out of the hole a sheet shows above its mouth only: the floor
+      // under the hole is painted over it until the last sheet is out, and
+      // the hole stays open until then.
+      const outAt = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly * Math.sqrt(0.2);
+      tl2.set(occluder.current, { attr: { visibility: "visible" } }, "up");
+      tl2.set(occluder.current, { attr: { visibility: "hidden" } }, `up+=${outAt}`);
+      // She lands as the last sheet goes under the edge: the trains are in,
+      // and her landing sends the Hero's posters out (the burst).
+      const LAND = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
+      const fall = LAND - P.jump;
+      // Scene 7: a hang at the top, down on a light stretch, a squash as she
+      // lands, a rebound, rest. Her shadow grows as she comes down.
       tl2.addLabel("down", `up+=${P.jump}`);
       tl2.to(st, v({ keyframes: [
-        { y: POSE.rest.y, sx: 0.97, sy: 1.04, duration: P.fall, ease: "power2.in" },
-        { sx: 1.06, sy: 0.94, duration: 0.07, ease: "power2.out" },
-        { sx: 1, sy: 1, duration: 0.18, ease: "back.out(2)" },
+        { y: POSE.rest.y, sx: 0.97, sy: 1.04, duration: fall, ease: "power2.in" },
+        { sx: 1.12, sy: 0.88, duration: 0.07, ease: "power2.out" },
+        { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
-      tl2.to(st, v({ shadow: 1, duration: P.fall, ease: "power2.in" }), "down");
-      // The stomp, as the trains' last sheets go under: up on a stretch, down
-      // hard. That is what sends the Hero's posters out, so the page is hers
-      // from that frame (lib/arrival.ts, components/Posters.tsx).
-      const stompAt = Math.max(STOMP, P.jump + P.fall + 0.25 + P.stomp + 0.06);
-      tl2.to(st, v({ keyframes: [
-        { dy: -10, sx: 0.95, sy: 1.07, duration: P.stomp, ease: "power2.out" },
-        { dy: 0, sx: 1, sy: 1, duration: 0.06, ease: "power3.in" },
-        { sx: 1.14, sy: 0.86, duration: 0.06, ease: "power2.out" },
-        { sx: 1, sy: 1, duration: 0.22, ease: "back.out(2)" },
-      ] }), `up+=${stompAt - P.stomp - 0.06}`);
-      tl2.add(land, `up+=${stompAt}`);
+      tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
+      tl2.add(land, `up+=${LAND}`);
       await tl2.then();
       finish();
     };
@@ -481,14 +458,12 @@ export default function Preloader() {
 
   return (
     <div ref={root} className="preloader" aria-hidden>
-      <div className="preloader__board">
+      <canvas ref={sheetsCanvas} className="preloader__sheets" />
+      <div ref={boardEl} className="preloader__board">
         <svg className="preloader__art" viewBox="0 0 1440 800" preserveAspectRatio="xMinYMin meet">
           <defs>
             <clipPath id="plHoleClip" clipPathUnits="userSpaceOnUse">
               <path d={HOLE_CLIP} />
-            </clipPath>
-            <clipPath id="plSheet" clipPathUnits="userSpaceOnUse">
-              <rect x={-SHEET_W / 2} y={-SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx="6" />
             </clipPath>
             <clipPath id="plBody" clipPathUnits="userSpaceOnUse">
               <path d={BODY_D} />
@@ -497,34 +472,8 @@ export default function Preloader() {
               <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
             </mask>
           </defs>
+          <rect ref={occluder} x={HOLE.cx - 160} y={HOLE.cy} width="320" height="300" style={{ fill: "var(--color-bg)" }} visibility="hidden" />
           <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx="0" ry="0" fill="#3E3E3E" />
-          <g ref={trains}>
-            {SHEETS.map(({ k, side }, i) => {
-              const art = posters[(side < 0 ? 0 : TRAIN) + k]?.image ?? posters[0]?.image;
-              return (
-                <g key={i} data-sheet="">
-                  {[2, 1, 0].map((j) => (
-                    <g key={j} data-layer="" visibility="hidden">
-                      <g>
-                        <rect x={-SHEET_W / 2} y={-SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx="6" fill="#E8E4DC" />
-                        {art ? (
-                          <image
-                            href={art}
-                            x={-SHEET_W / 2}
-                            y={-SHEET_H / 2}
-                            width={SHEET_W}
-                            height={SHEET_H}
-                            preserveAspectRatio="xMidYMid slice"
-                            clipPath="url(#plSheet)"
-                          />
-                        ) : null}
-                      </g>
-                    </g>
-                  ))}
-                </g>
-              );
-            })}
-          </g>
           <g ref={holeGroup}>
             <g ref={body} transform={poseAttr(START)}>
               <g ref={shadow} transform="scale(0)">
