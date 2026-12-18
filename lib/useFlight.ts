@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { posters } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { flightPose, slotsOf, visibleSpan, type FlightPath } from "./flight";
+import { flightPose, type FlightPath } from "./flight";
+import type { Pose } from "./paper3d";
 import { paperMesh } from "./paper3d";
 import { makePainter } from "./railGL";
 import { railTuning } from "./railTuning";
@@ -38,7 +39,7 @@ const TAU = Math.PI * 2;
  * by the scroll: until the layer is held every poster is past the right
  * edge (owner, 2026-12-18: none over the hero's lower half), as the hold
  * begins the first is just past it, at the end of the hold the last has just gone past the left
- * (visibleSpan), evenly between. The posters fly on until the section is
+ * (spanFor), evenly between. The posters fly on until the section is
  * wholly out of sight above the window; only then is the run over, and the
  * section leaves the page (owner, 2026-12-18): it goes, everything after it
  * moves up by its height and the scroll moves up by the same amount in the
@@ -48,12 +49,13 @@ const TAU = Math.PI * 2;
  * new run. A reload keeps it gone (sessionStorage, read by the head script),
  * so the page lands where it was.
  *
- * THE PHYSICS (the Works rail's, lib/useRail.ts)
- * The deck follows the scroll through two springs in a row (a guide eases to
- * the scroll, the deck follows the guide): it sets off gently and settles
- * gently. In flight a sheet tips into the air and the air curls it a little
+ * SCRUBBED BY THE SCROLL
+ * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
+ * spring, so nothing drifts once the reader stops, either way. Seen only
+ * while the layer is held: before the hold every poster is past the right
+ * edge, after it the last has gone past the left. In flight a sheet tips into the air and the air curls it a little
  * further, both levelling off (tanh). No idle float (owner, 2026-12-18):
- * without a scroll the posters stand still. Spring, lean and curl read the
+ * without a scroll the posters stand still. Lean and curl read the
  * Works rail's live values (lib/railTuning.ts). Nothing
  * fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
@@ -73,7 +75,6 @@ export function useFlight(
     const n = pics.length;
     if (!n) return;
     const reduced = prefersReducedMotion();
-    const K = slotsOf(path);
     const W = path.board.w;
 
     const art = pics.map((p) => loadArt(p.image).img);
@@ -103,7 +104,41 @@ export function useFlight(
     ro.observe(el);
 
     const DESIGN = 3;
-    const SPAN = visibleSpan(path);
+    /** A poster's pose at place u, with the size contrast applied (motion.flight.contrast). */
+    const poseOf = (u: number): Pose => {
+      const pose = flightPose(u, path);
+      if (!reduced && railTuning.flightContrast > 0) {
+        const d = (pose.x - W / 2) / (W / 2);
+        pose.s /= 1 + railTuning.flightContrast * d * d;
+      }
+      return pose;
+    };
+    /**
+     * Where a poster can be seen at all (owner, 2026-12-18): from the last
+     * place where it is still wholly past the canvas's right edge to the first
+     * where it is wholly past its left, worked out with the lens, size
+     * contrast and canvas in force (lib/flight.ts' visibleSpan used the
+     * designed lens and board, and with the owner's flatter lens a sliver of
+     * the first poster stood at the right edge, riding up and down with the
+     * page before the hold). Cached until one of them changes.
+     */
+    let SPAN = { from: -1, to: 4 };
+    let spanKey = "";
+    const spanFor = (focal: number, x0: number, x1: number) => {
+      const key = `${focal}|${railTuning.flightContrast}|${x0.toFixed(1)}|${x1.toFixed(1)}`;
+      if (key === spanKey) return SPAN;
+      spanKey = key;
+      const n = path.slots.length;
+      let from = -6, to = n + 5;
+      for (let u = -6; u <= n + 5; u += 0.01) {
+        if (paperMesh(poseOf(u), focal).x0 > x1) from = u; else break;
+      }
+      for (let u = n + 5; u >= -6; u -= 0.01) {
+        if (paperMesh(poseOf(u), focal).x1 < x0) to = u; else break;
+      }
+      SPAN = { from, to };
+      return SPAN;
+    };
     /** The place the scroll asks for: −1 at the top, the last poster out at the end of the hold. */
     /**
      * Gone: the run is over and the section has left the page. Set once the
@@ -170,29 +205,27 @@ export function useFlight(
       if (gone) return;
       pics_ = run();
       const gap = gapOf();
+      // Board pixels → canvas pixels, read off the section as it is laid out.
+      const sr = board.getBoundingClientRect(), cr = el.getBoundingClientRect();
+      const s = sr.width / W;
+      const vx0 = (cr.left - sr.left) / s, vy0 = (cr.top - sr.top) / s;
+      const vx1 = vx0 + cr.width / s, vy1 = vy0 + cr.height / s;
+      const focal = path.focal * railTuning.perspective;
+      spanFor(focal, vx0, vx1);
       target = aim(pics_.length, gap);
       if (!onScreen) return;
 
       if (reduced) {
         at = guide = target = DESIGN; speed = guideSpeed = 0;
       } else {
-        const omega = TAU * railTuning.pushFrequency * 1.6;
-        const zeta = railTuning.pushDamping;
-        // Far behind (a long jump down the page) it skips what would only
-        // pass off screen: it never chases more than two places.
-        if (Math.abs(target - at) > 2) { at = target - Math.sign(target - at) * 2; guide = at; guideSpeed = speed = 0; }
-        let left = dt;
-        while (left > 0) {
-          const h = Math.min(left, 1 / 240);
-          guideSpeed += (-omega * omega * (guide - target) - 2 * zeta * omega * guideSpeed) * h;
-          guide += guideSpeed * h;
-          speed += (-omega * omega * (at - guide) - 2 * zeta * omega * speed) * h;
-          at += speed * h;
-          left -= h;
-        }
-        if (Math.abs(at - target) < 1e-4 && Math.abs(speed) < 1e-3 && Math.abs(guideSpeed) < 1e-3) {
-          at = guide = target; speed = guideSpeed = 0;
-        }
+        // Scrubbed (owner, 2026-12-18): the deck stands exactly where the
+        // scroll puts it, every frame. It used to follow through two springs,
+        // and the posters kept drifting after the reader stopped, most of all
+        // on the way back up. Speed is only read, for the lean and curl.
+        const was = at;
+        at = guide = target;
+        guideSpeed = 0;
+        speed = dt > 0 ? (at - was) / dt : 0;
         const follow = 1 - Math.exp(-dt / tokens.motion.rail.push.leanLag);
         const tip = 0.35 * Math.tanh((railTuning.pushLean * speed) / 0.35);
         const wind = 0.45 * Math.tanh((railTuning.pushCurl * Math.abs(speed)) / 0.45);
@@ -208,13 +241,7 @@ export function useFlight(
       const alive = 0;
       void time;
 
-      // Board pixels → canvas pixels, read off the section as it is laid out.
-      const sr = board.getBoundingClientRect(), cr = el.getBoundingClientRect();
-      const s = sr.width / W;
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
-      const vx0 = (cr.left - sr.left) / s, vy0 = (cr.top - sr.top) / s;
-      const vx1 = vx0 + cr.width / s, vy1 = vy0 + cr.height / s;
-      const focal = path.focal * railTuning.perspective;
       const mid = path.slots[1].s;
 
       // Poster m stands at place u = at − m: the run moves right to left as
@@ -222,13 +249,8 @@ export function useFlight(
       // coming in last, so the deck overlaps the way it flies.
       for (let m = 0; m < pics_.length; m++) {
         const u = at - m * gap;
-        if (u <= -1 || u >= K) continue;
-        const pose = flightPose(u, path);
-        // Smaller the farther from the middle of the screen (motion.flight.contrast).
-        if (!reduced && railTuning.flightContrast > 0) {
-          const d = (pose.x - W / 2) / (W / 2);
-          pose.s /= 1 + railTuning.flightContrast * d * d;
-        }
+        if (u <= SPAN.from || u >= SPAN.to) continue;
+        const pose = poseOf(u);
         if (!reduced) {
           const ph = m * 2.399;
           const w = (TAU * time) / railTuning.bobPeriod;

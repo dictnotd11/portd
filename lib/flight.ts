@@ -229,11 +229,21 @@ function monotone(v: number[], x: number) {
 /** Number of designed slots. */
 export const slotsOf = (path: FlightPath) => path.slots.length;
 
-/** The sheet's pose at place u (clamped to -1 … K, K the number of slots). */
+/**
+ * The sheet's pose at place u. Past -1 and K (the places just off screen
+ * with the designed lens) it carries on along the line at the end knots'
+ * pace with the end pose held, so a flatter lens or a bigger sheet can still
+ * be taken wholly off the screen.
+ */
 export function flightPose(u: number, path: FlightPath): Pose {
   const K = knotsOf(path);
-  const x = Math.max(-1, Math.min(path.slots.length, u)) + 1;
-  const s = monotone(K.s, x);
+  const n = path.slots.length;
+  const x = Math.max(-1, Math.min(n, u)) + 1;
+  const last = K.s.length - 1;
+  const s =
+    u < -1 ? K.s[0] - (-1 - u) * (K.s[1] - K.s[0])
+    : u > n ? K.s[last] + (u - n) * (K.s[last] - K.s[last - 1])
+    : monotone(K.s, x);
   const [ax, ay] = pointOn(K.table, s);
   const pick = (f: (p: Pose) => number) => smooth(K.pose.map(f), x);
   return {
