@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-269 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+270 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -472,15 +472,16 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.sink` | 280ms | Scene 3: sinking back out of the bottom of the screen. |
 | `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
 | `motion.preloader.peek` | 260ms | Unused since 2026-12-17: she no longer peeks; she jumps straight out of the hole (scenes 5–6 in one move). |
-| `motion.preloader.jump` | 450ms | Scene 6: the jump, to 50 px above her landing, a little narrower (0.924). The hole closes as she leaves it. |
+| `motion.preloader.jump` | 450ms | Scene 6: the jump, to 80 px above her landing, on a light stretch (0.97 × 1.05; owner, 2026-12-18: the 0.924 × 1.12 read as too long). The hole closes as she leaves it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
-| `motion.preloader.fall` | 350ms | Scene 7: falling on to her place in the Hero; her shadow grows under her. The Rive file takes over on the next frame. |
+| `motion.preloader.fall` | 850ms | Scene 7: hanging at the top and falling on to her place in the Hero; her shadow grows under her. 0.5 s longer than at first (owner, 2026-12-18). |
 | `motion.preloader.anticipate` | 160ms | The crouch before a move: before she sinks (scene 3) and before she jumps (scene 6), she squashes down for this long first. |
 | `motion.preloader.settle` | 450ms | The follow-through after she arrives somewhere: the overshoot and the squash and rebound that settle her (scenes 1, 2, 5 and the landing). |
 | `motion.preloader.wait` | 6000ms | The longest she waits in the hole for the Rive file and the type before she jumps anyway. |
 | `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
-| `motion.preloader.trainLag` | 90ms | Between the sheets of one train, nose to tail on the same path. |
-| `motion.preloader.trainFly` | 540ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge. The last sheet goes under on her landing. |
+| `motion.preloader.trainLag` | 160ms | Between the sheets of one train, nose to tail on the same path. |
+| `motion.preloader.trainFly` | 1400ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge, as a swoosh: slow out of the hole, gathering speed with a trail, fastest as it dives under the edge. About a second longer than at first (owner, 2026-12-18). The last sheet goes under on her stomp. |
+| `motion.preloader.stomp` | 250ms | After she has landed she waits for the trains, then stomps as the last sheet goes under: up on a stretch for this long, then down hard. The stomp is what sends the Hero's posters out (the burst) and hands the page over. |
 | `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
 
 ### motion.rail.desktopRun
