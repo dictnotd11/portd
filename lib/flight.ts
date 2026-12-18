@@ -25,6 +25,7 @@
  * crosses the canvas's own edge on the way.
  */
 import { type Pose, paperMesh } from "./paper3d";
+import { tokens } from "./tokens";
 
 export type FlightPath = {
   /** The section, in its board's design pixels. */
@@ -56,9 +57,12 @@ const DESK_SLOTS: Pose[] = [
   { x: 83.50, y: 664.45, s: 0.9882, yaw: -0.2790, pitch: -0.5580, roll: -0.5423, cu: 1.0055, cv: -0.4619 },
 ];
 
+// Bigger than the frame draws them (owner, 2026-12-18), each about its own centre.
+const SIZED = DESK_SLOTS.map((p) => ({ ...p, s: p.s * tokens.motion.flight.scale }));
+
 export const DESK_FLIGHT: FlightPath = {
   board: { w: 1440, h: 817 },
-  slots: DESK_SLOTS,
+  slots: SIZED,
   focal: 1400,
   line: DESK_LINE,
 };
@@ -75,7 +79,7 @@ const PX0 = 200;
 const toPhone = (p: Pose): Pose => ({ ...p, x: (p.x - PX0) * PK, y: p.y * PK, s: p.s * PK });
 export const PHONE_FLIGHT: FlightPath = {
   board: { w: 390, h: Math.round(817 * PK) },
-  slots: DESK_SLOTS.map(toPhone),
+  slots: SIZED.map(toPhone),
   focal: 1400 * PK,
   line: DESK_LINE.map(([x, y]) => [(x - PX0) * PK, y * PK]),
 };

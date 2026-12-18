@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-271 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+272 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -451,10 +451,11 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 ### motion.flight
 
-ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every poster in Hero › Posters, starting from the one the hero let go last, comes down past the screen's right edge and runs right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have, and does not run again on the way back up. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
+ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every poster in Hero › Posters, starting from the one the hero let go last, comes down past the screen's right edge and runs right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have; once it is wholly out of sight it is taken out of the page, so the way back up has no gap and nothing runs again. No idle float: without a scroll the posters stand still. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
 
 | Token | Value | Use |
 | --- | --- | --- |
+| `motion.flight.scale` | 1.25 | The posters' size against the four sheets Frame 5 draws (owner, 2026-12-18: bigger). |
 | `motion.flight.desktopStep` | 200 | Board pixels of hold per poster in Hero › Posters: the desktop section is held (sticky) for this × the number of posters, so the whole list runs out past the left edge. |
 | `motion.flight.phoneStep` | 150 | The same on the phone. |
 

@@ -13,16 +13,22 @@ export default function Stage({
   width,
   height,
   className,
+  cut = 0,
   children,
 }: {
   width: number;
   height: number;
   className?: string;
+  /** How much shorter the board gets once ExtraPoster has been passed (html.flightGone). */
+  cut?: number;
   children: React.ReactNode;
 }) {
   return (
     <div className={`stageWrap ${className ?? ""}`}>
-      <div className="stage" style={{ width: r(width), height: r(height) }}>
+      <div
+        className="stage"
+        style={{ width: r(width), height: `calc(${r(height)} - var(--flight-cut, 0rem))`, "--flight-d": r(cut) } as React.CSSProperties}
+      >
         {children}
       </div>
     </div>

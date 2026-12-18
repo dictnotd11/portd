@@ -75,6 +75,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "try{var s=sessionStorage.getItem('" + COVER_KEY + "');if(s){sessionStorage.removeItem('" + COVER_KEY + "');" +
               "var o=JSON.parse(s);if(o&&Date.now()-o.t<15000){e.classList.add('arriving');" +
               "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));}}}catch(_){}" +
+              // ExtraPoster, once passed, leaves the page (lib/useFlight.ts). A
+              // reload or a step back through history restores the scroll as
+              // it was, so the page must open without it too; a fresh visit
+              // opens with it.
+              "try{var g=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];" +
+              "if(location.pathname==='/'&&g&&g.type!=='navigate'&&sessionStorage.getItem('portd:flightGone'))e.classList.add('flightGone');" +
+              "else sessionStorage.removeItem('portd:flightGone');}catch(_){}" +
               // The preloader (components/Preloader.tsx): the home page, opened
               // fresh (not reloaded, not from history, no anchor), on the
               // desktop board, once a visit. Painted from the first frame;

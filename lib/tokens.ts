@@ -268,6 +268,7 @@ export const tokens = {
       wait: 2.5,
     },
     flight: {
+      scale: 1.25,
       desktopStep: 200,
       phoneStep: 150,
     },

@@ -12,6 +12,8 @@ import { tokens } from "./tokens";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { extentOf } from "./flight";
 
 const TAU = Math.PI * 2;
 
@@ -34,17 +36,23 @@ const TAU = Math.PI * 2;
  * window, so the page stays on it until the last poster has gone. `at` is set
  * by the scroll: at the top of the page the first poster is just past the
  * right edge, at the end of the hold the last has just gone past the left
- * (visibleSpan), evenly between. Once the hold is over the run is done: the
- * reader scrolling back up finds the line empty and nothing plays again
- * (owner, 2026-12-17). Only going all the way back to the top of the page,
- * where the hero deals again, sets it up for a new run.
+ * (visibleSpan), evenly between. The posters fly on until the section is
+ * wholly out of sight above the window; only then is the run over, and the
+ * section leaves the page (owner, 2026-12-18): it goes, everything after it
+ * moves up by its height and the scroll moves up by the same amount in the
+ * same frame (html.flightGone, app/globals.css), so nothing on screen moves
+ * and the way back up has no gap and nothing plays again. Going all the way
+ * back to the top of the page, where the hero deals again, puts it back for a
+ * new run. A reload keeps it gone (sessionStorage, read by the head script),
+ * so the page lands where it was.
  *
  * THE PHYSICS (the Works rail's, lib/useRail.ts)
  * The deck follows the scroll through two springs in a row (a guide eases to
  * the scroll, the deck follows the guide): it sets off gently and settles
  * gently. In flight a sheet tips into the air and the air curls it a little
- * further, both levelling off (tanh); at rest it floats. Spring, lean, curl
- * and float read the Works rail's live values (lib/railTuning.ts). Nothing
+ * further, both levelling off (tanh). No idle float (owner, 2026-12-18):
+ * without a scroll the posters stand still. Spring, lean and curl read the
+ * Works rail's live values (lib/railTuning.ts). Nothing
  * fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
  */
@@ -95,15 +103,36 @@ export function useFlight(
     const DESIGN = 3;
     const SPAN = visibleSpan(path);
     /** The place the scroll asks for: −1 at the top, the last poster out at the end of the hold. */
-    /** Once the hold is over the run is done, and stays done on the way back up. */
-    let done = false;
+    /**
+     * Gone: the run is over and the section has left the page. Set once the
+     * whole section, the canvas's reach below it included, is above the
+     * window; cleared back at the very top of the page.
+     */
+    const GONE_KEY = "portd:flightGone";
+    const root = document.documentElement;
+    let gone = root.classList.contains("flightGone");
+    const { sink } = extentOf(path);
+    const goAway = () => {
+      const k = board.getBoundingClientRect().width / W;
+      const d = sec.offsetHeight;
+      if (sec.getBoundingClientRect().bottom + sink * k >= 0) return;
+      gone = true;
+      root.classList.add("flightGone");
+      window.scrollTo(0, window.scrollY - d);
+      try { sessionStorage.setItem(GONE_KEY, "1"); } catch {}
+      ScrollTrigger.refresh();
+    };
+    const comeBack = () => {
+      gone = false;
+      root.classList.remove("flightGone");
+      try { sessionStorage.removeItem(GONE_KEY); } catch {}
+      ScrollTrigger.refresh();
+    };
     const aim = (count: number) => {
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
       const end = top + sec.offsetHeight - board.offsetHeight - (parseFloat(getComputedStyle(board).top) || 0);
-      if (y >= end - 1) done = true;
-      else if (y < 4) done = false;
-      const q = done ? 1 : Math.max(0, Math.min(1, y / Math.max(1, end)));
+      const q = Math.max(0, Math.min(1, y / Math.max(1, end)));
       // The first poster sets off from just past the right edge; the last
       // has just gone past the left one as the hold ends.
       return SPAN.from + (count - 1 + SPAN.to - SPAN.from) * q;
@@ -124,14 +153,16 @@ export function useFlight(
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (gone) {
+        if (window.scrollY < 4) comeBack();
+        else return;
+      } else if (!reduced) goAway();
+      if (gone) return;
       pics_ = run();
       target = aim(pics_.length);
       if (!onScreen) return;
 
-      if (done && !reduced) {
-        // Done: every poster has gone out past the left; the line stays empty.
-        at = guide = target; speed = guideSpeed = 0; lean = curlAir = 0;
-      } else if (reduced) {
+      if (reduced) {
         at = guide = target = DESIGN; speed = guideSpeed = 0;
       } else {
         const omega = TAU * railTuning.pushFrequency * 1.6;
@@ -162,7 +193,9 @@ export function useFlight(
       // up gently once the page is there (lib/arrival.ts).
       const from = arrivedAt();
       const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
-      const alive = reduced ? 0 : Math.min(1, time / 1.4);
+      // No idle float: a poster moves only when the scroll moves it.
+      const alive = 0;
+      void time;
 
       // Board pixels → canvas pixels, read off the section as it is laid out.
       const sr = board.getBoundingClientRect(), cr = el.getBoundingClientRect();

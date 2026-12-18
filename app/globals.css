@@ -405,6 +405,20 @@ img { display: block; }
    extentOf) so a sheet going out over the hero or coming in past About is
    cut only by the screen's edge. */
 .flightOpen, .msec.flightOpen { overflow: visible; overflow: clip visible; }
+/* Once ExtraPoster has been scrolled past and is out of sight it leaves the
+   page (lib/useFlight.ts): the section goes, everything after it moves up by
+   its height and the stage shortens by as much, and the scroll is moved up by
+   the same amount in the same frame, so nothing on screen moves. */
+.afterFlight {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  top: calc(-1 * var(--flight-cut, 0rem));
+}
+html.flightGone .stage { --flight-cut: var(--flight-d, 0rem); }
+html.flightGone [data-section="flight"],
+html.flightGone [data-section="m-flight"] { display: none; }
 .flightStick {
   position: sticky;
   width: 100%;
