@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { posters } from "@/lib/content";
 import { flyTrains } from "@/lib/trains";
+import { loadArt } from "@/lib/art";
 import { markArrived } from "@/lib/arrival";
 import { pinkyReady } from "@/lib/pinky";
 import { fontsReady } from "@/lib/fonts";
@@ -106,9 +107,10 @@ const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 
 /**
  * The loading count (owner, 2026-12-18; Figma 44:2790), top right. It marks
- * the whole preloader, not a wait before it: 00 from the first paint, then
- * three changes: as she comes up out of the hole, half way through her
- * flight, and 100 as the home page takes over.
+ * how much of the home page has really loaded (owner, 2026-12-18): 00 from
+ * the first paint, then the true share of what the page needs (the type, the
+ * Rive Pinky, every poster picture, the page's own load), and the page waits
+ * for 100.
  *
  * Each digit is its own column behind its own mask, exactly as tall as the
  * line. When the number goes up, a column whose digit changes pushes it up
@@ -209,7 +211,32 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
         if (c.cur) tl.to(c.cur, { y: `-${TRAVEL}em`, duration: P.count, ease: COUNT_EASE }, i * P.countStagger);
       });
     });
-  return { to, out };
+  /** Follows a changing value: each change waits for the one before, and
+   *  only the newest value is pushed (no queue of stale numbers). */
+  let shown = "00";
+  let wanted = "00";
+  let running = false;
+  const pump = () => {
+    if (running || wanted === shown) return;
+    running = true;
+    const next = wanted;
+    void to(next).then(() => {
+      shown = next;
+      running = false;
+      pump();
+    });
+  };
+  const show = (text: string) => {
+    wanted = text;
+    pump();
+  };
+  /** Resolves once the count stands on the last value asked for. */
+  const settled = () =>
+    new Promise<void>((done) => {
+      const check = () => (!running && shown === wanted ? done() : window.setTimeout(check, 30));
+      check();
+    });
+  return { to, out, show, settled };
 }
 
 export default function Preloader() {
@@ -313,6 +340,25 @@ export default function Preloader() {
       Object.assign(st, POSE.under, { dy: 0, sx: 1, sy: 1, lx: 0, ly: 0 });
       draw();
       const count = countOf(countEl.current!, tweens);
+      // What the home page needs before it is shown, each with a weight: the
+      // type, the Rive Pinky, every poster picture, and the page's own load
+      // (scripts, styles, the pictures in it). The count shows the true share
+      // done; the Hero waits for all of it.
+      let done = 0;
+      let total = 0;
+      const report = () => count.show(done >= total ? "100" : String(Math.min(99, Math.floor((100 * done) / total))).padStart(2, "0"));
+      const capped = <T,>(p: Promise<T>) => Promise.race([p, new Promise((r) => setTimeout(r, P.wait * 1000))]);
+      const track = (p: Promise<unknown>, weight = 1) => {
+        total += weight;
+        return capped(p).catch(() => {}).finally(() => { done += weight; if (!killed) report(); });
+      };
+      const pageLoaded = new Promise<void>((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", () => r(), { once: true })));
+      const loading = Promise.all([
+        track(fontsReady()),
+        track(pinkyReady(), 2),
+        ...posters.filter((p) => p.image).map((p) => track(loadArt(p.image).img.decode())),
+        track(pageLoaded, 2),
+      ]);
       // (dict) is type: it is set behind its mask once the fonts are in, which
       // nothing else waits for.
       const dictReady = fontsReady().then(() => {
@@ -333,13 +379,6 @@ export default function Preloader() {
 
       // Scene 5 (owner, 2026-12-18): she comes up a little, looks left, then
       // right, then at the reader, and jumps. All of it takes motion.preloader.peek.
-      // The count makes its first change as she comes up: how far through the
-      // whole preloader that is, from the page's own start.
-      const startAt = performance.now() / 1000;
-      const total = startAt + P.peek + P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
-      const pct = (t: number) => String(Math.min(95, Math.max(5, Math.round((100 * t) / total)))).padStart(2, "0");
-      const first = pct(startAt);
-      void count.to(first);
       const peek = gsap.timeline();
       tweens.push(peek);
       // Up quickly, then the looks take their time: left, right, front.
@@ -410,24 +449,15 @@ export default function Preloader() {
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
       tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
-      // The count changes three times (owner, 2026-12-18): as she comes up, half
-      // way through the flight, and 100 at the very touchdown; then it goes up
-      // and out, and the Hero starts a beat after it has gone.
-      // The first two numbers are how far through the whole preloader it is
-      // at that moment, from the page's own start.
-      const three = P.count + 2 * P.countStagger; // 3 columns: 92 → 100
-      const upAt = performance.now() / 1000;
-      let second = pct(upAt + LAND / 2);
-      if (Number(second) <= Number(first)) second = String(Math.min(95, Number(first) + 23));
-      tl2.call(() => void count.to(second), [], `up+=${LAND / 2}`);
-      let gone: Promise<void> = Promise.resolve();
-      tl2.call(() => { void count.to("100"); gone = count.out(); }, [], `up+=${Math.max(LAND / 2 + three, LAND - three)}`);
       tl2.add(touchdown, `up+=${LAND}`);
       await tl2.then();
       if (killed) return;
-      // The overlay (by now only the count and (dict) over the page) goes once
-      // the count has.
-      await gone;
+      // After the touchdown the page waits until everything it needs is in and
+      // the count stands at 100; then the count goes up and out.
+      await loading;
+      if (killed) return;
+      await count.settled();
+      await count.out();
       // The count gone, a beat, and then the Hero: its posters burst out.
       await new Promise((r) => setTimeout(r, P.handoff * 1000));
       if (killed) return;
@@ -448,6 +478,16 @@ export default function Preloader() {
 
   return (
     <div ref={root} className="preloader" aria-hidden style={{ "--pl-hole": `${P.hole}s`, "--pl-count": `${P.count}s` } as CSSProperties}>
+      {/* The count sits under the posters (owner, 2026-12-18). */}
+      <div className="preloader__board">
+        <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }}>
+          {["0", "0"].map((d, i) => (
+            <span key={i} className="preloader__col">
+              <span className="preloader__digit preloader__digit--first is-flow" style={{ animationDelay: `${i * P.countStagger}s` }}>{d}</span>
+            </span>
+          ))}
+        </div>
+      </div>
       <canvas ref={sheetsCanvas} className="preloader__sheets" />
       <div ref={boardEl} className="preloader__board">
         <svg className="preloader__art" viewBox="0 0 1440 800" preserveAspectRatio="xMinYMin meet">
@@ -504,13 +544,6 @@ export default function Preloader() {
           </g>
         </svg>
         <p ref={dictEl} className="t d60 d60i" style={{ left: r(64), top: r(41), color: "var(--color-purple)", visibility: "hidden" }}>(dict)</p>
-        <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }}>
-          {["0", "0"].map((d, i) => (
-            <span key={i} className="preloader__col">
-              <span className="preloader__digit preloader__digit--first is-flow" style={{ animationDelay: `${i * P.countStagger}s` }}>{d}</span>
-            </span>
-          ))}
-        </div>
 
       </div>
     </div>
