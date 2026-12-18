@@ -280,12 +280,16 @@ export const tokens = {
       sink: 0.28,
       hole: 0.35,
       peek: 0.26,
-      jump: 0.45,
+      jump: 0.6,
       holeClose: 0.3,
-      fall: 0.35,
       anticipate: 0.16,
       settle: 0.45,
       wait: 6,
+      trainDelay: 0.08,
+      trainLag: 0.15,
+      trainFly: 1.3,
+      spin: 0.75,
+      burst: 1.6,
     },
     rail: {
       desktopRun: {

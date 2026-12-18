@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { bio } from "@/lib/content";
+import { bio, posters } from "@/lib/content";
+import { flyTrains } from "@/lib/trains";
 import { r } from "@/lib/px";
 import { capTop } from "@/lib/capline";
 import { fontsReady } from "@/lib/fonts";
@@ -85,6 +86,19 @@ const LOOK = {
 const FOOT = { x: 79, y: 144 };
 const EYE_MID = { x: EYE.cx, y: EYE.cy };
 
+/**
+ * The turnaround (owner, 2026-12-18): as she jumps out of the hole she spins
+ * once about her upright axis. Drawn flat, a turn is told by the eye: it
+ * slides across her face and narrows towards the edge, goes round the back
+ * (hidden) and comes in from the other side, while she slims a touch side on.
+ * Two streaks sweep across her front with the turn, for the swoosh.
+ */
+const SPIN_R = 58; // how far the eye slides from her middle, side on (asset units)
+const SWOOSH = [
+  { d: "M-22 108 A103.5 20 0 0 0 185 108", len: 330 },
+  { d: "M2 62 A79.5 15 0 0 0 161 62", len: 254 },
+];
+
 /** The hole, scene 4: 204 × 34 at (720, 377); 134 × 22 as she leaves it. */
 const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
 
@@ -92,10 +106,27 @@ const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
  *  the hole shows above its mouth and over its dark, not under the floor. */
 const HOLE_CLIP = `M-2000 -2000H3440V${HOLE.cy}H${HOLE.cx + HOLE.rx}A${HOLE.rx} ${HOLE.ry} 0 0 1 ${HOLE.cx - HOLE.rx} ${HOLE.cy}H-2000Z`;
 
-type State = Pose & { dy: number; sx: number; sy: number; skew: number };
+/**
+ * The two trains (owner, 2026-12-18; canvas A2). As she leaves the hole,
+ * three sheets follow her out on each side, nose to tail on one path: up
+ * round past her head, out in front of the screen, and down into one
+ * gathering point under the bottom edge. The point sits on the Hero deck's
+ * own arc where it runs under the edge, so on her landing the Hero's posters
+ * shoot out of the same place (components/Posters.tsx, the burst).
+ * Paths are cubic Béziers on the board, the right one the left mirrored.
+ */
+const GATHER = { x: 672, y: 925 };
+type Pt = [number, number];
+const LEFT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [300, -330], [-330, 560], [GATHER.x, GATHER.y]];
+const RIGHT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [1140, -330], [1770, 560], [GATHER.x, GATHER.y]];
+const TRAIN = 3;
+/** Sheet k of side s: the lead of each train is drawn last, over the rest. */
+const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
+
+type State = Pose & { dy: number; sx: number; sy: number; skew: number; wide?: number };
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
-  `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
+  `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx * (p.wide ?? 1)} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
 const START: State = { ...POSE.enter, dy: 0, sx: 0.97, sy: 1.04, skew: 0 };
 
 export default function Preloader() {
@@ -107,6 +138,10 @@ export default function Preloader() {
   const hole = useRef<SVGEllipseElement>(null);
   const holeGroup = useRef<SVGGElement>(null);
   const copy = useRef<HTMLDivElement>(null);
+  const sheetsCanvas = useRef<HTMLCanvasElement>(null);
+  const boardEl = useRef<HTMLDivElement>(null);
+  const occluder = useRef<SVGRectElement>(null);
+  const swoosh = useRef<SVGGElement>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -124,14 +159,26 @@ export default function Preloader() {
     const closeDy = (window.innerHeight * 16) / remPx - 800;
 
     // One state the tweens move; the SVG is written from it every frame.
-    const st = { ...START, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0, blink: 1 };
+    const st = { ...START, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0, blink: 1, spin: 0, streak: 0 };
     const draw = () => {
       body.current?.setAttribute("transform", poseAttr(st));
       pupil.current?.setAttribute("transform", `translate(${st.lx} ${st.ly})`);
+      const a = st.spin * Math.PI * 2;
+      const face = Math.cos(a);
+      st.wide = 0.93 + 0.07 * Math.abs(face);
+      body.current?.setAttribute("transform", poseAttr(st));
+      eye.current?.setAttribute("visibility", face > 0.03 ? "visible" : "hidden");
       eye.current?.setAttribute(
         "transform",
-        `translate(${EYE_MID.x} ${EYE_MID.y}) scale(1 ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y})`,
+        `translate(${EYE_MID.x + SPIN_R * Math.sin(a)} ${EYE_MID.y}) scale(${Math.max(0.03, face)} ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y})`,
       );
+      swoosh.current?.querySelectorAll("path").forEach((el, i) => {
+        const { len } = SWOOSH[i];
+        const t = Math.min(1, Math.max(0, st.streak * 1.15 - i * 0.15));
+        el.setAttribute("opacity", String(0.85 * Math.sin(Math.PI * t)));
+        // The streak runs along her front with the turn, left to right.
+        el.setAttribute("stroke-dashoffset", String(len * (0.35 - 1.35 * t)));
+      });
       shadow.current?.setAttribute(
         "transform",
         `translate(${SHADOW.cx} ${SHADOW.cy}) scale(${st.shadow}) translate(${-SHADOW.cx} ${-SHADOW.cy})`,
@@ -169,9 +216,11 @@ export default function Preloader() {
       html.classList.remove("preloading");
       markArrived();
     };
+    let stopTrains = () => {};
     const finish = () => {
       if (killed) return;
       killed = true;
+      stopTrains();
       land();
       undo.forEach((u) => u());
       el.classList.remove("live", "landed");
@@ -346,24 +395,55 @@ export default function Preloader() {
       tweens.push(tl2);
       tl2.addLabel("up", 0);
       tl2.to(st, v({ keyframes: [
-        { x: POSE.jump.x, y: POSE.jump.y, sx: 0.924, sy: 1.12, duration: P.jump * 0.75, ease: "power3.out" },
+        { x: POSE.jump.x, y: POSE.jump.y - 60, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
       ] }), "up");
       tl2.to(st, v({ lx: LOOK.rest.x, ly: LOOK.rest.y, duration: P.jump * 0.6, ease: EASE.settle }), "up");
+      // The turnaround: one turn on the way up and into the hang.
+      tl2.to(st, v({ spin: 1, duration: P.spin, ease: "power2.inOut" }), `up+=${P.jump * 0.1}`);
+      tl2.to(st, v({ streak: 1, duration: P.spin * 0.8, ease: "sine.inOut" }), `up+=${P.jump * 0.1 + P.spin * 0.1}`);
       tl2.to(hole.current!, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, "up");
-      tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
+      tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${Math.max(P.jump * 0.6, P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly * Math.sqrt(0.2))}`);
       tl2.add(() => holeGroup.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
-      // Scene 7: down on a stretch, a squash as she lands, a rebound, rest.
-      // Her shadow grows as she comes down and spreads on the impact.
+      // The trains: each sheet from the hole to the gathering point, drawn as
+      // real paper that tips, turns and bows with its speed (lib/trains.ts).
+      const flights = SHEETS.map(() => ({ u: 0 }));
+      SHEETS.forEach(({ k }, i) =>
+        tl2.to(flights[i], { u: 1, duration: P.trainFly, ease: "power2.in" }, `up+=${P.trainDelay + k * P.trainLag}`),
+      );
+      tl2.add(() => {
+        if (!sheetsCanvas.current || !boardEl.current) return;
+        stopTrains = flyTrains(
+          sheetsCanvas.current,
+          boardEl.current,
+          SHEETS.map(({ k, side }, i) => ({
+            path: side < 0 ? LEFT_PATH : RIGHT_PATH,
+            side,
+            image: posters[(side < 0 ? 0 : TRAIN) + k]?.image ?? posters[0]?.image ?? "",
+            flight: flights[i],
+          })).filter((t) => t.image),
+        );
+      }, "up");
+      // Coming out of the hole a sheet shows above its mouth only: the floor
+      // under the hole is painted over it until the last sheet is out, and
+      // the hole stays open until then.
+      const outAt = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly * Math.sqrt(0.2);
+      tl2.set(occluder.current, { attr: { visibility: "visible" } }, "up");
+      tl2.set(occluder.current, { attr: { visibility: "hidden" } }, `up+=${outAt}`);
+      // She lands as the last sheet goes under the edge: the trains are in,
+      // and her landing sends the Hero's posters out (the burst).
+      const LAND = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
+      const fall = LAND - P.jump;
+      // Scene 7: a hang at the top, down on a light stretch, a squash as she
+      // lands, a rebound, rest. Her shadow grows as she comes down.
       tl2.addLabel("down", `up+=${P.jump}`);
       tl2.to(st, v({ keyframes: [
-        { y: POSE.rest.y, sx: 0.95, sy: 1.08, duration: P.fall, ease: "power2.in" },
+        { y: POSE.rest.y, sx: 0.97, sy: 1.04, duration: fall, ease: "power2.in" },
         { sx: 1.12, sy: 0.88, duration: 0.07, ease: "power2.out" },
-        { sx: 1, sy: 1, duration: 0.18, ease: "back.out(2)" },
+        { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
-      tl2.to(st, v({ shadow: 1, duration: P.fall, ease: "power2.in" }), "down");
-      // The moment she touches down the page is hers: no wait for the squash.
-      tl2.add(land, `down+=${P.fall}`);
+      tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
+      tl2.add(land, `up+=${LAND}`);
       await tl2.then();
       finish();
     };
@@ -378,16 +458,21 @@ export default function Preloader() {
 
   return (
     <div ref={root} className="preloader" aria-hidden>
-      <div className="preloader__board">
+      <canvas ref={sheetsCanvas} className="preloader__sheets" />
+      <div ref={boardEl} className="preloader__board">
         <svg className="preloader__art" viewBox="0 0 1440 800" preserveAspectRatio="xMinYMin meet">
           <defs>
             <clipPath id="plHoleClip" clipPathUnits="userSpaceOnUse">
               <path d={HOLE_CLIP} />
             </clipPath>
+            <clipPath id="plBody" clipPathUnits="userSpaceOnUse">
+              <path d={BODY_D} />
+            </clipPath>
             <mask id="plEye" style={{ maskType: "luminance" }} maskUnits="userSpaceOnUse" x="43" y="10" width="72" height="71">
               <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
             </mask>
           </defs>
+          <rect ref={occluder} x={HOLE.cx - 160} y={HOLE.cy} width="320" height="300" style={{ fill: "var(--color-bg)" }} visibility="hidden" />
           <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx="0" ry="0" fill="#3E3E3E" />
           <g ref={holeGroup}>
             <g ref={body} transform={poseAttr(START)}>
@@ -402,6 +487,7 @@ export default function Preloader() {
                 />
               </g>
               <path d={BODY_D} fill="#E11768" />
+              <g clipPath="url(#plBody)">
               <g ref={eye} mask="url(#plEye)">
                 <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
                 <g ref={pupil} transform={`translate(${LOOK.ahead.x} ${LOOK.ahead.y})`}>
@@ -415,6 +501,12 @@ export default function Preloader() {
                     fill="#FFFFFF"
                   />
                 </g>
+              </g>
+              </g>
+              <g ref={swoosh} fill="none" stroke="#F27BAA" strokeWidth="9" strokeLinecap="round">
+                {SWOOSH.map(({ d, len }, k) => (
+                  <path key={k} d={d} strokeDasharray={`${len * 0.35} ${len * 3}`} strokeDashoffset={len * 0.35} opacity="0" />
+                ))}
               </g>
             </g>
           </g>
