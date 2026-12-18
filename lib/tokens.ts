@@ -281,10 +281,8 @@ export const tokens = {
       trainLag: 0.15,
       trainFly: 1.3,
       spin: 0.75,
-      count: 0.7,
-      countStagger: 0.09,
-      countStep: 0.55,
-      countHold: 0.2,
+      count: 0.36,
+      countStagger: 0.04,
       burst: 1.6,
     },
     rail: {

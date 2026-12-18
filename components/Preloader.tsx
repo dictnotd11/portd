@@ -100,56 +100,101 @@ const poseAttr = (p: State) =>
 const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 
 /**
- * The loading count (owner, 2026-12-18; Figma 44:2790), top right: each digit
- * is its own column behind its own mask. When the number goes up, a column
- * whose digit changes pushes it up and out while the next comes up from
- * below, each column a little after the one on its left, on a quintic ease.
- * A column that is new (the 1 of 100) comes up from nothing.
+ * The loading count (owner, 2026-12-18; Figma 44:2790), top right. It marks
+ * the whole preloader, not a wait before it: 00 as it opens, then 29, 56, 74,
+ * 92 as it goes, and 100 as the home page takes over.
+ *
+ * Each digit is its own column behind its own mask, exactly as tall as the
+ * line. When the number goes up, a column whose digit changes pushes it up
+ * and out while the next comes up from just under the mask, each column a
+ * little after the one on its left, on a quintic ease. Steady:
+ *   · a column is as wide as its digit, and its width eases from the old
+ *     digit's to the new one's with the same ease, so nothing beside it
+ *     jumps when a narrow 1 and a wide 0 trade places;
+ *   · a change never starts before the last one has finished, so a column is
+ *     never sent two ways at once.
  */
 /** The count's box on the board, measured so the figures sit as on the frame
  *  (Figma 48:3215): the 1's top at 42, the last figure's swash ending at 1376. */
 const COUNT_TOP = -3;
 const COUNT_RIGHT = 71;
-const COUNT_STEPS = ["29", "56", "74", "92"];
 const COUNT_EASE = "power4.inOut"; // quintic
-const PARK = "1.6em"; // a digit this far below (or above) its column is out of sight
+/** How far a digit travels, in em: from just under the mask to its place.
+ *  The figures' ink sits between 0.19 and 0.81 em of the line. */
+const TRAVEL = 0.85;
 
-function countOf(box: HTMLElement) {
+function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
   box.textContent = "";
+  const widths = new Map<string, number>();
+  const widthOf = (d: string) => {
+    let w = widths.get(d);
+    if (w === undefined) {
+      const probe = document.createElement("span");
+      probe.className = "preloader__digit";
+      probe.style.visibility = "hidden";
+      probe.textContent = d;
+      box.append(probe);
+      w = probe.getBoundingClientRect().width;
+      probe.remove();
+      widths.set(d, w);
+    }
+    return w;
+  };
   type Col = { el: HTMLSpanElement; cur: HTMLSpanElement | null; d: string };
   const cols: Col[] = [];
-  const addCol = () => {
-    const el = document.createElement("span");
-    el.className = "preloader__col";
-    box.prepend(el);
-    cols.unshift({ el, cur: null, d: "" });
+  let busy = 0; // when the last change ends, performance.now() seconds
+  const now = () => performance.now() / 1000;
+  const schedule = (span: number) => {
+    const start = Math.max(now(), busy);
+    busy = start + span;
+    return start - now();
   };
-  /** Pushes the count to `text` on `tl` at `at`. */
-  const to = (text: string, tl: gsap.core.Timeline, at: number) => {
-    while (cols.length < text.length) addCol();
-    const padded = text.padStart(cols.length, " ");
-    cols.forEach((c, i) => {
-      const d = padded[i].trim();
-      if (d === c.d) return;
-      const t = at + i * P.countStagger;
-      const prev = c.cur;
-      const next = d ? document.createElement("span") : null;
-      if (next) {
-        next.className = "preloader__digit";
-        next.textContent = d;
-        tl.call(() => { gsap.set(next, { y: PARK }); c.el.append(next); }, [], t);
-        tl.to(next, { y: 0, duration: P.count, ease: COUNT_EASE }, t);
+
+  /** Pushes the count to `text`; resolves when it stands there. */
+  const to = (text: string) =>
+    new Promise<void>((done) => {
+      while (cols.length < text.length) {
+        const el = document.createElement("span");
+        el.className = "preloader__col";
+        el.style.width = "0px";
+        box.prepend(el);
+        cols.unshift({ el, cur: null, d: "" });
       }
-      if (prev) tl.to(prev, { y: `-${PARK}`, duration: P.count, ease: COUNT_EASE, onComplete: () => prev.remove() }, t);
-      c.cur = next;
-      c.d = d;
+      const padded = text.padStart(cols.length, " ");
+      const changing = cols.map((c, i) => [c, padded[i].trim()] as const).filter(([c, d]) => d !== c.d);
+      const span = P.count + P.countStagger * Math.max(0, cols.length - 1);
+      const delay = schedule(span);
+      const tl = gsap.timeline({ delay, onComplete: () => done() });
+      tweens.push(tl);
+      cols.forEach((c, i) => {
+        const d = padded[i].trim();
+        if (d === c.d) return;
+        const t = i * P.countStagger;
+        const prev = c.cur;
+        const next = d ? document.createElement("span") : null;
+        if (next) {
+          next.className = "preloader__digit";
+          next.textContent = d;
+          tl.call(() => { gsap.set(next, { y: `${TRAVEL}em` }); c.el.append(next); }, [], t);
+          tl.to(next, { y: 0, duration: P.count, ease: COUNT_EASE }, t);
+        }
+        if (prev) tl.to(prev, { y: `-${TRAVEL}em`, duration: P.count, ease: COUNT_EASE, onComplete: () => prev.remove() }, t);
+        tl.to(c.el, { width: d ? widthOf(d) : 0, duration: P.count, ease: COUNT_EASE }, t);
+        c.cur = next;
+        c.d = d;
+      });
+      if (!changing.length) tl.to({}, { duration: 0 });
     });
-  };
-  /** Pushes every digit up and out. */
-  const out = (tl: gsap.core.Timeline, at: number) =>
-    cols.forEach((c, i) => {
-      const prev = c.cur;
-      if (prev) tl.to(prev, { y: `-${PARK}`, duration: P.count, ease: COUNT_EASE }, at + i * P.countStagger);
+
+  /** Pushes every digit up and out; resolves when the count is gone. */
+  const out = () =>
+    new Promise<void>((done) => {
+      const delay = schedule(P.count + P.countStagger * Math.max(0, cols.length - 1));
+      const tl = gsap.timeline({ delay, onComplete: () => done() });
+      tweens.push(tl);
+      cols.forEach((c, i) => {
+        if (c.cur) tl.to(c.cur, { y: `-${TRAVEL}em`, duration: P.count, ease: COUNT_EASE }, i * P.countStagger);
+      });
     });
   return { to, out };
 }
@@ -260,15 +305,15 @@ export default function Preloader() {
       // The count and (dict) are type: nothing shows before the fonts are in.
       await fontsReady();
       if (killed) return;
-      const count = countOf(countEl.current!);
+      const count = countOf(countEl.current!, tweens);
       const dict = maskUp(dictEl.current!, M.mask.bleed);
       undo.push(() => dict.done());
       gsap.set(dict.shift, { yPercent: liftOf(dict.shift) });
       dictEl.current!.style.visibility = "";
       await calm();
       if (killed) return;
-      // Scene 4: the hole, from a flat line, a touch too wide and back, while
-      // the count comes up at 00 and climbs.
+      // Scene 4: the hole, from a flat line, a touch too wide and back; the
+      // count comes up at 00.
       const tl = gsap.timeline();
       tweens.push(tl);
       tl.to(hole.current!, {
@@ -277,22 +322,14 @@ export default function Preloader() {
           { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
         ],
       }, 0);
-      count.to("00", tl, 0);
-      COUNT_STEPS.forEach((n, i) => count.to(n, tl, P.count * 0.6 + (i + 1) * P.countStep));
+      count.to("00");
       await tl.then();
       if (killed) return;
+      count.to("29");
 
       // The hole is open. If the Rive Pinky has not drawn yet, the hole waits
       // for it (at most motion.preloader.wait); then she comes straight out.
       await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);
-      if (killed) return;
-
-      // Ready: the count reaches 100 and stands a moment.
-      const tl100 = gsap.timeline();
-      tweens.push(tl100);
-      count.to("100", tl100, 0);
-      await tl100.then();
-      await new Promise((r) => setTimeout(r, P.countHold * 1000));
       if (killed) return;
 
       // Scenes 5–6 in one move (owner, 2026-12-17): out of the hole and up in
@@ -300,7 +337,7 @@ export default function Preloader() {
       // count is pushed up and out, and (dict) comes up at the top left, where
       // the Hero has it: it stays there for the Hero.
       const tl2 = gsap.timeline();
-      count.out(tl2, 0);
+      count.to("56");
       tl2.to(dict.shift, { yPercent: 0, duration: DUR.text, ease: EASE.out }, 0);
       tweens.push(tl2);
       tl2.addLabel("up", 0);
@@ -353,8 +390,21 @@ export default function Preloader() {
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
       tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
+      // The count marks the flight: 74 and 92 on the way, 100 at the very
+      // touchdown, as the home page takes over; then it goes up and out while
+      // the Hero's type comes up.
+      const two = P.count + P.countStagger; // a change of two columns
+      const three = P.count + 2 * P.countStagger; // 92 → 100
+      tl2.call(() => void count.to("74"), [], `up+=${two}`);
+      tl2.call(() => void count.to("92"), [], `up+=${2 * two}`);
+      let gone: Promise<void> = Promise.resolve();
+      tl2.call(() => { void count.to("100"); gone = count.out(); }, [], `up+=${Math.max(3 * two, LAND - three)}`);
       tl2.add(land, `up+=${LAND}`);
       await tl2.then();
+      if (killed) return;
+      // The overlay (by now only the count and (dict) over the page) goes once
+      // the count has.
+      await gone;
       finish();
     };
 
