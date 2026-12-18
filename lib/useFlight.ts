@@ -44,8 +44,8 @@ const TAU = Math.PI * 2;
  * section leaves the page (owner, 2026-12-18): it goes, everything after it
  * moves up by its height and the scroll moves up by the same amount in the
  * same frame (html.flightGone, app/globals.css), so nothing on screen moves
- * and the way back up has no gap and nothing plays again. Going all the way
- * back to the top of the page, where the hero deals again, puts it back for a
+ * and the way back up has no gap and nothing plays again. Going back up
+ * into the hero (it fills the top half of the window) puts it back for a
  * new run. A reload keeps it gone (sessionStorage, read by the head script),
  * so the page lands where it was.
  *
@@ -199,7 +199,15 @@ export function useFlight(
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (gone) {
-        if (window.scrollY < 4) comeBack();
+        // Back on the hero, it is put back for a new run (owner, 2026-12-18:
+        // after passing it once and scrolling up to the hero, scrolling down
+        // again found no ExtraPoster, unless one had gone all the way to the
+        // very top). Once the hero fills the top half of the window: what
+        // it adds below the hero then replaces only the part of About at
+        // the bottom, as the very top of the page always did.
+        const hero = [...document.querySelectorAll<HTMLElement>('[data-section="hero"]')].find((e) => e.offsetParent !== null);
+        const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
+        if (window.scrollY < 4 || heroBottom >= 0.5 * window.innerHeight) comeBack();
         else return;
       } else if (!reduced) goAway();
       if (gone) return;
