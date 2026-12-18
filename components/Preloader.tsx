@@ -41,6 +41,8 @@ const REST = { x: 639 + ART_MID.x, y: 243 + ART_MID.y }; // = the Hero's Pinky
 const at = (x: number, y: number): Pose => ({ x, y, turn: 0, k: 1 });
 const POSE = {
   under: at(REST.x, REST.y + 230), // inside the hole
+  // Up out of the hole just far enough for her whole eye to show over its mouth.
+  peek: at(REST.x, REST.y + 55),
   // The frames put her apex 50 above her landing; she goes a little higher
   // (owner, 2026-12-17) so it reads as a jump, not a lift.
   jump: at(REST.x, REST.y - 80),
@@ -93,6 +95,9 @@ const TRAIN = 3;
 /** Sheet k of side s: the lead of each train is drawn last, over the rest. */
 const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
 
+/** Where the pupil looks while she peeks (asset units, from its place at rest). */
+const LOOK = { left: { x: -9, y: -3 }, right: { x: 9, y: -3 } };
+
 type State = Pose & { dy: number; sx: number; sy: number; skew: number; wide?: number };
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
@@ -102,8 +107,8 @@ const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 /**
  * The loading count (owner, 2026-12-18; Figma 44:2790), top right. It marks
  * the whole preloader, not a wait before it: 00 from the first paint, then
- * three changes: as she jumps, half way through her flight, and 100 as the
- * home page takes over.
+ * three changes: as she comes up out of the hole, half way through her
+ * flight, and 100 as the home page takes over.
  *
  * Each digit is its own column behind its own mask, exactly as tall as the
  * line. When the number goes up, a column whose digit changes pushes it up
@@ -308,11 +313,32 @@ export default function Preloader() {
         return dict;
       });
 
-      // Once the hole has opened (its CSS animation) she comes straight out.
-      // The Rive Pinky is only needed where she lands, so nothing waits for it
-      // here: the overlay waits for it at the very end instead.
+      // Once the hole has opened (its CSS animation) she comes up. The Rive
+      // Pinky is only needed where she lands, so nothing waits for it here:
+      // the overlay waits for it at the very end instead.
       const opening = holeOpen.current?.getAnimations?.()[0];
       if (opening) await opening.finished.catch(() => {});
+      if (killed) return;
+
+      // Scene 5 (owner, 2026-12-18): she comes up a little, looks left, then
+      // right, then at the reader, and jumps. All of it takes motion.preloader.peek.
+      // The count makes its first change as she comes up: how far through the
+      // whole preloader that is, from the page's own start.
+      const startAt = performance.now() / 1000;
+      const total = startAt + P.peek + P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
+      const pct = (t: number) => String(Math.min(95, Math.max(5, Math.round((100 * t) / total)))).padStart(2, "0");
+      const first = pct(startAt);
+      void count.to(first);
+      const peek = gsap.timeline();
+      tweens.push(peek);
+      peek.to(st, v({ keyframes: [
+        { y: POSE.peek.y, sx: 0.97, sy: 1.04, duration: P.peek * 0.22, ease: EASE.out },
+        { sx: 1, sy: 1, duration: P.peek * 0.1, ease: "sine.out" },
+      ] }), 0);
+      peek.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: P.peek * 0.12, ease: EASE.settle }), P.peek * 0.25);
+      peek.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: P.peek * 0.14, ease: EASE.settle }), P.peek * 0.55);
+      peek.to(st, v({ lx: 0, ly: 0, duration: P.peek * 0.12, ease: EASE.settle }), P.peek * 0.86);
+      await peek.then();
       if (killed) return;
 
       // Scenes 5–6 in one move (owner, 2026-12-17): out of the hole and up in
@@ -372,19 +398,15 @@ export default function Preloader() {
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
       tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
-      // The count changes three times (owner, 2026-12-18): as she jumps, half
+      // The count changes three times (owner, 2026-12-18): as she comes up, half
       // way through the flight, and 100 at the very touchdown, as the home page
       // takes over; then it goes up and out while the Hero's type comes up.
       // The first two numbers are how far through the whole preloader it is
       // at that moment, from the page's own start.
       const three = P.count + 2 * P.countStagger; // 3 columns: 92 → 100
-      const startAt = performance.now() / 1000; // since the page started
-      const total = startAt + LAND;
-      const pct = (t: number) => String(Math.min(95, Math.max(5, Math.round((100 * t) / total)))).padStart(2, "0");
-      const first = pct(startAt);
-      let second = pct(startAt + LAND / 2);
-      if (second === first) second = String(Math.min(95, Number(first) + 23));
-      void count.to(first);
+      const upAt = performance.now() / 1000;
+      let second = pct(upAt + LAND / 2);
+      if (Number(second) <= Number(first)) second = String(Math.min(95, Number(first) + 23));
       tl2.call(() => void count.to(second), [], `up+=${LAND / 2}`);
       let gone: Promise<void> = Promise.resolve();
       tl2.call(() => { void count.to("100"); gone = count.out(); }, [], `up+=${Math.max(LAND / 2 + three, LAND - three)}`);
