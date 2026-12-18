@@ -19,7 +19,11 @@ gsap.registerPlugin(SplitText);
  * follows in order of how loud it is. The design is the resting state, so
  * every tween here is a `from` — nothing is left displaced once it finishes.
  */
-export function intro(board: HTMLElement, onDone?: () => void) {
+/**
+ * `onHeadings` is called the moment the display type has finished rising,
+ * `onDone` when the whole entrance has.
+ */
+export function intro(board: HTMLElement, hooks: { onHeadings?: () => void; onDone?: () => void } = {}) {
   // The intro is the hero's. The phone hands over its whole board, and its
   // footer has tabs of its own, which the footer's entrance lifts: picked up
   // here as well, they were masked twice and the second unmask had nothing
@@ -37,7 +41,7 @@ export function intro(board: HTMLElement, onDone?: () => void) {
     onComplete: () => {
       splits.forEach((sp) => sp.revert());
       undoMasks.forEach((u) => u());
-      onDone?.();
+      hooks.onDone?.();
     },
   });
 
@@ -83,6 +87,7 @@ export function intro(board: HTMLElement, onDone?: () => void) {
   };
 
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
+  if (hooks.onHeadings) tl.call(hooks.onHeadings, undefined, tl.duration());
   lift('[data-reveal="eyebrow"]', BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
 
   lines('[data-reveal="body"]', BEAT * M.heroCue.body, STAGGER.line, DUR.text);

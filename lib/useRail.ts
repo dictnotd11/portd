@@ -49,9 +49,10 @@ type Refs = {
  * steps at once and it runs through them in one movement.
  *
  * ENTRANCE
- * The strip comes on last: once the page has arrived (lib/arrival.ts) and
- * every piece of the board's own entrance has finished (the section gets
- * `data-entered`, lib/reveal.ts), it runs in from the top end of the axis as
+ * The strip comes on after the headings: once the page has arrived
+ * (lib/arrival.ts) and the display type has finished rising (the section
+ * gets `data-headings`, lib/reveal.ts), it waits `enter.after` and runs in
+ * from the top end of the axis as
  * a train, the farthest sheet leading, and slows at an even rate (the offset
  * is D·(1 − t/T)²) until it stands still on the project the page opened on,
  * where the float takes over. Until then nothing is drawn. Sheets the train
@@ -175,6 +176,7 @@ export function useRail(
     let head = 0, tail = 0;
     let offset = 0, offSpeed = 0;
     let hidden = false;
+    let headingsAt = -1;
     const enterDistance = () => Math.max(4, railTuning.enterDistance);
     const begin = (now: number) => {
       enterAt = now;
@@ -192,14 +194,15 @@ export function useRail(
 
     // A change of the scroll per project keeps the reader on their project.
     // A change of the entrance on the owner's panel plays it again.
-    let enterKey = `${railTuning.enterDistance}/${railTuning.enterDuration}`;
+    let enterKey = `${railTuning.enterDistance}/${railTuning.enterDuration}/${railTuning.enterAfter}`;
     let replay = 0;
     const offTuning = onRailTuning(() => {
-      const k = `${railTuning.enterDistance}/${railTuning.enterDuration}`;
+      const k = `${railTuning.enterDistance}/${railTuning.enterDuration}/${railTuning.enterAfter}`;
       if (k !== enterKey && !reduced && enterAt >= 0) {
         enterKey = k;
         clearTimeout(replay);
-        replay = window.setTimeout(() => begin(performance.now()), 350);
+        // Played again as on page open: the strip goes, waits `after`, runs in.
+        replay = window.setTimeout(() => { enterAt = -1; gate = false; headingsAt = performance.now(); }, 350);
       }
       if (railTuning[stepKey] === run.step) return;
       run.step = railTuning[stepKey];
@@ -285,13 +288,15 @@ export function useRail(
         curlAir += (wind - curlAir) * follow;
       }
 
-      // Under the page transition, and while the board's own entrance runs,
-      // the strip is not there. It runs in once both are done (or, should the
-      // entrance never report, `enter.wait` after the page arrived).
+      // Under the page transition, and until a moment after the headings
+      // have risen, the strip is not there (should the entrance never report,
+      // it comes `enter.wait` after the page arrived).
       if (enterAt < 0) {
         at = guide = target; speed = guideSpeed = 0; lean = curlAir = 0;
         const from = arrivedAt();
-        if (from >= 0 && (sec.hasAttribute("data-entered") || now - Math.max(born, from) > R.enter.wait * 1000)) begin(now);
+        if (headingsAt < 0 && (sec.hasAttribute("data-headings") || sec.hasAttribute("data-entered"))) headingsAt = now;
+        const ready = headingsAt >= 0 && now - headingsAt >= railTuning.enterAfter * 1000;
+        if (from >= 0 && (ready || now - Math.max(born, from) > R.enter.wait * 1000)) begin(now);
       }
       offset = offSpeed = 0;
       if (enterAt >= 0 && !reduced) {

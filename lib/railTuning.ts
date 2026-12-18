@@ -33,6 +33,7 @@ export type RailTuning = {
   phoneStep: number;
   enterDistance: number;
   enterDuration: number;
+  enterAfter: number;
 };
 
 export const railDefaults = (): RailTuning => ({
@@ -54,6 +55,7 @@ export const railDefaults = (): RailTuning => ({
   phoneStep: R.phoneRun.step,
   enterDistance: R.enter.distance,
   enterDuration: R.enter.duration,
+  enterAfter: R.enter.after,
 });
 
 /** The values in force. Replaced by the panel; read every frame. */
@@ -119,6 +121,8 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "enter", "distance"], min: 4, max: 16, step: 1 },
   { key: "enterDuration", label: "Thời gian chạy vào (giây)", hint: "Từ lúc dải bắt đầu chạy đến lúc đứng yên. Chậm dần đều suốt quãng này.", group: "Lúc xuất hiện",
     path: ["motion", "rail", "enter", "duration"], min: 0.6, max: 6, step: 0.1, ms: true },
+  { key: "enterAfter", label: "Trễ sau heading (giây)", hint: "Heading hiện xong bao lâu thì dải poster bắt đầu chạy vào.", group: "Lúc xuất hiện",
+    path: ["motion", "rail", "enter", "after"], min: 0, max: 3, step: 0.05, ms: true },
   { key: "desktopStep", label: "Quãng cuộn mỗi project (desktop)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",
     path: ["motion", "rail", "desktopRun", "step"], min: 160, max: 900, step: 10 },
   { key: "phoneStep", label: "Quãng cuộn mỗi project (phone)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",

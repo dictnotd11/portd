@@ -327,6 +327,7 @@ export const tokens = {
       enter: {
         distance: 6,
         duration: 2.4,
+        after: 0.5,
         wait: 5,
       },
       desktopMargin: 640,

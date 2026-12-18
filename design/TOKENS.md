@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-275 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+276 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -545,12 +545,13 @@ The Works page: the hero's poster deck run as a picker. One project at a time st
 
 ### motion.rail.enter
 
-How the strip comes on: last, once the page has arrived and the board's own entrance has finished, it runs in from the top end of the axis as a train and slows at an even rate until it stands on the open project.
+How the strip comes on: once the page has arrived and the headings have risen (plus `after`), it runs in from the top end of the axis as a train and slows at an even rate until it stands on the open project.
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.enter.distance` | 6 | Projects the strip runs through as it comes on (at least 4, so the screen starts empty). |
 | `motion.rail.enter.duration` | 2400ms | From setting off to standing still; it slows evenly the whole way. |
+| `motion.rail.enter.after` | 500ms | How long after the headings have finished rising the strip sets off. |
 | `motion.rail.enter.wait` | 5000ms | Longest the strip waits for the board's entrance after the page has arrived, should the entrance never report. |
 
 ### motion.rail

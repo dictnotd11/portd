@@ -41,8 +41,12 @@ export default function GalleryMobile() {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     fontsReady().then(() => {
-      // The poster strip runs in once all of this has finished (lib/useRail.ts).
-      if (!cancelled) cleanup = intro(el, () => el.setAttribute("data-entered", ""));
+      // The poster strip runs in a moment after the headings have risen (lib/useRail.ts).
+      if (!cancelled)
+        cleanup = intro(el, {
+          onHeadings: () => el.setAttribute("data-headings", ""),
+          onDone: () => el.setAttribute("data-entered", ""),
+        });
     });
     return () => {
       cancelled = true;
