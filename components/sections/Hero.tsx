@@ -39,7 +39,7 @@ export default function Hero({ top }: { top: number }) {
 
   return (
     <section ref={root} data-section="hero" className="sec heroOpen" style={{ top: r(top), height: r(HEIGHT) }}>
-      <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(dict)</p>
+      <p className="t d60 d60i" data-reveal="eyebrow" data-handed="preloader" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(dict)</p>
       <h1 className="t d140" data-reveal="display" style={{ left: r(252), top: r(41) }}>Interface</h1>
       <p className="t d160" data-reveal="display" style={{ left: r(713), top: r(44) }}>Designer</p>
 

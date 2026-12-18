@@ -88,7 +88,10 @@ export function intro(board: HTMLElement, hooks: { onHeadings?: () => void; onDo
 
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
   if (hooks.onHeadings) tl.call(hooks.onHeadings, undefined, tl.duration());
-  lift('[data-reveal="eyebrow"]', BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
+  // After the preloader the hero's (dict) is already up: the preloader put
+  // its own in the same place and leaves it there (data-handed).
+  const handed = document.documentElement.classList.contains("preloading");
+  lift(handed ? '[data-reveal="eyebrow"]:not([data-handed])' : '[data-reveal="eyebrow"]', BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
 
   lines('[data-reveal="body"]', BEAT * M.heroCue.body, STAGGER.line, DUR.text);
   lift('[data-reveal="micro"]', BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-278 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+274 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -50,6 +50,7 @@ The 1440 board.
 | --- | --- | --- |
 | `type.desktop.d140` | 8.75rem / 1 · -0.4375rem · Moraic 400 | Display, sans. Interface, Make Your Product. · class `.d140` |
 | `type.desktop.d160` | 10rem / 1 · -0.5rem · Swear Display Cilati 400 | Display, serif. Designer, on Brand. · class `.d160` |
+| `type.desktop.d237` | 14.797rem / 1 · -0.74rem · Swear Display Cilati 400 | Display, serif, largest: the preloader's loading count (Figma 48:3215, 236.757 px, tracking -5%). · class `.d237` |
 | `type.desktop.d60` | 3.75rem / 1 · -0.1875rem · Moraic 400 | Parentheticals: (dict), (that), (hello). Usually set italic with .d60i. · class `.d60` |
 | `type.desktop.h40` | 2.5rem / 0.9 · -0.05rem · Moraic 400 | Card and service titles. · class `.h40` |
 | `type.desktop.b20` | 1.25rem / 0.9 · -0.025rem · Moraic 400 | Bio paragraphs. · class `.b20` |
@@ -463,27 +464,22 @@ ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every p
 
 ### motion.preloader
 
-The home page's first open in a visit, desktop board (Figma Port 2028 › Preloader, scenes 1–7). Pinky rises close up at the bottom left, greets the reader while the hello copy comes in by mask, looks down and sinks; a hole opens, she peeks out of it, jumps and lands where the Hero draws her, and the Rive file takes over. The page's motion waits for the landing (lib/arrival.ts). components/Preloader.tsx.
+The home page's first open in a visit, desktop board (Figma Port 2028 › Preloader, scenes 4–7; scenes 1–3, the close-up rise and the hello, cut by the owner on 2026-12-18). A hole opens on the Hero, Pinky jumps out turning round, two trains of paper posters fly with her into a point under the bottom edge, she lands as the last goes under, and the Hero's posters burst out of that point.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.preloader.rise` | 800ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
-| `motion.preloader.greet` | 500ms | Scene 2: rising on to face the reader. The hello copy starts with it, on the house entrance (display words, eyebrow, caption, body lines). |
-| `motion.preloader.hiGap` | 300ms | Scene 2: Hi, comes in alone first; the rest of the hello starts this much later (owner, 2026-12-17). |
-| `motion.preloader.textHold` | 1100ms | Scene 2: the hello copy held whole once it is in, for reading. |
-| `motion.preloader.look` | 350ms | Scene 3: the copy leaving upward behind its masks while she looks down at the corner she came from. |
-| `motion.preloader.sink` | 280ms | Scene 3: sinking back out of the bottom of the screen. |
 | `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
-| `motion.preloader.peek` | 260ms | Unused since 2026-12-17: she no longer peeks; she jumps straight out of the hole (scenes 5–6 in one move). |
+| `motion.preloader.peek` | 2000ms | Scene 5 (owner, 2026-12-18): out of the hole a little (her whole eye over its mouth), a look left, a look right, back at the reader, then the jump. The whole of it, 2 s (owner, 2026-12-18): up in the first 12%, left from 17.5%, right from 52.5%, front from 86%. |
 | `motion.preloader.jump` | 600ms | Scene 6: the jump, 140 px above her landing, on a light stretch (0.97 × 1.05; owner, 2026-12-18). She turns round once on the way up (spin). The hole stays open until the trains are out of it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
-| `motion.preloader.anticipate` | 160ms | The crouch before a move: before she sinks (scene 3) and before she jumps (scene 6), she squashes down for this long first. |
-| `motion.preloader.settle` | 450ms | The follow-through after she arrives somewhere: the overshoot and the squash and rebound that settle her (scenes 1, 2, 5 and the landing). |
-| `motion.preloader.wait` | 6000ms | The longest she waits in the hole for the Rive file and the type before she jumps anyway. |
+| `motion.preloader.wait` | 6000ms | The longest any one thing the home page needs (the Rive Pinky, a picture, the page's load) is waited for before it counts as done. Nothing holds her jump (owner, 2026-12-18: no delay before the preloader runs). |
 | `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
 | `motion.preloader.trainLag` | 150ms | Between the sheets of one train, nose to tail on the same path. |
 | `motion.preloader.trainFly` | 1300ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge: slow out of the hole, gathering speed, fastest as it dives under. Drawn as real paper with physics (lib/trains.ts). Her fall is timed so she lands as the last sheet goes under (owner, 2026-12-18): fall = trainDelay + 2 · trainLag + trainFly − jump. |
 | `motion.preloader.spin` | 750ms | The turnaround (owner, 2026-12-18): one turn about her upright axis as she jumps out of the hole, into the hang. The eye slides round her face and the back, two streaks sweep her front. Ease: power2.inOut. |
+| `motion.preloader.count` | 360ms | The loading count (owner, 2026-12-18; Figma 44:2790), top right, under the posters: each digit its own column behind its own mask, the next digit pushed up from just under it (0.68 em; the mask is cut to the figures' ink, owner 2026-12-18) on a quintic ease out (power4.out; no bounce). 00 from the first paint (CSS), then the true share of what the home page needs that has loaded (the type, the Rive Pinky, every poster picture, the page's own load); a change waits for the one before and only the newest value is shown. After her landing the page waits for 100, then the count goes up and out. |
+| `motion.preloader.countStagger` | 40ms | Between the columns of the count, left to right. |
+| `motion.preloader.handoff` | 100ms | After the landing the count reads 100 and goes up and out; this long after it has gone the page starts (owner, 2026-12-18: 0.1 s, no long wait): the Hero's type comes up and its posters burst out. |
 | `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
 
 ### motion.rail.desktopRun

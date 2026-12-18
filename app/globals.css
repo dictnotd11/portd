@@ -263,10 +263,34 @@ html.preloading .preloader { visibility: visible; animation: coverLetGo 0s 15s f
 .preloader.landed { background: transparent; pointer-events: none; }
 html.pinkyHandover .pinkyRive { visibility: hidden; }
 html.preloading { overflow: hidden; }
-.preloader__sheets { position: absolute; inset: 0; width: 100%; height: 100%; }
+.preloader__sheets { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.preloader__under { z-index: 0; }
+.preloader__board:not(.preloader__under) { z-index: 2; }
+/* The loading count: one column per digit, each its own mask, cut to the
+   figures' own height (their ink runs 0.19–0.81 em of the line), so a digit
+   goes into and comes out of the line itself, never the window's edge (owner,
+   2026-12-18). Let out sideways for the swashes. Under the posters: its own
+   layer under the canvas, and no type layer of its own. A column's width is
+   set from its digit by the script. */
+.preloader__count { display: flex; white-space: nowrap; z-index: 0; }
+.preloader__col { position: relative; display: block; height: 1em; clip-path: inset(0.16em -0.6em 0.17em -0.6em); }
+.preloader__digit { position: absolute; left: 0; top: 0; will-change: transform; }
+/* From the first paint, before any script (owner, 2026-12-18): the count's
+   00 comes up from just under its masks and the hole opens, a touch too
+   wide and back. The script takes over from there. Times are the tokens
+   motion.preloader.count / hole, set on the overlay as --pl-*. */
+.preloader__digit.is-flow { position: static; display: block; }
+html.preloading .preloader__digit--first { animation: plCountIn var(--pl-count, 0.36s) cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes plCountIn { from { translate: 0 0.68em; } to { translate: 0 0; } }
+.preloader__holeOpen { transform-box: fill-box; transform-origin: center; }
+html.preloading .preloader__holeOpen { animation: plHole var(--pl-hole, 0.35s) linear both; }
+@keyframes plHole {
+  0% { scale: 0 0.2; animation-timing-function: var(--motion-ease-out); }
+  60% { scale: 1.12 1.2; animation-timing-function: ease-in-out; }
+  100% { scale: 1 1; }
+}
 .preloader__board { position: absolute; left: 0; top: 0; width: 90rem; height: 50rem; }
 .preloader__art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
-.preloader__copy:not([data-armed]) p { visibility: hidden; }
 @media (max-width: 1023.98px) { .preloader { display: none; } }
 
 /* Leaving: once a button is pressed the cursor and the button's word on its
