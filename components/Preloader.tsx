@@ -273,12 +273,23 @@ export default function Preloader() {
     /** The landing: the overlay's ground goes and the page's motion starts at
      *  once, while her drawing finishes its squash over the Rive Pinky (kept
      *  hidden under it until then). */
-    let landed = false;
-    const land = () => {
-      if (landed) return;
-      landed = true;
+    /** Touchdown: the overlay's ground goes, her drawing stands over the
+     *  Rive Pinky (kept hidden under it). The page is shown but still waits. */
+    let touched = false;
+    const touchdown = () => {
+      if (touched) return;
+      touched = true;
       el.classList.add("landed");
       html.classList.add("pinkyHandover");
+    };
+    /** The page's own motion starts: the Hero's type, and its posters burst
+     *  out of the gathering point (owner, 2026-12-18: only once the count has
+     *  gone, motion.preloader.handoff later). */
+    let landed = false;
+    const land = () => {
+      touchdown();
+      if (landed) return;
+      landed = true;
       html.classList.remove("preloading");
       markArrived();
     };
@@ -331,13 +342,14 @@ export default function Preloader() {
       void count.to(first);
       const peek = gsap.timeline();
       tweens.push(peek);
+      // Up quickly, then the looks take their time: left, right, front.
       peek.to(st, v({ keyframes: [
-        { y: POSE.peek.y, sx: 0.97, sy: 1.04, duration: P.peek * 0.22, ease: EASE.out },
-        { sx: 1, sy: 1, duration: P.peek * 0.1, ease: "sine.out" },
+        { y: POSE.peek.y, sx: 0.97, sy: 1.04, duration: P.peek * 0.12, ease: EASE.out },
+        { sx: 1, sy: 1, duration: P.peek * 0.06, ease: "sine.out" },
       ] }), 0);
-      peek.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: P.peek * 0.12, ease: EASE.settle }), P.peek * 0.25);
-      peek.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: P.peek * 0.14, ease: EASE.settle }), P.peek * 0.55);
-      peek.to(st, v({ lx: 0, ly: 0, duration: P.peek * 0.12, ease: EASE.settle }), P.peek * 0.86);
+      peek.to(st, v({ lx: LOOK.left.x, ly: LOOK.left.y, duration: 0.25, ease: EASE.settle }), P.peek * 0.175);
+      peek.to(st, v({ lx: LOOK.right.x, ly: LOOK.right.y, duration: 0.3, ease: EASE.settle }), P.peek * 0.525);
+      peek.to(st, v({ lx: 0, ly: 0, duration: 0.25, ease: EASE.settle }), P.peek * 0.86);
       await peek.then();
       if (killed) return;
 
@@ -399,8 +411,8 @@ export default function Preloader() {
       ] }), "down");
       tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
       // The count changes three times (owner, 2026-12-18): as she comes up, half
-      // way through the flight, and 100 at the very touchdown, as the home page
-      // takes over; then it goes up and out while the Hero's type comes up.
+      // way through the flight, and 100 at the very touchdown; then it goes up
+      // and out, and the Hero starts a beat after it has gone.
       // The first two numbers are how far through the whole preloader it is
       // at that moment, from the page's own start.
       const three = P.count + 2 * P.countStagger; // 3 columns: 92 → 100
@@ -410,12 +422,16 @@ export default function Preloader() {
       tl2.call(() => void count.to(second), [], `up+=${LAND / 2}`);
       let gone: Promise<void> = Promise.resolve();
       tl2.call(() => { void count.to("100"); gone = count.out(); }, [], `up+=${Math.max(LAND / 2 + three, LAND - three)}`);
-      tl2.add(land, `up+=${LAND}`);
+      tl2.add(touchdown, `up+=${LAND}`);
       await tl2.then();
       if (killed) return;
       // The overlay (by now only the count and (dict) over the page) goes once
       // the count has.
       await gone;
+      // The count gone, a beat, and then the Hero: its posters burst out.
+      await new Promise((r) => setTimeout(r, P.handoff * 1000));
+      if (killed) return;
+      land();
       // Her drawing stays over the Hero until the Rive Pinky under it has
       // drawn (at most motion.preloader.wait from here).
       await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);

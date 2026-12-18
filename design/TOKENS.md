@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-271 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+272 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -467,7 +467,7 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
-| `motion.preloader.peek` | 1000ms | Scene 5 (owner, 2026-12-18): out of the hole a little (her whole eye over its mouth), a look left, a look right, back at the reader, then the jump. The whole of it: up 22%, left from 25%, right from 55%, front from 86%. |
+| `motion.preloader.peek` | 2000ms | Scene 5 (owner, 2026-12-18): out of the hole a little (her whole eye over its mouth), a look left, a look right, back at the reader, then the jump. The whole of it, 2 s (owner, 2026-12-18): up in the first 12%, left from 17.5%, right from 52.5%, front from 86%. |
 | `motion.preloader.jump` | 600ms | Scene 6: the jump, 140 px above her landing, on a light stretch (0.97 × 1.05; owner, 2026-12-18). She turns round once on the way up (spin). The hole stays open until the trains are out of it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
 | `motion.preloader.wait` | 6000ms | After the landing, the longest her drawing stays over the Hero waiting for the Rive Pinky under it to draw. Nothing earlier waits for Rive (owner, 2026-12-18: no delay before the preloader runs). |
@@ -477,6 +477,7 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.spin` | 750ms | The turnaround (owner, 2026-12-18): one turn about her upright axis as she jumps out of the hole, into the hang. The eye slides round her face and the back, two streaks sweep her front. Ease: power2.inOut. |
 | `motion.preloader.count` | 360ms | The loading count (owner, 2026-12-18; Figma 44:2790), top right: each digit its own column behind its own mask, the next digit pushed up from just under it (0.85 em) on a quintic ease out (power4.out; no bounce). 00 from the first paint (CSS), then three changes only: as she comes up out of the hole and half way through her flight (each how far through the whole preloader it is then), and 100 at the very touchdown; then it goes up and out. A change waits for the one before; a column's width eases with its digit. |
 | `motion.preloader.countStagger` | 40ms | Between the columns of the count, left to right. |
+| `motion.preloader.handoff` | 500ms | After the landing the count reads 100 and goes up and out; this long after it has gone the page starts (owner, 2026-12-18): the Hero's type comes up and its posters burst out. |
 | `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
 
 ### motion.rail.desktopRun

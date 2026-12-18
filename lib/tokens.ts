@@ -274,7 +274,7 @@ export const tokens = {
     },
     preloader: {
       hole: 0.35,
-      peek: 1,
+      peek: 2,
       jump: 0.6,
       holeClose: 0.3,
       wait: 6,
@@ -284,6 +284,7 @@ export const tokens = {
       spin: 0.75,
       count: 0.36,
       countStagger: 0.04,
+      handoff: 0.5,
       burst: 1.6,
     },
     rail: {
