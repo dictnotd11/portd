@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { bio } from "@/lib/content";
+import { bio, posters } from "@/lib/content";
 import { r } from "@/lib/px";
 import { capTop } from "@/lib/capline";
 import { fontsReady } from "@/lib/fonts";
@@ -92,6 +92,34 @@ const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
  *  the hole shows above its mouth and over its dark, not under the floor. */
 const HOLE_CLIP = `M-2000 -2000H3440V${HOLE.cy}H${HOLE.cx + HOLE.rx}A${HOLE.rx} ${HOLE.ry} 0 0 1 ${HOLE.cx - HOLE.rx} ${HOLE.cy}H-2000Z`;
 
+/**
+ * The two trains (owner, 2026-12-18; canvas A2). As she leaves the hole,
+ * three sheets follow her out on each side, nose to tail on one path: up
+ * round past her head, out in front of the screen, and down into one
+ * gathering point under the bottom edge. The point sits on the Hero deck's
+ * own arc where it runs under the edge, so on her landing the Hero's posters
+ * shoot out of the same place (components/Posters.tsx, the burst).
+ * Paths are cubic Béziers on the board, the right one the left mirrored.
+ */
+const GATHER = { x: 672, y: 925 };
+type Pt = [number, number];
+const LEFT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [300, -330], [-330, 560], [GATHER.x, GATHER.y]];
+const RIGHT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [1140, -330], [1770, 560], [GATHER.x, GATHER.y]];
+const TRAIN = 3;
+const bez = (P: Pt[], t: number): Pt => {
+  const m = 1 - t;
+  const a = m * m * m, b = 3 * m * m * t, c = 3 * m * t * t, d = t * t * t;
+  return [a * P[0][0] + b * P[1][0] + c * P[2][0] + d * P[3][0], a * P[0][1] + b * P[1][1] + c * P[2][1] + d * P[3][1]];
+};
+/** A sheet's size along its flight: small out of the hole, biggest as it
+ *  swings in front of the screen, a little smaller going under. */
+const trainScale = (u: number) =>
+  0.62 * (0.2 + 1.5 * Math.sin((Math.PI / 2) * Math.min(u / 0.62, 1)) ** 2 - 0.55 * Math.max(0, (u - 0.62) / 0.38) ** 2);
+/** Sheet k of side s: the lead of each train is drawn last, over the rest. */
+const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
+const SHEET_W = 357;
+const SHEET_H = 231;
+
 type State = Pose & { dy: number; sx: number; sy: number; skew: number };
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
@@ -107,6 +135,7 @@ export default function Preloader() {
   const hole = useRef<SVGEllipseElement>(null);
   const holeGroup = useRef<SVGGElement>(null);
   const copy = useRef<HTMLDivElement>(null);
+  const trains = useRef<SVGGElement>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -353,6 +382,26 @@ export default function Preloader() {
       tl2.to(hole.current!, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, "up");
       tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
       tl2.add(() => holeGroup.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
+      // The trains: each sheet from the hole to the gathering point, the last
+      // one going under the edge on her landing.
+      const sheets = [...(trains.current?.querySelectorAll<SVGGElement>("[data-sheet]") ?? [])];
+      sheets.forEach((g, i) => {
+        const { k, side } = SHEETS[i];
+        const path = side < 0 ? LEFT_PATH : RIGHT_PATH;
+        const inner = g.firstElementChild as SVGGElement;
+        const f = { u: 0 };
+        const put = () => {
+          const u = f.u;
+          if (u <= 0 || u >= 1) { g.setAttribute("visibility", "hidden"); return; }
+          g.setAttribute("visibility", "visible");
+          // Coming out of the hole it shows above the hole's mouth only.
+          if (u < 0.15) g.setAttribute("clip-path", "url(#plHoleClip)");
+          else g.removeAttribute("clip-path");
+          const [x, y] = bez(path, u);
+          inner.setAttribute("transform", `translate(${x} ${y}) rotate(${side * 12 * Math.sin(u * Math.PI * 2)}) scale(${trainScale(u)})`);
+        };
+        tl2.to(f, { u: 1, duration: P.trainFly, ease: "power1.in", onUpdate: put, onComplete: put }, `up+=${P.trainDelay + k * P.trainLag}`);
+      });
       // Scene 7: down on a stretch, a squash as she lands, a rebound, rest.
       // Her shadow grows as she comes down and spreads on the impact.
       tl2.addLabel("down", `up+=${P.jump}`);
@@ -383,6 +432,9 @@ export default function Preloader() {
           <defs>
             <clipPath id="plHoleClip" clipPathUnits="userSpaceOnUse">
               <path d={HOLE_CLIP} />
+            </clipPath>
+            <clipPath id="plSheet" clipPathUnits="userSpaceOnUse">
+              <rect x={-SHEET_W / 2} y={-SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx="6" />
             </clipPath>
             <mask id="plEye" style={{ maskType: "luminance" }} maskUnits="userSpaceOnUse" x="43" y="10" width="72" height="71">
               <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
@@ -417,6 +469,29 @@ export default function Preloader() {
                 </g>
               </g>
             </g>
+          </g>
+          <g ref={trains}>
+            {SHEETS.map(({ k, side }, i) => {
+              const art = posters[(side < 0 ? 0 : TRAIN) + k]?.image ?? posters[0]?.image;
+              return (
+                <g key={i} data-sheet="" visibility="hidden">
+                  <g>
+                    <rect x={-SHEET_W / 2} y={-SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx="6" fill="#E8E4DC" />
+                    {art ? (
+                      <image
+                        href={art}
+                        x={-SHEET_W / 2}
+                        y={-SHEET_H / 2}
+                        width={SHEET_W}
+                        height={SHEET_H}
+                        preserveAspectRatio="xMidYMid slice"
+                        clipPath="url(#plSheet)"
+                      />
+                    ) : null}
+                  </g>
+                </g>
+              );
+            })}
           </g>
         </svg>
 

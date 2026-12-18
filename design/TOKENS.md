@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-265 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+269 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -478,6 +478,10 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.anticipate` | 160ms | The crouch before a move: before she sinks (scene 3) and before she jumps (scene 6), she squashes down for this long first. |
 | `motion.preloader.settle` | 450ms | The follow-through after she arrives somewhere: the overshoot and the squash and rebound that settle her (scenes 1, 2, 5 and the landing). |
 | `motion.preloader.wait` | 6000ms | The longest she waits in the hole for the Rive file and the type before she jumps anyway. |
+| `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
+| `motion.preloader.trainLag` | 90ms | Between the sheets of one train, nose to tail on the same path. |
+| `motion.preloader.trainFly` | 540ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge. The last sheet goes under on her landing. |
+| `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
 
 ### motion.rail.desktopRun
 

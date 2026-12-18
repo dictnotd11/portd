@@ -106,6 +106,25 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     // evenly round the lap from there.
     const OFFSETS = Array.from({ length: COUNT }, (_, i) => (lapAt(AT_A, LEAD) + i / COUNT) % 1);
 
+    /**
+     * The burst (owner, 2026-12-18). After the preloader the deck does not
+     * open on the design frame: on Pinky's landing every sheet that would be
+     * on the board shoots out of the gathering point under the bottom edge,
+     * along this same arc, and slows down evenly to the deck's own pace. A
+     * sheet is held back by D·(1 − t/burst)², which takes its speed down in a
+     * straight line and meets the deck's place and speed together at the end.
+     * The furthest-on sheet leaves first and fastest, so none overtakes
+     * another. A sheet already under the edge keeps its place.
+     */
+    const BURST = path === DESK_PATH && document.documentElement.classList.contains("preloading") ? tokens.motion.preloader.burst : 0;
+    const FROM = lapAt(0.06, LEAD);
+    const HELD = OFFSETS.map((o) => {
+      if (!BURST || o <= FROM) return 0;
+      const rank = OFFSETS.filter((q) => q > o).length;
+      return o - (FROM - 0.025 * rank);
+    });
+    const heldBack = (i: number, clock: number) => (clock >= BURST ? 0 : HELD[i] * (1 - clock / BURST) ** 2);
+
     // --- artwork ----------------------------------------------------------
     // Decoded once and kept. Until one is ready the sheet shows its paper
     // colour, so a poster is never a hole in the page.
@@ -363,7 +382,7 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
         // Each sheet starts at the place the design puts it, a third of the
         // arc from the next, so the first frame drawn is the Figma frame and
         // the loop simply carries on from it.
-        const raw = (time + OFFSETS[i] * CYCLE) / CYCLE;
+        const raw = (time + OFFSETS[i] * CYCLE) / CYCLE - heldBack(i, clock);
         const p = raw % 1;
         const lap = Math.floor(raw);
         // A new poster only on the way forward. A shove carries a sheet a

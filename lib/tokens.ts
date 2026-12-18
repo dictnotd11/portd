@@ -286,6 +286,10 @@ export const tokens = {
       anticipate: 0.16,
       settle: 0.45,
       wait: 6,
+      trainDelay: 0.08,
+      trainLag: 0.09,
+      trainFly: 0.54,
+      burst: 1.6,
     },
     rail: {
       desktopRun: {
