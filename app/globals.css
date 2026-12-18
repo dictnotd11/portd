@@ -750,6 +750,8 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibi
 .galleryPhoto { position: absolute; object-fit: cover; background: var(--color-pink); }
 .railHit { display: block; z-index: var(--layer-figure); }
 a.railHit { cursor: pointer; }
+/* Nothing to point at while the strip has not come on yet (lib/useRail.ts). */
+.gallery[data-rail-entering] .railHit { pointer-events: none; }
 @supports not (overflow: clip) {
   .galleryStick { overflow: hidden; }
 }

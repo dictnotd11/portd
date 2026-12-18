@@ -31,6 +31,8 @@ export type RailTuning = {
   pushChase: number;
   desktopStep: number;
   phoneStep: number;
+  enterDistance: number;
+  enterDuration: number;
 };
 
 export const railDefaults = (): RailTuning => ({
@@ -50,6 +52,8 @@ export const railDefaults = (): RailTuning => ({
   pushChase: R.push.chase,
   desktopStep: R.desktopRun.step,
   phoneStep: R.phoneRun.step,
+  enterDistance: R.enter.distance,
+  enterDuration: R.enter.duration,
 });
 
 /** The values in force. Replaced by the panel; read every frame. */
@@ -74,7 +78,7 @@ export type Knob = {
   key: keyof RailTuning;
   label: string;
   hint: string;
-  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Cuộn";
+  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn";
   path: string[];
   min: number;
   max: number;
@@ -111,6 +115,10 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "push", "maxSpeed"], min: 2, max: 30, step: 0.5 },
   { key: "pushChase", label: "Độ đuổi theo khi cuộn nhanh", hint: "Bị bỏ lại càng xa thì dải chạy càng nhanh: mỗi project bị bỏ lại thêm bấy nhiêu project/giây. 0: chỉ theo lò xo.", group: "Cú đẩy",
     path: ["motion", "rail", "push", "chase"], min: 0, max: 15, step: 0.25 },
+  { key: "enterDistance", label: "Số poster chạy qua khi xuất hiện", hint: "Dải chạy vào từ đầu trên qua bấy nhiêu poster rồi dừng ở project đang mở. Ít nhất 4, để màn hình trống lúc bắt đầu.", group: "Lúc xuất hiện",
+    path: ["motion", "rail", "enter", "distance"], min: 4, max: 16, step: 1 },
+  { key: "enterDuration", label: "Thời gian chạy vào (giây)", hint: "Từ lúc dải bắt đầu chạy đến lúc đứng yên. Chậm dần đều suốt quãng này.", group: "Lúc xuất hiện",
+    path: ["motion", "rail", "enter", "duration"], min: 0.6, max: 6, step: 0.1, ms: true },
   { key: "desktopStep", label: "Quãng cuộn mỗi project (desktop)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",
     path: ["motion", "rail", "desktopRun", "step"], min: 160, max: 900, step: 10 },
   { key: "phoneStep", label: "Quãng cuộn mỗi project (phone)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",

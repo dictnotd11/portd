@@ -45,7 +45,8 @@ export default function Gallery() {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     fontsReady().then(() => {
-      if (!cancelled) cleanup = intro(el);
+      // The poster strip runs in once all of this has finished (lib/useRail.ts).
+      if (!cancelled) cleanup = intro(el, () => el.setAttribute("data-entered", ""));
     });
     return () => {
       cancelled = true;

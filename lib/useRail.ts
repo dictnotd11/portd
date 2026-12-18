@@ -48,6 +48,16 @@ type Refs = {
  * settles gently, whatever the scroll did on the way; scroll on several
  * steps at once and it runs through them in one movement.
  *
+ * ENTRANCE
+ * The strip comes on last: once the page has arrived (lib/arrival.ts) and
+ * every piece of the board's own entrance has finished (the section gets
+ * `data-entered`, lib/reveal.ts), it runs in from the top end of the axis as
+ * a train, the farthest sheet leading, and slows at an even rate (the offset
+ * is D·(1 − t/T)²) until it stands still on the project the page opened on,
+ * where the float takes over. Until then nothing is drawn. Sheets the train
+ * has not brought yet stay off the strip until they would come on from off
+ * screen anyway, so the reader can scroll during the entrance.
+ *
  * IDLE
  * Settled, every sheet floats in its place like paper held up by air: it
  * rises and falls, rocks a little and its curl breathes, each on its own slow
@@ -154,13 +164,43 @@ export function useRail(
     let lean = 0;
     let shownIndex = -1;
     const born = performance.now();
+
+    // --- the entrance -----------------------------------------------------
+    // enterAt: when the strip began to run in (-1: still waiting for the
+    // page's own entrance). Projects head < m < tail are not on the strip
+    // yet (gate): head is the train's lead, tail the first sheet that would
+    // come on from off screen at the bottom end.
+    let enterAt = reduced ? 0 : -1;
+    let gate = false;
+    let head = 0, tail = 0;
+    let offset = 0, offSpeed = 0;
+    let hidden = false;
+    const enterDistance = () => Math.max(4, railTuning.enterDistance);
+    const begin = (now: number) => {
+      enterAt = now;
+      at = guide = target; speed = guideSpeed = 0;
+      // The lead starts just past the top end (u = -2), so the train shows
+      // from the first frame; the rest of the deck follows it on.
+      head = Math.floor(target + enterDistance()) - 2;
+      tail = Infinity;
+      gate = true;
+    };
     let last = born;
     let onScreen = true;
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { rootMargin: "100px 0px" });
     io.observe(el);
 
     // A change of the scroll per project keeps the reader on their project.
+    // A change of the entrance on the owner's panel plays it again.
+    let enterKey = `${railTuning.enterDistance}/${railTuning.enterDuration}`;
+    let replay = 0;
     const offTuning = onRailTuning(() => {
+      const k = `${railTuning.enterDistance}/${railTuning.enterDuration}`;
+      if (k !== enterKey && !reduced && enterAt >= 0) {
+        enterKey = k;
+        clearTimeout(replay);
+        replay = window.setTimeout(() => begin(performance.now()), 350);
+      }
       if (railTuning[stepKey] === run.step) return;
       run.step = railTuning[stepKey];
       sizeRun();
@@ -182,6 +222,8 @@ export function useRail(
         guide -= k;
         target -= k;
         raw -= k;
+        head -= k;
+        tail -= k;
       }
       target = raw;
       const shown = ((target % n) + n) % n;
@@ -215,6 +257,8 @@ export function useRail(
           const k = Math.sign(target - at) * n;
           at += k;
           guide += k;
+          head += k;
+          tail += k;
         }
         // Integrated in small steps, so a long frame cannot throw it.
         let left = dt;
@@ -234,17 +278,40 @@ export function useRail(
         const follow = 1 - Math.exp(-dt / R.push.leanLag);
         // Both answer the speed, and both level off: paper in a stronger wind
         // tips and curls a little more, never into a tube.
-        const tip = 0.35 * Math.tanh((railTuning.pushLean * speed) / 0.35);
-        const wind = 0.45 * Math.tanh((railTuning.pushCurl * Math.abs(speed)) / 0.45);
+        const v = speed + offSpeed;
+        const tip = 0.35 * Math.tanh((railTuning.pushLean * v) / 0.35);
+        const wind = 0.45 * Math.tanh((railTuning.pushCurl * Math.abs(v)) / 0.45);
         lean += (tip - lean) * follow;
         curlAir += (wind - curlAir) * follow;
       }
 
-      // Under the page transition the rail holds still; it settles in from
-      // the moment the pink has drawn back (lib/arrival.ts).
-      const from = arrivedAt();
-      const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
-      // The float comes up gently once the page is there, so the first frame is the design.
+      // Under the page transition, and while the board's own entrance runs,
+      // the strip is not there. It runs in once both are done (or, should the
+      // entrance never report, `enter.wait` after the page arrived).
+      if (enterAt < 0) {
+        at = guide = target; speed = guideSpeed = 0; lean = curlAir = 0;
+        const from = arrivedAt();
+        if (from >= 0 && (sec.hasAttribute("data-entered") || now - Math.max(born, from) > R.enter.wait * 1000)) begin(now);
+      }
+      offset = offSpeed = 0;
+      if (enterAt >= 0 && !reduced) {
+        const D = enterDistance();
+        const T = Math.max(0.2, railTuning.enterDuration);
+        const p = Math.min(1, (now - enterAt) / (T * 1000));
+        offset = D * (1 - p) * (1 - p);
+        offSpeed = (-2 * D / T) * (1 - p);
+      }
+      const shownAt = at + offset;
+      if (gate) {
+        // A sheet past the bottom end may join: it comes on from off screen.
+        tail = Math.min(tail, Math.ceil(shownAt + 2 - 1e-6));
+        // Gone once nothing is missing, or all that is missing is off the top.
+        if (tail <= head + 1 || tail - 1 - shownAt <= -2) gate = false;
+      }
+      const away = enterAt < 0 || gate;
+      if (away !== hidden) { hidden = away; sec.toggleAttribute("data-rail-entering", away); }
+      const time = enterAt < 0 ? 0 : (now - enterAt) / 1000;
+      // The float comes up gently as the strip runs in.
       const alive = reduced ? 0 : Math.min(1, time / 1.4);
 
       // Board pixels → canvas pixels, read off the board as it is laid out.
@@ -257,14 +324,16 @@ export function useRail(
       const focal = path.focal * railTuning.perspective;
       const mid = path.slots.current.s;
 
-      const base = Math.floor(at);
-      const f = at - base;
+      if (enterAt < 0) return;
+      const base = Math.floor(shownAt);
+      const f = shownAt - base;
       // The one leaving is drawn first, the one arriving last: the deck
       // overlaps the way it travels.
       for (let o = -1; o <= 2; o++) {
         const m = base + o;              // which project, unwrapped
         const u = o - f;                 // where on the rail
         if (u <= -2 || u > 2) continue;
+        if (gate && m > head && m < tail) continue;
         const pose = poseAt(u, path, { contrast: railTuning.sizeContrast, falloff: railTuning.sizeFalloff });
         if (!reduced) {
           // Idle: each sheet floats on its own slow cycle, out of step with
@@ -304,7 +373,9 @@ export function useRail(
     art.forEach((img) => img.decode().then(frame).catch(() => {}));
     return () => {
       gsap.ticker.remove(frame);
+      clearTimeout(replay);
       offTuning();
+      sec.removeAttribute("data-rail-entering");
       paint.dispose();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);

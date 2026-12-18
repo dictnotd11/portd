@@ -324,6 +324,11 @@ export const tokens = {
       },
       perspective: 3,
       shade: 0,
+      enter: {
+        distance: 6,
+        duration: 2.4,
+        wait: 5,
+      },
       desktopMargin: 640,
       phoneMarginX: 170,
       phoneMarginY: 320,

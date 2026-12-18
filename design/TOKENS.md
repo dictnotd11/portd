@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-272 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+275 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -542,6 +542,23 @@ The Works page: the hero's poster deck run as a picker. One project at a time st
 | --- | --- | --- |
 | `motion.rail.perspective` | 3 | How strong the perspective is, against the lens the design was fitted with (1400 px on desktop): above 1 flatter, below 1 deeper. Tunable live on /works. |
 | `motion.rail.shade` | 0 | How much the paper darkens where it turns away from the viewer, so the curl reads. 0 is flat colour. Tunable live on /works. |
+
+### motion.rail.enter
+
+How the strip comes on: last, once the page has arrived and the board's own entrance has finished, it runs in from the top end of the axis as a train and slows at an even rate until it stands on the open project.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.enter.distance` | 6 | Projects the strip runs through as it comes on (at least 4, so the screen starts empty). |
+| `motion.rail.enter.duration` | 2400ms | From setting off to standing still; it slows evenly the whole way. |
+| `motion.rail.enter.wait` | 5000ms | Longest the strip waits for the board's entrance after the page has arrived, should the entrance never report. |
+
+### motion.rail
+
+The Works page: the hero's poster deck run as a picker. One project at a time stands in the big middle slot; scrolling pushes the deck on by one.
+
+| Token | Value | Use |
+| --- | --- | --- |
 | `motion.rail.desktopMargin` | 640 | Board pixels a window can show above and below the desktop board (a tall window); a sheet is gone only past this. |
 | `motion.rail.phoneMarginX` | 170 | The same at the phone board's sides (a tablet in portrait). |
 | `motion.rail.phoneMarginY` | 320 | The same above and below the phone board. |

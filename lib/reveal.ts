@@ -19,7 +19,7 @@ gsap.registerPlugin(SplitText);
  * follows in order of how loud it is. The design is the resting state, so
  * every tween here is a `from` — nothing is left displaced once it finishes.
  */
-export function intro(board: HTMLElement) {
+export function intro(board: HTMLElement, onDone?: () => void) {
   // The intro is the hero's. The phone hands over its whole board, and its
   // footer has tabs of its own, which the footer's entrance lifts: picked up
   // here as well, they were masked twice and the second unmask had nothing
@@ -37,6 +37,7 @@ export function intro(board: HTMLElement) {
     onComplete: () => {
       splits.forEach((sp) => sp.revert());
       undoMasks.forEach((u) => u());
+      onDone?.();
     },
   });
 
