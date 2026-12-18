@@ -2,21 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
-import { bio, posters } from "@/lib/content";
+import { posters } from "@/lib/content";
 import { flyTrains } from "@/lib/trains";
-import { r } from "@/lib/px";
-import { capTop } from "@/lib/capline";
-import { fontsReady } from "@/lib/fonts";
-import { liftOf, maskUp } from "@/lib/maskup";
-import { lineSplit } from "@/lib/lines";
 import { markArrived } from "@/lib/arrival";
 import { pinkyReady } from "@/lib/pinky";
 import { tokens } from "@/lib/tokens";
-import { BEAT, CLEAR, DUR, EASE, STAGGER } from "@/lib/motion";
+import { EASE } from "@/lib/motion";
 import { ART_MID, BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
-
-gsap.registerPlugin(SplitText);
 
 const M = tokens.motion;
 const P = M.preloader;
@@ -24,59 +16,34 @@ const P = M.preloader;
 /**
  * The preloader: the home page's first open in a visit, desktop board.
  *
- * Figma Port 2028 › Preloader, scenes 1–7 (the owner's storyboard, with a
- * note on each scene):
- *  1  Pinky rises from beyond the bottom left corner, close up.
- *  2  She rises on to face the reader; the hello copy comes in on the house
- *     entrance (words, eyebrow, caption, body lines).
- *  3  The copy leaves upward behind its masks; she looks down at the corner
- *     she came from and sinks back out.
- *  4  A hole opens in the middle.
- *  5  She peeks up out of it, getting ready to jump. She waits here until the
- *     Rive file has drawn and the type is in.
- *  6  She jumps out; the hole closes behind her.
- *  7  She lands exactly where the Hero draws her. The Rive file is under this
- *     drawing at that moment, so the overlay goes and nothing moves; then the
- *     page's own motion starts (lib/arrival.ts).
+ * Figma Port 2028 › Preloader, scenes 4–7 (the owner's storyboard). Scenes
+ * 1–3, the close-up rise and the hello copy, were cut (owner, 2026-12-18).
+ *  4  A hole opens on the Hero.
+ *  5  She waits in it until the Rive file has drawn.
+ *  6  She jumps out, turning round once; two trains of posters follow her
+ *     out and fly into a gathering point under the bottom edge.
+ *  7  She lands exactly where the Hero draws her, as the last poster goes
+ *     under. The Rive file is under this drawing at that moment, so the
+ *     overlay goes and nothing moves; the page's own motion starts
+ *     (lib/arrival.ts) and the Hero's posters burst out.
  *
- * Every pose below is read off those frames: the centre of Pinky's 163 ×
- * 154.634 asset box on the 1440 × 800 board, the turn and the scale. The
- * close-up scenes (1–3) hug the bottom of the window, as the frames do;
- * scenes 4–7 sit where the Hero is, at the top of the board.
+ * Every pose below is the centre of Pinky's 163 × 154.634 asset box on the
+ * 1440 × 800 board, the turn and the scale.
  */
 
 type Pose = { x: number; y: number; turn: number; k: number };
 
-const CLOSE_K = 620.402 / 163; // the frames' close-up: 3.806, turned 13.66°
-const CLOSE_TURN = 13.66;
 const REST = { x: 639 + ART_MID.x, y: 243 + ART_MID.y }; // = the Hero's Pinky
 
-const close = (x: number, y: number): Pose => ({ x, y, turn: CLOSE_TURN, k: CLOSE_K });
 const at = (x: number, y: number): Pose => ({ x, y, turn: 0, k: 1 });
 const POSE = {
-  enter: close(80, 1150), // bottom left, wholly under the edge
-  s1: close(151.93, 759.22),
-  s2: close(231.93, 669.22),
-  s3: close(231.93, 704.22),
-  gone: close(231.93, 1180), // below the bottom edge
   under: at(REST.x, REST.y + 230), // inside the hole
-  peek: at(REST.x, REST.y + 60),
   // The frames put her apex 50 above her landing; she goes a little higher
   // (owner, 2026-12-17) so it reads as a jump, not a lift.
   jump: at(REST.x, REST.y - 80),
   rest: at(REST.x, REST.y),
 } satisfies Record<string, Pose>;
 
-/** Where the pupil is, against its place at rest (asset units). */
-const LOOK = {
-  ahead: { x: 2.962, y: -10.413 }, // scenes 1–2: up and at the reader (Figma)
-  words: { x: 7, y: -12 }, // a glance up and right, at the copy as it comes in
-  down: { x: -1.594, y: 4.214 }, // scene 3: down to the corner (Figma)
-  left: { x: -9, y: -3 }, // scene 5: looking about out of the hole
-  right: { x: 9, y: -3 },
-  front: { x: 0.86, y: -8.42 }, // the pupil in the middle of the eye: at the reader
-  rest: { x: 0, y: 0 },
-};
 
 /**
  * Her feet, in asset units: squash and stretch happen about them, so she
@@ -127,7 +94,7 @@ type State = Pose & { dy: number; sx: number; sy: number; skew: number; wide?: n
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
   `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx * (p.wide ?? 1)} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
-const START: State = { ...POSE.enter, dy: 0, sx: 0.97, sy: 1.04, skew: 0 };
+const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
@@ -137,7 +104,6 @@ export default function Preloader() {
   const shadow = useRef<SVGGElement>(null);
   const hole = useRef<SVGEllipseElement>(null);
   const holeGroup = useRef<SVGGElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
   const sheetsCanvas = useRef<HTMLCanvasElement>(null);
   const boardEl = useRef<HTMLDivElement>(null);
   const occluder = useRef<SVGRectElement>(null);
@@ -154,12 +120,9 @@ export default function Preloader() {
     const tweens: gsap.core.Animation[] = [];
     const undo: (() => void)[] = [];
 
-    // The close-up hugs the bottom of the window, as in the frames.
-    const remPx = parseFloat(getComputedStyle(html).fontSize) || 16;
-    const closeDy = (window.innerHeight * 16) / remPx - 800;
 
     // One state the tweens move; the SVG is written from it every frame.
-    const st = { ...START, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0, blink: 1, spin: 0, streak: 0 };
+    const st = { ...START, lx: 0, ly: 0, shadow: 0, blink: 1, spin: 0, streak: 0 };
     const draw = () => {
       body.current?.setAttribute("transform", poseAttr(st));
       pupil.current?.setAttribute("transform", `translate(${st.lx} ${st.ly})`);
@@ -186,22 +149,6 @@ export default function Preloader() {
     };
     /** A tween of the state that redraws as it goes. */
     const v = (vars: gsap.TweenVars): gsap.TweenVars => ({ onUpdate: draw, ...vars });
-    /** Moving somewhere and settling there: a stretch along the way, a small
-     *  overshoot, then a squash and a rebound that come to rest at 1 × 1. */
-    const travel = (p: Pose, d: number, over = { x: 0, y: 0 }, ease: string = EASE.out) =>
-      v({
-        keyframes: [
-          { x: p.x + over.x, y: p.y + over.y, turn: p.turn, k: p.k, sx: 0.97, sy: 1.04, duration: d, ease },
-          { x: p.x, y: p.y, sx: 1.03, sy: 0.97, duration: P.settle * 0.3, ease: "sine.inOut" },
-          { sx: 1, sy: 1, duration: P.settle * 0.5, ease: "back.out(2)" },
-        ],
-      });
-    /** A blink: the eye shuts and opens again. */
-    const blink = () =>
-      v({ keyframes: [{ blink: 0.08, duration: 0.07, ease: "power2.in" }, { blink: 1, duration: 0.12, ease: "power2.out" }] });
-    /** Breathing while she stands: up a little, back down. */
-    const breathe = (times: number) =>
-      v({ sy: 1.03, sx: 0.985, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: times * 2 - 1 });
     draw();
 
     /** The landing: the overlay's ground goes and the page's motion starts at
@@ -227,37 +174,6 @@ export default function Preloader() {
       html.classList.remove("pinkyHandover");
     };
 
-    /**
-     * While she greets (scenes 1–2) her eye follows the reader's pointer
-     * (owner, 2026-12-17): the pointer is read in her own drawing's
-     * coordinates, so her turn and squash are taken into account, and the
-     * pupil leans towards it from the middle of the eye, a little further the
-     * further away it is.
-     */
-    let following = true;
-    let stopGlances = () => {};
-    const PUPIL_MID = { x: EYE.cx - PUPIL.cx, y: EYE.cy - PUPIL.cy }; // pupil centred in the eye
-    const REACH = 6; // how far the pupil leans, asset units
-    const lookX = gsap.quickTo(st, "lx", { duration: 0.3, ease: "power3.out", onUpdate: draw });
-    const lookY = gsap.quickTo(st, "ly", { duration: 0.3, ease: "power3.out", onUpdate: draw });
-    const onPointer = (e: PointerEvent) => {
-      const g = body.current;
-      if (!following || !g) return;
-      const m = g.getScreenCTM();
-      if (!m) return;
-      stopGlances();
-      // The eye's middle in her (undeformed) asset units; the pointer brought there.
-      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-      const dx = p.x - EYE.cx;
-      const dy = p.y - EYE.cy;
-      const d = Math.hypot(dx, dy) || 1;
-      const lean = Math.min(REACH, d / 10);
-      lookX(PUPIL_MID.x + (dx / d) * lean);
-      lookY(PUPIL_MID.y + (dy / d) * lean);
-    };
-    window.addEventListener("pointermove", onPointer, { passive: true });
-    undo.push(() => window.removeEventListener("pointermove", onPointer));
-
     const calm = () =>
       new Promise<void>((resolve) => {
         const t0 = performance.now();
@@ -273,108 +189,19 @@ export default function Preloader() {
       });
 
     const run = async () => {
-      // Scenes 1–2: she pops straight up at once, before anything else is
-      // ready: a fast stretch up from under the edge, a small overshoot,
-      // settled. The copy joins her when the type is in.
-      await fontsReady();
-      if (killed) return;
-
-      // ---- the hello copy, behind its masks, as the Hero's entrance does it ----
-      const c = copy.current!;
-      const hi = SplitText.create([...c.querySelectorAll<HTMLElement>('[data-pl="hi"]')], {
-        type: "words",
-        mask: "words",
-        wordsClass: "revealWord",
-      });
-      undo.push(() => hi.revert());
-      const words = SplitText.create([...c.querySelectorAll<HTMLElement>('[data-pl="display"]')], {
-        type: "words",
-        mask: "words",
-        wordsClass: "revealWord",
-      });
-      undo.push(() => words.revert());
-      const lifts = [...c.querySelectorAll<HTMLElement>('[data-pl="lift"]')].map((e) => maskUp(e, M.mask.bleed));
-      undo.push(() => lifts.forEach((m) => m.done()));
-      const lines = lineSplit([...c.querySelectorAll<HTMLElement>('[data-pl="body"]')]);
-      undo.push(lines.revert);
-      gsap.set([...hi.words, ...words.words], { yPercent: CLEAR });
-      gsap.set(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el) });
-      gsap.set(lines.lines, { yPercent: CLEAR });
-
-      // The page is still waking (hydration, the Rive file, the posters), and
-      // splitting the copy above is heavy too: the rise waits for all that and
-      // then for two quiet frames in a row (at most half a second), or it runs
-      // while nothing is drawn and she seems to appear already up.
+      // Scenes 1–3 are cut (owner, 2026-12-18: the rise and the hello were
+      // more than the preloader needs). It opens on the Hero with the hole,
+      // she comes out of it, and the rest follows. The page is still waking
+      // (hydration, the Rive file, the posters): the hole waits for a few
+      // quiet frames, or it opens while nothing is drawn.
+      Object.assign(st, POSE.under, { dy: 0, sx: 1, sy: 1, lx: 0, ly: 0 });
+      holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
+      draw();
       await calm();
       if (killed) return;
-      const popAt = performance.now();
-      // The rise reads as a reach (owner, 2026-12-17: "rướn lên"): she starts
-      // slowly enough to be seen leaving the edge, stretches tall as she
-      // speeds up, overshoots a touch and squashes as she stops.
-      // One smooth rise from nowhere to her mark (owner, 2026-12-17): no
-      // overshoot, no squash on arrival, just a reach that stretches her a
-      // little on the way and lets go as she stops. The copy waits for it.
-      const pop = gsap.timeline();
-      pop.to(st, v({ x: POSE.s2.x, y: POSE.s2.y, duration: P.rise, ease: "power2.inOut" }), 0);
-      pop.to(st, v({ keyframes: [
-        { sx: 0.95, sy: 1.06, duration: P.rise * 0.5, ease: "sine.out" },
-        { sx: 1, sy: 1, duration: P.rise * 0.5, ease: "sine.inOut" },
-      ] }), 0);
-      tweens.push(pop);
-      const late = 0;
-      const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+      // Scene 4: the hole, from a flat line, a touch too wide and back.
+      const tl = gsap.timeline();
       tweens.push(tl);
-
-      tl.addLabel("s2", Math.max(0, P.rise + 0.1 - late));
-      // The copy starts with her; she glances up at it, then back at the reader.
-      tl.call(() => c.setAttribute("data-armed", ""), [], "s2");
-      // Hi, alone first, then the rest of the hello a beat later.
-      tl.to(hi.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, "s2");
-      tl.to(words.words, { yPercent: 0, duration: DUR.display, stagger: STAGGER.word }, `s2+=${P.hiGap}`);
-      tl.to(lifts.map((m) => m.shift), { yPercent: 0, duration: DUR.text, stagger: STAGGER.group }, `s2+=${P.hiGap + BEAT * M.heroCue.eyebrow}`);
-      tl.to(lines.lines, { yPercent: 0, duration: DUR.text, stagger: STAGGER.line }, `s2+=${P.hiGap + BEAT * M.heroCue.body}`);
-      // Her own glances, unless the reader's pointer has her attention.
-      const glances = [
-        gsap.to(st, v({ lx: LOOK.words.x, ly: LOOK.words.y, duration: 0.3, ease: EASE.settle })),
-        gsap.to(st, v({ lx: LOOK.ahead.x, ly: LOOK.ahead.y, duration: 0.35, ease: EASE.settle })),
-      ];
-      tl.add(glances[0], "s2+=0.15");
-      tl.add(glances[1], "s2+=1.15");
-      stopGlances = () => glances.forEach((g) => g.kill());
-      const settled = P.settle;
-      const textIn = P.hiGap + BEAT * M.heroCue.body + DUR.text + STAGGER.line * Math.max(0, lines.lines.length - 1);
-      // Standing while the reader reads: she breathes and blinks.
-      tl.to(st, breathe(1), `s2+=${settled}`);
-      tl.to(st, blink(), "s2+=1.6");
-      // Held whole for reading.
-      tl.addLabel("s3", `s2+=${Math.max(settled, textIn) + P.textHold}`);
-      // Scene 3: the copy leaves upward; she looks down, crouches and sinks.
-      const out = { duration: M.transition.nameOut, ease: EASE.settle, stagger: M.transition.nameOutStagger };
-      tl.call(() => (following = false), [], "s3");
-      // Leaving upward, each piece is cut at the top of its own line: the masks
-      // are open above for ascenders, and a word on its way out showed above
-      // its line for a few frames, like a hop.
-      tl.call(() => {
-        gsap.set([...c.querySelectorAll<HTMLElement>("[data-pl]")], { clipPath: "inset(-0.12em -0.5em -0.6em -0.5em)" });
-      }, [], "s3");
-      tl.to([...hi.words, ...words.words], { yPercent: -CLEAR, ...out }, "s3");
-      tl.to(lifts.map((m) => m.shift), { yPercent: (_: number, el: Element) => -liftOf(el), ...out }, "s3");
-      tl.to(lines.lines, { yPercent: -CLEAR, ...out }, "s3");
-      // Gone from view the moment the last piece is behind its mask: parked
-      // there, descender tails reach under the next edge.
-      const pieces = Math.max(hi.words.length + words.words.length, lifts.length, lines.lines.length);
-      tl.call(() => c.removeAttribute("data-armed"), [], `s3+=${M.transition.nameOut * 0.8 + M.transition.nameOutStagger * (pieces - 1)}`);
-      tl.to(st, v({ lx: LOOK.down.x, ly: LOOK.down.y, duration: P.look, ease: EASE.settle }), "s3");
-      tl.to(st, v({ x: POSE.s3.x, y: POSE.s3.y, duration: P.look, ease: EASE.settle }), "s3");
-      // Down she goes; her body narrows a touch with the pull, no more.
-      tl.to(st, v({ y: POSE.gone.y, sx: 0.96, sy: 1.04, duration: P.sink, ease: "power4.in" }), `s3+=${P.look * 0.6}`);
-      // Scene 4: the hole, from a flat line, a touch too wide and back. The
-      // close-up is gone; the rest sits on the Hero, at the top of the board.
-      tl.add(() => {
-        Object.assign(st, POSE.under, { dy: 0, sx: 1, sy: 1, lx: LOOK.rest.x, ly: LOOK.rest.y });
-        holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
-        draw();
-      });
       tl.to(hole.current!, {
         keyframes: [
           { attr: { rx: HOLE.rx * 1.12, ry: HOLE.ry * 1.2 }, duration: P.hole * 0.6, ease: EASE.out },
@@ -398,7 +225,7 @@ export default function Preloader() {
         { x: POSE.jump.x, y: POSE.jump.y - 60, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
       ] }), "up");
-      tl2.to(st, v({ lx: LOOK.rest.x, ly: LOOK.rest.y, duration: P.jump * 0.6, ease: EASE.settle }), "up");
+      tl2.to(st, v({ lx: 0, ly: 0, duration: P.jump * 0.6, ease: EASE.settle }), "up");
       // The turnaround: one turn on the way up and into the hang.
       tl2.to(st, v({ spin: 1, duration: P.spin, ease: "power2.inOut" }), `up+=${P.jump * 0.1}`);
       tl2.to(st, v({ streak: 1, duration: P.spin * 0.8, ease: "sine.inOut" }), `up+=${P.jump * 0.1 + P.spin * 0.1}`);
@@ -474,7 +301,7 @@ export default function Preloader() {
           </defs>
           <rect ref={occluder} x={HOLE.cx - 160} y={HOLE.cy} width="320" height="300" style={{ fill: "var(--color-bg)" }} visibility="hidden" />
           <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx="0" ry="0" fill="#3E3E3E" />
-          <g ref={holeGroup}>
+          <g ref={holeGroup} clipPath="url(#plHoleClip)">
             <g ref={body} transform={poseAttr(START)}>
               <g ref={shadow} transform="scale(0)">
                 <ellipse
@@ -490,7 +317,7 @@ export default function Preloader() {
               <g clipPath="url(#plBody)">
               <g ref={eye} mask="url(#plEye)">
                 <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
-                <g ref={pupil} transform={`translate(${LOOK.ahead.x} ${LOOK.ahead.y})`}>
+                <g ref={pupil}>
                   <circle cx={PUPIL.cx} cy={PUPIL.cy} r={PUPIL.r} fill="#000000" />
                   <ellipse
                     cx={GLINT.cx}
@@ -512,17 +339,6 @@ export default function Preloader() {
           </g>
         </svg>
 
-        {/* Scene 2's copy, as the frame sets it. */}
-        <div ref={copy} className="preloader__copy">
-          <p className="t d60 d60i" data-pl="lift" style={{ left: r(64), top: r(41) }}>(dict)</p>
-          <p className="t d140" data-pl="hi" style={{ left: r(392), top: r(41) }}>Hi,</p>
-          <p className="t d160" data-pl="display" style={{ left: r(713), top: r(44) }}>Visitors</p>
-          <p className="t d140" data-pl="display" style={{ left: r(737), top: r(159) }}>Glad that</p>
-          <p className="t d140" data-pl="display" style={{ left: r(737), top: r(277) }}>you’re</p>
-          <p className="t d160" data-pl="display" style={{ left: r(1073), top: r(280) }}>here</p>
-          <p className="t cap12" data-pl="lift" style={{ left: r(737), top: capTop("desktop", 632, "b20", "cap12") }}>Currently,</p>
-          <p className="t b20 wrapText indent" data-pl="body" style={{ left: r(737), top: r(632), width: r(357) }}>{bio}</p>
-        </div>
       </div>
     </div>
   );

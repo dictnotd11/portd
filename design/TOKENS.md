@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-276 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+267 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -461,22 +461,13 @@ ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every p
 
 ### motion.preloader
 
-The home page's first open in a visit, desktop board (Figma Port 2028 › Preloader, scenes 1–7). Pinky rises close up at the bottom left, greets the reader while the hello copy comes in by mask, looks down and sinks; a hole opens, she peeks out of it, jumps and lands where the Hero draws her, and the Rive file takes over. The page's motion waits for the landing (lib/arrival.ts). components/Preloader.tsx.
+The home page's first open in a visit, desktop board (Figma Port 2028 › Preloader, scenes 4–7; scenes 1–3, the close-up rise and the hello, cut by the owner on 2026-12-18). A hole opens on the Hero, Pinky jumps out turning round, two trains of paper posters fly with her into a point under the bottom edge, she lands as the last goes under, and the Hero's posters burst out of that point.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.preloader.rise` | 800ms | Scene 1: Pinky rising from beyond the bottom left corner, close up. Ease: motion.ease.out. |
-| `motion.preloader.greet` | 500ms | Scene 2: rising on to face the reader. The hello copy starts with it, on the house entrance (display words, eyebrow, caption, body lines). |
-| `motion.preloader.hiGap` | 300ms | Scene 2: Hi, comes in alone first; the rest of the hello starts this much later (owner, 2026-12-17). |
-| `motion.preloader.textHold` | 1100ms | Scene 2: the hello copy held whole once it is in, for reading. |
-| `motion.preloader.look` | 350ms | Scene 3: the copy leaving upward behind its masks while she looks down at the corner she came from. |
-| `motion.preloader.sink` | 280ms | Scene 3: sinking back out of the bottom of the screen. |
 | `motion.preloader.hole` | 350ms | Scene 4: the hole opening from a flat line to 204 × 34. |
-| `motion.preloader.peek` | 260ms | Unused since 2026-12-17: she no longer peeks; she jumps straight out of the hole (scenes 5–6 in one move). |
 | `motion.preloader.jump` | 600ms | Scene 6: the jump, 140 px above her landing, on a light stretch (0.97 × 1.05; owner, 2026-12-18). She turns round once on the way up (spin). The hole stays open until the trains are out of it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
-| `motion.preloader.anticipate` | 160ms | The crouch before a move: before she sinks (scene 3) and before she jumps (scene 6), she squashes down for this long first. |
-| `motion.preloader.settle` | 450ms | The follow-through after she arrives somewhere: the overshoot and the squash and rebound that settle her (scenes 1, 2, 5 and the landing). |
 | `motion.preloader.wait` | 6000ms | The longest she waits in the hole for the Rive file and the type before she jumps anyway. |
 | `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
 | `motion.preloader.trainLag` | 150ms | Between the sheets of one train, nose to tail on the same path. |
