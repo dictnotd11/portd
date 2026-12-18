@@ -27,6 +27,8 @@ export type RailTuning = {
   pushDamping: number;
   pushLean: number;
   pushCurl: number;
+  pushMaxSpeed: number;
+  pushChase: number;
   desktopStep: number;
   phoneStep: number;
 };
@@ -44,6 +46,8 @@ export const railDefaults = (): RailTuning => ({
   pushDamping: R.push.damping,
   pushLean: R.push.lean,
   pushCurl: R.push.curl,
+  pushMaxSpeed: R.push.maxSpeed,
+  pushChase: R.push.chase,
   desktopStep: R.desktopRun.step,
   phoneStep: R.phoneRun.step,
 });
@@ -103,6 +107,10 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "push", "lean"], min: 0, max: 0.5, step: 0.01 },
   { key: "pushCurl", label: "Độ cuộn theo gió", hint: "Gió làm tờ giấy cuộn thêm khi bay (radian cho mỗi project/giây).", group: "Cú đẩy",
     path: ["motion", "rail", "push", "curl"], min: 0, max: 0.5, step: 0.01 },
+  { key: "pushMaxSpeed", label: "Tốc độ tối đa khi cuộn nhanh", hint: "Dải poster chạy nhanh nhất bao nhiêu project mỗi giây khi bạn cuộn mạnh.", group: "Cú đẩy",
+    path: ["motion", "rail", "push", "maxSpeed"], min: 2, max: 30, step: 0.5 },
+  { key: "pushChase", label: "Độ đuổi theo khi cuộn nhanh", hint: "Bị bỏ lại càng xa thì dải chạy càng nhanh: mỗi project bị bỏ lại thêm bấy nhiêu project/giây. 0: chỉ theo lò xo.", group: "Cú đẩy",
+    path: ["motion", "rail", "push", "chase"], min: 0, max: 15, step: 0.25 },
   { key: "desktopStep", label: "Quãng cuộn mỗi project (desktop)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",
     path: ["motion", "rail", "desktopRun", "step"], min: 160, max: 900, step: 10 },
   { key: "phoneStep", label: "Quãng cuộn mỗi project (phone)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",

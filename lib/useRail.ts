@@ -190,6 +190,14 @@ export function useRail(
 
       // Each of the two springs is quicker than one would be, so the whole
       // move takes about as long as the single spring did.
+      // Behind by more than half a project, the strip runs at least as fast
+      // as the distance asks (chase, projects per second per project behind),
+      // up to maxSpeed: a fast scroll reads as the strip racing past, and a
+      // single step keeps the spring's own gentle pace.
+      const chased = (v: number, d: number) => {
+        const floor = Math.min(railTuning.pushMaxSpeed, railTuning.pushChase * (Math.abs(d) - 0.5));
+        return floor > 0 && v * Math.sign(d) < floor ? Math.sign(d) * floor : v;
+      };
       const omega = TAU * railTuning.pushFrequency * 1.6;
       const zeta = railTuning.pushDamping;
       if (reduced) {
@@ -197,14 +205,26 @@ export function useRail(
       } else {
         // A deck far behind its target (a jump of many projects) skips the
         // ones that would only pass off screen: it never chases more than three.
-        if (Math.abs(target - at) > 3) { at = target - Math.sign(target - at) * 3; guide = at; guideSpeed = 0; speed = 0; }
+        // Far behind (a fling across many projects), the deck is moved on by
+        // whole decks: the pictures repeat every n, so the same picture stands
+        // in the same place and nothing on screen changes. What is left, at
+        // most two decks, it runs through. (It used to jump straight to three
+        // short of the target, which on a fast scroll swapped the pictures in
+        // place instead of running the strip.)
+        while (Math.abs(target - at) > 2 * n) {
+          const k = Math.sign(target - at) * n;
+          at += k;
+          guide += k;
+        }
         // Integrated in small steps, so a long frame cannot throw it.
         let left = dt;
         while (left > 0) {
           const h = Math.min(left, 1 / 240);
           guideSpeed += (-omega * omega * (guide - target) - 2 * zeta * omega * guideSpeed) * h;
+          guideSpeed = chased(guideSpeed, target - guide);
           guide += guideSpeed * h;
           speed += (-omega * omega * (at - guide) - 2 * zeta * omega * speed) * h;
+          speed = chased(speed, guide - at);
           at += speed * h;
           left -= h;
         }

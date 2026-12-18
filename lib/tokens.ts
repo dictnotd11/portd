@@ -307,6 +307,8 @@ export const tokens = {
         damping: 1.5,
         lean: 0,
         curl: 0,
+        maxSpeed: 14,
+        chase: 6,
         leanLag: 0.16,
       },
       bob: {

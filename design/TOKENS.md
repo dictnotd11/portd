@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-269 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+271 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -509,6 +509,8 @@ A push is a spring: the deck eases toward the next place and settles there. Damp
 | `motion.rail.push.damping` | 1.5 | 1 settles with no carry-past; lower carries further past and swings back. |
 | `motion.rail.push.lean` | 0 | Radians a sheet tips into the air per project-per-second of speed. |
 | `motion.rail.push.curl` | 0 | Radians the air curls a sheet further per project-per-second of speed. |
+| `motion.rail.push.maxSpeed` | 14 | The fastest the strip runs, in projects per second, when a fast scroll leaves it behind. |
+| `motion.rail.push.chase` | 6 | Left behind, the strip runs at least this many projects per second for every project it is behind (up to maxSpeed), so a fast scroll races the strip past instead of swapping pictures. 0: the spring alone. |
 | `motion.rail.push.leanLag` | 160ms | Time the lean and the curl take to follow the speed. |
 
 ### motion.rail.bob
