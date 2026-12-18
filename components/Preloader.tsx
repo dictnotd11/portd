@@ -128,8 +128,9 @@ const COUNT_TOP = -3;
 const COUNT_RIGHT = 71;
 const COUNT_EASE = "power4.out"; // quintic, out: no creep before a digit leaves (owner: no bounce)
 /** How far a digit travels, in em: from just under the mask to its place.
- *  The figures' ink sits between 0.19 and 0.81 em of the line. */
-const TRAVEL = 0.85;
+ *  The figures' ink sits between 0.19 and 0.81 em of the line, and the mask
+ *  is cut to that (globals.css), so 0.68 em takes a digit just out of it. */
+const TRAVEL = 0.68;
 
 function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
   const widths = new Map<string, number>();
@@ -201,15 +202,19 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
       if (!changing.length) tl.to({}, { duration: 0 });
     });
 
-  /** Pushes every digit up and out; resolves when the count is gone. */
+  /** Pushes every digit up and out; resolves the moment the last one is out
+   *  of sight behind its mask (half way through its move on the quintic ease
+   *  out it has gone 94%, past the mask), not when the move ends. */
   const out = () =>
     new Promise<void>((done) => {
-      const delay = schedule(P.count + P.countStagger * Math.max(0, cols.length - 1));
-      const tl = gsap.timeline({ delay, onComplete: () => done() });
+      const last = P.countStagger * Math.max(0, cols.length - 1);
+      const delay = schedule(P.count + last);
+      const tl = gsap.timeline({ delay });
       tweens.push(tl);
       cols.forEach((c, i) => {
         if (c.cur) tl.to(c.cur, { y: `-${TRAVEL}em`, duration: P.count, ease: COUNT_EASE }, i * P.countStagger);
       });
+      tl.call(() => done(), [], last + P.count * 0.5);
     });
   /** Follows a changing value: each change waits for the one before, and
    *  only the newest value is pushed (no queue of stale numbers). */
@@ -479,7 +484,7 @@ export default function Preloader() {
   return (
     <div ref={root} className="preloader" aria-hidden style={{ "--pl-hole": `${P.hole}s`, "--pl-count": `${P.count}s` } as CSSProperties}>
       {/* The count sits under the posters (owner, 2026-12-18). */}
-      <div className="preloader__board">
+      <div className="preloader__board preloader__under">
         <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }}>
           {["0", "0"].map((d, i) => (
             <span key={i} className="preloader__col">

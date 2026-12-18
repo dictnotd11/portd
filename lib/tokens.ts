@@ -284,7 +284,7 @@ export const tokens = {
       spin: 0.75,
       count: 0.36,
       countStagger: 0.04,
-      handoff: 0.5,
+      handoff: 0.1,
       burst: 1.6,
     },
     rail: {
