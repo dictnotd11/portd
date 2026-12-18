@@ -70,6 +70,8 @@ html { font-size: calc(100vw / 90); }
 .d140 { font-family: var(--font-sans); font-size: 8.75rem; font-weight: var(--weight-regular); letter-spacing: -0.4375rem; line-height: 1; color: var(--color-purple); }
 /* type.desktop.d160 — Display, serif. Designer, on Brand. */
 .d160 { font-family: var(--font-cilati); font-size: 10rem; font-weight: var(--weight-regular); letter-spacing: -0.5rem; line-height: 1; color: var(--color-purple); font-style: normal; }
+/* type.desktop.d237 — Display, serif, largest: the preloader's loading count (Figma 48:3215, 236.757 px, tracking -5%). */
+.d237 { font-family: var(--font-cilati); font-size: 14.797rem; font-weight: var(--weight-regular); letter-spacing: -0.74rem; line-height: 1; color: var(--color-purple); font-style: normal; }
 /* type.desktop.d60 — Parentheticals: (dict), (that), (hello). Usually set italic with .d60i. */
 .d60 { font-family: var(--font-sans); font-size: 3.75rem; font-weight: var(--weight-regular); letter-spacing: -0.1875rem; line-height: 1; color: var(--color-plum); }
 /* type.desktop.h40 — Card and service titles. */

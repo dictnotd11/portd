@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-267 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+272 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -50,6 +50,7 @@ The 1440 board.
 | --- | --- | --- |
 | `type.desktop.d140` | 8.75rem / 1 · -0.4375rem · Moraic 400 | Display, sans. Interface, Make Your Product. · class `.d140` |
 | `type.desktop.d160` | 10rem / 1 · -0.5rem · Swear Display Cilati 400 | Display, serif. Designer, on Brand. · class `.d160` |
+| `type.desktop.d237` | 14.797rem / 1 · -0.74rem · Swear Display Cilati 400 | Display, serif, largest: the preloader's loading count (Figma 48:3215, 236.757 px, tracking -5%). · class `.d237` |
 | `type.desktop.d60` | 3.75rem / 1 · -0.1875rem · Moraic 400 | Parentheticals: (dict), (that), (hello). Usually set italic with .d60i. · class `.d60` |
 | `type.desktop.h40` | 2.5rem / 0.9 · -0.05rem · Moraic 400 | Card and service titles. · class `.h40` |
 | `type.desktop.b20` | 1.25rem / 0.9 · -0.025rem · Moraic 400 | Bio paragraphs. · class `.b20` |
@@ -473,6 +474,10 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.trainLag` | 150ms | Between the sheets of one train, nose to tail on the same path. |
 | `motion.preloader.trainFly` | 1300ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge: slow out of the hole, gathering speed, fastest as it dives under. Drawn as real paper with physics (lib/trains.ts). Her fall is timed so she lands as the last sheet goes under (owner, 2026-12-18): fall = trainDelay + 2 · trainLag + trainFly − jump. |
 | `motion.preloader.spin` | 750ms | The turnaround (owner, 2026-12-18): one turn about her upright axis as she jumps out of the hole, into the hang. The eye slides round her face and the back, two streaks sweep her front. Ease: power2.inOut. |
+| `motion.preloader.count` | 700ms | The loading count (owner, 2026-12-18; Figma 44:2790): each digit is its own column behind its own mask; when the number goes up, a column's digit is pushed up and out and the next comes up from below, on a quintic ease (power4.inOut). Steps: 00, 29, 56, 74, 92, then 100 once the page is ready. |
+| `motion.preloader.countStagger` | 90ms | Between the columns of the count, left to right. |
+| `motion.preloader.countStep` | 550ms | From one step of the count to the next. |
+| `motion.preloader.countHold` | 200ms | 100 stands this long; then the count is pushed up out, (dict) comes up at the top left, the hole widens and she jumps. |
 | `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
 
 ### motion.rail.desktopRun

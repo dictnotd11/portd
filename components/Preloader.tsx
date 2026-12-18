@@ -6,8 +6,11 @@ import { posters } from "@/lib/content";
 import { flyTrains } from "@/lib/trains";
 import { markArrived } from "@/lib/arrival";
 import { pinkyReady } from "@/lib/pinky";
+import { fontsReady } from "@/lib/fonts";
+import { liftOf, maskUp } from "@/lib/maskup";
+import { r } from "@/lib/px";
 import { tokens } from "@/lib/tokens";
-import { EASE } from "@/lib/motion";
+import { DUR, EASE } from "@/lib/motion";
 import { ART_MID, BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
 
 const M = tokens.motion;
@@ -96,6 +99,61 @@ const poseAttr = (p: State) =>
   `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx * (p.wide ?? 1)} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
 const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 
+/**
+ * The loading count (owner, 2026-12-18; Figma 44:2790), top right: each digit
+ * is its own column behind its own mask. When the number goes up, a column
+ * whose digit changes pushes it up and out while the next comes up from
+ * below, each column a little after the one on its left, on a quintic ease.
+ * A column that is new (the 1 of 100) comes up from nothing.
+ */
+/** The count's box on the board, measured so the figures sit as on the frame
+ *  (Figma 48:3215): the 1's top at 42, the last figure's swash ending at 1376. */
+const COUNT_TOP = -3;
+const COUNT_RIGHT = 71;
+const COUNT_STEPS = ["29", "56", "74", "92"];
+const COUNT_EASE = "power4.inOut"; // quintic
+const PARK = "1.6em"; // a digit this far below (or above) its column is out of sight
+
+function countOf(box: HTMLElement) {
+  box.textContent = "";
+  type Col = { el: HTMLSpanElement; cur: HTMLSpanElement | null; d: string };
+  const cols: Col[] = [];
+  const addCol = () => {
+    const el = document.createElement("span");
+    el.className = "preloader__col";
+    box.prepend(el);
+    cols.unshift({ el, cur: null, d: "" });
+  };
+  /** Pushes the count to `text` on `tl` at `at`. */
+  const to = (text: string, tl: gsap.core.Timeline, at: number) => {
+    while (cols.length < text.length) addCol();
+    const padded = text.padStart(cols.length, " ");
+    cols.forEach((c, i) => {
+      const d = padded[i].trim();
+      if (d === c.d) return;
+      const t = at + i * P.countStagger;
+      const prev = c.cur;
+      const next = d ? document.createElement("span") : null;
+      if (next) {
+        next.className = "preloader__digit";
+        next.textContent = d;
+        tl.call(() => { gsap.set(next, { y: PARK }); c.el.append(next); }, [], t);
+        tl.to(next, { y: 0, duration: P.count, ease: COUNT_EASE }, t);
+      }
+      if (prev) tl.to(prev, { y: `-${PARK}`, duration: P.count, ease: COUNT_EASE, onComplete: () => prev.remove() }, t);
+      c.cur = next;
+      c.d = d;
+    });
+  };
+  /** Pushes every digit up and out. */
+  const out = (tl: gsap.core.Timeline, at: number) =>
+    cols.forEach((c, i) => {
+      const prev = c.cur;
+      if (prev) tl.to(prev, { y: `-${PARK}`, duration: P.count, ease: COUNT_EASE }, at + i * P.countStagger);
+    });
+  return { to, out };
+}
+
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<SVGGElement>(null);
@@ -105,6 +163,8 @@ export default function Preloader() {
   const hole = useRef<SVGEllipseElement>(null);
   const holeGroup = useRef<SVGGElement>(null);
   const sheetsCanvas = useRef<HTMLCanvasElement>(null);
+  const countEl = useRef<HTMLDivElement>(null);
+  const dictEl = useRef<HTMLParagraphElement>(null);
   const boardEl = useRef<HTMLDivElement>(null);
   const occluder = useRef<SVGRectElement>(null);
   const swoosh = useRef<SVGGElement>(null);
@@ -197,9 +257,18 @@ export default function Preloader() {
       Object.assign(st, POSE.under, { dy: 0, sx: 1, sy: 1, lx: 0, ly: 0 });
       holeGroup.current?.setAttribute("clip-path", "url(#plHoleClip)");
       draw();
+      // The count and (dict) are type: nothing shows before the fonts are in.
+      await fontsReady();
+      if (killed) return;
+      const count = countOf(countEl.current!);
+      const dict = maskUp(dictEl.current!, M.mask.bleed);
+      undo.push(() => dict.done());
+      gsap.set(dict.shift, { yPercent: liftOf(dict.shift) });
+      dictEl.current!.style.visibility = "";
       await calm();
       if (killed) return;
-      // Scene 4: the hole, from a flat line, a touch too wide and back.
+      // Scene 4: the hole, from a flat line, a touch too wide and back, while
+      // the count comes up at 00 and climbs.
       const tl = gsap.timeline();
       tweens.push(tl);
       tl.to(hole.current!, {
@@ -207,7 +276,9 @@ export default function Preloader() {
           { attr: { rx: HOLE.rx * 1.12, ry: HOLE.ry * 1.2 }, duration: P.hole * 0.6, ease: EASE.out },
           { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
         ],
-      });
+      }, 0);
+      count.to("00", tl, 0);
+      COUNT_STEPS.forEach((n, i) => count.to(n, tl, P.count * 0.6 + (i + 1) * P.countStep));
       await tl.then();
       if (killed) return;
 
@@ -216,9 +287,21 @@ export default function Preloader() {
       await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);
       if (killed) return;
 
+      // Ready: the count reaches 100 and stands a moment.
+      const tl100 = gsap.timeline();
+      tweens.push(tl100);
+      count.to("100", tl100, 0);
+      await tl100.then();
+      await new Promise((r) => setTimeout(r, P.countHold * 1000));
+      if (killed) return;
+
       // Scenes 5–6 in one move (owner, 2026-12-17): out of the hole and up in
-      // a single jump on a stretch, the hole closing behind her.
+      // a single jump on a stretch, the hole widening as she leaves it. The
+      // count is pushed up and out, and (dict) comes up at the top left, where
+      // the Hero has it: it stays there for the Hero.
       const tl2 = gsap.timeline();
+      count.out(tl2, 0);
+      tl2.to(dict.shift, { yPercent: 0, duration: DUR.text, ease: EASE.out }, 0);
       tweens.push(tl2);
       tl2.addLabel("up", 0);
       tl2.to(st, v({ keyframes: [
@@ -338,6 +421,8 @@ export default function Preloader() {
             </g>
           </g>
         </svg>
+        <p ref={dictEl} className="t d60 d60i" style={{ left: r(64), top: r(41), color: "var(--color-purple)", visibility: "hidden" }}>(dict)</p>
+        <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }} />
 
       </div>
     </div>
