@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-270 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+271 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -481,6 +481,7 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
 | `motion.preloader.trainLag` | 160ms | Between the sheets of one train, nose to tail on the same path. |
 | `motion.preloader.trainFly` | 1400ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge, as a swoosh: slow out of the hole, gathering speed with a trail, fastest as it dives under the edge. About a second longer than at first (owner, 2026-12-18). The last sheet goes under on her stomp. |
+| `motion.preloader.spin` | 750ms | The turnaround (owner, 2026-12-18): one turn about her upright axis as she jumps out of the hole, into the hang. The eye slides round her face and the back, two streaks sweep her front. Ease: power2.inOut. |
 | `motion.preloader.stomp` | 250ms | After she has landed she waits for the trains, then stomps as the last sheet goes under: up on a stretch for this long, then down hard. The stomp is what sends the Hero's posters out (the burst) and hands the page over. |
 | `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
 

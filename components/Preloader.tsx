@@ -85,6 +85,19 @@ const LOOK = {
 const FOOT = { x: 79, y: 144 };
 const EYE_MID = { x: EYE.cx, y: EYE.cy };
 
+/**
+ * The turnaround (owner, 2026-12-18): as she jumps out of the hole she spins
+ * once about her upright axis. Drawn flat, a turn is told by the eye: it
+ * slides across her face and narrows towards the edge, goes round the back
+ * (hidden) and comes in from the other side, while she slims a touch side on.
+ * Two streaks sweep across her front with the turn, for the swoosh.
+ */
+const SPIN_R = 58; // how far the eye slides from her middle, side on (asset units)
+const SWOOSH = [
+  { d: "M-22 108 A103.5 20 0 0 0 185 108", len: 330 },
+  { d: "M2 62 A79.5 15 0 0 0 161 62", len: 254 },
+];
+
 /** The hole, scene 4: 204 × 34 at (720, 377); 134 × 22 as she leaves it. */
 const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
 
@@ -120,10 +133,10 @@ const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
 const SHEET_W = 357;
 const SHEET_H = 231;
 
-type State = Pose & { dy: number; sx: number; sy: number; skew: number };
+type State = Pose & { dy: number; sx: number; sy: number; skew: number; wide?: number };
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
-  `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
+  `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx * (p.wide ?? 1)} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
 const START: State = { ...POSE.enter, dy: 0, sx: 0.97, sy: 1.04, skew: 0 };
 
 export default function Preloader() {
@@ -136,6 +149,7 @@ export default function Preloader() {
   const holeGroup = useRef<SVGGElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const trains = useRef<SVGGElement>(null);
+  const swoosh = useRef<SVGGElement>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -153,14 +167,26 @@ export default function Preloader() {
     const closeDy = (window.innerHeight * 16) / remPx - 800;
 
     // One state the tweens move; the SVG is written from it every frame.
-    const st = { ...START, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0, blink: 1 };
+    const st = { ...START, dy: closeDy, lx: LOOK.ahead.x, ly: LOOK.ahead.y, shadow: 0, blink: 1, spin: 0, streak: 0 };
     const draw = () => {
       body.current?.setAttribute("transform", poseAttr(st));
       pupil.current?.setAttribute("transform", `translate(${st.lx} ${st.ly})`);
+      const a = st.spin * Math.PI * 2;
+      const face = Math.cos(a);
+      st.wide = 0.93 + 0.07 * Math.abs(face);
+      body.current?.setAttribute("transform", poseAttr(st));
+      eye.current?.setAttribute("visibility", face > 0.03 ? "visible" : "hidden");
       eye.current?.setAttribute(
         "transform",
-        `translate(${EYE_MID.x} ${EYE_MID.y}) scale(1 ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y})`,
+        `translate(${EYE_MID.x + SPIN_R * Math.sin(a)} ${EYE_MID.y}) scale(${Math.max(0.03, face)} ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y})`,
       );
+      swoosh.current?.querySelectorAll("path").forEach((el, i) => {
+        const { len } = SWOOSH[i];
+        const t = Math.min(1, Math.max(0, st.streak * 1.15 - i * 0.15));
+        el.setAttribute("opacity", String(0.85 * Math.sin(Math.PI * t)));
+        // The streak runs along her front with the turn, left to right.
+        el.setAttribute("stroke-dashoffset", String(len * (0.35 - 1.35 * t)));
+      });
       shadow.current?.setAttribute(
         "transform",
         `translate(${SHADOW.cx} ${SHADOW.cy}) scale(${st.shadow}) translate(${-SHADOW.cx} ${-SHADOW.cy})`,
@@ -379,6 +405,9 @@ export default function Preloader() {
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
       ] }), "up");
       tl2.to(st, v({ lx: LOOK.rest.x, ly: LOOK.rest.y, duration: P.jump * 0.6, ease: EASE.settle }), "up");
+      // The turnaround: one turn on the way up and into the hang.
+      tl2.to(st, v({ spin: 1, duration: P.spin, ease: "power2.inOut" }), `up+=${P.jump * 0.1}`);
+      tl2.to(st, v({ streak: 1, duration: P.spin * 0.8, ease: "sine.inOut" }), `up+=${P.jump * 0.1 + P.spin * 0.1}`);
       tl2.to(hole.current!, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, "up");
       tl2.to(hole.current!, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
       tl2.add(() => holeGroup.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
@@ -461,6 +490,9 @@ export default function Preloader() {
             <clipPath id="plSheet" clipPathUnits="userSpaceOnUse">
               <rect x={-SHEET_W / 2} y={-SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx="6" />
             </clipPath>
+            <clipPath id="plBody" clipPathUnits="userSpaceOnUse">
+              <path d={BODY_D} />
+            </clipPath>
             <mask id="plEye" style={{ maskType: "luminance" }} maskUnits="userSpaceOnUse" x="43" y="10" width="72" height="71">
               <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
             </mask>
@@ -506,6 +538,7 @@ export default function Preloader() {
                 />
               </g>
               <path d={BODY_D} fill="#E11768" />
+              <g clipPath="url(#plBody)">
               <g ref={eye} mask="url(#plEye)">
                 <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
                 <g ref={pupil} transform={`translate(${LOOK.ahead.x} ${LOOK.ahead.y})`}>
@@ -519,6 +552,12 @@ export default function Preloader() {
                     fill="#FFFFFF"
                   />
                 </g>
+              </g>
+              </g>
+              <g ref={swoosh} fill="none" stroke="#F27BAA" strokeWidth="9" strokeLinecap="round">
+                {SWOOSH.map(({ d, len }, k) => (
+                  <path key={k} d={d} strokeDasharray={`${len * 0.35} ${len * 3}`} strokeDashoffset={len * 0.35} opacity="0" />
+                ))}
               </g>
             </g>
           </g>

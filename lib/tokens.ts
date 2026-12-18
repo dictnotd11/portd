@@ -289,6 +289,7 @@ export const tokens = {
       trainDelay: 0.08,
       trainLag: 0.16,
       trainFly: 1.4,
+      spin: 0.75,
       stomp: 0.25,
       burst: 1.6,
     },
