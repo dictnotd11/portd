@@ -34,6 +34,8 @@ export type RailTuning = {
   enterDistance: number;
   enterDuration: number;
   enterAfter: number;
+  flightSpacing: number;
+  flightContrast: number;
 };
 
 export const railDefaults = (): RailTuning => ({
@@ -56,6 +58,8 @@ export const railDefaults = (): RailTuning => ({
   enterDistance: R.enter.distance,
   enterDuration: R.enter.duration,
   enterAfter: R.enter.after,
+  flightSpacing: tokens.motion.flight.spacing,
+  flightContrast: tokens.motion.flight.contrast,
 });
 
 /** The values in force. Replaced by the panel; read every frame. */
@@ -80,7 +84,7 @@ export type Knob = {
   key: keyof RailTuning;
   label: string;
   hint: string;
-  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn";
+  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn" | "ExtraPoster";
   path: string[];
   min: number;
   max: number;
@@ -127,4 +131,8 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "desktopRun", "step"], min: 160, max: 900, step: 10 },
   { key: "phoneStep", label: "Quãng cuộn mỗi project (phone)", hint: "Cuộn bao nhiêu px để sang project kế.", group: "Cuộn",
     path: ["motion", "rail", "phoneRun", "step"], min: 120, max: 700, step: 10 },
+  { key: "flightSpacing", label: "Khoảng cách giữa các poster", hint: "1: như thiết kế, mỗi poster cách nhau một slot. Lớn hơn: thưa hơn. Nhỏ hơn: dày hơn.", group: "ExtraPoster",
+    path: ["motion", "flight", "spacing"], min: 0.5, max: 2.5, step: 0.05 },
+  { key: "flightContrast", label: "Chênh tỉ lệ khi xa tâm", hint: "0: như thiết kế. Lớn hơn: poster càng xa giữa màn hình càng nhỏ. 1: tới mép màn hình còn một nửa.", group: "ExtraPoster",
+    path: ["motion", "flight", "contrast"], min: 0, max: 3, step: 0.05 },
 ];

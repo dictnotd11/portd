@@ -269,6 +269,8 @@ export const tokens = {
     },
     flight: {
       scale: 1.25,
+      spacing: 1,
+      contrast: 0,
       desktopStep: 200,
       phoneStep: 150,
     },

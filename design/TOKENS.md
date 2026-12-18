@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-276 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+278 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -456,6 +456,8 @@ ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every p
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.flight.scale` | 1.25 | The posters' size against the four sheets Frame 5 draws (owner, 2026-12-18: bigger). |
+| `motion.flight.spacing` | 1 | Room between one poster and the next, in designed slots: 1 is Frame 5 (one slot apart), more spreads them out. Tunable live on the home page (owner panel). |
+| `motion.flight.contrast` | 0 | How much smaller a poster is the farther its centre is from the middle of the screen: its size is divided by 1 + contrast · d², d the distance from the middle in half-screen widths. 0 is Frame 5's sizes; 1 halves a poster at the screen's edge. Tunable live on the home page (owner panel). |
 | `motion.flight.desktopStep` | 200 | Board pixels of hold per poster in Hero › Posters: the desktop section is held (sticky) for this × the number of posters, so the whole list runs out past the left edge. |
 | `motion.flight.phoneStep` | 150 | The same on the phone. |
 

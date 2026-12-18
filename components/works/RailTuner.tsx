@@ -20,7 +20,9 @@ const differs = (a: number, b: number) => Math.abs(a - b) > 1e-9;
  * minute; the deploy status in the corner follows it). Until then a draft is
  * kept in this browser so a reload does not lose it.
  */
-export default function RailTuner() {
+export default function RailTuner({ groups: only }: { groups?: Knob["group"][] } = {}) {
+  // The home page shows only ExtraPoster's knobs; /works the rest.
+  const knobs = useMemo(() => KNOBS.filter((k) => (only ? only.includes(k.group) : k.group !== "ExtraPoster")), [only]);
   const live = useMemo(railDefaults, []);
   const [allowed, setAllowed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -57,7 +59,7 @@ export default function RailTuner() {
     try { localStorage.setItem(DRAFT, JSON.stringify(next)); } catch {}
   };
 
-  const changed = KNOBS.filter((k) => differs(t[k.key], live[k.key]));
+  const changed = knobs.filter((k) => differs(t[k.key], live[k.key]));
 
   const reset = () => {
     const next = clone(live);
@@ -73,7 +75,7 @@ export default function RailTuner() {
     try {
       const sha = await saveTokens(
         changed.map((k) => ({ path: k.path, value: t[k.key], ms: k.ms })),
-        `Works rail: ${changed.map((k) => k.key).join(", ")} tuned on /works`,
+        `${only ? "ExtraPoster" : "Works rail"}: ${changed.map((k) => k.key).join(", ")} tuned in the owner panel`,
       );
       try { localStorage.removeItem(DRAFT); } catch {}
       setState({ kind: "saved", text: `Đã lưu (${sha.slice(0, 7)}). Website đang build lại, khoảng 1 phút nữa bản mới sẽ chạy.` });
@@ -89,7 +91,7 @@ export default function RailTuner() {
 
   if (!allowed) return null;
 
-  const groups = [...new Set(KNOBS.map((k) => k.group))];
+  const groups = [...new Set(knobs.map((k) => k.group))];
   return (
     <div className="railTuner" data-no-track data-cursor="off">
       <button className="railTunerToggle" onClick={() => setOpen((o) => !o)}>
@@ -101,7 +103,7 @@ export default function RailTuner() {
           {groups.map((g) => (
             <section key={g}>
               <h3>{g}</h3>
-              {KNOBS.filter((k) => k.group === g).map((k) => {
+              {knobs.filter((k) => k.group === g).map((k) => {
                 const v = t[k.key];
                 const moved = differs(v, live[k.key]);
                 return (

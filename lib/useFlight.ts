@@ -26,16 +26,18 @@ const TAU = Math.PI * 2;
  * scroll the hero stops dealing and the sheets on its screen go out past its
  * right edge (lib/handoff.ts says which was nearest the way out); the run
  * picks up from that one and carries on through the whole list. Poster k
- * stands at place u = at − k on the line (lib/flight.ts: 0 the top-right
- * slot, 3 the bottom-left one, −1 past the right edge, 4 past the left), one
- * slot apart. A page opened part-way down starts from the list's first.
+ * stands at place u = at − k·spacing on the line (lib/flight.ts: 0 the
+ * top-right slot, 3 the bottom-left one, −1 past the right edge, 4 past the
+ * left), `motion.flight.spacing` slots apart (1 in Frame 5). A poster farther
+ * from the middle of the screen is smaller by `motion.flight.contrast`. A page opened part-way down starts from the list's first.
  *
  * ONE RUN, HELD, NOT REPLAYED
  * The section is taller than it draws by its run (one step per poster,
  * lib/flightRun.ts) and its layer is sticky, held in the middle of the
  * window, so the page stays on it until the last poster has gone. `at` is set
- * by the scroll: at the top of the page the first poster is just past the
- * right edge, at the end of the hold the last has just gone past the left
+ * by the scroll: until the layer is held every poster is past the right
+ * edge (owner, 2026-12-18: none over the hero's lower half), as the hold
+ * begins the first is just past it, at the end of the hold the last has just gone past the left
  * (visibleSpan), evenly between. The posters fly on until the section is
  * wholly out of sight above the window; only then is the run over, and the
  * section leaves the page (owner, 2026-12-18): it goes, everything after it
@@ -128,18 +130,26 @@ export function useFlight(
       try { sessionStorage.removeItem(GONE_KEY); } catch {}
       ScrollTrigger.refresh();
     };
-    const aim = (count: number) => {
+    const aim = (count: number, gap: number) => {
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
-      const end = top + sec.offsetHeight - board.offsetHeight - (parseFloat(getComputedStyle(board).top) || 0);
-      const q = Math.max(0, Math.min(1, y / Math.max(1, end)));
+      const stickTop = parseFloat(getComputedStyle(board).top) || 0;
+      // The run spans the hold only (owner, 2026-12-18): it used to start at
+      // the top of the page, and a reader resting on the hero's lower half
+      // saw the first posters standing at the bottom right, over the hero.
+      // Now they are all past the right edge until the layer is held.
+      const start = top - stickTop;
+      const end = top + sec.offsetHeight - board.offsetHeight - stickTop;
+      const q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
       // The first poster sets off from just past the right edge; the last
       // has just gone past the left one as the hold ends.
-      return SPAN.from + (count - 1 + SPAN.to - SPAN.from) * q;
+      return SPAN.from + ((count - 1) * gap + SPAN.to - SPAN.from) * q;
     };
+    /** Places between one poster and the next (motion.flight.spacing). */
+    const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing));
 
     let pics_ = run();
-    let target = aim(pics_.length);
+    let target = aim(pics_.length, gapOf());
     let at = target, speed = 0;
     let guide = target, guideSpeed = 0;
     let lean = 0, curlAir = 0;
@@ -159,7 +169,8 @@ export function useFlight(
       } else if (!reduced) goAway();
       if (gone) return;
       pics_ = run();
-      target = aim(pics_.length);
+      const gap = gapOf();
+      target = aim(pics_.length, gap);
       if (!onScreen) return;
 
       if (reduced) {
@@ -210,9 +221,14 @@ export function useFlight(
       // the reader scrolls down. The one going out is drawn first, the one
       // coming in last, so the deck overlaps the way it flies.
       for (let m = 0; m < pics_.length; m++) {
-        const u = at - m;
+        const u = at - m * gap;
         if (u <= -1 || u >= K) continue;
         const pose = flightPose(u, path);
+        // Smaller the farther from the middle of the screen (motion.flight.contrast).
+        if (!reduced && railTuning.flightContrast > 0) {
+          const d = (pose.x - W / 2) / (W / 2);
+          pose.s /= 1 + railTuning.flightContrast * d * d;
+        }
         if (!reduced) {
           const ph = m * 2.399;
           const w = (TAU * time) / railTuning.bobPeriod;

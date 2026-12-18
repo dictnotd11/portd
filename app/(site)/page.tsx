@@ -1,6 +1,7 @@
 import Desktop from "@/components/Desktop";
 import Mobile from "@/components/Mobile";
 import Preloader from "@/components/Preloader";
+import RailTuner from "@/components/works/RailTuner";
 
 export default function Page() {
   return (
@@ -8,6 +9,8 @@ export default function Page() {
       <Desktop />
       <Mobile />
       <Preloader />
+      {/* Owner only: ExtraPoster's spacing and size contrast. */}
+      <RailTuner groups={["ExtraPoster"]} />
     </main>
   );
 }
