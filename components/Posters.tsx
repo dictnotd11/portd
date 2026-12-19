@@ -107,16 +107,18 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     const OFFSETS = Array.from({ length: COUNT }, (_, i) => (lapAt(AT_A, LEAD) + i / COUNT) % 1);
 
     /**
-     * The burst (owner, 2026-12-18). After the preloader the deck does not
-     * open on the design frame: on Pinky's landing every sheet that would be
-     * on the board shoots out of the gathering point under the bottom edge,
-     * along this same arc, and slows down evenly to the deck's own pace. A
-     * sheet is held back by D·(1 − t/burst)², which takes its speed down in a
-     * straight line and meets the deck's place and speed together at the end.
-     * The furthest-on sheet leaves first and fastest, so none overtakes
-     * another. A sheet already under the edge keeps its place.
+     * The burst (owner, 2026-12-18; every opening since 2026-12-19). The deck
+     * never opens on the design frame, which made the posters pop in: when the
+     * page arrives (after the preloader, a page transition, a reload, a first
+     * visit without the preloader, on both boards) every sheet that would be
+     * on the board shoots out from under the bottom edge, along this same
+     * arc, and slows down evenly to the deck's own pace. A sheet is held back
+     * by D·(1 − t/burst)², which takes its speed down in a straight line and
+     * meets the deck's place and speed together at the end. The furthest-on
+     * sheet leaves first and fastest, so none overtakes another. A sheet
+     * already under the edge keeps its place.
      */
-    const BURST = path === DESK_PATH && document.documentElement.classList.contains("preloading") ? tokens.motion.preloader.burst : 0;
+    const BURST = tokens.motion.posters.burst;
     const FROM = lapAt(0.06, LEAD);
     const HELD = OFFSETS.map((o) => {
       if (!BURST || o <= FROM) return 0;

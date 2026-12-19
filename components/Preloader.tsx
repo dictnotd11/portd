@@ -110,7 +110,7 @@ const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
  * how much of the home page has really loaded (owner, 2026-12-18): 00 from
  * the first paint, then the true share of what the page needs (the type, the
  * Rive Pinky, every poster picture, the page's own load), and the page waits
- * for 100.
+ * for 100. The count goes into its mask the moment it reads 100.
  *
  * Each digit is its own column behind its own mask, exactly as tall as the
  * line. When the number goes up, a column whose digit changes pushes it up
@@ -177,14 +177,16 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
         cols.unshift({ el, cur: null, d: "" });
       }
       const padded = text.padStart(cols.length, " ");
-      const changing = cols.map((c, i) => [c, padded[i].trim()] as const).filter(([c, d]) => d !== c.d);
       const span = P.count + P.countStagger * Math.max(0, cols.length - 1);
       const delay = schedule(span);
       const tl = gsap.timeline({ delay, onComplete: () => done() });
       tweens.push(tl);
+      // Every column moves on every change, the same move each time (owner,
+      // 2026-12-19: a change that moved only some columns read as uneven); a
+      // digit that stays is pushed out and comes back up like any other.
       cols.forEach((c, i) => {
         const d = padded[i].trim();
-        if (d === c.d) return;
+        if (!d && !c.d) return;
         const t = i * P.countStagger;
         const prev = c.cur;
         const next = d ? document.createElement("span") : null;
@@ -199,7 +201,7 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
         c.cur = next;
         c.d = d;
       });
-      if (!changing.length) tl.to({}, { duration: 0 });
+      tl.to({}, { duration: 0 });
     });
 
   /** Pushes every digit up and out; resolves the moment the last one is out
@@ -364,6 +366,9 @@ export default function Preloader() {
         ...posters.filter((p) => p.image).map((p) => track(loadArt(p.image).img.decode())),
         track(pageLoaded, 2),
       ]);
+      // The moment the count reads 100 it goes into its mask (owner,
+      // 2026-12-19), even while she is still in the air.
+      const gone = loading.then(() => count.settled()).then(() => (killed ? undefined : count.out()));
       // (dict) is type: it is set behind its mask once the fonts are in, which
       // nothing else waits for.
       const dictReady = fontsReady().then(() => {
@@ -454,19 +459,23 @@ export default function Preloader() {
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
       tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
-      tl2.add(touchdown, `up+=${LAND}`);
-      await tl2.then();
+      let touched!: () => void;
+      const down = new Promise<void>((r) => (touched = r));
+      tl2.add(() => { touchdown(); touched(); }, `up+=${LAND}`);
+      // From the touchdown itself, not the end of her squash.
+      await down;
       if (killed) return;
-      // After the touchdown the page waits until everything it needs is in and
-      // the count stands at 100; then the count goes up and out.
-      await loading;
+      // After the touchdown the page waits until the count has gone (it goes
+      // the moment it reads 100, see above).
+      await gone;
       if (killed) return;
-      await count.settled();
-      await count.out();
-      // The count gone, a beat, and then the Hero: its posters burst out.
+      // The count gone and she down, a beat, and then the Hero: its posters
+      // burst out.
       await new Promise((r) => setTimeout(r, P.handoff * 1000));
       if (killed) return;
       land();
+      await tl2.then();
+      if (killed) return;
       // Her drawing stays over the Hero until the Rive Pinky under it has
       // drawn (at most motion.preloader.wait from here).
       await Promise.race([pinkyReady(), new Promise((r) => setTimeout(r, P.wait * 1000))]);

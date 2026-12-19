@@ -220,6 +220,7 @@ export const tokens = {
       jagSpeed: 0.9,
     },
     posters: {
+      burst: 1.6,
       desktopCount: 4,
       desktopInterval: 1.9,
       phoneCount: 4,
@@ -284,10 +285,9 @@ export const tokens = {
       trainLag: 0.15,
       trainFly: 1.3,
       spin: 0.75,
-      count: 0.36,
-      countStagger: 0.04,
+      count: 0.65,
+      countStagger: 0.08,
       handoff: 0.1,
-      burst: 1.6,
     },
     rail: {
       desktopRun: {
