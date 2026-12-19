@@ -177,14 +177,16 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
         cols.unshift({ el, cur: null, d: "" });
       }
       const padded = text.padStart(cols.length, " ");
-      const changing = cols.map((c, i) => [c, padded[i].trim()] as const).filter(([c, d]) => d !== c.d);
       const span = P.count + P.countStagger * Math.max(0, cols.length - 1);
       const delay = schedule(span);
       const tl = gsap.timeline({ delay, onComplete: () => done() });
       tweens.push(tl);
+      // Every column moves on every change, the same move each time (owner,
+      // 2026-12-19: a change that moved only some columns read as uneven); a
+      // digit that stays is pushed out and comes back up like any other.
       cols.forEach((c, i) => {
         const d = padded[i].trim();
-        if (d === c.d) return;
+        if (!d && !c.d) return;
         const t = i * P.countStagger;
         const prev = c.cur;
         const next = d ? document.createElement("span") : null;
@@ -199,7 +201,7 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
         c.cur = next;
         c.d = d;
       });
-      if (!changing.length) tl.to({}, { duration: 0 });
+      tl.to({}, { duration: 0 });
     });
 
   /** Pushes every digit up and out; resolves the moment the last one is out
@@ -243,6 +245,21 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
     });
   return { to, out, show, settled };
 }
+
+/**
+ * Two ways to run the preloader (owner, 2026-12-19). "time", the default: her
+ * motion and the posters' play at their own pace and the count only reports.
+ * "loading": her motion and the posters' are driven by how much has loaded.
+ * They run at their own pace while the loading is ahead of them, slow down as
+ * they catch up with it and stand still while it stalls, and play out the rest
+ * at their own pace once everything is in. Try it with `/?preloader=loading`;
+ * set DRIVE to make it the default.
+ */
+type Drive = "time" | "loading";
+const DRIVE: Drive = "time";
+const driveOf = (): Drive => (new URLSearchParams(location.search).get("preloader") === "loading" ? "loading" : DRIVE);
+/** How much motion, in seconds, the loading must be ahead of her for full pace. */
+const LEAD_FOR_FULL_PACE = 0.5;
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
@@ -351,6 +368,7 @@ export default function Preloader() {
       // done; the Hero waits for all of it.
       let done = 0;
       let total = 0;
+      const frac = () => (total ? Math.min(1, done / total) : 0);
       const report = () => count.show(done >= total ? "100" : String(Math.min(99, Math.floor((100 * done) / total))).padStart(2, "0"));
       const capped = <T,>(p: Promise<T>) => Promise.race([p, new Promise((r) => setTimeout(r, P.wait * 1000))]);
       const track = (p: Promise<unknown>, weight = 1) => {
@@ -389,6 +407,26 @@ export default function Preloader() {
       // right, then at the reader, and jumps. All of it takes motion.preloader.peek.
       const peek = gsap.timeline();
       tweens.push(peek);
+      // The loading drive: the timeline in front of her is sped up or slowed
+      // down every frame by how far the loading is ahead of it.
+      const drive = driveOf();
+      const motionLength = P.peek + P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
+      let driven: gsap.core.Timeline = peek;
+      let drivenFrom = 0; // seconds of motion before the driven timeline
+      let aim = 0;
+      let pace = 0;
+      const steer = () => {
+        aim += (frac() - aim) * 0.1;
+        const at = (drivenFrom + driven.time()) / motionLength;
+        const want = frac() >= 1 ? 1 : Math.max(0, Math.min(1, ((aim - at) * motionLength) / LEAD_FOR_FULL_PACE));
+        pace += (want - pace) * 0.12;
+        driven.timeScale(Math.max(pace, 1e-4));
+      };
+      if (drive === "loading") {
+        peek.timeScale(1e-4);
+        gsap.ticker.add(steer);
+        undo.push(() => gsap.ticker.remove(steer));
+      }
       // Up quickly, then the looks take their time: left, right, front.
       peek.to(st, v({ keyframes: [
         { y: POSE.peek.y, sx: 0.97, sy: 1.04, duration: P.peek * 0.12, ease: EASE.out },
@@ -405,6 +443,11 @@ export default function Preloader() {
       // count is pushed up and out, and (dict) comes up at the top left, where
       // the Hero has it: it stays there for the Hero.
       const tl2 = gsap.timeline();
+      if (drive === "loading") {
+        driven = tl2;
+        drivenFrom = P.peek;
+        tl2.timeScale(Math.max(pace, 1e-4));
+      }
       tl2.call(() => void dictReady.then((dict) => dict && tweens.push(gsap.to(dict.shift, { yPercent: 0, duration: DUR.text, ease: EASE.out }))), [], 0);
       tweens.push(tl2);
       tl2.addLabel("up", 0);
