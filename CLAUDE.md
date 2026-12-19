@@ -8,11 +8,17 @@ portd-nu.vercel.app by Vercel.
    what was tried and rejected. Follow it; a change against it is a regression.
 2. **`docs/LOG.md`** — what each piece of work changed and its effect, newest
    first. Read the latest entries to know where things stand.
-3. Pull the newest `main` first: other sessions and the owner's CMS and `/map`
+3. **`docs/BUGS.md`** — every bug the owner has reported, grouped. Before a
+   task, find its group(s) there; after it, re-check every entry in those
+   groups (fixed ones too) before pushing, and fix any that came back. A bug
+   the owner reports goes in at once, in its group.
+4. Pull the newest `main` first: other sessions and the owner's CMS and `/map`
    saves commit to it all the time.
 
 When you finish a piece of work, in the same push:
-- add an entry at the top of `docs/LOG.md` (format at the top of that file);
+- add an entry at the top of `docs/LOG.md` (format at the top of that file),
+  naming the bug groups re-checked;
+- update the statuses in `docs/BUGS.md`;
 - if the owner settled or reversed a rule, change `docs/STANDARDS.md`, dated.
 
 Talk to the owner in Vietnamese, by the section map's names

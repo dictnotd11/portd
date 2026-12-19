@@ -1,0 +1,98 @@
+# Bug report — portd
+
+Every bug the owner has reported, and every bug found while checking, grouped
+by the part of the site it belongs to. Names follow the section map
+(`design/site.yaml`). Newest last in each group.
+
+**How to use it (every session, every task):**
+1. Before work: find the group(s) the task touches (the table below says
+   which group a task belongs to). Read every entry in those groups.
+2. After the work, before pushing: re-check **every** entry in those groups,
+   the fixed ones too, with the group's re-check. A fixed bug that is back is
+   a regression: fix it in the same push.
+3. A new bug the owner reports goes in here at once, in its group, with the
+   date and the owner's words. Update the status when it is fixed (commit).
+
+Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
+**Đã sửa** (fixed, commit) · **Cố ý** (owner says it is meant).
+
+## Which group a task belongs to
+
+| Group | Covers | Re-check |
+|---|---|---|
+| A. Preloader | `components/Preloader.tsx`, `lib/trains.ts`, the head script's `preloading`, the loading count | `/?preloader` on desktop 1440×800 and phone 390×664 and 375×553, Chromium/Firefox/WebKit, no page errors; film it and look at it frame by frame (count, Pinky, trains, landing, handover) |
+| B. Hero › Posters | `components/Posters.tsx`, `lib/posters.ts`, the burst | reload `/` (no preloader) desktop and phone: posters come up from under the bottom edge, none pops in; scroll down and back up: no poster out of nowhere |
+| C. Type and fonts (both boards) | `lib/fonts.ts`, `@font-face`, masks (`maskUp`), `lib/reveal.ts`, anything that moves text | `npm run text:audit` (must be 0 findings), `python3 scripts/jitter_probe.py` on the phone board in Chromium **and** WebKit |
+| D. About | sections About / m-about | settled screenshots desktop and phone |
+| E. Services | sections Services / m-services | settled screenshots desktop and phone, CMS content |
+| F. Works | sections Works / m-works, `/works` Gallery | settled screenshots, the rail on `/works` |
+| G. MoreWorks and Footer | sections MoreWorks (`lively`) / Footer (`contact`), both boards | settled screenshots, `jitter_probe.py` in WebKit, gap under the Footer is 0 |
+| H. Page as a whole | page transition, scroll, reload, sizes | the sweep: 6 window sizes × 3 engines, `/` and `/works`: page errors, sideways overflow, gap under the Footer, broken pictures, reload keeps its place |
+
+## A. Preloader
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| A1 | 2026-12-17 | Motion stiff and robotic | desktop | Đã sửa (08873bf) |
+| A2 | 2026-12-17 | Can't play it again to check it | desktop | Đã sửa: `/?preloader` (08873bf) |
+| A3 | 2026-12-17 | Pinky rises in several steps; stretches too much going in | desktop | Đã sửa (08873bf) |
+| A4 | 2026-12-17 | Delay after landing before the Rive Pinky and the page | desktop | Đã sửa (08873bf) |
+| A5 | 2026-12-17 | Text bounces | desktop | Đã sửa (08873bf) |
+| A6 | 2026-12-17 | The rise at the start appears instantly instead of rising | desktop | Đã sửa (08873bf); later scenes 1–3 cut (158680c) |
+| A7 | 2026-12-18 | Fading trails behind the posters look bad; use paper physics like Works | desktop | Đã sửa (ab65580) |
+| A8 | 2026-12-18 | After landing she stomps a second time | desktop | Đã sửa (ab65580) |
+| A9 | 2026-12-18 | Posters fly in front of Pinky | desktop | Đã sửa (ab65580) |
+| A10 | 2026-12-18 | Jump stretch too long | desktop | Đã sửa (ab65580) |
+| A11 | 2026-12-18 | Loading digits jump around | desktop | Đã sửa (158680c, 1599e10) |
+| A12 | 2026-12-18 | Count stuck at 23: not the real loading | desktop | Đã sửa: real share loaded (158680c) |
+| A13 | 2026-12-18 | Count drawn over the posters | desktop | Đã sửa (158680c) |
+| A14 | 2026-12-18 | Count pushed out of the window instead of into its mask | desktop | Đã sửa (158680c) |
+| A15 | 2026-12-18 | A second of nothing before the preloader runs | desktop | Đã sửa (158680c) |
+| A16 | 2026-12-19 | Count must go into its mask the moment it reads 100 | desktop | Đã sửa (1599e10) |
+| A17 | 2026-12-19 | Count changes uneven and too fast | desktop | Đã sửa (1599e10) |
+| A18 | 2026-12-19 | (found) Phone overlay used the desktop's hole clip: Pinky showed under the hole | phone | Đã sửa (a811fa3) |
+
+## B. Hero › Posters
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| B1 | 2026-12-19 | Without the preloader the posters pop in; reuse the burst | both | Đã sửa (1599e10) |
+
+## C. Type and fonts
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| C1 | 2026-12-19 | "Giật phông" on the phone: type looks like it jerks; feels as if desktop fixes were not carried to the phone | phone | Mở. Checked 2026-12-19 (iPhone 13 emulated, Chromium and WebKit): the fonts themselves do not swap (all four faces and Inter loaded by 0.3 s, `font-display: block`, root size steady at 16 px, no layout shift from type). What does jerk is moving text: see G2 (MoreWorks notes in WebKit, the iPhone's engine) and C2. Needs a check on a real iPhone. |
+| C2 | 2026-12-18 (audit) | MoreWorks: "Lively" and the note "My partner" end 11 px and 30 px off after a long jump down | phone | Mở (text:audit, 3 engines) |
+
+## D. About
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| D1 | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Chờ quyết định |
+
+## E. Services
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| E1 | 2026-12-19 (found) | Placeholder content: card "(service three)" (picture is a blue bar) and a card "Abc" | both | Mở (CMS content) |
+| E2 | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Chờ quyết định |
+
+## F. Works
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| F1 | 2026-12-19 (found) | Posters crossing cover the italic "Works" in "Most Works" | desktop | Chờ quyết định |
+
+## G. MoreWorks and Footer
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| G1 | 2026-12-19 (found) | A note covers "GoodBye" | both | Chờ quyết định (probably meant) |
+| G2 | 2026-12-19 (found) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section; Chromium: a handful); once a note jumps across the board on screen at the rail's wrap | phone | Mở. Likely the "giật" of C1 on iPhone. |
+
+## H. Page as a whole
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| — | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |

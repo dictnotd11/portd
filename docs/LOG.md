@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-19 · Bug report; phone type check
+- Changed: `docs/BUGS.md` holds every bug the owner has reported in this work, grouped (Preloader, Hero › Posters, Type and fonts, About, Services, Works, MoreWorks and Footer, Page), with status and how each group is re-checked; `CLAUDE.md` makes every task find its group and re-check it before pushing. `scripts/jitter_probe.py` finds text that jumps while scrolling.
+- Commits: see this push.
+- Checked: the owner's "giật phông" on the phone (C1): iPhone 13 emulated in Chromium and WebKit, fonts loaded by 0.3 s, no swap, root size steady; the jitter probe finds the MoreWorks notes' text jumping in WebKit (G2). Site sweep 6 sizes × 3 engines clean.
+- Effect: + no reported bug is lost between sessions, and a fix that breaks an old one is caught. − C1/G2 still open; a real iPhone check is needed to confirm.
+
 ## 2026-12-19 · Preloader on the phone
 - Changed: the preloader runs on the phone board too, the same run as the desktop's fitted round the phone Hero: Pinky, hole and jump at the phone Pinky's size, (dict) in the phone Hero's style (plum, `mi37`) and handed to it, the loading count in a new `m120` (Cilati 120) at the top right, the two trains of posters narrowed to the phone and diving into the point where the phone's posters start their laps. Every place is in rem on the 390 board. The head script no longer limits it to ≥ 1024.
 - Commits: see this push.
