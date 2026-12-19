@@ -25,6 +25,8 @@ export const metadata: Metadata = {
       "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
     type: "website",
   },
+  // The name under the icon when the site is pinned to an iPhone home screen.
+  appleWebApp: { title: "Dict" },
 };
 
 export const viewport: Viewport = {

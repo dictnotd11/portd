@@ -1,0 +1,224 @@
+# Work log — portd
+
+What each piece of work changed, and what it did to the owner's work. Newest
+entry first. Every session that pushes adds one entry here in the same push:
+
+```
+## YYYY-MM-DD · <what was asked, in a few words>
+- Changed: <what is different now, by the map's names>
+- Commits: <short hashes>
+- Checked: <how it was verified, or what could not be checked and why>
+- Effect: + <what got better for the owner> / − <cost, risk or open item>
+```
+
+Rules that came out of the work go to `docs/STANDARDS.md`, not here.
+
+## 2026-12-19 · Portfolio folder, standards and log, site icons
+- Changed: the Mac's copy of the repo moved from `~/portd` into the owner's iCloud folder `PORTD PORTFOLIO 2026/site`, beside `assets/` (Brand, Projects, Rive). The rules settled with the owner, until now only in the Claude project doc, are in `docs/STANDARDS.md`; this log started, back-filled from git below. New tab icon and home-screen icon from the owner's files: `app/icon.png`, `app/favicon.ico`, `app/apple-icon.png`, `app/manifest.ts`, name `Dict` under the iPhone icon; the old placeholder `app/icon.svg` is gone.
+- Checked: `next build`; on `next start` every page (/, /works, /keystatic, /map) links the icon, favicon, apple-touch-icon and manifest, and each answers 200 with the right type.
+- Effect: + one folder holds the code, the assets and the rules; any session reads `CLAUDE.md` → standards → log before work; pinning the site on a phone shows the Pinky icon instead of a page screenshot. − iPhone keeps an icon pinned before this change until it is removed and pinned again; the 180 px source is the largest icon, so Android's splash is soft.
+
+## History before the log (from git, oldest first)
+
+### 2026-12-04
+
+- 1fcc68d Initial commit
+- 6201957 Add project config and README
+- b1d442f Add app router entry, layout and global styles
+- d2ac85d Add scaled stage, desktop composition and mobile layout
+- ce921d8 Add site copy
+- f235477 Add design assets exported from Figma
+- 1130e8f Add Moraic and Swear Display webfonts
+- 29f5bac Update Next.js to 15.5.29 for CVE-2025-66478
+- bc74020 Drive the page from a section registry
+
+### 2026-12-06
+
+- 0383edc Split sections into files and add the mobile hero
+- ee1e866 Add motion tokens, word reveal and poster flight geometry
+- 0b75140 Add flying posters, nav tab and a mobile stage
+- 0638df3 Add Inter fallback, mobile type scale and layer order
+- 7f34731 Add the revised hero mascot
+- e394c11 Add GSAP and Inter, document the motion system
+
+### 2026-12-07
+
+- ce85493 Model the poster as a bending sheet, not two fixed shapes
+- a2a6bda Drive posters from the sheet model
+- fbcb31a Document what the design silhouette actually is
+- af5efd2 Separate tunable values from measured ones; add Pinky
+- 4d95e92 Add Pinky and make the motion values adjustable
+- 27c5afe Put Pinky in both heroes
+- 3c01197 Add the lab panel
+- 63f3fac Add the /lab route
+- a2afa69 Serve the Rive runtime ourselves instead of from a CDN
+- a5cdbcb Add the Pinky Rive file
+- b048381 Style Pinky and the hole she comes out of
+- ad42c31 Add the Rive runtime and generate its wasm on build
+- 41140bc Apply the tuned poster flight; draw Pinky's arrival from the SVG
+- 10ebab6 Hand-animate Pinky's arrival, then hand over to Rive
+- f870531 Add the standalone character asset and unfade its eye
+- 59bcc6b Style Pinky's arrival, hole and shadow
+- 3612932 Label the two new Pinky sliders
+- 6dd9395 Unfade the eye in the unused mascot asset
+- 27e5be1 Lay the board out in rem, and let Pinky answer the pointer
+- 0483d4a Add the six project thumbnails
+- 8ebee86 Turn the sheet landscape and give it a mesh to carry artwork
+- 13d02c7 Draw the posters on canvas so the artwork bends with the paper
+- 10924ef The poster layer is a canvas now
+
+### 2026-12-10
+
+- ec6ff50 Put a floor under Pinky so she comes up out of the hole
+- 7a03ce3 Style the well that hides what is still underground
+- 988b0b0 Drop the arrival: Pinky is the Rive file and nothing else
+- 2ef1614 The lab has nothing left to tune on Pinky
+- fb6dcdb Keep only the numbers that place the artboard
+- 06a1d44 Only the Rive canvas is left to style
+- 6f502df Delete public/figma/pinky-body.svg
+- 18ba3e3 Delete public/figma/mascot-eye.svg
+- c898b7b Bring every section live, and hang the scroll score off the markup
+- cf5faf8 Mount the score, and let the hero rest once it is off screen
+- c24bf16 The scroll score
+- c1706d3 The note cards, the parallax layer, and a glide between sections
+- 2055a22 Follow the new frame: no mascots, a reel of works, cards on a rail
+
+### 2026-12-11
+
+- 593e765 Pictures and cards above the type, the character above them
+- f53dda7 The graduation photo leans towards the pointer
+- 928225d Stop the mobile headings asking for a bold the sans does not have
+- df222d2 Rebuild the webfonts straight from the OTFs, outlines intact
+- b4d1b61 The note rail runs on forever, and the project line reveals behind a mask
+- 83c80ff Deal the works thumbnails, the way the storyboard draws it
+- 4e2d74b Deal the deck across the hero before the three sheets settle
+- 223784a Clip the photo to the frame's outline, not the bitmap's alpha
+- 989f269 Give the reveal masks room on every side, and the unit before first paint
+- b70ea2f Everything arrives from behind a mask, and the mask leaves afterwards
+- 580a5e9 One clock per section: the entrance finishes before the loop begins
+- adf92cb Bug pass: the nav's jumps, six dead links, and the mobile hero
+- bc7ab00 Stop the reveal shattering the body copy into a narrow column
+- 32e124f Add the two files the last two commits left behind
+- 205c87d Services: hold the page, run the services past it
+- 7f4e0cb Services held still by being fixed, not by being pushed
+
+### 2026-12-12
+
+- 28a4602 The hero's board waits for the hero's type, not for a stopwatch
+- 6cabeb1 Works: the thumbnails arrive on the line the board draws
+- 219af5f The hero dealt twice; now it deals once
+- 3059275 The deck leaves the hero and arrives in Works
+- cb74629 A poster is its artwork; the green was a note, not a state
+- 032f0e5 Take the hard cuts out of the seams between motions
+- 7c98fc0 The hero's shuffle becomes a hand, not six races
+
+### 2026-12-14
+
+- 4c892b5 The mobile board, all seven sections of it
+- a92186c The mobile board joins the score, and the footer stops colliding
+- 732067b Take the entrances off the pictures and give the copy its lines back
+- 0e5646a Works holds the page while its reel runs, and Services reads its storyboard
+
+### 2026-12-15
+
+- ac530ab The held sections sit in the middle, Works opens from one project, labels roll
+- 29469ba The mobile board carries the work: six projects, three services, a rail
+- 006d4fe The phone runs the desktop's motion: posters in the hero, a held services track, the reel
+- ee88cbb Held sections stick in CSS, fit every screen, and the page is full height in the markup
+- 68c8b38 Posters closer and on top, the phone photo whole, services in order, a calmer reel
+- 3133480 Design tokens: one file for every design decision, in the DTCG 2025.10 format
+- 8fdc714 Take the Showcase section off the phone board
+- 7fd0db0 Services remembers it has been seen, posters move in pushes, the pink trail cursor
+- fe6e5e5 Count Services as left once its frame is out of sight, not its whole box
+- b685723 Start every Services visit from the headline, from either side
+- 8cf66dd A sideways phone fits, captions stop shrinking, old Safari still holds
+- 4552a79 Cursor wraps buttons in a pink torn-edge lens with the word in white
+- 82786af Services: straight past on the way back up, and nothing hides on a scroll back
+- e71d962 Services: every visit starts over, clusters come in again from nothing
+- 40ea2f7 Services rewinds to the start instead of cutting to it
+- a3626fa Cursor lens wraps every red label, wider room round each
+- 2a06e9e Services leaves by running its row home sideways to the headline
+- bba2bf9 CMS: copy and pictures are edited at /keystatic
+- 089ece3 Services resets only once the reader is truly in the next section
+- 82272da Hero posters come out of depth instead of rising under the hero's bottom edge
+- a02dea1 CMS setup actually runs: let Keystatic's own setup through in development
+- dbde4a1 Revert "Hero posters come out of depth instead of rising under the hero's bottom edge"
+- 2bb54f5 Hero posters rise from under the screen's edge, not the hero's
+- 33db0b4 cms:setup copies the four variables without Keystatic's trailing comment
+- e478147 CMS 503 names what the deployment is missing
+- 23df0f2 Cursor lens fits the word, not the label's box
+- d4661d0 CMS: the poster list says four sheets fly at once
+- c5f0ad6 Analytics: Vercel Web Analytics, and every button click counted by its words
+- 1281634 Update content/services
+- 53ee5e7 Update content/services
+- 6b76c8d Content survives an empty optional field from the CMS
+
+### 2026-12-16
+
+- 9fd5631 Update content/services
+- cb890d2 CMS notices: say what each action did, in Vietnamese
+- bd1b6ca Saving shows each step to the website, in the CMS and on the site
+- 742ba24 Update content/services
+- 17ac0c3 Update content/services
+- 9a0b0d3 Update content/services
+- e1a42d5 CMS: a successful save no longer reports "Chưa lưu được · HTTP 200"
+- 47e2731 Update content/services
+- c0a14e5 One section map names every part of the page
+- 7532bce /map: the section map as a canvas
+- cb91fc0 /map: rename and edit in place, saved to GitHub
+- 4b5d342 Map: 2 renames
+- 1b9c4e7 Captions hang from the text's cap line; remove MoreWorks › Bio
+- 37b21ed Works › Projects: change project by mask reveal
+- c8ee19b Works page: the hero's poster deck as a picker at /works
+- 6be6525 Works › Projects: the row changes only when the reel lands
+- 92a81f6 Page transition: the cursor's lens floods the screen, draws back to a blob
+- 02a7acd Works rail: posters fly the drawn axis, not a straight line
+
+### 2026-12-17
+
+- cc0c84b Works rail: the sheet bends along the axis instead of turning
+- 984ed00 Page transition: the page's name on the pink, and the blob goes straight to nothing
+- c1483f6 Works: endless scroll, a live tuning panel, calmer posters
+- 9c13ec0 Fonts: never paint a fallback face and swap it
+- 04fa285 Page transition: slower, eased spread; name in at half-flood, out at half-back
+- e73a14f Works rail: posters are real bent paper in perspective, drawn with WebGL
+- d8155f8 Hero posters: never stay blank
+- 2e13e4a Page transition: name holds longer, letters slower, out at 80% back; press drops the button
+- a6d191a Works rail: tunable size contrast and falloff
+- d07dcd9 Works rail: posters bow two ways, to the owner's reference
+- 506d33f Page transition: eased on screen coverage; name in at 50% covered, out at 80%
+- b736cf0 Page transition: an owner panel to tune it live and save to tokens
+- 632fc10 Works rail: the change of shape runs smooth
+- 6f00210 Works rail: sizeContrast, sizeFalloff, perspective, shade, bobY, bobTurn, bobCurl, bobPeriod, pushFrequency, pushDamping, pushLean, pushCurl, desktopStep, phoneStep tuned on /works
+- 7b24375 Page transition: expand, shrink, spreadEase, jag, nameAt, nameIn, nameInStagger, nameInEase, travel, nameHold, hold tuned on the site
+- ec3b738 Page transition: expand, shrink, spreadEase, jag, nameAt, nameIn, nameInStagger, nameInEase, travel, nameHold, hold tuned on the site
+- d13daab Page transition: expand, shrink, spreadEase, jag, nameAt, nameIn, nameInStagger, nameInEase, travel, nameHold, hold tuned on the site
+- 8ee2c1f Works rail: pushFrequency, pushDamping tuned on /works
+- a2a020e Works rail: pushFrequency, pushDamping tuned on /works
+- 72c3e82 Page transition: the name leaves the moment the pink starts to draw back
+- c1e27ff Tokens: regenerate after the panel's saves
+- e65e0d7 Footer links rise whole; tuning panels for the owner only
+- ee0c0d7 Works: smooth paper mesh; the cursor names the middle poster
+- 32aec24 Type audit: masks hold their words, parked pieces never peek, drift never sticks
+- 4ffb55b Flight: a section between Hero and About where the posters line up on the owner's line
+- 1abb7f0 ExtraPoster: one run right to left, from where the hero's last poster left
+- 4239705 Hero stops dealing on scroll; ExtraPoster runs only what is left, held until it has
+- 08873bf Preloader (desktop): Pinky rises, greets, sinks, jumps out of a hole and lands on the Hero
+- fc2ee05 ExtraPoster runs the whole Hero › Posters list and is not replayed on the way up
+
+### 2026-12-18
+
+- ab65580 Preloader: Pinky turns round as she jumps out of the hole; two trains of paper posters fly out with her and gather under the bottom edge as she lands, and the Hero's posters burst out of that point and slow to their pace
+- 35a4163 Works rail: a fast scroll runs the strip instead of swapping pictures
+- 5f8c68a ExtraPoster leaves the page only once out of sight; no idle float; bigger posters
+- 7386ff0 Works rail comes on last: runs in from the top end as a train and slows evenly to rest
+- afc89ba Works rail sets off half a second after the headings have risen
+- 266e50f ExtraPoster: posters only once the section is held; owner knobs for spacing and size contrast
+- 9ea5d09 ExtraPoster follows the scroll exactly and is seen only while held
+- 158680c Preloader: opens on the hole from the first paint; she peeks, looks left and right, turns as she jumps (purple streaks); a real loading count top right (masked digit columns, under the posters); (dict) comes up and stays for the Hero; the Hero starts 0.1 s after the count has gone
+- 59cd1b1 ExtraPoster comes back once the reader is back on the hero
+
+### 2026-12-19
+
+- e0348e4 No empty screen under the Footer; no hero poster out of nowhere on scroll
+- 1599e10 Preloader count: leaves the moment it reads 100, every column moves on every change (650 ms, 80 ms apart); the Hero starts 0.1 s after touchdown; the Hero's posters burst out from under the edge on every arrival, both boards (motion.posters.burst)
