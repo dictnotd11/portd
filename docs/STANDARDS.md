@@ -68,9 +68,9 @@ Between Hero and About; owner, 2026-12-17; Figma Port 2028 › Frame 5, node 27:
 
 ### Preloader
 
-2026-12-17, desktop only for now (owner: phone later). Figma Port 2028 › Preloader (section 39:1412).
+2026-12-17 desktop; **both boards since 2026-12-19** (owner). Figma Port 2028 › Preloader (section 39:1412).
 
-- `components/Preloader.tsx` on `/` only, first open of a visit (`sessionStorage portd:preloaded`), fresh navigation (not reload/history/anchor), board ≥ 1024, motion allowed; the head script adds `html.preloading`. `/?preloader` replays it on demand. Pinky's vector is `lib/pinkyArt.ts`. Timings `motion.preloader.*`, layer `layer.preloader` (98). The page's motion waits through `waiting()` / `markArrived()` in `lib/arrival.ts` (`underCover()` is the pink cover only).
+- `components/Preloader.tsx` on `/` only, first open of a visit (`sessionStorage portd:preloaded`), fresh navigation (not reload/history/anchor), either board, motion allowed; the head script adds `html.preloading`. `/?preloader` replays it on demand. Pinky's vector is `lib/pinkyArt.ts`. Timings `motion.preloader.*`, layer `layer.preloader` (98). The page's motion waits through `waiting()` / `markArrived()` in `lib/arrival.ts` (`underCover()` is the pink cover only).
 - **Current state (2026-12-18, approved on `preview/hole-first`)**:
   - Scenes 1–3 are cut (the close-up rise, the hello copy, the eye following the pointer). The preloader opens on the Hero.
   - No wait before it runs: the hole's opening and the count's 00 are CSS animations from the first paint (`.preloader__holeOpen`, `.preloader__digit--first`, durations `--pl-hole`/`--pl-count`). Pinky's SVG group is clipped to the hole from the markup. Nothing before the landing waits for the Rive file or the fonts; only (dict) waits for fonts.
@@ -82,7 +82,7 @@ Between Hero and About; owner, 2026-12-17; Figma Port 2028 › Frame 5, node 27:
   - (dict) comes up at the top left as she jumps and stays for the Hero (`data-handed`, `lib/reveal.ts`).
   - Her drawing stays over the Hero until `pinkyReady()`; the eye is drawn white/black like Rive.
   - Whole run about 4 s on a fast connection. Known: text:audit reports 6 drift findings on the 390 board in MoreWorks (Lively, My partner…), on main before the preloader.
-  - Next: the phone board.
+  - **Phone board (owner, 2026-12-19; approved on `preview/phone-preloader`)**: the same run, fitted round the phone Hero's Pinky (127, 278, 138.2 wide: everything about her scales by 138.2/163), every place in rem on the 390 board (owner: "đo bằng rem"). (dict) exactly as the phone Hero sets it (`mi37`, plum, 24/24) and handed to it. The count in `m120` (Cilati 120 px), its figures' tops level with (dict)'s, ending on the 24 margin. The trains narrowed to the phone and half the desktop's size (lens 900), gathering where the phone deck's laps start (`gatherOf(PHONE_PATH)`). Both overlays are in the page (`<Preloader board="desk" />`, `board="phone"`); the breakpoint shows one and only that one runs. Each overlay's SVG ids carry its board (`plHoleClip-phone`…): shared ids made the phone use the desktop's hole clip. Geometry: `DESK` / `PHONE` in `components/Preloader.tsx`.
 - Earlier passes (2026-12-17) and why they changed: the first cut read stiff (squash/stretch about the feet, anticipation, settle were added); one smooth rise replaced a step-by-step rise; no bounce on copy leaving upward.
 
 ### Cursor
