@@ -1401,10 +1401,15 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   let raw = 0;
   let folded = false;
   const mapped = () => (folded ? 0 : raw * SVC_RUN);
-  const stage = section.parentElement;
+  // The sections after ExtraPoster sit in one layer (.afterFlight), so the
+  // section's parent is no longer the stage. Shortening that layer instead of
+  // the stage left the page a whole Services run taller than its last section:
+  // an empty screen and a half under the Footer (owner, 2026-12-19).
+  const layer = section.parentElement;
+  const stage = section.closest<HTMLElement>(".stage") ?? layer;
   const grid = stage?.querySelector<HTMLElement>(":scope > img.grid") ?? null;
-  const below = stage
-    ? [...stage.querySelectorAll<HTMLElement>(":scope > [data-section]")].filter((el) => el.offsetTop > section.offsetTop)
+  const below = layer
+    ? [...layer.querySelectorAll<HTMLElement>(":scope > [data-section]")].filter((el) => el.offsetTop > section.offsetTop)
     : [];
   const cut = `${SVC_RUN / 16}rem`;
   const touched = [section, stage, grid, ...below].filter((el): el is HTMLElement => !!el);

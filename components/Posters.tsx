@@ -395,7 +395,11 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
           laps[i] = lap;
           parked[i] = scrolled || edgeShows() ? lap : -1;
         } else if (lap < laps[i] - 1) laps[i] = lap;
-        if (parked[i] !== -1 && lap < parked[i]) parked[i] = -1;
+        // A parked sheet is let go only at the top and out of sight (above).
+        // It used to be let go too when the scroll wound the deck back past
+        // the lap it was parked on: scrolling back up then put a poster in
+        // the middle of the hero out of nowhere (owner, 2026-12-19).
+        if (parked[i] !== -1 && lap < parked[i] && !scrolled && !onScreenBox(parkedBox[i])) parked[i] = -1;
         if (parked[i] !== -1) {
           // Keep where it would be, so coming back to the top can tell
           // whether letting it go would show it popping in.
