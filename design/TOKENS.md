@@ -388,6 +388,7 @@ The hero's poster deck.
 
 | Token | Value | Use |
 | --- | --- | --- |
+| `motion.posters.burst` | 1600ms | Every opening of the home page (owner, 2026-12-18 after the preloader; 2026-12-19 every arrival, both boards): the Hero's posters shoot out from under the bottom edge along their own arc, at several times their pace, and slow down evenly to it over this long: held back by D·(1 − t/burst)², so speed and place both meet the deck's at the end. After the preloader they leave from its gathering point, which sits on that arc. |
 | `motion.posters.desktopCount` | 4 | Posters sharing the arc. |
 | `motion.posters.desktopInterval` | 1900ms | A new poster enters this often; one crosses in count × interval. |
 | `motion.posters.phoneCount` | 4 |  |
@@ -477,10 +478,9 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.trainLag` | 150ms | Between the sheets of one train, nose to tail on the same path. |
 | `motion.preloader.trainFly` | 1300ms | One sheet's flight from the hole, round in front of the screen and down into the gathering point under the bottom edge: slow out of the hole, gathering speed, fastest as it dives under. Drawn as real paper with physics (lib/trains.ts). Her fall is timed so she lands as the last sheet goes under (owner, 2026-12-18): fall = trainDelay + 2 · trainLag + trainFly − jump. |
 | `motion.preloader.spin` | 750ms | The turnaround (owner, 2026-12-18): one turn about her upright axis as she jumps out of the hole, into the hang. The eye slides round her face and the back, two streaks sweep her front. Ease: power2.inOut. |
-| `motion.preloader.count` | 360ms | The loading count (owner, 2026-12-18; Figma 44:2790), top right, under the posters: each digit its own column behind its own mask, the next digit pushed up from just under it (0.68 em; the mask is cut to the figures' ink, owner 2026-12-18) on a quintic ease out (power4.out; no bounce). 00 from the first paint (CSS), then the true share of what the home page needs that has loaded (the type, the Rive Pinky, every poster picture, the page's own load); a change waits for the one before and only the newest value is shown. After her landing the page waits for 100, then the count goes up and out. |
+| `motion.preloader.count` | 360ms | The loading count (owner, 2026-12-18; Figma 44:2790), top right, under the posters: each digit its own column behind its own mask, the next digit pushed up from just under it (0.68 em; the mask is cut to the figures' ink, owner 2026-12-18) on a quintic ease out (power4.out; no bounce). 00 from the first paint (CSS), then the true share of what the home page needs that has loaded (the type, the Rive Pinky, every poster picture, the page's own load); a change waits for the one before and only the newest value is shown. The moment it reads 100 it goes up and out, even while she is in the air (owner, 2026-12-19); the Hero starts once it has gone and she has landed. |
 | `motion.preloader.countStagger` | 40ms | Between the columns of the count, left to right. |
-| `motion.preloader.handoff` | 100ms | After the landing the count reads 100 and goes up and out; this long after it has gone the page starts (owner, 2026-12-18: 0.1 s, no long wait): the Hero's type comes up and its posters burst out. |
-| `motion.preloader.burst` | 1600ms | On her landing the Hero's posters shoot out of the gathering point along their own arc, at several times their pace, and slow down evenly to it over this long: ahead of the deck by D·(1 − t/burst)², so speed and place both meet the deck's at the end. |
+| `motion.preloader.handoff` | 100ms | Once the count has gone (it leaves the moment it reads 100) and she has landed, this long after the page starts (owner, 2026-12-18: 0.1 s, no long wait): the Hero's type comes up and its posters burst out. |
 
 ### motion.rail.desktopRun
 
