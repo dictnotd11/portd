@@ -368,6 +368,9 @@ function drift(section: HTMLElement, kills: Kill[]) {
       {
         y: -far * dir,
         ease: M.ease.glide,
+        // On its own layer while it drifts: as a 2D matrix iPhone Safari
+        // snapped the lines to whole pixels every frame and they shook.
+        force3D: true,
         scrollTrigger: {
           trigger: section,
           start: first ? "top top" : "top bottom",
@@ -427,10 +430,14 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   /** Put one slot where the given rail offset says. */
   const put = (el: HTMLElement, i: number, drag: number, lean: number) => {
     const laps = Math.floor((lo - (base[i].x + drag)) / span.x) + 1;
+    // force3D: the slot stays on its own layer, so its text is drawn once and
+    // moved whole. Set as a 2D matrix each frame, iPhone Safari re-drew the
+    // notes' text at every small turn and it shook (owner, 2026-12-19).
     gsap.set(el, {
       x: drag + laps * span.x,
       y: drag * slope + laps * span.y,
       rotation: lean,
+      force3D: true,
     });
   };
 
@@ -560,9 +567,14 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   let wait: gsap.core.Tween | null = null;
   let watching = false;
 
+  /** When the page last scrolled: the row never pulls itself while the
+   *  reader is scrolling past it (owner, 2026-12-19: on the phone the notes
+   *  lurched sideways under a scrolling thumb). */
+  let scrolledAt = 0;
   const go = () => {
     wait = null;
     if (drag?.isDragging || drag?.isThrowing) return start();
+    if (performance.now() - scrolledAt < M.cards.every * 1000) return start();
     pull = gsap.to(self, {
       at: self.at - stride,
       duration: AUTO.run,
@@ -587,6 +599,7 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
   // card chases the rail at its own rate they follow one after another.
   const follow = (st: ScrollTrigger) => {
     carried = -stride * M.cards.carried * st.progress;
+    scrolledAt = performance.now();
     push();
   };
   const seen = ScrollTrigger.create({

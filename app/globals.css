@@ -409,6 +409,16 @@ img { display: block; }
 /* The posters fly over everything in the hero, the character included. */
 .posters { z-index: var(--layer-posters); }
 
+/* MoreWorks' notes move every frame (the rail, its lean, the scroll): each
+   slot and card is its own layer, so iPhone Safari moves the drawn note
+   instead of drawing its text again at every small turn, which made the
+   text shake (owner, 2026-12-19, BUGS G2). */
+[data-cardslot],
+[data-card] {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
 /* ---------- posters ---------- */
 .posters {
   position: absolute;

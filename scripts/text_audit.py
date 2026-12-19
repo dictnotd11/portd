@@ -43,6 +43,12 @@ with sync_playwright() as p:
                         for yy in range(0, y + 1, max(1, y // 6) if y else 1):
                             pg.evaluate(f"scrollTo(0,{yy})"); pg.wait_for_timeout(150)
                         pg.wait_for_timeout(2500); A = pg.evaluate(READ)
+                        # Come back to where the calm scroll ended, not to y:
+                        # ExtraPoster leaves the page once passed and the
+                        # scroll moves up by its height (2026-12-18), so the
+                        # same y is another place in the page (MoreWorks
+                        # read as 11 and 30 px off when it was not, BUGS C2).
+                        y = pg.evaluate("scrollY")
                         for j in [H, 0, H // 2, H, y]:
                             pg.evaluate(f"scrollTo(0,{j})"); pg.wait_for_timeout(400)
                         pg.wait_for_timeout(2500); B = pg.evaluate(READ)

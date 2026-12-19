@@ -62,8 +62,8 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
-| C1 | 2026-12-19 | "Giật phông" on the phone: type looks like it jerks; feels as if desktop fixes were not carried to the phone | phone | Mở. Checked 2026-12-19 (iPhone 13 emulated, Chromium and WebKit): the fonts themselves do not swap (all four faces and Inter loaded by 0.3 s, `font-display: block`, root size steady at 16 px, no layout shift from type). What does jerk is moving text: see G2 (MoreWorks notes in WebKit, the iPhone's engine) and C2. Needs a check on a real iPhone. |
-| C2 | 2026-12-18 (audit) | MoreWorks: "Lively" and the note "My partner" end 11 px and 30 px off after a long jump down | phone | Mở (text:audit, 3 engines) |
+| C1 | 2026-12-19 | "Giật phông" on the phone: type looks like it jerks; feels as if desktop fixes were not carried to the phone (owner confirmed on an iPhone) | phone | Đã sửa, chờ chủ xác nhận trên iPhone (see this push). The fonts never swapped (all faces loaded by 0.3 s, root size steady). The shake was moving text redrawn every frame by Safari: the MoreWorks notes (G2) and the drifting headlines. Both now move on their own layer (`force3D`, `will-change`, `backface-visibility`), so Safari moves the drawn text instead of redrawing it. |
+| C2 | 2026-12-18 (audit) | MoreWorks: "Lively" and the note "My partner" read 11 px and 30 px off after a long jump | phone | Đã sửa: not a bug in the page. The audit compared the same scroll number before and after ExtraPoster leaves the page (the page moves up by its height), so it measured two different places. `scripts/text_audit.py` now returns to where the calm scroll ended; text:audit 0 findings. |
 
 ## D. About
 
@@ -89,7 +89,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 | G1 | 2026-12-19 (found) | A note covers "GoodBye" | both | Chờ quyết định (probably meant) |
-| G2 | 2026-12-19 (found) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section; Chromium: a handful); once a note jumps across the board on screen at the rail's wrap | phone | Mở. Likely the "giật" of C1 on iPhone. |
+| G2 | 2026-12-19 (found; owner confirmed on an iPhone) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section) | phone | Đã sửa (see this push): each note slot and card on its own layer (`force3D` in `cardRail`, `will-change`/`backface-visibility` on `[data-cardslot]`, `[data-card]`), and the row no longer pulls itself sideways while the reader is scrolling (waits `cards.every` after the last scroll). Jitter probe in WebKit: 3–5 left, all the notes' throw-in entrance. The once-per-pass wrap of a note (1725 px) happens off the board (seam at x −669 / 1059). |
 
 ## H. Page as a whole
 
