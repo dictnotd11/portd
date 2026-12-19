@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-20 · Text jerks at the end of its entrance (mask frame narrows)
+- Changed: masks no longer move the words they hold. In WebKit (Safari) the Works, MoreWorks and phone About/Works headings rose 8–32 px lower than their place and jumped up when the masks came down; in Firefox the Hero and Gallery bio did 2–5 px. `lib/keepPlace.ts` keeps every masked line where the page will put it. New `npm run layout:probe` (`scripts/layout_probe.py`).
+- Commits: b5087a0, and this push (standards, log).
+- Checked (group C): layout probe 3 engines × 2 boards × 2 pages: 0 jumps at unmask (was 58 WebKit desktop, 50 WebKit phone, 8 /works, 4 Firefox); text:audit 0 findings; smoke 0 page errors. Jitter probe on the phone: one 9.5 px step of the whole Services text at scroll 1637 in Chromium and WebKit (one frame, the whole section together, so the hold or fold, not the masks); to be checked against the previous commit.
+- Effect: + headings and copy land where they rise, no jerk at the end, in Safari too. − a quarter-second re-read runs while a section's masks are up (cheap; stops when they come down); the Services step above still open.
+
 ## 2026-12-19 · Text shaking on the iPhone (MoreWorks notes, drifting headlines)
 - Changed: MoreWorks' note slots and cards, and the drifting headline lines, move on their own layer (`force3D`, `will-change: transform`, `backface-visibility: hidden`), so iPhone Safari moves their drawn text instead of redrawing it at every small turn or pixel. The notes' row no longer pulls itself sideways while the page is being scrolled. `scripts/text_audit.py` compares the same place in the page after ExtraPoster has left it (its two MoreWorks "drift" findings were the audit measuring two places).
 - Commits: see this push.
