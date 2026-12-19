@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { liftOf, maskUp, type Unmask } from "./maskup";
 import { lineSplit } from "./lines";
+import { keepPlace } from "./keepPlace";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -168,11 +169,12 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
   ) => {
     const els = pick(sel);
     if (!els.length) return;
-    const split = SplitText.create(els, {
+    // Every word stays exactly where the line had it (lib/keepPlace.ts).
+    const split = keepPlace(els, () => SplitText.create(els, {
       type: kind,
       mask: kind,
       wordsClass: "revealWord",
-    });
+    }), ".revealWord-mask");
     splits.push(split);
     const pieces = split.words;
     if (pieces.length) tl.from(pieces, { yPercent: CLEAR, duration, stagger }, time);

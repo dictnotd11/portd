@@ -12,6 +12,7 @@
     "prebuild": "node scripts/check-fonts.mjs && node scripts/content-versions.mjs && node scripts/tokens.mjs && node scripts/sections.mjs && node scripts/copy-rive-wasm.mjs",
     "fonts:check": "node scripts/check-fonts.mjs",
     "text:audit": "python3 scripts/text_audit.py",
+    "layout:probe": "python3 scripts/layout_probe.py",
     "cms:setup": "node scripts/cms-setup.mjs",
     "sections": "node scripts/sections.mjs",
     "map:shots": "python3 scripts/map_shots.py"

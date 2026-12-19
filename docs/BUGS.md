@@ -22,7 +22,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 |---|---|---|
 | A. Preloader | `components/Preloader.tsx`, `lib/trains.ts`, the head script's `preloading`, the loading count | `/?preloader` on desktop 1440×800 and phone 390×664 and 375×553, Chromium/Firefox/WebKit, no page errors; film it and look at it frame by frame (count, Pinky, trains, landing, handover) |
 | B. Hero › Posters | `components/Posters.tsx`, `lib/posters.ts`, the burst | reload `/` (no preloader) desktop and phone: posters come up from under the bottom edge, none pops in; scroll down and back up: no poster out of nowhere |
-| C. Type and fonts (both boards) | `lib/fonts.ts`, `@font-face`, masks (`maskUp`), `lib/reveal.ts`, anything that moves text | `npm run text:audit` (must be 0 findings), `python3 scripts/jitter_probe.py` on the phone board in Chromium **and** WebKit |
+| C. Type and fonts (both boards) | `lib/fonts.ts`, `@font-face`, masks (`maskUp`), `lib/reveal.ts`, `lib/keepPlace.ts`, anything that moves text | `npm run text:audit` (must be 0 findings), `npm run layout:probe` (0 jumps at unmask), `python3 scripts/jitter_probe.py` on the phone board in Chromium **and** WebKit |
 | D. About | sections About / m-about | settled screenshots desktop and phone |
 | E. Services | sections Services / m-services | settled screenshots desktop and phone, CMS content |
 | F. Works | sections Works / m-works, `/works` Gallery | settled screenshots, the rail on `/works` |
@@ -63,6 +63,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 | C1 | 2026-12-19 | "Giật phông" on the phone: type looks like it jerks; feels as if desktop fixes were not carried to the phone (owner confirmed on an iPhone) | phone | Đã sửa, chờ chủ xác nhận trên iPhone (see this push). The fonts never swapped (all faces loaded by 0.3 s, root size steady). The shake was moving text redrawn every frame by Safari: the MoreWorks notes (G2) and the drifting headlines. Both now move on their own layer (`force3D`, `will-change`, `backface-visibility`), so Safari moves the drawn text instead of redrawing it. |
+| C3 | 2026-12-20 | Type jerks at the end of its entrance: the mask frame looks wide while the words rise, then narrows when the animation ends | both | Đã sửa (see this push). Wrapping the words in masks changed where the engine laid them out (type trimmed by `text-box`): WebKit played Works, MoreWorks and the phone's About/Works headings 8–32 px lower and they jumped up when the masks came down; Firefox did 2–5 px on the Hero/Gallery bio. `lib/keepPlace.ts` reads every line's place before the masks go on and nudges each mask back (`position: relative; top`), re-reading from a copy of the original markup while the masks are up. `npm run layout:probe` (all engines, both boards, both pages): 0 jumps at unmask; text:audit 0 findings. |
 | C2 | 2026-12-18 (audit) | MoreWorks: "Lively" and the note "My partner" read 11 px and 30 px off after a long jump | phone | Đã sửa: not a bug in the page. The audit compared the same scroll number before and after ExtraPoster leaves the page (the page moves up by its height), so it measured two different places. `scripts/text_audit.py` now returns to where the calm scroll ended; text:audit 0 findings. |
 
 ## D. About

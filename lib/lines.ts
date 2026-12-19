@@ -1,5 +1,7 @@
 "use client";
 
+import { keepPlace } from "./keepPlace";
+
 /**
  * A paragraph, cut into lines, each behind a mask of its own.
  *
@@ -77,6 +79,11 @@ function chain(node: Node, root: HTMLElement): HTMLElement[] {
 }
 
 export function lineSplit(els: HTMLElement[]): LineSplit {
+  // Every line stays exactly where the paragraph had it (lib/keepPlace.ts).
+  return keepPlace(els, () => buildLines(els), ".revealLine-mask");
+}
+
+function buildLines(els: HTMLElement[]): LineSplit {
   const lines: HTMLElement[] = [];
   const undo: (() => void)[] = [];
 

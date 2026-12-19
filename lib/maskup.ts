@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { CLEAR_LIFT } from "./motion";
+import { firstTop, keepPlaceOf } from "./keepPlace";
 
 /**
  * A mask reveal that cannot change where the text breaks.
@@ -97,12 +98,16 @@ export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: 
   // block, whose box is the whole word.
   const wasInline = getComputedStyle(el).display === "inline";
   const priorDisplay = el.style.display;
+  const wasTop = firstTop(el);
   if (wasInline) el.style.display = "inline-block";
   const shift = document.createElement("span");
   shift.style.display = "block";
   shift.className = "revealShift";
   while (el.firstChild) shift.appendChild(el.firstChild);
   el.appendChild(shift);
+  // Wrapping the words moved them in some engines (lib/keepPlace.ts): put
+  // them back before anything is measured from them.
+  keepPlaceOf(el, shift, wasTop);
   // Open at the top for ascenders and at the sides for the swash italic's
   // tail; closed at the bottom, which is the edge the line comes up behind.
   // The mask is the element's box, but what it holds can be taller than that
