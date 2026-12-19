@@ -53,14 +53,14 @@ export default function AboutMobile({ top }: { top: number }) {
         {/* The plane a finger tilts, carrying the outline so it turns with it. */}
         <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src={about.photo} alt={about.photoAlt}
+          <img decoding="async" src={about.photo} alt={about.photoAlt} data-field="about.photo about.photoAlt"
             style={{ width: "100%", height: "100%", display: "block" }} />
         </div>
       </div>
       </span>
 
       <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: capTopAt("phone", 1296.4, 780, "mbody16", "mcap11") }}>Currently,</p>
-      <p className="mt mbody16 wrapText" data-block="bio" style={{ left: r(114), top: y(1296.4), width: r(251.9), textIndent: r(100) }}>
+      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(114), top: y(1296.4), width: r(251.9), textIndent: r(100) }}>
         {bio}
       </p>
 

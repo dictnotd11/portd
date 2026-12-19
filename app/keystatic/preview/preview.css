@@ -1,0 +1,37 @@
+/* The CMS preview panel (Preview.tsx). It takes the right of the window; the
+   admin and its dialogs make room for it. */
+html.cmsPvOpen body > .kui-theme { margin-right: var(--pv-w); }
+/* Keystatic centres its dialogs in a fixed layer the size of the window. */
+html.cmsPvOpen div:has(> div > [role="dialog"]) { right: var(--pv-w) !important; width: auto !important; }
+
+.cmsPv {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2147483000;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px;
+  background: #fff; border-left: 1px solid #e3e3e3; box-shadow: -8px 0 24px rgba(0,0,0,.04);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1a1a1a;
+}
+.cmsPv > * { flex: none; }
+.cmsPv button { font: inherit; cursor: pointer; }
+.cmsPv__head { display: flex; align-items: center; gap: 12px; }
+.cmsPv__head strong { font-size: 15px; }
+.cmsPv__seg, .cmsPv__pages { display: inline-flex; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+.cmsPv__seg button, .cmsPv__pages button { border: 0; background: #fff; padding: 5px 10px; color: #555; }
+.cmsPv__seg button[aria-pressed="true"], .cmsPv__pages button[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+.cmsPv__pages { align-self: flex-start; }
+.cmsPv__close { margin-left: auto; border: 0; background: none; font-size: 22px !important; line-height: 1; color: #777; padding: 0 4px; }
+.cmsPv__field { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; color: #555; min-height: 22px; }
+.cmsPv__label { background: #e11768; color: #fff; border-radius: 4px; padding: 2px 8px; font-weight: 600; }
+.cmsPv__stage { position: relative; overflow: hidden; border: 1px solid #e3e3e3; border-radius: 8px; background: #f6f6f6; flex: none; }
+.cmsPv__stage iframe { position: absolute; left: var(--pv-x, 0px); top: 0; border: 0; transform-origin: 0 0; background: #f6f6f6; }
+.cmsPv__wait { position: absolute; inset: 0; display: grid; place-items: center; color: #888; }
+.cmsPv__note { margin: 0; color: #777; font-size: 12.5px; }
+.cmsPvTab {
+  position: fixed; right: 0; top: 50%; z-index: 2147483000; transform: translateY(-50%);
+  writing-mode: vertical-rl; border: 1px solid #ddd; border-right: 0; border-radius: 8px 0 0 8px;
+  background: #fff; padding: 12px 6px; font: 600 13px system-ui, sans-serif; color: #e11768; cursor: pointer;
+}
+@media (max-width: 1099px) {
+  html.cmsPvOpen body > .kui-theme { margin-right: 0; }
+  html.cmsPvOpen div:has(> div > [role="dialog"]) { right: 0 !important; }
+  .cmsPv { left: 0; width: auto !important; }
+}

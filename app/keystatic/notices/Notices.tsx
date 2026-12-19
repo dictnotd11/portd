@@ -18,6 +18,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import config from "../../../keystatic.config";
+import { ENTRIES, fieldsOf, titleOf } from "../../../lib/sections";
 import { BRANCH } from "./github";
 import { dismiss, getToasts, show, subscribe, type Toast } from "./store";
 import { checkOnOpen, state } from "./watch";
@@ -26,13 +27,14 @@ import { checkOnOpen, state } from "./watch";
 
 type Profile = { name: string; shape: "landscape" | "portrait"; ratio?: number; minW: number };
 
-const PROFILES: Record<string, Profile> = {
-  // Keyed by the CMS entry (the singleton in the URL); names follow design/sections.json.
-  hero: { name: "Hero › Posters", shape: "landscape", ratio: 1.545, minW: 1200 },
-  works: { name: "Works › Projects", shape: "landscape", ratio: 1.545, minW: 1200 },
-  services: { name: "Services › Cards", shape: "portrait", minW: 800 },
-  about: { name: "About › Photo", shape: "portrait", minW: 800 },
-};
+// Keyed by the CMS entry (the singleton in the URL): the rules of its picture
+// field, written in design/site.yaml (`picture`), named by the block it shows in.
+const PROFILES: Record<string, Profile> = Object.fromEntries(
+  Object.keys(ENTRIES).flatMap((id) => {
+    const pic = Object.values(fieldsOf(id)).find((f) => f.type === "image" && f.picture);
+    return pic?.picture ? [[id, { name: pic.where[0]?.name ?? titleOf(id), shape: pic.picture.shape, ratio: pic.picture.ratio, minW: pic.picture.minWidth }]] : [];
+  }),
+);
 
 // One array for the server snapshot: a fresh [] each render loops React.
 const noToasts: Toast[] = [];
@@ -100,12 +102,12 @@ export async function checkPicture(file: File, part: string | null) {
     if (p.shape === "landscape" && p.ratio) {
       const off = Math.abs(r - p.ratio) / p.ratio;
       if (r < 1) {
-        problems.push(`${p.name} cần ảnh ngang tỉ lệ khoảng 1.55:1, ảnh này dọc (${d.w}×${d.h}). Phần trên và dưới sẽ bị cắt mất nhiều.`);
+        problems.push(`${p.name} cần ảnh ngang tỉ lệ khoảng ${p.ratio.toFixed(2)}:1, ảnh này dọc (${d.w}×${d.h}). Phần trên và dưới sẽ bị cắt mất nhiều.`);
         worse("warning");
       } else if (off > 0.1) {
         const want = Math.round(d.w / p.ratio);
         problems.push(
-          `Tỉ lệ ${r.toFixed(2)}:1, khung cần khoảng 1.55:1. Ảnh sẽ bị cắt ${r > p.ratio ? "hai bên" : "trên dưới"} cho vừa. Cắt sẵn về ${d.w}×${want} để tự chọn phần giữ lại.`,
+          `Tỉ lệ ${r.toFixed(2)}:1, khung cần khoảng ${p.ratio.toFixed(2)}:1. Ảnh sẽ bị cắt ${r > p.ratio ? "hai bên" : "trên dưới"} cho vừa. Cắt sẵn về ${d.w}×${want} để tự chọn phần giữ lại.`,
         );
         worse("warning");
       }

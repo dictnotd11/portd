@@ -1,7 +1,9 @@
-// Saving renames made on /map: one commit of design/sections.json to main,
-// with the same GitHub sign-in the CMS uses (Keystatic's cookie). Vercel then
+// Saving renames made on /map: one commit of design/site.yaml (the website's
+// spec) to main, with the same GitHub sign-in the CMS uses (Keystatic's
+// cookie). The YAML is edited in place, comments and layout kept. Vercel then
 // rebuilds, and the CMS, the canvas and SECTIONS.md all carry the new names.
 
+import { parseDocument } from "yaml";
 import { BRANCH, REPO, ghToken } from "../keystatic/notices/github";
 
 export type Prop = "name" | "onPage" | "what" | "phone" | "label" | "hint" | "item";
@@ -13,7 +15,7 @@ export const keyOf = (e: Omit<Edit, "value">) => [e.scope, e.block ?? "", e.fiel
 
 type Json = Record<string, unknown>;
 
-/** Applies the edits to a parsed sections.json; returns the ones it could not place. */
+/** Applies the edits to the parsed spec (what /map shows before the save lands); returns the ones it could not place. */
 export function applyEdits<T>(map: T, edits: Edit[]): { map: T; missed: Edit[] } {
   const out = structuredClone(map) as unknown as Json & { global: Json; sections: Json[] };
   const missed: Edit[] = [];
@@ -28,6 +30,33 @@ export function applyEdits<T>(map: T, edits: Edit[]): { map: T; missed: Edit[] }
     else target[e.prop] = e.value.trim();
   }
   return { map: out as unknown as T, missed };
+}
+
+/** The same edits written into the spec's YAML text; returns the ones it could not place. */
+export function applyEditsToYaml(text: string, edits: Edit[]): { text: string; missed: Edit[] } {
+  const doc = parseDocument(text);
+  const plain = doc.toJS() as { sections: { id: string; blocks: { id: string }[] }[] };
+  const missed: Edit[] = [];
+  for (const e of edits) {
+    let path: (string | number)[];
+    if (e.scope === "site") path = ["global"];
+    else {
+      const si = plain.sections.findIndex((s) => s.id === e.scope);
+      if (si < 0) { missed.push(e); continue; }
+      path = ["sections", si];
+      if (e.block) {
+        const bi = plain.sections[si].blocks.findIndex((b) => b.id === e.block);
+        if (bi < 0) { missed.push(e); continue; }
+        path.push("blocks", bi);
+      }
+    }
+    if (e.field) path.push("fields", e.field);
+    if (!doc.hasIn(path)) { missed.push(e); continue; }
+    const v = e.value.trim();
+    if (v === "" && e.prop !== "name" && e.prop !== "label") doc.deleteIn([...path, e.prop]);
+    else doc.setIn([...path, e.prop], v);
+  }
+  return { text: doc.toString({ lineWidth: 0 }), missed };
 }
 
 export async function token(): Promise<string | null> {
@@ -53,7 +82,7 @@ export async function graphql<T>(t: string, query: string, variables: Json): Pro
 }
 
 const [owner, name] = REPO.split("/");
-const PATH = "design/sections.json";
+const PATH = "design/site.yaml";
 
 export const b64 = (s: string) => {
   const bytes = new TextEncoder().encode(s);
@@ -76,8 +105,9 @@ export async function saveEdits(edits: Edit[], headline: string): Promise<string
       { owner, name, ref: `refs/heads/${BRANCH}`, expr: `${BRANCH}:${PATH}` },
     );
     const head = read.repository.ref.target.oid;
-    const current = JSON.parse(read.repository.object?.text ?? "{}");
-    const { map, missed } = applyEdits(current, edits);
+    const current = read.repository.object?.text;
+    if (!current) throw new Error("Không đọc được design/site.yaml trên main.");
+    const { text, missed } = applyEditsToYaml(current, edits);
     if (missed.length) throw new Error(`Không tìm thấy ${missed.length} chỗ để sửa trên bản mới nhất. Tải lại trang rồi sửa lại.`);
     try {
       const done = await graphql<{ createCommitOnBranch: { commit: { oid: string } } }>(
@@ -88,7 +118,7 @@ export async function saveEdits(edits: Edit[], headline: string): Promise<string
             branch: { repositoryNameWithOwner: REPO, branchName: BRANCH },
             message: { headline, body: "Edited on /map." },
             expectedHeadOid: head,
-            fileChanges: { additions: [{ path: PATH, contents: b64(JSON.stringify(map, null, 2) + "\n") }] },
+            fileChanges: { additions: [{ path: PATH, contents: b64(text) }] },
           },
         },
       );

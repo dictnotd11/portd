@@ -16,4 +16,4 @@ When you finish a piece of work, in the same push:
 - if the owner settled or reversed a rule, change `docs/STANDARDS.md`, dated.
 
 Talk to the owner in Vietnamese, by the section map's names
-(`design/sections.json`), never by code ids.
+(`design/site.yaml`), never by code ids.

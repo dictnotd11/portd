@@ -7,7 +7,7 @@ import MapCanvas, { type Sections, type Shots } from "./MapCanvas";
 
 /**
  * /map — every section and block of both boards on one canvas, under the
- * names design/sections.json gives them. The pictures and outlines come from
+ * names the spec (design/site.yaml, read as design/sections.json) gives them. The pictures and outlines come from
  * scripts/map_shots.py; the names, the CMS fields and the hints are read
  * live from the section map, so they can never drift from the CMS.
  */

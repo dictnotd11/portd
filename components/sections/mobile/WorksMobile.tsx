@@ -84,7 +84,7 @@ export default function WorksMobile({ top }: { top: number }) {
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img decoding="async" src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} />
+                <img decoding="async" src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} {...(i >= 0 && i < works.length ? { "data-field": "works.items.image", "data-item": i } : {})} />
               </div>
             ))}
           </div>
@@ -99,12 +99,12 @@ export default function WorksMobile({ top }: { top: number }) {
               data-rowitem={i}
               style={{ display: "flex", gap: r(18), alignItems: "center", visibility: i === 0 ? undefined : "hidden" }}
             >
-              <p className="mcap11" data-part style={{ margin: 0, width: r(44), flex: "none" }}>{w.year}</p>
+              <p className="mcap11" data-part data-field="works.items.year" data-item={i} style={{ margin: 0, width: r(44), flex: "none" }}>{w.year}</p>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: r(6) }}>
-                <p className="mcap11" data-part style={{ margin: 0 }}>{w.kind}</p>
-                <p className="m24 wrapText" data-part style={{ margin: 0 }}>{w.title}</p>
+                <p className="mcap11" data-part data-field="works.items.kind" data-item={i} style={{ margin: 0 }}>{w.kind}</p>
+                <p className="m24 wrapText" data-part data-field="works.items.title" data-item={i} style={{ margin: 0 }}>{w.title}</p>
               </div>
-              <span data-part style={{ display: "block", flex: "none" }}>
+              <span data-part data-field="works.items.href" data-item={i} style={{ display: "block", flex: "none" }}>
                 <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
               </span>
             </div>

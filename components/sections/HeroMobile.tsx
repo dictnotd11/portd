@@ -58,8 +58,8 @@ export default function HeroMobile() {
 
       <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(448) }}>(Others)</p>
       <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(443.9), width: r(ROW.width) }}>
-        {socials.map((s) => (
-          <span className="tab" key={s.label}>
+        {socials.map((s, i) => (
+          <span className="tab" key={s.label} data-field="site.socials.label site.socials.href" data-item={i}>
             <RedButton href={s.href} external className="tabLink">{s.label}</RedButton>
           </span>
         ))}
@@ -72,9 +72,9 @@ export default function HeroMobile() {
       {/* The bio runs past the bottom of the hero frame, as the design draws it. */}
       <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: capTop("phone", 734.64, "mbody18", "mcap11") }}>About</p>
       <p className="mt mbody18 wrapText" data-reveal="body" data-block="intro" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
-        {intro.lead}
-        <span style={{ color: "var(--color-inkSoft)" }}>{intro.quiet}</span>
-        {intro.rest}
+        <span data-field="hero.intro.lead">{intro.lead}</span>
+        <span data-field="hero.intro.quiet" style={{ color: "var(--color-inkSoft)" }}>{intro.quiet}</span>
+        <span data-field="hero.intro.rest">{intro.rest}</span>
       </p>
 
       <a className="sr-only" href={`mailto:${email}`}>{email}</a>

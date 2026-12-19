@@ -1,21 +1,20 @@
-import { config, fields, singleton } from "@keystatic/core";
-import { field, titleOf, type SectionId } from "./lib/sections";
+import { config, fields, singleton, type ComponentSchema } from "@keystatic/core";
+import { ENTRIES, fieldsOf, titleOf, type Field } from "./lib/sections";
 
 /**
- * The CMS behind /keystatic.
+ * The CMS behind /keystatic, built from the website's spec, design/site.yaml.
  *
- * Every entry here is one JSON file in /content and, for pictures, one folder
- * in /public/content. lib/content.ts reads those files; the sections read
- * lib/content.ts. Saving in the admin writes the files (local mode, on
- * `npm run dev`) or commits them to GitHub (github mode, on the live site),
- * and Vercel rebuilds from that commit.
+ * Every entry is one JSON file in /content and, for pictures, folders in
+ * /public/content. Every field of it — its kind, label, hint, whether it may
+ * be empty, how many rows a list takes, where its pictures go — is written in
+ * the spec, so a change of field is made there, not here. lib/content.ts
+ * reads the files; the sections read lib/content.ts. Saving in the admin
+ * writes the files (local mode, on `npm run dev`) or commits them to GitHub
+ * (github mode, on the live site), and Vercel rebuilds from that commit.
  *
  * What is not here on purpose: the big headlines, whose words are cut into
  * masked lines and placed by hand off the Figma frames, and every number in
  * design/tokens.json. Those are composition, not copy.
- *
- * Every title, label and hint below comes from design/sections.json, the
- * section map: rename a section or a field there, not here.
  */
 
 const REPO = "dictnotd11/portd" as const;
@@ -25,183 +24,70 @@ const storage =
     ? ({ kind: "local" } as const)
     : ({ kind: "github", repo: REPO } as const);
 
-type Where = SectionId | "site";
+/** The keys directly under `key` ("" for the entry's top level), in spec order. */
+const childrenOf = (all: Record<string, Field>, key: string) =>
+  Object.keys(all).filter((k) => (key ? k.startsWith(`${key}.`) && !k.slice(key.length + 1).includes(".") : !k.includes(".")));
 
-const image = (where: Where, path: string, folder: string) =>
-  fields.image({
-    label: field(where, path).label,
-    description: field(where, path).hint,
-    directory: `public/content/${folder}`,
-    publicPath: `/content/${folder}/`,
-    validation: { isRequired: true },
+const last = (k: string) => k.slice(k.lastIndexOf(".") + 1);
+
+function build(all: Record<string, Field>, key: string): ComponentSchema {
+  const f = all[key];
+  const base = { label: f.label, description: f.hint };
+  const required = f.required !== false ? { validation: { isRequired: true } } : {};
+  const group = () => Object.fromEntries(childrenOf(all, key).map((k) => [last(k), build(all, k)]));
+  switch (f.type) {
+    case "text":
+      return fields.text({ ...base, ...required });
+    case "longText":
+      return fields.text({ ...base, multiline: true, ...required });
+    case "url":
+      return fields.url({ ...base, ...required });
+    case "image":
+      return fields.image({
+        ...base,
+        directory: `public/content/${f.folder}`,
+        publicPath: `/content/${f.folder}/`,
+        ...required,
+      });
+    case "select": {
+      const options = childrenOf(all, key).map((k) => ({ label: all[k].label, value: last(k) }));
+      return fields.select({ ...base, options, defaultValue: f.default ?? options[0].value });
+    }
+    case "object":
+      return fields.object(group(), base);
+    case "list": {
+      const length = (f.min ?? 0) > 0 || f.max ? { validation: { length: { min: f.min, max: f.max } } } : {};
+      const name = f.itemLabel;
+      return fields.array(fields.object(group()), {
+        ...base,
+        ...length,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        itemLabel: (p: any) => (name ? String(p.fields[name]?.value ?? "").split("\n")[0] : "") || (f.item ?? f.label),
+      });
+    }
+    default:
+      throw new Error(`design/site.yaml: ${key} has type ${f.type}, which the CMS cannot build`);
+  }
+}
+
+const entry = (id: string) => {
+  const all = fieldsOf(id);
+  return singleton({
+    label: titleOf(id),
+    path: ENTRIES[id].file.replace(/\.json$/, ""),
+    format: { data: "json" },
+    schema: Object.fromEntries(childrenOf(all, "").map((k) => [k, build(all, k)])),
   });
-
-const text = (where: Where, path: string) =>
-  fields.text({ label: field(where, path).label, description: field(where, path).hint, validation: { isRequired: true } });
-
-const longText = (where: Where, path: string) =>
-  fields.text({
-    label: field(where, path).label,
-    description: field(where, path).hint,
-    multiline: true,
-    validation: { isRequired: true },
-  });
-
-const optionalText = (where: Where, path: string) =>
-  fields.text({ label: field(where, path).label, description: field(where, path).hint });
-
-/** A list's own label, hint and the name of one row when it has no title yet. */
-const list = (where: Where, path: string) => {
-  const f = field(where, path);
-  return { label: f.label, description: f.hint, item: f.item ?? f.label };
 };
 
-const posters = list("hero", "items");
-const services = list("services", "items");
-const works = list("works", "items");
-const notes = list("lively", "items");
-const socials = list("site", "socials");
+const ids = Object.keys(ENTRIES);
+const parts = ids.filter((id) => id !== "site");
 
 export default config({
   storage,
   ui: {
     brand: { name: "Dict portfolio" },
-    navigation: {
-      "Section": ["hero", "about", "services", "works", "lively"],
-      "Dùng chung": ["site"],
-    },
+    navigation: { "Section": parts, "Dùng chung": ["site"] },
   },
-  singletons: {
-    site: singleton({
-      label: titleOf("site"),
-      path: "content/site",
-      format: { data: "json" },
-      schema: {
-        bio: longText("site", "bio"),
-        email: text("site", "email"),
-        zalo: text("site", "zalo"),
-        socials: fields.array(
-          fields.object({
-            label: text("site", "socials.label"),
-            href: fields.url({ label: field("site", "socials.href").label, validation: { isRequired: true } }),
-          }),
-          { label: socials.label, description: socials.description, itemLabel: (p) => p.fields.label.value || socials.item },
-        ),
-      },
-    }),
-
-    hero: singleton({
-      label: titleOf("hero"),
-      path: "content/hero",
-      format: { data: "json" },
-      schema: {
-        intro: fields.object(
-          {
-            lead: text("hero", "intro.lead"),
-            quiet: text("hero", "intro.quiet"),
-            rest: longText("hero", "intro.rest"),
-          },
-          { label: field("hero", "intro").label, description: field("hero", "intro").hint },
-        ),
-        // The pictures keep their folder (public/content/posters) and their
-        // field name, so every saved picture path stays what it was.
-        items: fields.array(
-          fields.object({
-            title: text("hero", "items.title"),
-            image: image("hero", "items.image", "posters"),
-          }),
-          {
-            label: posters.label,
-            description: posters.description,
-            validation: { length: { min: 1 } },
-            itemLabel: (p) => p.fields.title.value || posters.item,
-          },
-        ),
-      },
-    }),
-
-    about: singleton({
-      label: titleOf("about"),
-      path: "content/about",
-      format: { data: "json" },
-      schema: {
-        photo: image("about", "photo", "about"),
-        photoAlt: text("about", "photoAlt"),
-      },
-    }),
-
-    services: singleton({
-      label: titleOf("services"),
-      path: "content/services",
-      format: { data: "json" },
-      schema: {
-        items: fields.array(
-          fields.object({
-            title: text("services", "items.title"),
-            body: longText("services", "items.body"),
-            image: image("services", "items.image", "services"),
-            alt: optionalText("services", "items.alt"),
-          }),
-          {
-            label: services.label,
-            description: services.description,
-            validation: { length: { min: 1 } },
-            itemLabel: (p) => p.fields.title.value || services.item,
-          },
-        ),
-      },
-    }),
-
-    works: singleton({
-      label: titleOf("works"),
-      path: "content/works",
-      format: { data: "json" },
-      schema: {
-        items: fields.array(
-          fields.object({
-            title: text("works", "items.title"),
-            year: text("works", "items.year"),
-            kind: text("works", "items.kind"),
-            href: text("works", "items.href"),
-            image: image("works", "items.image", "works"),
-          }),
-          {
-            label: works.label,
-            description: works.description,
-            validation: { length: { min: 1 } },
-            itemLabel: (p) => p.fields.title.value || works.item,
-          },
-        ),
-      },
-    }),
-
-    lively: singleton({
-      label: titleOf("lively"),
-      path: "content/lively",
-      format: { data: "json" },
-      schema: {
-        items: fields.array(
-          fields.object({
-            tone: fields.select({
-              label: field("lively", "items.tone").label,
-              options: [
-                { label: field("lively", "items.tone.lime").label, value: "lime" },
-                { label: field("lively", "items.tone.cream").label, value: "cream" },
-              ],
-              defaultValue: "lime",
-            }),
-            label: text("lively", "items.label"),
-            title: longText("lively", "items.title"),
-            body: longText("lively", "items.body"),
-          }),
-          {
-            label: notes.label,
-            description: notes.description,
-            validation: { length: { min: 4, max: 4 } },
-            itemLabel: (p) => p.fields.title.value.split("\n")[0] || notes.item,
-          },
-        ),
-      },
-    }),
-  },
+  singletons: Object.fromEntries(ids.map((id) => [id, entry(id)])),
 });

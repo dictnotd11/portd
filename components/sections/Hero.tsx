@@ -66,9 +66,9 @@ export default function Hero({ top }: { top: number }) {
 
       <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(933), top: capTop("desktop", 461, "b20", "cap12") }}>About</p>
       <p className="t b20 wrapText indent" data-reveal="body" data-block="intro" style={{ left: r(933), top: r(461), width: r(332) }}>
-        {introCopy.lead}
-        <span style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
-        {introCopy.rest}
+        <span data-field="hero.intro.lead">{introCopy.lead}</span>
+        <span data-field="hero.intro.quiet" style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
+        <span data-field="hero.intro.rest">{introCopy.rest}</span>
       </p>
 
       <p className="t up12" data-reveal="micro" style={{ left: r(64), top: r(624) }}>Dict</p>
@@ -78,7 +78,7 @@ export default function Hero({ top }: { top: number }) {
         <span style={{ display: "block" }}>Nguyen</span>
       </div>
 
-      <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
+      <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" data-field="site.email" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
         (say hola!)
       </a>
 

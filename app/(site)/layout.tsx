@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import { FACES } from "@/lib/fonts";
 import "../globals.css";
-import { Analytics } from "@vercel/analytics/next";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import Anchors from "@/components/Anchors";
 import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
@@ -13,6 +13,7 @@ import RootScale from "@/components/RootScale";
 import { BREAKPOINT, ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
+import { PREVIEW_NAME } from "@/lib/cmsPreview";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portd-nu.vercel.app"),
@@ -57,6 +58,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{
             __html:
               "(function(){var e=document.documentElement,w=e.clientWidth;" +
+              // The CMS preview (lib/cmsPreview.ts): the page holds still, every
+              // section at rest with its words in place, so an edit can be
+              // shown where it lands.
+              "if(window.name==='" + PREVIEW_NAME + "'){e.classList.add('cmsPreview');var mm=window.matchMedia.bind(window);" +
+              "window.matchMedia=function(q){if(/prefers-reduced-motion/.test(q)){var n=function(){};" +
+              "return{matches:/:\\s*reduce/.test(q),media:q,onchange:null,addListener:n,removeListener:n,addEventListener:n,removeEventListener:n,dispatchEvent:function(){return false}}}return mm(q)}}" +
               "if(w)e.style.fontSize=(" + ROOT_SIZE_JS + ")+'px';" +
               // The type that is going to arrive is kept off the first paint.
               // Painted, it was on screen in its final place for the half a
@@ -108,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Cursor />
         <ClickTracking />
         <OwnerDeployStatus />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

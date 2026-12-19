@@ -29,8 +29,8 @@ export default function ContactMobile({ top }: { top: number }) {
 
       <p className="mt mcap11" data-block="links" style={{ left: r(24), top: y(5369.84) }}>Go to</p>
       <nav className="navRow mnav" data-block="links" style={{ left: r(114.34), top: y(5365.78), width: r(242.74) }}>
-        {socials.map((s) => (
-          <span className="tab" key={s.label}>
+        {socials.map((s, i) => (
+          <span className="tab" key={s.label} data-field="site.socials.label site.socials.href" data-item={i}>
             <RedButton href={s.href} external className="tabLink">{s.label}</RedButton>
           </span>
         ))}

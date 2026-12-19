@@ -89,7 +89,7 @@ export default function ServicesMobile({ top }: { top: number }) {
         <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }}>(such as)</p>
 
         <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: capTopAt("phone", 2018.6, 1560, "mbody14", "mcap11") }}>Currently,</p>
-        <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
+        <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
           {bio}
         </p>
 
@@ -124,11 +124,11 @@ export default function ServicesMobile({ top }: { top: number }) {
                   />
                 )}
                 <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.width), gap: r(COL.cardGap) }}>
-                  <p className="m24" data-title style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
+                  <p className="m24" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
                     {s.title}
                   </p>
                   <div className="svcBody" data-body style={fill ? undefined : { clipPath: "inset(0 0 100% 0)" }}>
-                    <p className="mbody14" style={{ margin: 0 }}>{s.body}</p>
+                    <p className="mbody14" data-field="services.items.body" data-item={i} style={{ margin: 0 }}>{s.body}</p>
                   </div>
                 </div>
                 <div
@@ -142,6 +142,8 @@ export default function ServicesMobile({ top }: { top: number }) {
                       src={s.image}
                       alt={s.alt}
                       data-img
+                      data-field="services.items.image services.items.alt"
+                      data-item={i}
                       style={shotZoom(M_SVC_GEO, shotH) === 1 ? undefined : { transform: `scale(${shotZoom(M_SVC_GEO, shotH)})` }}
                     />
                   </span>

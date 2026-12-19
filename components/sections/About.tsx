@@ -69,7 +69,7 @@ export default function About({ top }: { top: number }) {
             the frame's outline so the outline turns with it. */}
         <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src={about.photo} alt={about.photoAlt}
+          <img decoding="async" src={about.photo} alt={about.photoAlt} data-field="about.photo about.photoAlt"
             style={{ width: "100%", height: "100%", display: "block" }} />
         </div>
       </div>
@@ -87,7 +87,7 @@ export default function About({ top }: { top: number }) {
       </span>
 
       <p className="t cap12" data-block="bio" style={{ left: r(839), top: capTop("desktop", 483, "b20", "cap12") }}>Currently,</p>
-      <p className="t b20 wrapText indent" data-block="bio" style={{ left: r(839), top: r(483), width: r(357) }}>{bio}</p>
+      <p className="t b20 wrapText indent" data-block="bio" data-field="site.bio" style={{ left: r(839), top: r(483), width: r(357) }}>{bio}</p>
 
       <RedButton className="t" block="button" style={{ left: r(839), top: r(665) }}>
         <span style={{ display: "block" }}>graduation</span>

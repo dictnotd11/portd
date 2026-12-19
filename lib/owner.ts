@@ -12,11 +12,13 @@
  * all: the check starts only in a browser that has signed in to /keystatic.
  */
 import { REPO, ghToken } from "../app/keystatic/notices/github";
+import { inCmsPreview } from "./cmsPreview";
 
 const KEY = "portd.owner";
 
 /** What this visit already knows, without asking: drafts may apply only then. */
 export function knownOwner(): boolean {
+  if (inCmsPreview()) return false;
   try { return sessionStorage.getItem(KEY) === "1"; } catch { return false; }
 }
 
@@ -24,6 +26,7 @@ let asked: Promise<boolean> | null = null;
 
 /** Asks GitHub once per visit whether the signed-in account can push to the site's repo. */
 export function isOwner(): Promise<boolean> {
+  if (inCmsPreview()) return Promise.resolve(false);
   if (asked) return asked;
   asked = (async () => {
     try {

@@ -49,11 +49,13 @@ export const RAIL_PERIOD = {
  * translate loses the centring and drops the card half its own size.
  */
 function Note({
-  cx, cy, rot, h, tone, label, title, body, bodyW = 260, titleW = 260, ghost = false,
+  cx, cy, rot, h, tone, label, title, body, item, bodyW = 260, titleW = 260, ghost = false,
 }: {
   cx: number; cy: number; rot: number; h: number;
   tone: "lime" | "cream";
   label: string; title: React.ReactNode; body: string;
+  /** its row in the CMS list, for the CMS preview (data-item) */
+  item: number;
   bodyW?: number; titleW?: number; ghost?: boolean;
 }) {
   return (
@@ -69,16 +71,17 @@ function Note({
         // Thrown in from the side it leans towards: a card tilted anticlockwise
         // came in from the left, one tilted the other way from the right.
         data-from={rot < 0 ? "left" : "right"}
+        {...(ghost ? {} : { "data-field": "lively.items.tone", "data-item": item })}
         style={{
           height: r(h),
           background: tone === "lime" ? "var(--color-lime)" : "var(--color-cream)",
           transform: `rotate(${rot}deg)`,
         }}
       >
-        <p className="cardLabel">{label}</p>
+        <p className="cardLabel" {...(ghost ? {} : { "data-field": "lively.items.label", "data-item": item })}>{label}</p>
         <div className="cardBody" style={{ width: r(COL_W) }}>
-          <div className="h40" style={{ width: r(titleW) }}>{title}</div>
-          <p className="b16" style={{ width: r(bodyW), margin: 0 }}>{body}</p>
+          <div className="h40" {...(ghost ? {} : { "data-field": "lively.items.title", "data-item": item })} style={{ width: r(titleW) }}>{title}</div>
+          <p className="b16" {...(ghost ? {} : { "data-field": "lively.items.body", "data-item": item })} style={{ width: r(bodyW), margin: 0 }}>{body}</p>
         </div>
       </div>
     </div>
@@ -106,6 +109,7 @@ export default function Lively({ top }: { top: number }) {
               rot={place.rot}
               h={place.h}
               titleW={place.titleW}
+              item={i}
               tone={notes[i].tone}
               label={notes[i].label}
               title={notes[i].title.split("\n").map((line, k) => (k ? [<br key={k} />, line] : line))}

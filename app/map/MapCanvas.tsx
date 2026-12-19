@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { liveSha, phaseOf, short, STEPS, stepOf, type Phase } from "../keystatic/notices/github";
 import { applyEdits, keyOf, saveEdits, SignedOut, type Edit, type Prop } from "./save";
 
-// ── Data shapes (design/sections.json and design/map.json) ─────────────────
+// ── Data shapes (design/sections.json, written from design/site.yaml, and design/map.json)
 
 type Field = { label: string; hint?: string; item?: string };
 type Block = {

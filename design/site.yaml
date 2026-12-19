@@ -1,0 +1,387 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# SPEC CỦA WEBSITE — nguồn duy nhất cho mọi section, block và ô nhập của CMS.
+#
+# Sửa file này là sửa:
+#   • CMS (/keystatic): tên mục, label, hướng dẫn, loại ô, bắt buộc hay không,
+#     số dòng tối thiểu/tối đa, thư mục và quy định ảnh. keystatic.config.ts
+#     dựng CMS từ đây, không viết tay từng ô nữa.
+#   • Panel xem trước trong CMS: ô nào hiện ở Section › Block nào.
+#   • Trang /map, analytics, design/SECTIONS.md (bảng đọc cho người).
+# Sau khi sửa: npm run sections (tự chạy trước dev và build). Lệnh này kiểm tra
+# spec và báo lỗi nếu thiếu hoặc sai, rồi viết design/sections.json (bản máy
+# đọc, không commit) và design/SECTIONS.md.
+#
+# CẤU TRÚC
+#   global        00 · Chung: nội dung dùng ở nhiều section (file content/site.json)
+#   sections[]    section theo thứ tự trên trang
+#     id, no, name   id dùng trong code; số và tên hiện trong CMS (01 · Hero)
+#     page           trang chứa section, bỏ trống là trang chủ /
+#     onPage         chữ nhìn thấy trên trang, để nhận ra section
+#     desktop/phone  file component của từng board
+#     blocks[]       phần nhìn thấy được trong section
+#       cms          mục CMS cấp nội dung (= file content/<cms>.json); null là cố định trong code
+#       fields       ô nhập do block này sở hữu (key có dấu chấm cho ô lồng nhau)
+#       uses         ô của mục cms mà block này dùng lại; key "items" nghĩa là items và mọi ô con
+#       what, phone  mô tả cho người, phone là khác biệt trên board điện thoại
+#
+# MỘT Ô NHẬP (field)
+#   type       text      một dòng chữ
+#              longText  nhiều dòng, xuống dòng giữ nguyên
+#              url       đường link đầy đủ (https://…)
+#              image     ảnh; folder: thư mục trong public/content/
+#                        picture: shape landscape|portrait, ratio rộng/cao, minWidth px
+#                        (CMS cảnh báo khi ảnh chọn không đúng)
+#              select    chọn một; mỗi lựa chọn là một ô con type option, key cuối là giá trị
+#              object    nhóm ô con
+#              list      danh sách; min, max số dòng; itemLabel: ô con dùng làm tên dòng;
+#                        item: tên một dòng khi chưa có tên
+#   label      tên ô, danh từ tiếng Việt, tối đa 3 chữ
+#   hint       hướng dẫn dưới tên ô: cách hiển thị, kích thước, quy tắc số lượng
+#   required   false nếu được bỏ trống (mặc định ô chữ, link, ảnh là bắt buộc)
+#   default    giá trị mặc định của select
+#
+# Ô mới cần component trên cả hai board đọc nó (lib/content.ts) và gắn
+# data-field="<mục>.<key>" chỗ nó hiện, để panel xem trước khoanh đúng chỗ.
+# ─────────────────────────────────────────────────────────────────────────────
+
+rules:
+  - Mỗi section có một id duy nhất, dùng y hệt ở desktop, phone, CMS, analytics và khi trao đổi.
+  - "Tên section là chữ tiếng Anh ngắn, 1 từ. Trong CMS có số thứ tự đứng trước, theo thứ tự trên trang: 01 · Hero."
+  - "Block là một phần nhìn thấy được trong section, gọi bằng 1 danh từ tiếng Anh: Hero › Posters."
+  - Label ô nhập là danh từ tiếng Việt, tối đa 3 chữ, không mô tả hành vi. Cách hiển thị, kích thước ảnh, quy tắc số lượng đặt ở hint.
+  - "Block có cms null là phần cố định trong code (headline, nav): sửa bằng cách nhắn Claude."
+  - 'Mỗi block được đánh dấu trong markup bằng data-block="<id>" trên cả hai board, để trang /map khoanh đúng chỗ. Headline không cần đánh dấu: mọi chữ cỡ display trong section là Headline.'
+global:
+  id: site
+  no: "00"
+  name: Chung
+  what: Nội dung dùng ở nhiều section. Contact không có ô riêng, lấy hết ở đây.
+  fields:
+    bio:
+      type: longText
+      label: Bio
+      hint: Đoạn văn dùng ở About › Bio, Services › Bio, Lively › Bio và Contact › Card.
+    email:
+      type: text
+      label: Email
+      hint: Hiện ở Hero › Nav và Contact › Card.
+    zalo:
+      type: text
+      label: Zalo
+      hint: Dòng cạnh hàng mạng xã hội ở Contact › Links, ví dụ or Zalo (0966…).
+    socials:
+      type: list
+      label: Mạng xã hội
+      hint: Hiện ở Hero › Nav và Contact › Links.
+      item: Mạng xã hội
+      min: 0
+      itemLabel: label
+    socials.label:
+      type: text
+      label: Tên
+    socials.href:
+      type: url
+      label: Link
+sections:
+  - id: hero
+    no: "01"
+    name: Hero
+    onPage: Interface Designer · Long for Super Workaholic
+    desktop: components/sections/Hero.tsx
+    phone: components/sections/HeroMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: Interface Designer, Long for Super Workaholic, Make Your Product Brand
+      - id: nav
+        name: Nav
+        cms: null
+        what: Hàng Go to, link mạng xã hội và (say hola!). Link lấy từ 00 · Chung
+        uses: [ email, socials ]
+      - id: intro
+        name: Intro
+        cms: hero
+        what: "Câu giới thiệu: Dict (aka Ngan) is an UIUX Designer…"
+        fields:
+          intro:
+            type: object
+            label: Intro
+            hint: Câu giới thiệu dưới headline.
+          intro.lead:
+            type: text
+            label: Tên
+            hint: Chữ đậm đầu câu, ví dụ Dict.
+          intro.quiet:
+            type: text
+            label: Biệt danh
+            hint: Chữ nhạt ngay sau tên, ví dụ (aka Ngan).
+          intro.rest:
+            type: longText
+            label: Câu mô tả
+      - id: posters
+        name: Posters
+        cms: hero
+        what: Các tờ poster bay lên từ đáy màn hình
+        fields:
+          items:
+            type: list
+            label: Posters
+            hint: Luôn có 4 tờ bay cùng lúc, mỗi tờ đổi sang ảnh kế tiếp khi vòng lại. Nên có từ 4 ảnh trở lên, ít hơn sẽ thấy hai tờ trùng ảnh. Kéo để đổi thứ tự.
+            item: Poster
+            min: 1
+            itemLabel: title
+          items.title:
+            type: text
+            label: Tên
+          items.image:
+            type: image
+            label: Ảnh
+            hint: Ngang khoảng 1.55:1, ví dụ 1545×1000. WebP dưới 100 KB.
+            folder: posters
+            picture:
+              shape: landscape
+              ratio: 1.545
+              minWidth: 1200
+  - id: flight
+    no: "02"
+    name: ExtraPoster
+    onPage: "Đoạn chuyển giữa Hero và About: poster bay xuống từ mép phải rồi chạy sang trái"
+    desktop: components/sections/Flight.tsx
+    phone: components/sections/Flight.tsx
+    blocks:
+      - id: posters
+        name: Posters
+        cms: hero
+        what: Poster của Hero › Posters bay xuống từ mép phải màn hình (chỗ tờ cuối của Hero rời đi), chạy từ phải sang trái theo đường cong rồi ra khỏi mép trái, một lượt khi cuộn qua. Ảnh sửa ở 01 · Hero › Posters.
+        uses: [ items ]
+  - id: about
+    no: "03"
+    name: About
+    onPage: Greeting, This is Dict
+    desktop: components/sections/About.tsx
+    phone: components/sections/mobile/AboutMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: Greeting, This is… just graduated, Currently…
+      - id: bio
+        name: Bio
+        cms: site
+        what: Đoạn Currently, … sửa ở 00 · Chung › Bio
+        uses: [ bio ]
+      - id: photo
+        name: Photo
+        cms: about
+        what: Ảnh chân dung
+        fields:
+          photo:
+            type: image
+            label: Ảnh
+            hint: Khung dọc, chủ thể ở giữa, ảnh được cắt vừa khung.
+            folder: about
+            picture:
+              shape: portrait
+              minWidth: 800
+          photoAlt:
+            type: text
+            label: Mô tả ảnh
+            hint: Cho người dùng trình đọc màn hình.
+      - id: button
+        name: Button
+        cms: null
+        what: View detail, nút Graduation project, điểm Grade
+  - id: services
+    no: "04"
+    name: Services
+    onPage: Clients find Me For Services
+    desktop: components/sections/Services.tsx
+    phone: components/sections/mobile/ServicesMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: Clients find Me For Services
+      - id: bio
+        name: Bio
+        cms: site
+        what: Đoạn Currently, … dưới headline, sửa ở 00 · Chung › Bio
+        uses: [ bio ]
+      - id: cards
+        name: Cards
+        cms: services
+        what: Các thẻ dịch vụ chạy ngang khi cuộn
+        fields:
+          items:
+            type: list
+            label: Services
+            hint: Service đầu tiên hiện sẵn trước khi section chạy. Thêm hay bớt thì quãng chạy tự đổi theo.
+            item: Service
+            min: 1
+            itemLabel: title
+          items.title:
+            type: text
+            label: Tên
+          items.body:
+            type: longText
+            label: Mô tả
+          items.image:
+            type: image
+            label: Ảnh
+            hint: Khung dọc, ảnh được cắt vừa khung.
+            folder: services
+            picture:
+              shape: portrait
+              minWidth: 800
+          items.alt:
+            type: text
+            label: Mô tả ảnh
+            hint: Cho người dùng trình đọc màn hình.
+            required: false
+  - id: works
+    no: "05"
+    name: Works
+    onPage: Most Works · Websites and Apps
+    desktop: components/sections/Works.tsx
+    phone: components/sections/mobile/WorksMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: Most Works, Website Design and Mobile Apps
+      - id: projects
+        name: Projects
+        cms: works
+        what: Carousel project, mỗi project có nút VIEW
+        fields:
+          items:
+            type: list
+            label: Projects
+            hint: Thứ tự ở đây là thứ tự chạy của carousel, cả desktop và mobile.
+            item: Project
+            min: 1
+            itemLabel: title
+          items.title:
+            type: text
+            label: Tên
+          items.year:
+            type: text
+            label: Năm
+          items.kind:
+            type: text
+            label: Loại
+            hint: Ví dụ UI/UX, Web Design, Branding.
+          items.href:
+            type: text
+            label: Link VIEW
+            hint: "Để # khi chưa có case study, nút VIEW sẽ mờ."
+          items.image:
+            type: image
+            label: Thumbnail
+            hint: Ngang khoảng 1.55:1, giống ảnh poster.
+            folder: works
+            picture:
+              shape: landscape
+              ratio: 1.545
+              minWidth: 1200
+  - id: lively
+    no: "06"
+    name: MoreWorks
+    onPage: Make It Lively
+    desktop: components/sections/Lively.tsx
+    phone: components/sections/mobile/LivelyMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: Make It Lively
+      - id: notes
+        name: Notes
+        cms: lively
+        what: 4 thẻ ghi chú màu lime và kem
+        uses: [ bio ]
+        fields:
+          items:
+            type: list
+            label: Notes
+            hint: "Luôn đủ 4 note: desktop dùng cả 4, mobile dùng 3 note đầu."
+            item: Note
+            min: 4
+            max: 4
+            itemLabel: title
+          items.tone:
+            type: select
+            label: Màu
+            default: lime
+          items.tone.lime:
+            type: option
+            label: Lime
+          items.tone.cream:
+            type: option
+            label: Kem
+          items.label:
+            type: text
+            label: Nhãn
+            hint: Dòng chữ nhỏ trên cùng của note.
+          items.title:
+            type: longText
+            label: Tiêu đề
+            hint: Xuống dòng ở đâu thì trên note xuống dòng ở đó.
+          items.body:
+            type: longText
+            label: Nội dung
+        phone: Phone chỉ lấy ô Nội dung của 3 note đầu. Dòng My partner và địa chỉ email trên thẻ là thiết kế cố định.
+  - id: contact
+    no: "07"
+    name: Footer
+    onPage: This could be a GoodBye
+    desktop: components/sections/Contact.tsx
+    phone: components/sections/mobile/ContactMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: This could be a GoodBye, A Chance For Us to say…
+      - id: card
+        name: Card
+        cms: site
+        what: "Thẻ contact: email và bio, sửa ở 00 · Chung"
+        phone: "Phone: thẻ thư lấy Bio, địa chỉ email in trên thẻ là thiết kế cố định."
+        uses: [ email, bio ]
+      - id: links
+        name: Links
+        cms: site
+        what: "Hàng Go to: mạng xã hội và dòng Zalo, sửa ở 00 · Chung"
+        uses: [ socials, zalo ]
+  - id: gallery
+    no: "08"
+    name: Gallery
+    page: /works
+    onPage: "Creative Builder · Young Workaholic (phone: Passionate Crafter) · trang /works"
+    desktop: components/sections/Gallery.tsx
+    phone: components/sections/mobile/GalleryMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: "(work) Creative Builder, Young Workaholic (phone: Passionate Crafter), (pick a work)"
+      - id: nav
+        name: Nav
+        cms: null
+        what: Hàng Go to (HOME, ARCHIVE, WORKS đang xám), hàng (Others) trên phone, (say hola!). Link lấy từ 00 · Chung
+        uses: [ email, socials ]
+      - id: photo
+        name: Photo
+        cms: null
+        what: Ảnh chân dung nhỏ cạnh Young (chỉ desktop)
+      - id: intro
+        name: Intro
+        cms: hero
+        what: Câu giới thiệu, lấy từ 01 · Hero › Intro
+        uses: [ intro ]
+      - id: posters
+        name: Posters
+        cms: works
+        what: Mỗi project trong 04 · Works › Projects là một tờ poster bay trên dải. Tờ giữa là project đang xem, bấm vào để mở; cuộn để đẩy sang project kế tiếp. Ảnh và link lấy từ đó, không có ô riêng.
+        uses: [ items ]

@@ -111,7 +111,7 @@ export default function Services({ top }: { top: number }) {
           <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }}>Services</p>
           <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }}>(such as)</p>
           <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: capTop("desktop", 681, "b20", "cap12") }}>Currently,</p>
-          <p className="t b20 wrapText indent" data-exit="4" data-block="bio" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
+          <p className="t b20 wrapText indent" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
         </div>
 
         <div data-track data-block="cards" className="svcTrack">
@@ -153,7 +153,7 @@ export default function Services({ top }: { top: number }) {
                   className="svcCard"
                   style={{ left: 0, top: r(SVC.cardTop), width: r(SVC.cardW), gap: r(SVC.cardGap) }}
                 >
-                  <p className="h40" data-title style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
+                  <p className="h40" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
                     {s.title}
                   </p>
                   <div
@@ -161,7 +161,7 @@ export default function Services({ top }: { top: number }) {
                     data-body
                     style={fill ? undefined : { clipPath: "inset(0 0 100% 0)" }}
                   >
-                    <p className="b16" style={{ margin: 0 }}>{s.body}</p>
+                    <p className="b16" data-field="services.items.body" data-item={i} style={{ margin: 0 }}>{s.body}</p>
                   </div>
                 </div>
 
@@ -190,6 +190,8 @@ export default function Services({ top }: { top: number }) {
                       src={s.image}
                       alt={s.alt}
                       data-img
+                      data-field="services.items.image services.items.alt"
+                      data-item={i}
                       style={shotZoom(SVC_GEO, shotH) === 1 ? undefined : { transform: `scale(${shotZoom(SVC_GEO, shotH)})` }}
                     />
                   </span>

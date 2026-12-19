@@ -42,14 +42,14 @@ export default function Contact({ top }: { top: number }) {
         }}>
           <p className="cap12" style={{ margin: 0, color: "var(--color-maroon)" }}>This is my core</p>
           <div style={{ width: r(260), display: "flex", flexDirection: "column", gap: r(32) }}>
-            <a href={`mailto:${email}`} className="h40" style={{ display: "flex", flexDirection: "column", gap: r(8) }}>
+            <a href={`mailto:${email}`} data-field="site.email" className="h40" style={{ display: "flex", flexDirection: "column", gap: r(8) }}>
               <span>ngannguyen11</span>
               <span>.design@</span>
             </a>
             {/* The width is the design's and must be stated: as a flex item
                 with no width of its own it collapses to its longest word the
                 moment the reveal measures it. */}
-            <p className="b16" style={{ margin: 0, width: r(260) }}>{bio}</p>
+            <p className="b16" data-field="site.bio" style={{ margin: 0, width: r(260) }}>{bio}</p>
           </div>
         </div>
         </div>
@@ -58,13 +58,13 @@ export default function Contact({ top }: { top: number }) {
 
       <p className="t cap12" data-block="links" style={{ left: r(65), top: r(643.5) }}>Go to</p>
       <div className="navRow" data-block="links" style={{ left: r(286), top: r(636), width: r(537) }}>
-        {socials.map((s) => (
-          <span key={s.label} style={{ flex: "none", width: r(171) }}>
+        {socials.map((s, i) => (
+          <span key={s.label} data-field="site.socials.label site.socials.href" data-item={i} style={{ flex: "none", width: r(171) }}>
             <RedButton href={s.href} external>{s.label}</RedButton>
           </span>
         ))}
       </div>
-      <p className="t cap12" data-block="links" style={{ left: r(1062), top: r(643.5) }}>{zalo}</p>
+      <p className="t cap12" data-block="links" data-field="site.zalo" style={{ left: r(1062), top: r(643.5) }}>{zalo}</p>
     </section>
   );
 }

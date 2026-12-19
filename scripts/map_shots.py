@@ -7,7 +7,7 @@ Writes
   public/map/<board>-<section>.webp   one picture per section frame
   design/map.json                     frame sizes, block outlines, CMS check
 
-Blocks are found by their data-block attribute (design/sections.json names
+Blocks are found by their data-block attribute (design/site.yaml, read as design/sections.json, names
 them). A Headline is every display-size line in the section that is not part
 of another block. The CMS check reads each block's words on the page and
 looks for the copy saved in content/: a block that shows something else is

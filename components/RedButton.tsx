@@ -30,7 +30,7 @@ export default function RedButton({
   style?: React.CSSProperties;
   /** the name the click is counted under, when the words alone are not enough */
   track?: string;
-  /** the section map block it belongs to (design/sections.json), for /map */
+  /** the section map block it belongs to (design/site.yaml), for /map */
   block?: string;
   children: React.ReactNode;
 }) {

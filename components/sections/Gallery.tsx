@@ -99,12 +99,12 @@ export default function Gallery() {
 
           <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(285), top: capTop("desktop", 668, "b20", "cap12") }}>About</p>
           <p className="t b20 wrapText indent" data-reveal="body" data-block="intro" style={{ left: r(285), top: r(668), width: r(332) }}>
-            {introCopy.lead}
-            <span style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
-            {introCopy.rest}
+            <span data-field="hero.intro.lead">{introCopy.lead}</span>
+            <span data-field="hero.intro.quiet" style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
+            <span data-field="hero.intro.rest">{introCopy.rest}</span>
           </p>
 
-          <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
+          <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" data-field="site.email" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
             (say hola!)
           </a>
 

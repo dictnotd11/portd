@@ -1,5 +1,6 @@
 "use client";
 
+import { inCmsPreview } from "@/lib/cmsPreview";
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
 import { sectionOf } from "@/lib/sections";
@@ -36,7 +37,7 @@ function labelOf(el: HTMLElement): string {
 function whereOf(el: HTMLElement): string {
   const sec = el.closest<HTMLElement>("[data-section]")?.dataset.section ?? "page";
   const phone = sec.startsWith("m-") || (sec === "hero" && !!el.closest(".msec"));
-  // Phone sections are m-<id>, the same ids as desktop (design/sections.json).
+  // Phone sections are m-<id>, the same ids as desktop (design/site.yaml).
   const name = sectionOf(sec);
   return `${name} · ${phone ? "phone" : "desktop"}`;
 }
@@ -49,7 +50,7 @@ export default function ClickTracking() {
       );
       // Owner-only tools on the page (the deploy status) are not visitor clicks.
       if (!el || el.closest("[data-no-track]")) return;
-      track("Click", { label: labelOf(el), where: whereOf(el) });
+      if (!inCmsPreview()) track("Click", { label: labelOf(el), where: whereOf(el) });
     };
     // Capture: a section's own handler stopping the click must not hide it.
     document.addEventListener("click", onClick, true);

@@ -6,6 +6,7 @@
 // only in a browser that has signed in to the CMS (the flag the CMS notices
 // keep in localStorage), and it asks GitHub nothing otherwise.
 
+import { inCmsPreview } from "@/lib/cmsPreview";
 import { useEffect, useState } from "react";
 import {
   STEPS,
@@ -48,7 +49,7 @@ export default function OwnerDeployStatus() {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!isOwner()) return;
+    if (!isOwner() || inCmsPreview()) return;
     let timer: ReturnType<typeof setTimeout>;
     let waited = false;
     let stopped = false;

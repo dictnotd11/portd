@@ -16,8 +16,10 @@ public/rive/rive.wasm
 # Keystatic GitHub App secrets, written by npm run cms:setup
 .env
 
-# Written from design/sections.json before dev and build; renames on /map would leave a committed copy stale.
+# Written from design/site.yaml (the spec) before dev and build by npm run sections;
+# /map edits the YAML, so a committed copy would go stale.
 design/SECTIONS.md
+design/sections.json
 
 # Hashes of public/content pictures, written by scripts/content-versions.mjs before dev and build.
 lib/contentVersions.json
