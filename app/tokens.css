@@ -94,6 +94,8 @@ html { font-size: calc(100vw / 90); }
 .m78 { font-family: var(--font-sans); font-size: 4.875rem; font-weight: var(--weight-regular); letter-spacing: -0.24375rem; line-height: 1; color: var(--color-purple); }
 /* type.phone.m90 — Display, serif. Fitted across every Cilati line on the board at once. */
 .m90 { font-family: var(--font-cilati); font-size: 5.925rem; font-weight: var(--weight-regular); letter-spacing: -0.18012rem; line-height: 1; color: var(--color-purple); }
+/* type.phone.m120 — Display, serif, largest on the phone: the preloader's loading count (the desktop's d237 for the 390 board, tracking -5%). */
+.m120 { font-family: var(--font-cilati); font-size: 7.5rem; font-weight: var(--weight-regular); letter-spacing: -0.375rem; line-height: 1; color: var(--color-purple); font-style: normal; }
 /* type.phone.mi37 — Parenthetical, italic: (dict). */
 .mi37 { font-family: var(--font-sans); font-size: 2.3125rem; font-weight: var(--weight-regular); letter-spacing: -0.115625rem; line-height: 1; color: var(--color-plum); font-style: italic; }
 /* type.phone.m37 — Greeting, */

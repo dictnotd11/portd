@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-274 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+275 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -69,6 +69,7 @@ The 390 board.
 | --- | --- | --- |
 | `type.phone.m78` | 4.875rem / 1 · -0.24375rem · Moraic 400 | Display, sans. · class `.m78` |
 | `type.phone.m90` | 5.925rem / 1 · -0.18012rem · Swear Display Cilati 400 | Display, serif. Fitted across every Cilati line on the board at once. · class `.m90` |
+| `type.phone.m120` | 7.5rem / 1 · -0.375rem · Swear Display Cilati 400 | Display, serif, largest on the phone: the preloader's loading count (the desktop's d237 for the 390 board, tracking -5%). · class `.m120` |
 | `type.phone.mi37` | 2.3125rem / 1 · -0.115625rem · Moraic 400 | Parenthetical, italic: (dict). · class `.mi37` |
 | `type.phone.m37` | 2.3rem / 1 · -0.115rem · Moraic 400 | Greeting, · class `.m37` |
 | `type.phone.m37i` | 2.3rem / 1 · -0.115rem · Moraic 400 | (hello) · class `.m37i` |

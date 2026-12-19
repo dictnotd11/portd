@@ -10,7 +10,7 @@ import OwnerDeployStatus from "@/components/OwnerDeployStatus";
 import PageTransition from "@/components/PageTransition";
 import TransitionTuner from "@/components/TransitionTuner";
 import RootScale from "@/components/RootScale";
-import { BREAKPOINT, ROOT_SIZE_JS } from "@/lib/board";
+import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
 import { PREVIEW_NAME } from "@/lib/cmsPreview";
@@ -92,13 +92,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "if(location.pathname==='/'&&g&&g.type!=='navigate'&&sessionStorage.getItem('portd:flightGone'))e.classList.add('flightGone');" +
               "else sessionStorage.removeItem('portd:flightGone');}catch(_){}" +
               // The preloader (components/Preloader.tsx): the home page, opened
-              // fresh (not reloaded, not from history, no anchor), on the
-              // desktop board, once a visit. Painted from the first frame;
+              // fresh (not reloaded, not from history, no anchor), on either
+              // board, once a visit. Painted from the first frame;
               // if the script never takes it over it lets go after 15 s.
               "try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];" +
               // `/?preloader` plays it again on demand, reloads included.
               "var f=/[?&]preloader(=|&|$)/.test(location.search);" +
-              "if(!e.classList.contains('arriving')&&location.pathname==='/'&&w>=" + BREAKPOINT +
+              "if(!e.classList.contains('arriving')&&location.pathname==='/'" +
               "&&(f||(!location.hash&&(!n||n.type==='navigate')&&!sessionStorage.getItem('" + PRELOAD_KEY + "')))){" +
               "sessionStorage.setItem('" + PRELOAD_KEY + "','1');e.classList.add('preloading');" +
               "setTimeout(function(){e.classList.remove('preloading')},15000);}}catch(_){}" +

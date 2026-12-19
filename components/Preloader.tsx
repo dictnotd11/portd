@@ -7,9 +7,11 @@ import { flyTrains } from "@/lib/trains";
 import { loadArt } from "@/lib/art";
 import { markArrived } from "@/lib/arrival";
 import { pinkyReady } from "@/lib/pinky";
+import { PHONE_PATH, type PosterPath } from "@/lib/posters";
 import { fontsReady } from "@/lib/fonts";
 import { liftOf, maskUp } from "@/lib/maskup";
 import { r } from "@/lib/px";
+import { BREAKPOINT } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { DUR, EASE } from "@/lib/motion";
 import { ART_MID, BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
@@ -32,25 +34,105 @@ const P = M.preloader;
  *     (lib/arrival.ts) and the Hero's posters burst out.
  *
  * Every pose below is the centre of Pinky's 163 × 154.634 asset box on the
- * 1440 × 800 board, the turn and the scale.
+ * board (see Geo below), the turn and the scale.
  */
 
 type Pose = { x: number; y: number; turn: number; k: number };
 
-const REST = { x: 639 + ART_MID.x, y: 243 + ART_MID.y }; // = the Hero's Pinky
-
-const at = (x: number, y: number): Pose => ({ x, y, turn: 0, k: 1 });
-const POSE = {
-  under: at(REST.x, REST.y + 230), // inside the hole
-  // Up out of the hole just far enough for her whole eye to show over its mouth.
-  peek: at(REST.x, REST.y + 55),
-  // The frames put her apex 50 above her landing; she goes a little higher
-  // (owner, 2026-12-17) so it reads as a jump, not a lift.
-  jump: at(REST.x, REST.y - 80),
-  rest: at(REST.x, REST.y),
-} satisfies Record<string, Pose>;
-
-
+const at = (x: number, y: number, k = 1): Pose => ({ x, y, turn: 0, k });
+/**
+ * The two boards (owner, 2026-12-19: the preloader on the phone too). Every
+ * place below is on that board's own design pixels, written as rem like the
+ * rest of the site, so it scales with the board. The phone has no frame of
+ * its own: the desktop scenes fitted round the phone Hero's Pinky (127, 278,
+ * 138.2 wide), its (dict) and its posters' arc.
+ */
+type Pt = [number, number];
+type Geo = {
+  board: { w: number; h: number };
+  K: number; // her scale on this board
+  REST: { x: number; y: number }; // = the Hero's Pinky
+  POSE: { under: Pose; peek: Pose; jump: Pose; rest: Pose };
+  HOLE: { cx: number; cy: number; rx: number; ry: number; rxOut: number; ryOut: number };
+  HOLE_CLIP: string;
+  LEFT: Pt[];
+  RIGHT: Pt[];
+  /** The trains' sheets against the desktop's, and the lens they are seen through. */
+  sheet: number;
+  focal: number;
+  /** The count's box: right and top, measured so the figures' tops meet the
+   *  (dict)'s and the last swash ends on the margin; its type class. */
+  count: { right: number; top: number; cls: string };
+  /** (dict), exactly as the Hero sets it on this board. */
+  dict: { left: number; top: number; cls: string; color: string };
+};
+const geoOf = (pinky: { left: number; top: number; width: number }, rest: Omit<Geo, "K" | "REST" | "POSE" | "HOLE" | "HOLE_CLIP">): Geo => {
+  const K = pinky.width / 163;
+  const REST = { x: pinky.left + ART_MID.x * K, y: pinky.top + ART_MID.y * K };
+  // The hole sits under her feet: 204 × 34 for the desktop's 163-wide Pinky.
+  const HOLE = { cx: REST.x - 0.5 * K, cy: REST.y + 56.7 * K, rx: 102 * K, ry: 17 * K, rxOut: 67 * K, ryOut: 11 * K };
+  return {
+    ...rest,
+    K,
+    REST,
+    POSE: {
+      under: at(REST.x, REST.y + 230 * K, K), // inside the hole
+      // Up out of the hole just far enough for her whole eye to show over its mouth.
+      peek: at(REST.x, REST.y + 55 * K, K),
+      // Her apex: 140 above her landing on the desktop (owner, 2026-12-18).
+      jump: at(REST.x, REST.y - 140 * K, K),
+      rest: at(REST.x, REST.y, K),
+    },
+    HOLE,
+    // Everything above the hole's middle, and the hole's lower half: a Pinky in
+    // the hole shows above its mouth and over its dark, not under the floor.
+    HOLE_CLIP: `M-2000 -2000H${rest.board.w + 2000}V${HOLE.cy}H${HOLE.cx + HOLE.rx}A${HOLE.rx} ${HOLE.ry} 0 0 1 ${HOLE.cx - HOLE.rx} ${HOLE.cy}H-2000Z`,
+  };
+};
+/** Where a deck's laps start under the board: its arc at 6% (Posters.tsx, the burst). */
+const gatherOf = (path: PosterPath): Pt => {
+  const { cx, cy, r: rad, from, to } = path.arc;
+  const t = ((from + (to - from) * 0.06) * Math.PI) / 180;
+  return [cx + rad * Math.cos(t), cy + rad * Math.sin(t)];
+};
+/**
+ * The two trains (owner, 2026-12-18; canvas A2). As she leaves the hole,
+ * three sheets follow her out on each side, nose to tail on one path: up
+ * round past her head, out in front of the screen, and down into one
+ * gathering point under the bottom edge, on the Hero deck's own arc, so on
+ * her landing the Hero's posters shoot out of the same place.
+ */
+const DESK: Geo = (() => {
+  const g = geoOf({ left: 639, top: 243, width: 163 }, {
+    board: { w: 1440, h: 800 },
+    LEFT: [], RIGHT: [],
+    sheet: 1, focal: 1800,
+    // Figma 48:3215: the 1's top at 42, the last figure's swash ending at 1376.
+    count: { right: 71, top: -3, cls: "t d237" },
+    dict: { left: 64, top: 41, cls: "t d60 d60i", color: "var(--color-purple)" },
+  });
+  const G: Pt = [672, 925];
+  g.LEFT = [[g.HOLE.cx, g.HOLE.cy], [300, -330], [-330, 560], G];
+  g.RIGHT = [[g.HOLE.cx, g.HOLE.cy], [1140, -330], [1770, 560], G];
+  return g;
+})();
+const PHONE: Geo = (() => {
+  const g = geoOf({ left: 127, top: 278, width: 138.2 }, {
+    board: { w: 390, h: PHONE_PATH.board.h },
+    LEFT: [], RIGHT: [],
+    sheet: 0.5, focal: 900,
+    // m120's figures: tops meet the (dict)'s at 24, the swash ends on the 24 margin.
+    count: { right: 27.5, top: 24 - 0.19 * 120, cls: "mt m120" },
+    dict: { left: 24, top: 24, cls: "mt mi37", color: "var(--color-plum)" },
+  });
+  const G = gatherOf(PHONE_PATH);
+  const { cx, cy } = g.HOLE;
+  // The desktop's paths narrowed to the phone: out past the sides, up over her
+  // head, and down to the gathering point at the bottom left.
+  g.LEFT = [[cx, cy], [cx - 115, cy - 425], [cx - 285, cy + 110], G];
+  g.RIGHT = [[cx, cy], [cx + 115, cy - 425], [cx + 285, cy + 110], G];
+  return g;
+})();
 /**
  * Her feet, in asset units: squash and stretch happen about them, so she
  * flattens onto the ground and grows up from it instead of shrinking into her
@@ -72,26 +154,6 @@ const SWOOSH = [
   { d: "M2 62 A79.5 15 0 0 0 161 62", len: 254 },
 ];
 
-/** The hole, scene 4: 204 × 34 at (720, 377); 134 × 22 as she leaves it. */
-const HOLE = { cx: 720, cy: 377, rx: 102, ry: 17, rxOut: 67, ryOut: 11 };
-
-/** Everything above the hole's middle, and the hole's lower half: a Pinky in
- *  the hole shows above its mouth and over its dark, not under the floor. */
-const HOLE_CLIP = `M-2000 -2000H3440V${HOLE.cy}H${HOLE.cx + HOLE.rx}A${HOLE.rx} ${HOLE.ry} 0 0 1 ${HOLE.cx - HOLE.rx} ${HOLE.cy}H-2000Z`;
-
-/**
- * The two trains (owner, 2026-12-18; canvas A2). As she leaves the hole,
- * three sheets follow her out on each side, nose to tail on one path: up
- * round past her head, out in front of the screen, and down into one
- * gathering point under the bottom edge. The point sits on the Hero deck's
- * own arc where it runs under the edge, so on her landing the Hero's posters
- * shoot out of the same place (components/Posters.tsx, the burst).
- * Paths are cubic Béziers on the board, the right one the left mirrored.
- */
-const GATHER = { x: 672, y: 925 };
-type Pt = [number, number];
-const LEFT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [300, -330], [-330, 560], [GATHER.x, GATHER.y]];
-const RIGHT_PATH: Pt[] = [[HOLE.cx, HOLE.cy], [1140, -330], [1770, 560], [GATHER.x, GATHER.y]];
 const TRAIN = 3;
 /** Sheet k of side s: the lead of each train is drawn last, over the rest. */
 const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
@@ -103,7 +165,6 @@ type State = Pose & { dy: number; sx: number; sy: number; skew: number; wide?: n
 const poseAttr = (p: State) =>
   `translate(${p.x} ${p.y + p.dy}) rotate(${p.turn}) scale(${p.k}) translate(${-ART_MID.x} ${-ART_MID.y}) ` +
   `translate(${FOOT.x} ${FOOT.y}) skewX(${p.skew}) scale(${p.sx * (p.wide ?? 1)} ${p.sy}) translate(${-FOOT.x} ${-FOOT.y})`;
-const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
 
 /**
  * The loading count (owner, 2026-12-18; Figma 44:2790), top right. It marks
@@ -122,10 +183,6 @@ const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
  *   · a change never starts before the last one has finished, so a column is
  *     never sent two ways at once.
  */
-/** The count's box on the board, measured so the figures sit as on the frame
- *  (Figma 48:3215): the 1's top at 42, the last figure's swash ending at 1376. */
-const COUNT_TOP = -3;
-const COUNT_RIGHT = 71;
 const COUNT_EASE = "power4.out"; // quintic, out: no creep before a digit leaves (owner: no bounce)
 /** How far a digit travels, in em: from just under the mask to its place.
  *  The figures' ink sits between 0.19 and 0.81 em of the line, and the mask
@@ -246,7 +303,10 @@ function countOf(box: HTMLElement, tweens: gsap.core.Animation[]) {
   return { to, out, show, settled };
 }
 
-export default function Preloader() {
+export default function Preloader({ board = "desk" }: { board?: "desk" | "phone" }) {
+  const G = board === "phone" ? PHONE : DESK;
+  const { POSE, HOLE } = G;
+  const START: State = { ...POSE.under, dy: 0, sx: 1, sy: 1, skew: 0 };
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<SVGGElement>(null);
   const pupil = useRef<SVGGElement>(null);
@@ -263,6 +323,9 @@ export default function Preloader() {
   const swoosh = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    // Both boards are in the page; only the one on screen runs (globals.css
+    // shows one of them by the breakpoint).
+    if (window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches !== (board === "desk")) return;
     const el = root.current;
     const html = document.documentElement;
     if (!el || !html.classList.contains("preloading")) return;
@@ -411,7 +474,7 @@ export default function Preloader() {
       tweens.push(tl2);
       tl2.addLabel("up", 0);
       tl2.to(st, v({ keyframes: [
-        { x: POSE.jump.x, y: POSE.jump.y - 60, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
+        { x: POSE.jump.x, y: POSE.jump.y, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
       ] }), "up");
       tl2.to(st, v({ lx: 0, ly: 0, duration: P.jump * 0.6, ease: EASE.settle }), "up");
@@ -433,11 +496,12 @@ export default function Preloader() {
           sheetsCanvas.current,
           boardEl.current,
           SHEETS.map(({ k, side }, i) => ({
-            path: side < 0 ? LEFT_PATH : RIGHT_PATH,
+            path: side < 0 ? G.LEFT : G.RIGHT,
             side,
             image: posters[(side < 0 ? 0 : TRAIN) + k]?.image ?? posters[0]?.image ?? "",
             flight: flights[i],
           })).filter((t) => t.image),
+          { boardW: G.board.w, size: G.sheet, focal: G.focal },
         );
       }, "up");
       // Coming out of the hole a sheet shows above its mouth only: the floor
@@ -488,13 +552,13 @@ export default function Preloader() {
       tweens.forEach((t) => t.kill());
       finish();
     };
-  }, []);
+  }, [board]);
 
   return (
-    <div ref={root} className="preloader" aria-hidden style={{ "--pl-hole": `${P.hole}s`, "--pl-count": `${P.count}s` } as CSSProperties}>
+    <div ref={root} className={`preloader preloader--${board}`} aria-hidden style={{ "--pl-hole": `${P.hole}s`, "--pl-count": `${P.count}s` } as CSSProperties}>
       {/* The count sits under the posters (owner, 2026-12-18). */}
       <div className="preloader__board preloader__under">
-        <div ref={countEl} className="preloader__count t d237" style={{ right: r(COUNT_RIGHT), top: r(COUNT_TOP) }}>
+        <div ref={countEl} className={`preloader__count ${G.count.cls}`} style={{ right: r(G.count.right), top: r(G.count.top) }}>
           {["0", "0"].map((d, i) => (
             <span key={i} className="preloader__col">
               <span className="preloader__digit preloader__digit--first is-flow" style={{ animationDelay: `${i * P.countStagger}s` }}>{d}</span>
@@ -504,23 +568,23 @@ export default function Preloader() {
       </div>
       <canvas ref={sheetsCanvas} className="preloader__sheets" />
       <div ref={boardEl} className="preloader__board">
-        <svg className="preloader__art" viewBox="0 0 1440 800" preserveAspectRatio="xMinYMin meet">
+        <svg className="preloader__art" viewBox={`0 0 ${G.board.w} ${G.board.h}`} preserveAspectRatio="xMinYMin meet">
           <defs>
-            <clipPath id="plHoleClip" clipPathUnits="userSpaceOnUse">
-              <path d={HOLE_CLIP} />
+            <clipPath id={`plHoleClip-${board}`} clipPathUnits="userSpaceOnUse">
+              <path d={G.HOLE_CLIP} />
             </clipPath>
-            <clipPath id="plBody" clipPathUnits="userSpaceOnUse">
+            <clipPath id={`plBody-${board}`} clipPathUnits="userSpaceOnUse">
               <path d={BODY_D} />
             </clipPath>
-            <mask id="plEye" style={{ maskType: "luminance" }} maskUnits="userSpaceOnUse" x="43" y="10" width="72" height="71">
+            <mask id={`plEye-${board}`} style={{ maskType: "luminance" }} maskUnits="userSpaceOnUse" x="43" y="10" width="72" height="71">
               <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
             </mask>
           </defs>
-          <rect ref={occluder} x={HOLE.cx - 160} y={HOLE.cy} width="320" height="300" style={{ fill: "var(--color-bg)" }} visibility="hidden" />
+          <rect ref={occluder} x={HOLE.cx - 160 * G.K} y={HOLE.cy} width={320 * G.K} height={300 * G.K} style={{ fill: "var(--color-bg)" }} visibility="hidden" />
           <g ref={holeOpen} className="preloader__holeOpen">
             <ellipse ref={hole} cx={HOLE.cx} cy={HOLE.cy} rx={HOLE.rx} ry={HOLE.ry} fill="#3E3E3E" />
           </g>
-          <g ref={holeGroup} clipPath="url(#plHoleClip)">
+          <g ref={holeGroup} clipPath={`url(#plHoleClip-${board})`}>
             <g ref={body} transform={poseAttr(START)}>
               <g ref={shadow} transform="scale(0)">
                 <ellipse
@@ -533,8 +597,8 @@ export default function Preloader() {
                 />
               </g>
               <path d={BODY_D} fill="#E11768" />
-              <g clipPath="url(#plBody)">
-              <g ref={eye} mask="url(#plEye)">
+              <g clipPath={`url(#plBody-${board})`}>
+              <g ref={eye} mask={`url(#plEye-${board})`}>
                 <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
                 <g ref={pupil}>
                   <circle cx={PUPIL.cx} cy={PUPIL.cy} r={PUPIL.r} fill="#000000" />
@@ -557,7 +621,7 @@ export default function Preloader() {
             </g>
           </g>
         </svg>
-        <p ref={dictEl} className="t d60 d60i" style={{ left: r(64), top: r(41), color: "var(--color-purple)", visibility: "hidden" }}>(dict)</p>
+        <p ref={dictEl} className={G.dict.cls} style={{ left: r(G.dict.left), top: r(G.dict.top), color: G.dict.color, visibility: "hidden" }}>(dict)</p>
 
       </div>
     </div>

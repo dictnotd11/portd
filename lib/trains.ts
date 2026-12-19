@@ -70,7 +70,14 @@ const spring = (s: Spring, target: number, h: number) => {
  * is the 1440 × 800 board the paths are drawn on. Returns a stop function
  * that also frees the GL context.
  */
-export function flyTrains(canvas: HTMLCanvasElement, board: HTMLElement, trains: Train[]): () => void {
+export function flyTrains(
+  canvas: HTMLCanvasElement,
+  board: HTMLElement,
+  trains: Train[],
+  /** The board's width in design pixels, the sheets' size against the
+   *  desktop's, and the lens (phone: 390, 0.5, 900). */
+  opts: { boardW: number; size: number; focal: number } = { boardW: 1440, size: 1, focal: FOCAL },
+): () => void {
   const pictures = [...new Set(trains.map((t) => t.image))];
   const art = pictures.map((src) => loadArt(src).img);
   const picOf = trains.map((t) => pictures.indexOf(t.image));
@@ -99,7 +106,7 @@ export function flyTrains(canvas: HTMLCanvasElement, board: HTMLElement, trains:
     last = now;
 
     const br = board.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
-    const k = br.width / 1440;
+    const k = br.width / opts.boardW;
     paint.begin(dpr * k, dpr * (br.left - cr.left), dpr * (br.top - cr.top));
 
     trains.forEach((t, i) => {
@@ -134,14 +141,14 @@ export function flyTrains(canvas: HTMLCanvasElement, board: HTMLElement, trains:
       const pose: Pose = {
         x,
         y,
-        s: trainScale(u),
+        s: trainScale(u) * opts.size,
         yaw: s.yaw.x,
         pitch: s.pitch.x,
         roll: s.roll.x,
         cu: 0.45 + s.wind.x,
         cv: -(0.18 + 0.6 * s.wind.x),
       };
-      paint.sheet(paperMesh(pose, FOCAL), picOf[i], 0.12);
+      paint.sheet(paperMesh(pose, opts.focal), picOf[i], 0.12);
     });
   };
   frame();

@@ -8,7 +8,8 @@ export default function Page() {
     <main id="home">
       <Desktop />
       <Mobile />
-      <Preloader />
+      <Preloader board="desk" />
+      <Preloader board="phone" />
       {/* Owner only: ExtraPoster's spacing and size contrast. */}
       <RailTuner groups={["ExtraPoster"]} />
     </main>
