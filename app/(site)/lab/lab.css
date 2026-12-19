@@ -19,7 +19,7 @@
 }
 .labBar button:hover, .labActions button:hover:not(:disabled) { background: #4c3c35; color: #e9e9e6; }
 .labActions button:disabled { opacity: .35; cursor: default; }
-.labStage .stageWrap { outline: 1px solid rgba(76,60,53,.2); background: #f1f1ef; }
+.labStage .stageWrap { outline: 1px solid rgba(76,60,53,.2); background: var(--color-bg); }
 .labBoard { position: relative; overflow: hidden; }
 .labBoard > * { width: 90rem; transform-origin: top left; transform: scale(var(--labS, 1)); }
 

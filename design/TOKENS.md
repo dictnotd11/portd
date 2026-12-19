@@ -12,7 +12,7 @@ The palette. Each colour is named for what it is, not where it is used.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `color.bg` | #f1f1ef | The page. |
+| `color.bg` | #f6f6f6 | The page. |
 | `color.paper` | #f9f9f8 | A lighter sheet laid on the page. |
 | `color.purple` | #770bdd | Display type. |
 | `color.ink` | #4c3c35 | Running text, captions. |

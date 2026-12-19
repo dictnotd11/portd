@@ -7,7 +7,7 @@
  */
 export const tokens = {
   color: {
-    bg: "#f1f1ef",
+    bg: "#f6f6f6",
     paper: "#f9f9f8",
     purple: "#770bdd",
     ink: "#4c3c35",

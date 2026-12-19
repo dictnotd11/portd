@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-19 · Page background F6F6F6
+- Changed: `color.bg` is #f6f6f6 (was #f1f1ef), so the page, the manifest's colours and everything reading the token follow; the /lab stage reads the token instead of a copied hex. `color.paper` (#f9f9f8) is unchanged and still a touch lighter than the page.
+- Checked: computed background rgb(246, 246, 246) on html and body in Chromium, Firefox and WebKit at 1440×900 and 390×664; no picture in public/ has the old colour baked into its edge.
+- Effect: + the page reads cooler and cleaner, as the owner asked. − sheets drawn in `color.paper` now stand out less from the page.
+
 ## 2026-12-19 · Portfolio folder, standards and log, site icons
 - Changed: the Mac's copy of the repo moved from `~/portd` into the owner's iCloud folder `PORTD PORTFOLIO 2026/site`, beside `assets/` (Brand, Projects, Rive). The rules settled with the owner, until now only in the Claude project doc, are in `docs/STANDARDS.md`; this log started, back-filled from git below. New tab icon and home-screen icon from the owner's files: `app/icon.png`, `app/favicon.ico`, `app/apple-icon.png`, `app/manifest.ts`, name `Dict` under the iPhone icon; the old placeholder `app/icon.svg` is gone.
 - Checked: `next build`; on `next start` every page (/, /works, /keystatic, /map) links the icon, favicon, apple-touch-icon and manifest, and each answers 200 with the right type.
