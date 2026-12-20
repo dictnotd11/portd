@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Works page: the posters fly like sheets of paper
+- Changed: the owner said the Works page's posters only hover (F2). Cause: `motion.rail.push.lean` and `push.curl` are 0 (the owner's panel save), so in flight a sheet kept the pose of its place on the rail and slid as a stiff card; only the idle float moved it. Now a moving sheet gets what the air does to paper (`lib/paperFly.ts`, `motion.rail.fly`): the leading edge dips, it banks into its travel and swings round to follow it, the air presses its bow deeper, it flaps (both bows waving, faster with speed, each sheet on its own phase) and lifts off the line; all through a 220 ms lag, levelled with tanh, nothing at rest. Both boards (`lib/useRail.ts`). Seven new knobs on the /works panel, group Lúc bay.
+- Commits: see this push.
+- Checked (groups F, C, H): stills through one step and a three-step fling on /works at 1440×900 and 390×664 (before/after): sheets now turn, bend and flap through the move and settle into their designed poses; chromium/firefox/webkit at 1440×900, 1536×730, 390×664 on /works and /: no page errors, no sideways overflow, gap under the Footer 0. text:audit 0 findings, layout:probe 0 jumps.
+- Effect: + the rail reads as paper in flight, as on Hero and ExtraPoster; + every part of it is on the panel to tune or switch off. − the flight values are my first pass, not tuned by the owner; − push.lean/curl stay 0 (not overridden), so there are now two places that tip a sheet.
 ## 2026-12-21 · Services (desktop): the 4th card has time to come up and be read
 - Changed: on the desktop the Services hold no longer lets go the moment the row stops. The settle that brings the last card up is a little longer (170 → 240 design px of scroll) and is followed by a still read (700) in which nothing moves, so the 4th card's words and picture finish and stand before the page goes on to Works. The hold is 670 px longer (1577 → 2247 at 1440 wide). Phone unchanged.
 - Commits: see this push.

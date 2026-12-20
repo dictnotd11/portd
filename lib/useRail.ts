@@ -13,6 +13,7 @@ import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "@/lib/art";
+import { fly, flightState, type Fly } from "./paperFly";
 
 const R = tokens.motion.rail;
 const TAU = Math.PI * 2;
@@ -97,6 +98,9 @@ export function useRail(
     // The back of a sheet is plain paper (color.paper), a shade darker.
     const paint = makePainter(el, art, [0.93, 0.93, 0.92]);
     let curlAir = 0;
+    // In flight: the air on a moving sheet (lib/paperFly.ts).
+    const air = flightState();
+    let flown = { v: 0, a: 0, phase: 0 };
 
     // --- the board in the held layer -------------------------------------
     let unit = 1;
@@ -287,6 +291,11 @@ export function useRail(
         lean += (tip - lean) * follow;
         curlAir += (wind - curlAir) * follow;
       }
+      const FLY: Fly = {
+        tip: railTuning.flyTip, bank: railTuning.flyBank, turn: railTuning.flyTurn, air: railTuning.flyAir,
+        flutter: railTuning.flyFlutter, flutterHz: railTuning.flyFlutterHz, rise: railTuning.flyRise,
+        speedRef: R.fly.speedRef,
+      };
 
       // Under the page transition, and until a moment after the headings
       // have risen, the strip is not there (should the entrance never report,
@@ -307,6 +316,7 @@ export function useRail(
         offSpeed = (-2 * D / T) * (1 - p);
       }
       const shownAt = at + offset;
+      flown = reduced ? { v: 0, a: 0, phase: 0 } : air.step(enterAt < 0 ? 0 : speed + offSpeed, dt, R.fly.lag, FLY);
       if (gate) {
         // A sheet past the bottom end may join: it comes on from off screen.
         tail = Math.min(tail, Math.ceil(shownAt + 2 - 1e-6));
@@ -361,6 +371,9 @@ export function useRail(
           // comes back on the other side, instead of jumping across.
           pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;
           pose.cu += Math.tanh(pose.cu / 0.25) * curlAir * 0.5;
+          // And the air on a moving sheet: it dips, banks, follows its
+          // travel, flaps and lifts off the line (lib/paperFly.ts).
+          fly(pose, flown, ph, pose.s / mid, FLY);
         }
         const mesh = paperMesh(pose, focal);
         if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;

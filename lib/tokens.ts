@@ -330,6 +330,17 @@ export const tokens = {
         curl: 0.04,
         period: 8.1,
       },
+      fly: {
+        tip: 0.22,
+        bank: 0.2,
+        turn: 0.16,
+        air: 0.3,
+        flutter: 0.3,
+        flutterHz: 2.6,
+        rise: 26,
+        speedRef: 0.9,
+        lag: 0.22,
+      },
       size: {
         contrast: 2.85,
         falloff: 4,

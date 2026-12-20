@@ -23,6 +23,13 @@ export type RailTuning = {
   bobTurn: number;
   bobCurl: number;
   bobPeriod: number;
+  flyTip: number;
+  flyBank: number;
+  flyTurn: number;
+  flyAir: number;
+  flyFlutter: number;
+  flyFlutterHz: number;
+  flyRise: number;
   pushFrequency: number;
   pushDamping: number;
   pushLean: number;
@@ -47,6 +54,13 @@ export const railDefaults = (): RailTuning => ({
   bobTurn: R.bob.turn,
   bobCurl: R.bob.curl,
   bobPeriod: R.bob.period,
+  flyTip: R.fly.tip,
+  flyBank: R.fly.bank,
+  flyTurn: R.fly.turn,
+  flyAir: R.fly.air,
+  flyFlutter: R.fly.flutter,
+  flyFlutterHz: R.fly.flutterHz,
+  flyRise: R.fly.rise,
   pushFrequency: R.push.frequency,
   pushDamping: R.push.damping,
   pushLean: R.push.lean,
@@ -84,7 +98,7 @@ export type Knob = {
   key: keyof RailTuning;
   label: string;
   hint: string;
-  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn" | "ExtraPoster";
+  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Lúc bay" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn" | "ExtraPoster";
   path: string[];
   min: number;
   max: number;
@@ -109,6 +123,20 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "bob", "curl"], min: 0, max: 0.4, step: 0.01 },
   { key: "bobPeriod", label: "Nhịp lơ lửng (giây)", hint: "Một lần lên xuống mất bao lâu.", group: "Lúc đứng yên",
     path: ["motion", "rail", "bob", "period"], min: 1, max: 12, step: 0.1, ms: true },
+  { key: "flyTip", label: "Độ chúi khi bay", hint: "Mép trước chúi vào luồng gió khi poster bay (radian, lúc bay nhanh). 0: không chúi.", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "tip"], min: 0, max: 0.6, step: 0.01 },
+  { key: "flyBank", label: "Độ nghiêng khi bay", hint: "Tờ giấy nghiêng sang theo hướng bay (radian).", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "bank"], min: 0, max: 0.6, step: 0.01 },
+  { key: "flyTurn", label: "Độ xoay theo hướng bay", hint: "Tờ giấy xoay mặt theo đường bay (radian).", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "turn"], min: 0, max: 0.6, step: 0.01 },
+  { key: "flyAir", label: "Gió ép cong", hint: "Gió làm tờ giấy cong sâu thêm khi bay (radian).", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "air"], min: 0, max: 0.8, step: 0.01 },
+  { key: "flyFlutter", label: "Độ phấp phới", hint: "Tờ giấy vẫy sóng bao nhiêu khi bay (radian). 0: cứng như tấm bìa.", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "flutter"], min: 0, max: 0.8, step: 0.01 },
+  { key: "flyFlutterHz", label: "Nhịp phấp phới", hint: "Số lần vẫy mỗi giây khi bay nhanh.", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "flutterHz"], min: 0.3, max: 5, step: 0.05 },
+  { key: "flyRise", label: "Độ bốc lên khi bay", hint: "Tờ giấy nhấc khỏi đường bay bao nhiêu px rồi hạ lại khi dừng.", group: "Lúc bay",
+    path: ["motion", "rail", "fly", "rise"], min: 0, max: 80, step: 1 },
   { key: "pushFrequency", label: "Độ nhanh", hint: "Cao: poster tới chỗ mới nhanh hơn.", group: "Cú đẩy",
     path: ["motion", "rail", "push", "frequency"], min: 0.3, max: 3, step: 0.05 },
   { key: "pushDamping", label: "Độ êm", hint: "1: dừng gọn, êm. Thấp hơn: vượt quá chỗ rồi lùi lại.", group: "Cú đẩy",

@@ -87,6 +87,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 | F1 | 2026-12-19 (found) | Posters crossing cover the italic "Works" in "Most Works" | desktop | Chờ quyết định |
+| F2 | 2026-12-21 | Works page: the posters only hover — they shiver and sway, but nothing reads as a poster flying (Hero and ExtraPoster do: perspective, a path, the paper bending) | both | Đã sửa, chờ chủ xem (see this push): a moving sheet now dips, banks, turns, bows deeper, flaps and lifts off the line with its speed (`lib/paperFly.ts`, `motion.rail.fly`, panel Lúc bay) |
 
 ## G. MoreWorks and Footer
 

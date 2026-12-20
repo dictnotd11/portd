@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-288 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+297 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -550,6 +550,22 @@ Idle: each sheet floats in its place, out of step with the others, like paper he
 | `motion.rail.bob.turn` | 0.025 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
 | `motion.rail.bob.curl` | 0.04 | Radians its curl breathes. |
 | `motion.rail.bob.period` | 8100ms | One rise and fall. |
+
+### motion.rail.fly
+
+In flight (owner, 2026-12-21: the posters only hovered, sliding as stiff cards): what the air does to a moving sheet, on top of its place on the rail (lib/paperFly.ts). All of it answers the speed, levels off with tanh, and is nothing at rest. Tunable live on /works (Lúc bay).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.fly.tip` | 0.22 | Radians the leading edge dips into the air at full speed (pitch). |
+| `motion.rail.fly.bank` | 0.2 | Radians it tilts over into its travel at full speed (roll). |
+| `motion.rail.fly.turn` | 0.16 | Radians it swings round to follow its travel at full speed (yaw). |
+| `motion.rail.fly.air` | 0.3 | Radians the air presses its bow deeper at full speed (never flips the bow). |
+| `motion.rail.fly.flutter` | 0.3 | Radians the paper's bows wave by as it flaps at full speed. |
+| `motion.rail.fly.flutterHz` | 2.6 | Flaps per second at full speed (a little over half that when slow). |
+| `motion.rail.fly.rise` | 26 | Board pixels it lifts off the line while it travels, at the middle slot's size. |
+| `motion.rail.fly.speedRef` | 0.9 | Projects per second at which the effects reach about three quarters of full: one step of the push peaks near it. |
+| `motion.rail.fly.lag` | 220ms | Time the shape takes to follow the speed, so setting off and settling never step the sheet. |
 
 ### motion.rail.size
 
