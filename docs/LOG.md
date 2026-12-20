@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Phone: a tapped text button's word leaves by its mask
+- Changed: on the phone (and on a key press anywhere), pressing a text button that goes to another page (Go to HOME, ARCHIVE, …) no longer makes its word vanish under the pink: the word is set again in white over the pink at its place and pushed up out of its own mask at the red buttons' roll pace (460 ms), as it came up. The pink floods exactly as before; the desktop, where the lens is round the button, is unchanged.
+- Commits: see this push.
+- Checked (groups H, C): 390×664 and 375×553 with touch in Chromium and WebKit, tapping HOME on /works: the word starts in place, rises over ~450 ms and ends 14 px above its mask's top (frames recorded per animation frame), stills show the white word leaving through the mask edge over the pink; navigation to / happens; desktop click with the lens round HOME makes no tapped word and navigates; no page errors; text:audit 0 findings.
+- Effect: + the press reads as the same mask language as the entrance on the phone. − Chromium starts the rise about one tenth of a second after the tap (the flood's first frame takes the thread).
+
 ## 2026-12-21 · ExtraPoster ends with a poster and a half left, fluttering
 - Changed: ExtraPoster's run no longer empties the line. On the desktop it ends with the last poster standing in full and the one before it half out past the left edge; on the phone the last poster stands left of Skills (the line is short there, so the one before is all but gone). The posters left standing flutter in place (float, sway, curl), stay there as the page goes on down to About, and scrolling back up runs them back from there into the hero. Phone band read from x 320 so the last poster keeps off the list.
 - Commits: see this push.

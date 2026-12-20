@@ -157,6 +157,41 @@ function setName(host: HTMLElement, name: string): HTMLElement[] {
   return moving;
 }
 
+/**
+ * The pressed word leaving by its mask (owner, 2026-12-21). Where there is no
+ * lens round the button (a tap on the phone, a key press), the pink starts
+ * from the button's own box and used to cover its word at once: the word had
+ * come up through a mask and went in a blink. Now the word is set again in
+ * white over the pink, in its own mask at its own place, and pushed up out
+ * of it at the roll's pace (`motion.duration.roll`, `ease.roll`), as the
+ * desktop's word rolls up under the pointer. The red word underneath is put
+ * out of sight. Nothing waits on it: the pink floods as before.
+ */
+function tapOut(link: HTMLAnchorElement, b: { left: number; top: number; width: number; height: number }) {
+  const face = link.querySelector<HTMLElement>(".rollFace") ?? link;
+  const words = (face.textContent ?? "").trim();
+  if (!words) return null;
+  const cs = getComputedStyle(face);
+  const mask = document.createElement("div");
+  mask.className = "tapWord";
+  mask.setAttribute("aria-hidden", "true");
+  Object.assign(mask.style, {
+    left: `${b.left}px`, top: `${b.top}px`, height: `${b.height}px`,
+    fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
+    letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textTransform: cs.textTransform,
+  });
+  const word = document.createElement("span");
+  word.className = "tapWord__word";
+  word.textContent = words;
+  mask.appendChild(word);
+  document.body.appendChild(mask);
+  link.setAttribute("data-tapped", "");
+  // Laid out in place first, then sent on its way.
+  void word.offsetWidth;
+  word.classList.add("tapWord__word--out");
+  return mask;
+}
+
 export default function PageTransition() {
   const ref = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLDivElement>(null);
@@ -169,6 +204,7 @@ export default function PageTransition() {
     let shape: Shape = { x: 0, y: 0, w: 0, h: 0 };
     let tween: gsap.core.Timeline | null = null;
     let leaving = false;
+    let tapped: { mask: HTMLElement; link: HTMLAnchorElement } | null = null;
 
     /** The radius of a circle round (x, y) that covers the whole window, torn edge included. */
     const coverRadius = (x: number, y: number) => {
@@ -381,6 +417,8 @@ export default function PageTransition() {
         const small = b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight;
         if (small) {
           from = { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width + 2 * C.wrapPadX, h: b.height + 2 * C.wrapPadY };
+          const mask = tapOut(hit.link, b);
+          if (mask) tapped = { mask, link: hit.link };
         } else {
           const r = hit.link.getBoundingClientRect();
           const keyed = e.detail === 0;
@@ -408,6 +446,7 @@ export default function PageTransition() {
       setName(nameHost, "");
       nameHost.style.clipPath = "";
       document.documentElement.classList.remove("leaving");
+      if (tapped) { tapped.mask.remove(); tapped.link.removeAttribute("data-tapped"); tapped = null; }
     };
 
     // The owner's panel asks for one run on this page, nowhere to go: the

@@ -105,5 +105,6 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
+| H2 | 2026-12-21 (owner) | Phone: tapping a text button that goes to another page (Go to HOME, …) made its word vanish at once under the pink, though it had come up through a mask | phone | Đã sửa (see this push): the word is set in white over the pink and pushed up out of its mask at the roll's pace |
 | H1 | 2026-12-20 (found, on main before this push too) | Reload lands 1577 px (phone 2225 px) lower when the page is reloaded at the Services fold after it has folded once (visit the bottom, scroll back to the fold, reload). Elsewhere a reload lands where it was | both | Mở |
 | — | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |

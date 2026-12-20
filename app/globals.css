@@ -211,6 +211,26 @@ html.arriving .pageCover {
 }
 @keyframes coverLetGo { to { visibility: hidden; } }
 
+/* The pressed word over the pink, leaving through its own mask
+   (components/PageTransition.tsx, tapOut). The mask reaches past the box by
+   the house bleed so the ink is whole until it goes; the word travels its own
+   height and the bleed and is gone. */
+.tapWord {
+  position: fixed;
+  z-index: var(--layer-transition);
+  pointer-events: none;
+  white-space: nowrap;
+  color: var(--color-white);
+  clip-path: inset(-0.34em -0.3em -0.48em -0.3em);
+}
+.tapWord__word {
+  display: block;
+  transform: translateY(0);
+  transition: transform var(--motion-duration-roll) var(--motion-ease-roll);
+}
+.tapWord__word--out { transform: translateY(calc(-100% - 0.9em)); }
+[data-tapped] .roll { visibility: hidden; }
+
 /* The page's name on the pink, in the middle of the screen, set in the
    board's serif display (d160 on desktop, m90 on the phone) in white. The
    script sets it letter by letter, each letter in a mask open at the sides
