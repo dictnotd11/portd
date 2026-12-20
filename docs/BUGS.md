@@ -80,6 +80,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 |---|---|---|---|---|
 | E1 | 2026-12-19 (found) | Placeholder content: card "(service three)" (picture is a blue bar) and a card "Abc" | both | Mở (CMS content) |
 | E2 | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Chờ quyết định |
+| E3 | 2026-12-21 (owner) | Reaching the 4th card, the page moves on before its picture has opened and its words are up: it cannot be read (at release the picture was still about two thirds shut) | desktop | Đã sửa (see this push): after the settle the board holds still for a read (`read` 700 design px, settle 170 → 240), so the 4th card is all the way up and stands for a moment before the page moves on |
 
 ## F. Works
 

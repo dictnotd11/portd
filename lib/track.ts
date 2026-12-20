@@ -36,6 +36,12 @@ export type TrackGeo = {
   /** the scroll, in design pixels: the intro leaving, then the settle */
   lead: number;
   tail: number;
+  /**
+   * Held scroll after the settle, in design pixels, in which nothing moves:
+   * every column on the board is all the way up and the reader has the time
+   * to read the last of them before the page moves on. 0 when left out.
+   */
+  read?: number;
   /** scroll per pixel of track; 1 when left out */
   pace?: number;
   /** the share of each column's scroll it stands at home; 0 when left out */
@@ -73,7 +79,7 @@ export const travel = (g: TrackGeo) =>
 
 /** How much of the page's scroll the section holds on to. */
 export const run = (g: TrackGeo) =>
-  Math.max(g.lead, setOff(g) + travel(g) * (g.pace ?? 1)) + g.tail;
+  Math.max(g.lead, setOff(g) + travel(g) * (g.pace ?? 1)) + g.tail + (g.read ?? 0);
 
 /** How many pitches column `i` has left to travel, with the track at `t`. */
 export const pitchesOut = (g: TrackGeo, i: number, t = 0) =>

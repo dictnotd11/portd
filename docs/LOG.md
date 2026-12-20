@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Services (desktop): the 4th card has time to come up and be read
+- Changed: on the desktop the Services hold no longer lets go the moment the row stops. The settle that brings the last card up is a little longer (170 → 240 design px of scroll) and is followed by a still read (700) in which nothing moves, so the 4th card's words and picture finish and stand before the page goes on to Works. The hold is 670 px longer (1577 → 2247 at 1440 wide). Phone unchanged.
+- Commits: see this push.
+- Checked (groups E, H): before the fix, at a steady 800 px/s scroll on 1440×900, the 4th picture was 68% shut when the page moved on and finished opening off the hold. After: Chromium, Firefox, WebKit at 1440×900, 1536×730, 1366×650: at 800 px/s the picture is 97–100% open at release (words up), at 400 px/s it stands fully up for about a second before release. Gap under the Footer 0 after two round trips on 3 desktop sizes and the phone, no sideways overflow, no page errors; text:audit 0 findings. map:shots re-run: no change but timestamps (not committed).
+- Effect: + the last service can be read before the page moves on. − one more short stretch of scroll on Services where the board stands still; − a very fast flick (WebKit, 800 px/s) can still leave the last 1–3% of the picture opening as the page moves.
 ## 2026-12-21 · Phone: a tapped text button's word leaves by its mask
 - Changed: on the phone (and on a key press anywhere), pressing a text button that goes to another page (Go to HOME, ARCHIVE, …) no longer makes its word vanish under the pink: the word is set again in white over the pink at its place and pushed up out of its own mask at the red buttons' roll pace (460 ms), as it came up. The pink floods exactly as before; the desktop, where the lens is round the button, is unchanged.
 - Commits: see this push.

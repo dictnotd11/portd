@@ -157,6 +157,7 @@ Between Hero and About; owner, 2026-12-17; Figma Port 2028 › Frame 5, node 27:
 - `pkill -f "<pattern>"` inside device_bash kills its own shell when the pattern is in the command line; stop servers by PID.
 - Never run `next build` while `next dev` is running in the same folder, and the reverse: kill every next-server you started, `rm -rf .next`, then build.
 - Section geometry for motion (track, reel, rail, room) is declared in markup via data attributes so one code path serves both boards.
+- Services, desktop (owner, 2026-12-21): the hold does not end on the settle. The last column is only half arrived when the track stops, so the settle (`tail` 240) brings it up and a still read (`read` 700, `lib/track.ts`) follows, with every column all the way up, before the page moves on. Phone unchanged (its columns dwell at home on the way).
 - Held sections (Services, Works) are `position: sticky` layers inside a section that is taller by its run (`lib/hold.ts`). No ancestor of a sticky layer may use `overflow: hidden`; use `overflow: clip`.
 - Breakpoint is 1024; the phone board stops growing at 520 wide. The numbers live in `lib/board.ts` and are repeated in `app/globals.css`.
 - Do not put `loading="lazy"` on an image behind a clip-path mask: it never intersects, so it never loads.

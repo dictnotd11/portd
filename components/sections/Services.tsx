@@ -57,9 +57,17 @@ export const SVC = {
   ruleTop: 75,
   ruleMin: 235,
   ruleMax: 650,
-  /** the scroll, in design pixels: the intro leaving, the track, the settle */
+  /**
+   * The scroll, in design pixels: the intro leaving, the track, the settle,
+   * then the read. The last column is only half arrived when the track stops
+   * (two pitches out), so the settle brings it the rest of the way up, and
+   * the read holds the board still while its words and picture finish
+   * (owner, 2026-12-21: the page used to move on with the fourth picture
+   * still a third open, 170 px of settle and no read).
+   */
   lead: 300,
-  tail: 170,
+  tail: 240,
+  read: 700,
 } as const;
 
 /**
@@ -86,6 +94,7 @@ export const SVC_GEO: TrackGeo = {
   ruleMax: SVC.ruleMax,
   lead: SVC.lead,
   tail: SVC.tail,
+  read: SVC.read,
 };
 
 /** How much of the page's scroll the section holds on to. */
