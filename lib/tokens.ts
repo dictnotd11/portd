@@ -285,6 +285,10 @@ export const tokens = {
         lineStagger: 0.16,
         row: 1.2,
       },
+      flutter: {
+        ramp: 0.12,
+        amount: 1,
+      },
     },
     preloader: {
       hole: 0.35,

@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · ExtraPoster ends with a poster and a half left, fluttering
+- Changed: ExtraPoster's run no longer empties the line. On the desktop it ends with the last poster standing in full and the one before it half out past the left edge; on the phone the last poster stands left of Skills (the line is short there, so the one before is all but gone). The posters left standing flutter in place (float, sway, curl), stay there as the page goes on down to About, and scrolling back up runs them back from there into the hero. Phone band read from x 320 so the last poster keeps off the list.
+- Commits: see this push.
+- Checked (groups B, I, H): stills through the run and back at 1440×900 (Chromium, Firefox) and 390×664 (WebKit): end state as above, no poster over Skills, Intro/Skills still play; two shots 1.3 s apart at the end differ only over the posters (Chromium 40 389 px, Firefox 32 678 px, WebKit phone 1 315 px), so they flutter; scrolling up they run back into the hero; no page errors.
+- Effect: + the passage ends on posters still in the air, as asked, and the copy has company. − on the phone only one poster is left (a second would sit over the list); the flutter is small there because the sheets are small.
+
 ## 2026-12-21 · ExtraPoster's copy comes up slower
 - Changed: ExtraPoster › Intro and Skills come up more slowly: captions 0.5 → 0.9 s, the sentence's lines 0.72 → 1.3 s and 0.09 → 0.16 s apart, each Skills row 0.72 → 1.2 s, its rule 0.7 → 1.4 s. Rows stay 0.05 s apart, as the annotation says.
 - Commits: see this push.

@@ -36,6 +36,11 @@ export type FlightPath = {
   focal: number;
   /** Points along the drawn line, from the way in to the way out. */
   line: [number, number][];
+  /**
+   * Where ExtraPoster › Skills starts, in board pixels: the posters left
+   * standing at the end of the run keep left of it (lib/useFlight.ts).
+   */
+  copyLeft: number;
 };
 
 // Vector 5633 sampled evenly along its length, on the frame's own pixels.
@@ -65,21 +70,23 @@ export const DESK_FLIGHT: FlightPath = {
   slots: SIZED,
   focal: 1400,
   line: DESK_LINE,
+  copyLeft: 700,
 };
 
 /**
  * The phone (Figma Section Extra › Mobile, 2026-12-20): Intro across the top,
  * Skills down the right half, and the posters' band between them. The band
  * is the desktop composition seen through a 390 window: the frame from
- * x = 280 scaled by 0.42 (the big sheet a little right of centre, the next
+ * x = 320 scaled by 0.42 (the big sheet a little right of centre, the next
  * one coming up on the left, the one past the bottom left waiting at the
- * edge), set PY0 down the board so the sheets fly under Intro, and the last
- * two, when Skills comes up, stand on the left clear of the list (from
- * x = 200 the third sheet lay over the list's numbers). Same line, same
+ * edge), set PY0 down the board so the sheets fly under Intro, and the
+ * poster and a half left standing at the end of the run stay on the left,
+ * clear of the list (from x = 200 the third sheet lay over the list's
+ * numbers, from 280 the last one stood over the start of its words). Same line, same
  * poses, same lens to scale.
  */
 const PK = 0.42;
-const PX0 = 280;
+const PX0 = 320;
 const PY0 = 150;
 /** The phone board's height: Intro, the band and Skills (seven rows at most). */
 export const PHONE_FLIGHT_H = 500;
@@ -89,6 +96,7 @@ export const PHONE_FLIGHT: FlightPath = {
   slots: SIZED.map(toPhone),
   focal: 1400 * PK,
   line: DESK_LINE.map(([x, y]) => [(x - PX0) * PK, y * PK + PY0]),
+  copyLeft: 150,
 };
 
 // --- the line as a table ---------------------------------------------------

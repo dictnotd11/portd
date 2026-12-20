@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-286 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+288 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -481,6 +481,15 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 | `motion.flight.copy.line` | 1300ms | Each line of the Intro sentence rising (house text is 720 ms). |
 | `motion.flight.copy.lineStagger` | 160ms | Between one line of the Intro sentence and the next (house 90 ms). |
 | `motion.flight.copy.row` | 1200ms | A row of Skills (number and words) rising; rows rowStagger apart. |
+
+### motion.flight.flutter
+
+The posters left standing at the end of ExtraPoster's run (a poster and a half) flutter in place by the clock (owner, 2026-12-21), with motion.rail.bob's float, turn and curl.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.flight.flutter.ramp` | 0.12 | The share of the run, at its end, over which the flutter comes up (and goes, on the way back). |
+| `motion.flight.flutter.amount` | 1 | How much of motion.rail.bob the flutter uses. |
 
 ### motion.preloader
 

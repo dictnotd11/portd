@@ -34,11 +34,11 @@ const TAU = Math.PI * 2;
  * ONE RUN, HELD, RUN BACK ON THE WAY UP
  * The section is taller than it draws by its run (one step per poster,
  * lib/flightRun.ts) and its layer is sticky, held in the middle of the
- * window, so the page stays on it until the last poster has gone. `at` is set
- * by the scroll: until the layer is held every poster is past the right
- * edge (owner, 2026-12-18: none over the hero's lower half), as the hold
- * begins the first is just past it, at the end of the hold the last has just
- * gone past the left (spanFor), evenly between. The section stays in the page
+ * window. `at` is set by the scroll: until the section comes up into the
+ * window every poster is past the right edge; as it does (owner, 2026-12-21:
+ * one chain from the hero) the first sets off from just past it, and at the
+ * end of the hold a poster and a half are left standing on the line
+ * (endOf), evenly between. The section stays in the page
  * (owner, 2026-12-20; it used to leave once passed): scrolling back up runs
  * the posters back the way they came, like time wound back, out past the
  * right edge towards the hero.
@@ -51,11 +51,11 @@ const TAU = Math.PI * 2;
  *
  * SCRUBBED BY THE SCROLL
  * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
- * spring, so nothing drifts once the reader stops, either way. Seen only
- * while the layer is held: before the hold every poster is past the right
- * edge, after it the last has gone past the left. In flight a sheet tips into the air and the air curls it a little
- * further, both levelling off (tanh). No idle float (owner, 2026-12-18):
- * without a scroll the posters stand still. Lean and curl read the
+ * spring, so nothing drifts once the reader stops, either way. In flight a
+ * sheet tips into the air and the air curls it a little further, both
+ * levelling off (tanh). Through the run a poster moves only when the scroll
+ * moves it (owner, 2026-12-18); the ones left standing at the end flutter in
+ * place by the clock (owner, 2026-12-21, motion.flight.flutter). Lean and curl read the
  * Works rail's live values (lib/railTuning.ts). Nothing
  * fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
@@ -122,7 +122,7 @@ export function useFlight(
      * the first poster stood at the right edge, riding up and down with the
      * page before the hold). Cached until one of them changes.
      */
-    let SPAN = { from: -1, to: 4 };
+    let SPAN = { from: -1, to: 4, half: 3.5, clear: 2 };
     let spanKey = "";
     const spanFor = (focal: number, x0: number, x1: number) => {
       const key = `${focal}|${railTuning.flightContrast}|${x0.toFixed(1)}|${x1.toFixed(1)}`;
@@ -136,12 +136,37 @@ export function useFlight(
       for (let u = n + 5; u >= -6; u -= 0.01) {
         if (paperMesh(poseOf(u), focal).x1 < x0) to = u; else break;
       }
-      SPAN = { from, to };
+      // Where a poster is half out past the left edge: its middle on the edge.
+      let half = to;
+      for (let u = 0; u <= to; u += 0.01) {
+        const m = paperMesh(poseOf(u), focal);
+        if ((m.x0 + m.x1) / 2 < x0) { half = u; break; }
+      }
+      // Where a poster is wholly left of Skills (path.copyLeft).
+      let clear = to;
+      for (let u = 0; u <= to; u += 0.01) {
+        if (paperMesh(poseOf(u), focal).x1 < path.copyLeft) { clear = u; break; }
+      }
+      SPAN = { from, to, half, clear };
       return SPAN;
     };
     /** The copy on the held layer, and where in the run each part is due. */
     const copy = flightCopy(board, sec.dataset.section ?? "flight", reduced);
     const C = tokens.motion.flight.copy;
+    /**
+     * Where the run ends (owner, 2026-12-21): not with the line empty but with
+     * the last poster standing in full and the one before it half out past
+     * the left edge, a poster and a half left on the line, fluttering. They
+     * stay there as the page goes on down, and the way back up starts them
+     * from there.
+     */
+    // On the phone the line is short and Skills takes the right half: the
+    // last poster then goes on until it is clear of the list, and the one
+    // before it may be all but gone.
+    const endOf = (count: number, gap: number) =>
+      Math.max(SPAN.from + gap, (count - 2) * gap + SPAN.half, (count - 1) * gap + SPAN.clear);
+    /** How far through the run the scroll is: 0 before it, 1 at its end. */
+    let q = 0;
     const aim = (count: number, gap: number) => {
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
@@ -152,10 +177,10 @@ export function useFlight(
       // reader scrolled a whole window with nothing moving.
       const start = top - window.innerHeight;
       const end = top + sec.offsetHeight - board.offsetHeight - stickTop;
-      const q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
-      // The first poster sets off from just past the right edge; the last
-      // has just gone past the left one as the hold ends.
-      return SPAN.from + ((count - 1) * gap + SPAN.to - SPAN.from) * q;
+      q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
+      // The first poster sets off from just past the right edge; at the end
+      // the last stands on the line (endOf).
+      return SPAN.from + (endOf(count, gap) - SPAN.from) * q;
     };
     /** Places between one poster and the next (motion.flight.spacing). */
     const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing));
@@ -192,7 +217,8 @@ export function useFlight(
       const cnt = pics_.length;
       const introAt = SPAN.from + 0.15 + Math.max(0, Math.min(cnt, C.introAt) - 1) * gap;
       const goneBefore = Math.max(0, cnt - C.skillsLeft) - 1;
-      const skillsAt = Math.max(introAt + gap, SPAN.to + goneBefore * gap);
+      // Never later than just before the end, where a poster and a half are left.
+      const skillsAt = Math.min(Math.max(introAt + gap, SPAN.to + goneBefore * gap), endOf(cnt, gap) - 0.2 * gap);
       const seen = onScreen && (() => { const b = board.getBoundingClientRect(); return b.bottom > 0 && b.top < window.innerHeight; })();
       if (target >= introAt) copy.reach("intro", seen);
       if (target >= skillsAt) copy.reach("skills", seen);
@@ -220,9 +246,13 @@ export function useFlight(
       // up gently once the page is there (lib/arrival.ts).
       const from = arrivedAt();
       const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
-      // No idle float: a poster moves only when the scroll moves it.
-      const alive = 0;
-      void time;
+      // The flutter (owner, 2026-12-21): the posters left standing at the end
+      // of the run flutter in place, by the clock. It comes up over the run's
+      // last stretch and goes as the reader scrolls back into it; through the
+      // run a poster moves only when the scroll moves it (2026-12-18).
+      const F = tokens.motion.flight.flutter;
+      const k = Math.max(0, Math.min(1, (q - (1 - F.ramp)) / F.ramp));
+      const alive = F.amount * k * k * (3 - 2 * k);
 
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
       const mid = path.slots[1].s;
