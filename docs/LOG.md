@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Works page: the posters come on half a second into the type
+- Changed: on /works the poster strip sets off 0.5 s after the type starts rising, not 0.5 s after it has finished. Panel knob renamed Trễ sau chữ.
+- Commits: see this push.
+- Checked (groups F, H): opened /works and shot at 0.5–2 s: desktop 1440×900 (Chromium) the first sheets are on at 0.8 s while the headings are still rising (before: about 2.1 s); phone 390×664 (WebKit) at 1.0 s; the train still comes in from off screen, no pop-in; no page errors.
+- Effect: + the page fills at once, type and posters together. − the strip runs in while the headings are still rising, so the first second is busier.
+
 ## 2026-12-21 · Works page: the portrait masks in, Pinky jumps out of a hole
 - Changed: on /works (desktop) the portrait is uncovered by an edge travelling down it with the headings, and Pinky no longer pops in: a hole opens under her feet, she peeks out, jumps on a stretch as the hole closes and lands on a squash, the preloader's move, once the page has arrived and her file has drawn.
 - Commits: see this push.

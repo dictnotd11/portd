@@ -88,6 +88,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 |---|---|---|---|---|
 | F1 | 2026-12-19 (found) | Posters crossing cover the italic "Works" in "Most Works" | desktop | Chờ quyết định |
 | F2 | 2026-12-21 | Works page: the posters only hover — they shiver and sway, but nothing reads as a poster flying (Hero and ExtraPoster do: perspective, a path, the paper bending) | both | Đã sửa, chờ chủ xem (see this push): a moving sheet now dips, banks, turns, bows deeper, flaps and lifts off the line with its speed (`lib/paperFly.ts`, `motion.rail.fly`, panel Lúc bay) |
+| F4 | 2026-12-21 | Works page: the posters only come on after all the type has risen (about 2 s); they should follow the words by about half a second | both | Đã sửa (see this push) |
 | F3 | 2026-12-21 | Works page: on load the portrait just stands there (no mask entrance) and Pinky pops in; she should come up out of a hole and jump, as in the preloader | desktop (the phone /works has neither) | Đã sửa (see this push) |
 
 ## G. MoreWorks and Footer

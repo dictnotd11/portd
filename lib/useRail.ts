@@ -303,7 +303,12 @@ export function useRail(
       if (enterAt < 0) {
         at = guide = target; speed = guideSpeed = 0; lean = curlAir = 0;
         const from = arrivedAt();
-        if (headingsAt < 0 && (sec.hasAttribute("data-headings") || sec.hasAttribute("data-entered"))) headingsAt = now;
+        // From the moment the type starts rising (owner, 2026-12-21: half a
+        // second after the words, not after they have all come up). The
+        // entrance arms the section (data-armed) as it starts, and starts on
+        // arrival; until 2026-12-21 this waited for data-headings, set when
+        // the display type had finished.
+        if (headingsAt < 0 && from >= 0 && (sec.hasAttribute("data-armed") || sec.hasAttribute("data-headings") || sec.hasAttribute("data-entered"))) headingsAt = now;
         const ready = headingsAt >= 0 && now - headingsAt >= railTuning.enterAfter * 1000;
         if (from >= 0 && (ready || now - Math.max(born, from) > R.enter.wait * 1000)) begin(now);
       }

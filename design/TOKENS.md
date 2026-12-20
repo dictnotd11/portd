@@ -596,7 +596,7 @@ How the strip comes on: once the page has arrived and the headings have risen (p
 | --- | --- | --- |
 | `motion.rail.enter.distance` | 6 | Projects the strip runs through as it comes on (at least 4, so the screen starts empty). |
 | `motion.rail.enter.duration` | 2400ms | From setting off to standing still; it slows evenly the whole way. |
-| `motion.rail.enter.after` | 500ms | How long after the headings have finished rising the strip sets off. |
+| `motion.rail.enter.after` | 500ms | How long after the type starts rising the strip sets off (owner, 2026-12-21: about half a second after the words, not after they have finished). |
 | `motion.rail.enter.wait` | 5000ms | Longest the strip waits for the board's entrance after the page has arrived, should the entrance never report. |
 
 ### motion.rail
