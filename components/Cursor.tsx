@@ -124,6 +124,7 @@ export default function Cursor() {
         return measure.measureText(str).width - 0.05 * C.labelSize * Math.max(0, str.length - 1);
       };
       const setLabel = (text: string) => {
+        if (labelNode?.classList.contains("cursorLabelOut")) { window.clearTimeout(outTimer); labelNode.classList.remove("cursorLabelOut"); labelText = ""; }
         if (text === labelText && labelNode) return;
         if (!labelNode) {
           labelNode = document.createElement("div");
@@ -142,10 +143,25 @@ export default function Cursor() {
         labelBox.w = labelNode.offsetWidth;
         labelBox.h = labelNode.offsetHeight;
       };
-      const dropLabel = () => { labelNode?.replaceChildren(); labelText = ""; };
-      // Leaving the name, the lens closes with the name still on it; it is
-      // cleared once the lens has shrunk away (drawLens).
-      const dropLabelSoon = () => {};
+      let outTimer = 0;
+      const dropLabel = () => {
+        window.clearTimeout(outTimer);
+        labelNode?.classList.remove("cursorLabelOut");
+        labelNode?.replaceChildren();
+        labelText = "";
+      };
+      // Leaving the name (owner, 2026-12-21): it is pushed up out of the lens
+      // at once, cursor.labelOut, instead of riding the closing lens down,
+      // which kept it on screen long enough to sit over the next button's word.
+      // Going straight onto a button it is simply gone.
+      const dropLabelSoon = (ontoButton: boolean) => {
+        if (!labelNode || !labelText) return;
+        if (ontoButton) { dropLabel(); return; }
+        labelNode.style.setProperty("--label-out", `${C.labelOut}s`);
+        labelNode.classList.add("cursorLabelOut");
+        window.clearTimeout(outTimer);
+        outTimer = window.setTimeout(dropLabel, C.labelOut * 1000);
+      };
       const pickLabel = (t: Element | null) =>
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
@@ -269,7 +285,7 @@ export default function Cursor() {
         if (named) {
           dropCopy();
           setLabel(named.getAttribute("data-cursor-label") ?? "");
-        } else if (labelEl) dropLabelSoon();
+        } else if (labelEl) dropLabelSoon(!!next);
         if (next && next !== copyOf) makeCopy(next);
         labelEl = named;
         wrapEl = next;
@@ -280,9 +296,11 @@ export default function Cursor() {
         if (!inside) return;
         const t = document.elementFromPoint(aim.x, aim.y);
         hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
+        const was = labelEl;
         labelEl = pickLabel(t);
         wrapEl = labelEl ? null : pickWrap(t);
         if (labelEl) { dropCopy(); setLabel(labelEl.getAttribute("data-cursor-label") ?? ""); }
+        else if (was) dropLabelSoon(!!wrapEl);
         if (wrapEl && wrapEl !== copyOf) makeCopy(wrapEl);
         wake();
       };

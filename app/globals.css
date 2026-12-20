@@ -168,6 +168,9 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
   text-box: trim-both cap alphabetic;
 }
 .cursorLabel span { display: block; }
+/* Leaving a name: its lines pushed up out of the lens (components/Cursor.tsx). */
+.cursorLabelOut { clip-path: inset(-0.1em -0.3em -0.45em -0.3em); }
+.cursorLabelOut span { translate: 0 -150%; transition: translate var(--label-out, 0.16s) var(--motion-ease-leave); }
 .cursorInkWord {
   position: absolute;
   left: 0;

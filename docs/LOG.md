@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Works page: the poster's name no longer lingers over the buttons
+- Changed: leaving the middle poster on /works, the project's name on the cursor is pushed up out of the lens in 0.16 s; moving straight onto a button (HOME, ARCHIVE…) it is gone at once, so the button's word comes up alone. Before, the name stayed on the closing lens and sat over the button's word.
+- Commits: see this push.
+- Checked (groups F, H): Chromium, Firefox, WebKit at 1440×900: pointer onto the poster shows the name; straight onto HOME: no name from the first frame (stills at 0, 60, 200 ms show HOME alone in the lens); onto empty space: the name pushed out and cleared within 0.16 s; no page errors.
+- Effect: + no more stacked words between the poster and the Go to row. − none seen.
+
 ## 2026-12-21 · Works page: the posters come on half a second into the type
 - Changed: on /works the poster strip sets off 0.5 s after the type starts rising, not 0.5 s after it has finished. Panel knob renamed Trễ sau chữ.
 - Commits: see this push.
