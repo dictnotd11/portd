@@ -58,6 +58,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 | B1 | 2026-12-19 | Without the preloader the posters pop in; reuse the burst | both | Đã sửa (1599e10) |
+| B2 | 2026-12-21 | Scrolling back up out of ExtraPoster, the posters never come back into the hero: it stays empty | both | Đã sửa (see this push) |
 
 ## C. Type and fonts
 

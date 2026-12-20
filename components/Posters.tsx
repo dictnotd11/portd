@@ -333,6 +333,19 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     let lastTravel = pushed(deckClock());
     let lastClock = deckClock();
     let lean = 0;
+    /**
+     * The deck's travel stands still while the page is scrolled (owner,
+     * 2026-12-21: scrolling back up must bring the posters back into the
+     * hero). It used to keep drifting by the clock: the sheets that had gone
+     * out lapped while the reader was below, were parked, and the way back
+     * up found the hero empty. Now the scroll alone carries the deck away and
+     * back, so scrolling up runs exactly the same ground backwards and the
+     * sheets that went out come back round the arc to where they left from.
+     * The paper keeps fluttering by the real clock; back at the top the
+     * travel picks up from where it stood.
+     */
+    let paused = 0;
+    let frozeAt = -1;
 
     const tick = () => {
       if (!onScreen) return;
@@ -342,12 +355,17 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       const seen = last.slice();
       wipe(resized);
       const clock = deckClock();
-      const d = pushed(clock);
+      const held = leaving > 0.0005 || gone > 0;
+      if (held && frozeAt < 0) frozeAt = clock;
+      else if (!held && frozeAt >= 0) { paused += clock - frozeAt; frozeAt = -1; }
+      const travel = (frozeAt >= 0 ? frozeAt : clock) - paused;
+      const d = pushed(travel);
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
       // A poster leans into the shove and swings back as it slows: speed
       // above the average tips it forward, the drift after tips it back.
+      // While the travel is held it neither leans nor swings.
       const span = clock - lastClock;
-      const v = span > 0.0005 ? (d - lastTravel) / span : 1;
+      const v = held ? 1 : span > 0.0005 ? (d - lastTravel) / span : 1;
       lastTravel = d;
       lastClock = clock;
       lean += (P.lean * (v - 1) - lean) * (1 - Math.exp(-dt / P.leanLag));
@@ -387,6 +405,14 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
         const raw = (time + OFFSETS[i] * CYCLE) / CYCLE - heldBack(i, clock);
         const p = raw % 1;
         const lap = Math.floor(raw);
+        // Carried out past the end of the arc by the scroll: not drawn, and
+        // not a new lap either (no new picture, not parked). Scrolling back
+        // up brings it back over the edge it went out by.
+        if (scrolled && laps[i] !== -1 && lap > laps[i]) {
+          last[i] = null;
+          parkedBox[i] = null;
+          continue;
+        }
         // A new poster only on the way forward. A shove carries a sheet a
         // hair past its place and back, and the scroll can wind the deck
         // backwards; neither should hand out a poster for crossing a lap twice.

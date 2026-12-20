@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Posters come back into the hero on the way up
+- Changed: Hero › Posters: while the page is scrolled the deck's travel stands still and only the scroll moves it, so scrolling back up brings the sheets that went out back over the right edge into the hero. Before, they kept drifting by the clock while the reader was below, lapped, were parked, and the hero came back empty.
+- Commits: see this push.
+- Checked (groups B, H): Chromium, Firefox, WebKit at 1440×900 and WebKit 390×664: scroll down past ExtraPoster and back up, stills every step: the posters run back through ExtraPoster and come back round into the hero; no page errors.
+- Effect: + the way back up reads as the film going back, the hero fills again. − while scrolled part-way down the hero, the deck no longer drifts on its own (the paper still flutters).
+
 ## 2026-12-20 · ExtraPoster: Intro and Skills per the annotation; phone design in Figma
 - Changed: ExtraPoster carries copy on its held layer, from the owner's annotation (Figma Section Extra): Intro (DICT / SKILL ACQUIRED and the Master's sentence) comes up as the 4th poster comes in; Skills (MOST FAVORITE PROJECTS, six numbered rows) once only the last 2 posters are left, rows 0.05 s apart, each rule drawing out to its row's width. Once per page load, then it stays. The section no longer leaves the page once passed: scrolling back up runs the posters back towards the hero while the copy stays. New CMS entry 02 · ExtraPoster (Giới thiệu, Kỹ năng: up to 7). Phone: a 390 × 500 composition, Intro across the top, Skills on the right half, the posters' band between (read from x 280). Figma: Section Extra › Mobile 1 and Mobile 2 (editable Moraic text, component Skill Row / Mobile, the poster layer rendered from the site), with a note. `/map` photographs ExtraPoster at the end of its hold.
 - Commits: see this push.
