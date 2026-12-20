@@ -3,7 +3,7 @@
 import gsap from "gsap";
 import { liftOf, maskUp } from "./maskup";
 import { lineSplit } from "./lines";
-import { CLEAR_LIFT, DUR, EASE, STAGGER } from "./motion";
+import { CLEAR_LIFT, EASE } from "./motion";
 import { fontsReady } from "./fonts";
 import { arrived } from "./arrival";
 import { tokens } from "./tokens";
@@ -69,7 +69,7 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
       const caps = [...g.querySelectorAll<HTMLElement>(":scope > p:not([data-cue-body])")];
       const masks = caps.map((el) => maskUp(el, M.mask.bleed));
       undo.intro.push(() => masks.forEach((m) => m.done()));
-      t.from(masks.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration: DUR.micro, stagger: M.stagger.micro, immediateRender: true }, 0);
+      t.from(masks.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration: C.lift, stagger: M.stagger.micro * 2, immediateRender: true }, 0);
       const body = [...g.querySelectorAll<HTMLElement>("[data-cue-body]")];
       if (body.length) {
         const split = lineSplit(body);
@@ -77,21 +77,21 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
         // Parked further down than the house line (motion.mask.clear): at
         // 40 px and a 0.9 line height the capitals reach above the line's box,
         // and at 155% their tops showed under the mask's lower edge.
-        if (split.lines.length) t.from(split.lines, { yPercent: CLEAR_LIFT, duration: DUR.text, stagger: STAGGER.line, immediateRender: true }, M.stagger.micro * 2);
+        if (split.lines.length) t.from(split.lines, { yPercent: CLEAR_LIFT, duration: C.line, stagger: C.lineStagger, immediateRender: true }, C.lift * 0.35);
       }
     } else {
       const head = g.querySelector<HTMLElement>(":scope > p");
       if (head) {
         const m = maskUp(head, M.mask.bleed);
         undo.skills.push(m.done);
-        t.from(m.shift, { yPercent: liftOf(m.shift), duration: DUR.micro, immediateRender: true }, 0);
+        t.from(m.shift, { yPercent: liftOf(m.shift), duration: C.lift, immediateRender: true }, 0);
       }
       [...g.querySelectorAll<HTMLElement>("[data-cue-row]")].forEach((row, i) => {
-        const at = M.stagger.micro + i * C.rowStagger;
+        const at = C.lift * 0.35 + i * C.rowStagger;
         const words = [...row.querySelectorAll<HTMLElement>("p")];
         const masks = words.map((el) => maskUp(el, M.mask.bleed));
         undo.skills.push(() => masks.forEach((x) => x.done()));
-        t.from(masks.map((x) => x.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration: DUR.text, immediateRender: true }, at);
+        t.from(masks.map((x) => x.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration: C.row, immediateRender: true }, at);
         const rule = row.querySelector<HTMLElement>(".flightRule");
         if (rule) t.from(rule, { scaleX: 0, duration: C.rule, ease: EASE.out, immediateRender: true, clearProps: "transform" }, at);
       });

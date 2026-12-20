@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · ExtraPoster's copy comes up slower
+- Changed: ExtraPoster › Intro and Skills come up more slowly: captions 0.5 → 0.9 s, the sentence's lines 0.72 → 1.3 s and 0.09 → 0.16 s apart, each Skills row 0.72 → 1.2 s, its rule 0.7 → 1.4 s. Rows stay 0.05 s apart, as the annotation says.
+- Commits: see this push.
+- Checked (groups C, I): played on desktop 1440×900 and phone 390×664 (Chromium, WebKit): both groups come up and settle, no peek under the masks; no page errors.
+- Effect: + the copy reads as it comes up instead of snapping in. − it takes about 1.6 s to settle instead of about 1 s.
+
 ## 2026-12-21 · ExtraPoster's posters come on from the first scroll
 - Changed: ExtraPoster's run starts as the section comes up into the window, not when it is held in the middle, so the posters are pushed on from the right edge while the hero's are still leaving. Before, the reader scrolled a whole window with nothing moving.
 - Commits: see this push.

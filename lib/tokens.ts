@@ -279,7 +279,11 @@ export const tokens = {
         introAt: 4,
         skillsLeft: 2,
         rowStagger: 0.05,
-        rule: 0.7,
+        rule: 1.4,
+        lift: 0.9,
+        line: 1.3,
+        lineStagger: 0.16,
+        row: 1.2,
       },
     },
     preloader: {
