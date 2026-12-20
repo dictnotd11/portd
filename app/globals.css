@@ -607,11 +607,22 @@ img { display: block; }
 /* ---------- Pinky ---------- */
 /* She sits under the posters. */
 .pinkyRive { position: absolute; display: block; }
+/* Pinky's entrance on /works (components/Pinky.tsx): not drawn until she comes
+   up out of her hole. */
+.pinkyRive[data-enter]:not([data-entered]) { visibility: hidden; }
+.pinkyHole {
+  position: absolute;
+  z-index: var(--layer-character);
+  border-radius: 50%;
+  background: var(--color-hole);
+  scale: 0 0.2;
+  pointer-events: none;
+}
 
 /* ---------- reveal ---------- */
 /* Until a section's entrance has taken hold of its type, the type is not
    painted — see the head script in app/layout.tsx. */
-html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab) { visibility: hidden; }
+html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, img[data-fig]) { visibility: hidden; }
 
 /* The masks the entrances build.
    SplitText clips each word and each line at its own box, and the type on

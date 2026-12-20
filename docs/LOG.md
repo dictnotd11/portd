@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · Works page: the portrait masks in, Pinky jumps out of a hole
+- Changed: on /works (desktop) the portrait is uncovered by an edge travelling down it with the headings, and Pinky no longer pops in: a hole opens under her feet, she peeks out, jumps on a stretch as the hole closes and lands on a squash, the preloader's move, once the page has arrived and her file has drawn.
+- Commits: see this push.
+- Checked (groups A, F, H): stills every 0.3 s after opening /works at 1440×900 in Chromium, Firefox, WebKit: portrait wiping in at 0.6 s, hole at 0.6 s, peek 0.9–1.2 s, apex 1.5 s, landed by 2.1 s, then the Rive idle; reduced motion: she and the portrait are simply there; no page errors.
+- Effect: + the page opens with the same character beat as the home preloader, nothing pops. − Pinky now appears about 0.6 s after the page arrives instead of at once; no spin on the way up (the preloader's drawing spins, the Rive file is flat).
+
 ## 2026-12-21 · Works page: the posters fly like sheets of paper
 - Changed: the owner said the Works page's posters only hover (F2). Cause: `motion.rail.push.lean` and `push.curl` are 0 (the owner's panel save), so in flight a sheet kept the pose of its place on the rail and slid as a stiff card; only the idle float moved it. Now a moving sheet gets what the air does to paper (`lib/paperFly.ts`, `motion.rail.fly`): the leading edge dips, it banks into its travel and swings round to follow it, the air presses its bow deeper, it flaps (both bows waving, faster with speed, each sheet on its own phase) and lifts off the line; all through a 220 ms lag, levelled with tanh, nothing at rest. Both boards (`lib/useRail.ts`). Seven new knobs on the /works panel, group Lúc bay.
 - Commits: see this push.

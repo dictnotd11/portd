@@ -96,6 +96,14 @@ export function intro(board: HTMLElement, hooks: { onHeadings?: () => void; onDo
   lift(handed ? '[data-reveal="eyebrow"]:not([data-handed])' : '[data-reveal="eyebrow"]', BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
 
   lines('[data-reveal="body"]', BEAT * M.heroCue.body, STAGGER.line, DUR.text);
+  // A figure on the board (the /works portrait) is uncovered by an edge
+  // travelling down it, as figures are elsewhere (lib/scroll.ts); it used to
+  // stand there from the first frame (owner, 2026-12-21).
+  const figs = [...root.querySelectorAll<HTMLElement>("[data-fig]:not([data-still])")];
+  if (figs.length) {
+    tl.from(figs, { clipPath: "inset(0% 0% 100% 0%)", duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, BEAT * M.heroCue.figure);
+    undoMasks.push(() => gsap.set(figs, { clearProps: "clipPath" }));
+  }
   lift('[data-reveal="micro"]', BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);
   // The link inside each tab, not the tab: a tab is a flex box that centres
   // its link, and a mask moves the tab's contents into one block — which took

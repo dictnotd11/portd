@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-297 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+300 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -26,6 +26,7 @@ The palette. Each colour is named for what it is, not where it is used.
 | `color.black` | #000000 | Service copy and large captions. |
 | `color.rule` | rgba(76, 60, 53, 0.12) | The hairlines between services: ink at 12%. |
 | `color.inkSoft` | rgba(76, 60, 53, 0.5) | A softer word inside a sentence: ink at 50%. |
+| `color.hole` | #3e3e3e | The hole Pinky jumps out of (the preloader's, and on /works her entrance). |
 | `color.line` | #c6c6c6 | The rules under the rows of ExtraPoster › Skills (Figma Section Extra, 56:450). |
 
 ### font
@@ -201,6 +202,8 @@ The hero's own entrance on load, in beats.
 | `motion.heroCue.micro` | 4.1 |  |
 | `motion.heroCue.tabs` | 4.4 |  |
 | `motion.heroCue.tabStagger` | 70ms |  |
+| `motion.heroCue.figure` | 1.2 | A figure on an intro board (the /works portrait) uncovered by an edge travelling down it (owner, 2026-12-21: it stood there with no entrance). |
+| `motion.heroCue.pinky` | 0.6 | On /works Pinky comes up out of a hole under her feet and jumps, the preloader's move (owner, 2026-12-21: she popped in). |
 
 ### motion.mask
 

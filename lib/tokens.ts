@@ -21,6 +21,7 @@ export const tokens = {
     black: "#000000",
     rule: "rgba(76, 60, 53, 0.12)",
     inkSoft: "rgba(76, 60, 53, 0.5)",
+    hole: "#3e3e3e",
     line: "#c6c6c6",
   },
   font: {
@@ -97,6 +98,8 @@ export const tokens = {
       micro: 4.1,
       tabs: 4.4,
       tabStagger: 0.07,
+      figure: 1.2,
+      pinky: 0.6,
     },
     mask: {
       clear: 155,
