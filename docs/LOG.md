@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-21 · ExtraPoster's posters come on from the first scroll
+- Changed: ExtraPoster's run starts as the section comes up into the window, not when it is held in the middle, so the posters are pushed on from the right edge while the hero's are still leaving. Before, the reader scrolled a whole window with nothing moving.
+- Commits: see this push.
+- Checked (groups B, I): stills every step from the top through ExtraPoster at 1440×900 (Chromium, Firefox) and 390×664 (WebKit): the first ExtraPoster poster comes in at the bottom right while the hero is still on screen, the run carries on through the hold; Intro and Skills still come up at their posters; no page errors.
+- Effect: + one continuous chain from the hero into ExtraPoster. − posters now come in over the hero's lower edge again (the 2026-12-18 rule kept them out until the hold).
+
 ## 2026-12-21 · Posters come back into the hero on the way up
 - Changed: Hero › Posters: while the page is scrolled the deck's travel stands still and only the scroll moves it, so scrolling back up brings the sheets that went out back over the right edge into the hero. Before, they kept drifting by the clock while the reader was below, lapped, were parked, and the hero came back empty.
 - Commits: see this push.

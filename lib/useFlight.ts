@@ -146,11 +146,11 @@ export function useFlight(
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
       const stickTop = parseFloat(getComputedStyle(board).top) || 0;
-      // The run spans the hold only (owner, 2026-12-18): it used to start at
-      // the top of the page, and a reader resting on the hero's lower half
-      // saw the first posters standing at the bottom right, over the hero.
-      // Now they are all past the right edge until the layer is held.
-      const start = top - stickTop;
+      // The run starts as the section comes up into the window (owner,
+      // 2026-12-21: one unbroken chain, the posters pushed on from the first
+      // scroll). From 2026-12-18 it waited for the layer to be held, and the
+      // reader scrolled a whole window with nothing moving.
+      const start = top - window.innerHeight;
       const end = top + sec.offsetHeight - board.offsetHeight - stickTop;
       const q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
       // The first poster sets off from just past the right edge; the last
