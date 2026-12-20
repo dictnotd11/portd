@@ -146,15 +146,41 @@ sections:
   - id: flight
     no: "02"
     name: ExtraPoster
-    onPage: "Đoạn chuyển giữa Hero và About: poster bay xuống từ mép phải rồi chạy sang trái"
+    onPage: "Đoạn chuyển giữa Hero và About: poster bay xuống từ mép phải rồi chạy sang trái; Dict / SKILL ACQUIRED, MOST FAVORITE PROJECTS"
     desktop: components/sections/Flight.tsx
     phone: components/sections/Flight.tsx
     blocks:
       - id: posters
         name: Posters
         cms: hero
-        what: Poster của Hero › Posters bay xuống từ mép phải màn hình (chỗ tờ cuối của Hero rời đi), chạy từ phải sang trái theo đường cong rồi ra khỏi mép trái, một lượt khi cuộn qua. Ảnh sửa ở 01 · Hero › Posters.
+        what: Poster của Hero › Posters bay xuống từ mép phải màn hình (chỗ tờ cuối của Hero rời đi), chạy từ phải sang trái theo đường cong rồi ra khỏi mép trái khi cuộn qua; cuộn ngược lên thì tua ngược. Ảnh sửa ở 01 · Hero › Posters.
         uses: [ items ]
+      - id: intro
+        name: Intro
+        cms: flight
+        what: "Dòng DICT / SKILL ACQUIRED và đoạn giới thiệu bên trái, hiện lên khi poster thứ 4 vào màn hình"
+        fields:
+          intro:
+            type: longText
+            label: Giới thiệu
+            hint: Đoạn chữ lớn dưới dòng DICT / SKILL ACQUIRED. Khoảng 80 ký tự, desktop 4 dòng, điện thoại 3 dòng.
+      - id: skills
+        name: Skills
+        cms: flight
+        what: "Danh sách MOST FAVORITE PROJECTS bên phải, đánh số 01, 02…, hiện lên từng dòng khi chỉ còn 2 poster cuối"
+        phone: "Phone: danh sách nằm nửa phải, dưới Intro; chữ nhỏ hơn."
+        fields:
+          skills:
+            type: list
+            label: Kỹ năng
+            hint: Mỗi dòng một kỹ năng, số thứ tự tự đánh. Tối đa 7 dòng. Tên nên dưới 22 ký tự để vừa một dòng trên điện thoại.
+            item: Kỹ năng
+            min: 1
+            max: 7
+            itemLabel: title
+          skills.title:
+            type: text
+            label: Tên
   - id: about
     no: "03"
     name: About

@@ -1,8 +1,8 @@
 {
  "$description": "Written by scripts/map_shots.py for the /map canvas. Do not edit by hand.",
- "taken": "2026-12-17T10:51+00:00",
- "commit": "1abb7f0",
- "sectionsHash": "aed1c86771",
+ "taken": "2026-12-20T15:38+00:00",
+ "commit": "6f20bb3",
+ "sectionsHash": "12f7f33bdd",
  "boards": {
   "desktop": [
    {
@@ -117,19 +117,38 @@
    {
     "id": "flight",
     "width": 1440,
-    "height": 1000,
+    "height": 817,
     "image": "/map/desktop-flight.webp",
     "blocks": {
+     "intro": [
+      [
+       64,
+       106,
+       436,
+       184
+      ]
+     ],
+     "skills": [
+      [
+       720,
+       106,
+       547,
+       537
+      ]
+     ],
      "posters": [
       [
        0,
        0,
        1440,
-       1000
+       817
       ]
      ]
     },
-    "check": {}
+    "check": {
+     "intro": "ok",
+     "skills": "ok"
+    }
    },
    {
     "id": "about",
@@ -580,19 +599,38 @@
    {
     "id": "flight",
     "width": 390,
-    "height": 860,
+    "height": 500,
     "image": "/map/phone-flight.webp",
     "blocks": {
+     "intro": [
+      [
+       20,
+       32,
+       300,
+       89
+      ]
+     ],
+     "skills": [
+      [
+       160,
+       172,
+       210,
+       256
+      ]
+     ],
      "posters": [
       [
        0,
-       235,
+       0,
        390,
-       443
+       500
       ]
      ]
     },
-    "check": {}
+    "check": {
+     "intro": "ok",
+     "skills": "ok"
+    }
    },
    {
     "id": "about",
@@ -786,7 +824,7 @@
       ],
       [
        24,
-       321,
+       322,
        125,
        57
       ],

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-275 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+282 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -26,6 +26,7 @@ The palette. Each colour is named for what it is, not where it is used.
 | `color.black` | #000000 | Service copy and large captions. |
 | `color.rule` | rgba(76, 60, 53, 0.12) | The hairlines between services: ink at 12%. |
 | `color.inkSoft` | rgba(76, 60, 53, 0.5) | A softer word inside a sentence: ink at 50%. |
+| `color.line` | #c6c6c6 | The rules under the rows of ExtraPoster › Skills (Figma Section Extra, 56:450). |
 
 ### font
 
@@ -79,6 +80,8 @@ The 390 board.
 | `type.phone.mbody16` | 1.01625rem / 1.17 · -0.01270312rem · Moraic 400 | Paragraphs. · class `.mbody16` |
 | `type.phone.mbody14` | 0.89rem / 1.17 · -0.011125rem · Moraic 400 | Service copy. · class `.mbody14` |
 | `type.phone.mcap11` | 0.70625rem / 0.8 · -0.0353125rem · Moraic 400 | Captions. · class `.mcap11` |
+| `type.phone.mh26` | 1.625rem / 0.9 · -0.0325rem · Moraic 400 | ExtraPoster › Intro on the phone: the desktop's h40 (40 px, −2%, 0.9) at 26 px. · class `.mh26` |
+| `type.phone.mh20` | 1.25rem / 0.9 · -0.025rem · Moraic 400 | ExtraPoster › Skills rows on the phone: the desktop's h40 at 20 px. · class `.mh20` |
 | `type.phone.label` | 0.946875rem / 1 · -0.03787rem · Swear Display 700 | Red buttons on the phone: one size, the nav's, wherever they sit. · `.mobStage .label` |
 | `type.phone.noteAddr` | 1.794rem / 1.08 · -0.03rem · Moraic 400 | The address on a note card. · class `.mnoteAddr` |
 | `type.phone.noteBody` | 0.89rem / 1.16 · -0.01875rem · Moraic 400 | The paragraph on a note card. · class `.mnoteBody` |
@@ -454,7 +457,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 ### motion.flight
 
-ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every poster in Hero › Posters, starting from the one the hero let go last, comes down past the screen's right edge and runs right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have; once it is wholly out of sight it is taken out of the page, so the way back up has no gap and nothing runs again. No idle float: without a scroll the posters stand still. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
+ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every poster in Hero › Posters, starting from the one the hero let go last, comes down past the screen's right edge and runs right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have. It stays in the page (owner, 2026-12-20): scrolling back up runs the posters back the way they came, while its copy (Intro, Skills) stays where it is. No idle float: without a scroll the posters stand still. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -463,6 +466,17 @@ ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every p
 | `motion.flight.contrast` | 0 | How much smaller a poster is the farther its centre is from the middle of the screen: its size is divided by 1 + contrast · d², d the distance from the middle in half-screen widths. 0 is Frame 5's sizes; 1 halves a poster at the screen's edge. Tunable live on the home page (owner panel). |
 | `motion.flight.desktopStep` | 200 | Board pixels of hold per poster in Hero › Posters: the desktop section is held (sticky) for this × the number of posters, so the whole list runs out past the left edge. |
 | `motion.flight.phoneStep` | 150 | The same on the phone. |
+
+### motion.flight.copy
+
+ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes up as poster introAt comes in, Skills once only skillsLeft posters are left on screen; each plays once per page load, by the clock (not the scroll), and stays.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.flight.copy.introAt` | 4 | Intro comes up as this poster of the run (1 = the first) comes in past the right edge. |
+| `motion.flight.copy.skillsLeft` | 2 | Skills comes up once only this many posters of the run are left on screen (the ones before have gone past the left edge). |
+| `motion.flight.copy.rowStagger` | 50ms | Between one row of Skills and the next (owner: 0.05 s); each row's rule draws out to the row's width as its words come up. |
+| `motion.flight.copy.rule` | 700ms | A rule drawing out from the left to the row's full width. |
 
 ### motion.preloader
 

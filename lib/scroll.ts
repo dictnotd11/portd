@@ -130,6 +130,8 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
       (el) =>
         !el.closest("[data-rowitem]") &&
         !el.closest("[data-queue]") &&
+        // ExtraPoster's copy comes up when the posters reach it (lib/flightCopy.ts).
+        !el.closest("[data-cue]") &&
         !el.closest('[data-cardslot][aria-hidden="true"]') &&
         !inCard(el),
     );

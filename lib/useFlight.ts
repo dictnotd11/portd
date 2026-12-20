@@ -13,8 +13,7 @@ import { tokens } from "./tokens";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { extentOf } from "./flight";
+import { flightCopy } from "./flightCopy";
 
 const TAU = Math.PI * 2;
 
@@ -32,22 +31,23 @@ const TAU = Math.PI * 2;
  * left), `motion.flight.spacing` slots apart (1 in Frame 5). A poster farther
  * from the middle of the screen is smaller by `motion.flight.contrast`. A page opened part-way down starts from the list's first.
  *
- * ONE RUN, HELD, NOT REPLAYED
+ * ONE RUN, HELD, RUN BACK ON THE WAY UP
  * The section is taller than it draws by its run (one step per poster,
  * lib/flightRun.ts) and its layer is sticky, held in the middle of the
  * window, so the page stays on it until the last poster has gone. `at` is set
  * by the scroll: until the layer is held every poster is past the right
  * edge (owner, 2026-12-18: none over the hero's lower half), as the hold
- * begins the first is just past it, at the end of the hold the last has just gone past the left
- * (spanFor), evenly between. The posters fly on until the section is
- * wholly out of sight above the window; only then is the run over, and the
- * section leaves the page (owner, 2026-12-18): it goes, everything after it
- * moves up by its height and the scroll moves up by the same amount in the
- * same frame (html.flightGone, app/globals.css), so nothing on screen moves
- * and the way back up has no gap and nothing plays again. Going back up
- * into the hero (it fills the top half of the window) puts it back for a
- * new run. A reload keeps it gone (sessionStorage, read by the head script),
- * so the page lands where it was.
+ * begins the first is just past it, at the end of the hold the last has just
+ * gone past the left (spanFor), evenly between. The section stays in the page
+ * (owner, 2026-12-20; it used to leave once passed): scrolling back up runs
+ * the posters back the way they came, like time wound back, out past the
+ * right edge towards the hero.
+ *
+ * THE COPY
+ * Intro and Skills on the held layer come up by the clock once the run
+ * reaches them (lib/flightCopy.ts): Intro as poster `copy.introAt` comes in,
+ * Skills once only `copy.skillsLeft` posters are left on screen. Once per
+ * page load; they stay, whichever way the reader scrolls after.
  *
  * SCRUBBED BY THE SCROLL
  * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
@@ -139,32 +139,9 @@ export function useFlight(
       SPAN = { from, to };
       return SPAN;
     };
-    /** The place the scroll asks for: −1 at the top, the last poster out at the end of the hold. */
-    /**
-     * Gone: the run is over and the section has left the page. Set once the
-     * whole section, the canvas's reach below it included, is above the
-     * window; cleared back at the very top of the page.
-     */
-    const GONE_KEY = "portd:flightGone";
-    const root = document.documentElement;
-    let gone = root.classList.contains("flightGone");
-    const { sink } = extentOf(path);
-    const goAway = () => {
-      const k = board.getBoundingClientRect().width / W;
-      const d = sec.offsetHeight;
-      if (sec.getBoundingClientRect().bottom + sink * k >= 0) return;
-      gone = true;
-      root.classList.add("flightGone");
-      window.scrollTo(0, window.scrollY - d);
-      try { sessionStorage.setItem(GONE_KEY, "1"); } catch {}
-      ScrollTrigger.refresh();
-    };
-    const comeBack = () => {
-      gone = false;
-      root.classList.remove("flightGone");
-      try { sessionStorage.removeItem(GONE_KEY); } catch {}
-      ScrollTrigger.refresh();
-    };
+    /** The copy on the held layer, and where in the run each part is due. */
+    const copy = flightCopy(board, sec.dataset.section ?? "flight", reduced);
+    const C = tokens.motion.flight.copy;
     const aim = (count: number, gap: number) => {
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
@@ -198,19 +175,6 @@ export function useFlight(
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (gone) {
-        // Back on the hero, it is put back for a new run (owner, 2026-12-18:
-        // after passing it once and scrolling up to the hero, scrolling down
-        // again found no ExtraPoster, unless one had gone all the way to the
-        // very top). Once the hero fills the top half of the window: what
-        // it adds below the hero then replaces only the part of About at
-        // the bottom, as the very top of the page always did.
-        const hero = [...document.querySelectorAll<HTMLElement>('[data-section="hero"]')].find((e) => e.offsetParent !== null);
-        const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
-        if (window.scrollY < 4 || heroBottom >= 0.5 * window.innerHeight) comeBack();
-        else return;
-      } else if (!reduced) goAway();
-      if (gone) return;
       pics_ = run();
       const gap = gapOf();
       // Board pixels → canvas pixels, read off the section as it is laid out.
@@ -221,6 +185,17 @@ export function useFlight(
       const focal = path.focal * railTuning.perspective;
       spanFor(focal, vx0, vx1);
       target = aim(pics_.length, gap);
+
+      // The copy is due once the run reaches it (owner's annotation, 2026-12-20).
+      // Intro: poster introAt (1-based) has come in past the right edge.
+      // Skills: every poster but the last skillsLeft has gone past the left.
+      const cnt = pics_.length;
+      const introAt = SPAN.from + 0.15 + Math.max(0, Math.min(cnt, C.introAt) - 1) * gap;
+      const goneBefore = Math.max(0, cnt - C.skillsLeft) - 1;
+      const skillsAt = Math.max(introAt + gap, SPAN.to + goneBefore * gap);
+      const seen = onScreen && (() => { const b = board.getBoundingClientRect(); return b.bottom > 0 && b.top < window.innerHeight; })();
+      if (target >= introAt) copy.reach("intro", seen);
+      if (target >= skillsAt) copy.reach("skills", seen);
       if (!onScreen) return;
 
       if (reduced) {
@@ -286,6 +261,7 @@ export function useFlight(
     return () => {
       gsap.ticker.remove(frame);
       paint.dispose();
+      copy.dispose();
       ro.disconnect();
       io.disconnect();
     };

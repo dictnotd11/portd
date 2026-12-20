@@ -15,6 +15,7 @@
   --color-black: #000000;
   --color-rule: rgba(76, 60, 53, 0.12);
   --color-inkSoft: rgba(76, 60, 53, 0.5);
+  --color-line: #c6c6c6;
   --font-sans: "Moraic", "Inter Variable", "Inter", sans-serif;
   --font-cilati: "Swear Display Cilati", "Inter Variable", "Inter", serif;
   --font-swear: "Swear Display", "Inter Variable", "Inter", serif;
@@ -114,6 +115,10 @@ html { font-size: calc(100vw / 90); }
 .mbody14 { font-family: var(--font-sans); font-size: 0.89rem; font-weight: var(--weight-regular); letter-spacing: -0.011125rem; line-height: 1.17; color: var(--color-ink); }
 /* type.phone.mcap11 — Captions. */
 .mcap11 { font-family: var(--font-sans); font-size: 0.70625rem; font-weight: var(--weight-regular); letter-spacing: -0.0353125rem; line-height: 0.8; color: var(--color-ink); }
+/* type.phone.mh26 — ExtraPoster › Intro on the phone: the desktop's h40 (40 px, −2%, 0.9) at 26 px. */
+.mh26 { font-family: var(--font-sans); font-size: 1.625rem; font-weight: var(--weight-regular); letter-spacing: -0.0325rem; line-height: 0.9; color: var(--color-black); }
+/* type.phone.mh20 — ExtraPoster › Skills rows on the phone: the desktop's h40 at 20 px. */
+.mh20 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: var(--weight-regular); letter-spacing: -0.025rem; line-height: 0.9; color: var(--color-black); }
 /* type.phone.label — Red buttons on the phone: one size, the nav's, wherever they sit. */
 .mobStage .label { font-family: var(--font-swear); font-size: 0.946875rem; font-weight: var(--weight-bold); letter-spacing: -0.03787rem; line-height: 1; }
 /* type.phone.noteAddr — The address on a note card. */

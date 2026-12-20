@@ -27,6 +27,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | E. Services | sections Services / m-services | settled screenshots desktop and phone, CMS content |
 | F. Works | sections Works / m-works, `/works` Gallery | settled screenshots, the rail on `/works` |
 | G. MoreWorks and Footer | sections MoreWorks (`lively`) / Footer (`contact`), both boards | settled screenshots, `jitter_probe.py` in WebKit, gap under the Footer is 0 |
+| I. ExtraPoster | `components/sections/Flight.tsx`, `lib/useFlight.ts`, `lib/flightCopy.ts`, `lib/flight.ts` | scroll through the hold on desktop 1440×900 and phone 390×664, Chromium/Firefox/WebKit: Intro comes up as the 4th poster comes in, Skills when 2 are left, rows 0.05 s apart with their rules; scroll back up: copy stays, posters run back; reload mid-hold plays, reload below shows at rest; reduced motion shows it; no peek under the masks (text:audit) |
 | H. Page as a whole | page transition, scroll, reload, sizes | the sweep: 6 window sizes × 3 engines, `/` and `/works`: page errors, sideways overflow, gap under the Footer, broken pictures, reload keeps its place |
 
 ## A. Preloader
@@ -92,8 +93,16 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | G1 | 2026-12-19 (found) | A note covers "GoodBye" | both | Chờ quyết định (probably meant) |
 | G2 | 2026-12-19 (found; owner confirmed on an iPhone) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section) | phone | Đã sửa (see this push): each note slot and card on its own layer (`force3D` in `cardRail`, `will-change`/`backface-visibility` on `[data-cardslot]`, `[data-card]`), and the row no longer pulls itself sideways while the reader is scrolling (waits `cards.every` after the last scroll). Jitter probe in WebKit: 3–5 left, all the notes' throw-in entrance. The once-per-pass wrap of a note (1725 px) happens off the board (seam at x −669 / 1059). |
 
+## I. ExtraPoster
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| I1 | 2026-12-20 (found) | The Intro sentence's capitals peeked under their masks before it rose (40 px, 0.9 line height, parked at the house 155%) | both | Đã sửa (see this push): parked at `clearLift` (185%) |
+| I2 | 2026-12-20 (found) | Phone: the third poster lay over Skills' numbers when the list came up | phone | Đã sửa (see this push): the phone band is read from x 280, not 200 |
+
 ## H. Page as a whole
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
+| H1 | 2026-12-20 (found, on main before this push too) | Reload lands 1577 px (phone 2225 px) lower when the page is reloaded at the Services fold after it has folded once (visit the bottom, scroll back to the fold, reload). Elsewhere a reload lands where it was | both | Mở |
 | — | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |

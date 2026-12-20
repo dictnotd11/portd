@@ -21,6 +21,7 @@ export const tokens = {
     black: "#000000",
     rule: "rgba(76, 60, 53, 0.12)",
     inkSoft: "rgba(76, 60, 53, 0.5)",
+    line: "#c6c6c6",
   },
   font: {
     sans: "\"Moraic\", \"Inter Variable\", \"Inter\", sans-serif",
@@ -274,6 +275,12 @@ export const tokens = {
       contrast: 0,
       desktopStep: 200,
       phoneStep: 150,
+      copy: {
+        introAt: 4,
+        skillsLeft: 2,
+        rowStagger: 0.05,
+        rule: 0.7,
+      },
     },
     preloader: {
       hole: 0.35,

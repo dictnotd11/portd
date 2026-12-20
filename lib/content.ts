@@ -8,6 +8,7 @@ import heroData from "@/content/hero.json";
 import servicesData from "@/content/services.json";
 import worksData from "@/content/works.json";
 import notesData from "@/content/lively.json";
+import flightData from "@/content/flight.json";
 import versions from "./contentVersions.json";
 
 /**
@@ -113,3 +114,13 @@ export const notes: {
   title: string;
   body: string;
 }[] = notesData.items.map((n) => ({ ...n, tone: n.tone === "cream" ? "cream" : "lime" }));
+
+/**
+ * ExtraPoster's copy (/keystatic → 02 · ExtraPoster): the intro on the left
+ * and the numbered list on the right, which come up as the posters run
+ * through (lib/flightCopy.ts). The numbers are the list's order.
+ */
+export const flight: { intro: string; skills: string[] } = {
+  intro: (flightData.intro ?? "").trim(),
+  skills: (flightData.skills ?? []).map((s) => (s.title ?? "").trim()).filter(Boolean),
+};

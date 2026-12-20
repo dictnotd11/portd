@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { M_FLIGHT_GONE } from "@/lib/flightRun";
 import HeroMobile from "./sections/HeroMobile";
 import { FlightMobile } from "./sections/Flight";
 import AboutMobile from "./sections/mobile/AboutMobile";
@@ -57,10 +56,9 @@ export default function Mobile() {
   return (
     <div ref={root}>
       <ScrollMotion root={root} />
-      <Stage width={M_WIDTH} height={mStageHeight} className="mobStage" cut={M_FLIGHT_GONE}>
+      <Stage width={M_WIDTH} height={mStageHeight} className="mobStage">
         {(() => {
-          // As on the desktop: what follows ExtraPoster moves up by its height
-          // once it has been passed (html.flightGone).
+          // As on the desktop: what follows ExtraPoster sits in one layer.
           const all = mLayout();
           const cut = all.findIndex((s) => s.id === "flight") + 1;
           const part = ({ id, top }: (typeof all)[number]) => {

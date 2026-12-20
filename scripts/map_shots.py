@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
 MAP = json.loads((ROOT / "design/sections.json").read_text())
-C = {n: json.loads((ROOT / f"content/{n}.json").read_text()) for n in ("site", "hero", "services", "works", "lively")}
+C = {n: json.loads((ROOT / f"content/{n}.json").read_text()) for n in ("site", "hero", "services", "works", "lively", "flight")}
 
 BOARDS = {
     "desktop": {"viewport": {"width": 1440, "height": 1000}, "scale": 1, "dom": lambda i: i, "root": ".deskStage"},
@@ -46,6 +46,8 @@ def expect(board, section, block):
         if board == "desktop" else [n["body"][:60] for n in C["lively"]["items"][:1]],
         ("contact", "card"): [s["bio"][:80]],
         ("contact", "links"): [x["label"] for x in s["socials"]],
+        ("flight", "intro"): [C["flight"]["intro"][:60]],
+        ("flight", "skills"): [x["title"] for x in C["flight"]["skills"][:1]],
     }
     return table.get((section, block), [])
 
@@ -53,7 +55,7 @@ squash = lambda t: "".join(t.split()).lower()
 
 MEASURE = """([root, dom, display]) => {
   const sec = document.querySelector(root).querySelector(`[data-section="${dom}"]`);
-  const stick = sec.querySelector('[data-stick]');
+  const stick = sec.querySelector('[data-stick], .flightStick');
   const top = sec.getBoundingClientRect().top + scrollY;
   const height = stick ? stick.getBoundingClientRect().height : sec.getBoundingClientRect().height;
   const width = sec.closest('.deskStage, .mobStage').getBoundingClientRect().width;
@@ -66,7 +68,8 @@ MEASURE = """([root, dom, display]) => {
       const x1 = Math.max(...kids.map((k) => k.right)), y1 = Math.max(...kids.map((k) => k.bottom));
       r = { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
     }
-    const st = sec.getBoundingClientRect(), stage = sec.closest('.deskStage, .mobStage').getBoundingClientRect();
+    // ExtraPoster's frame is its held layer (photographed at the end of the hold).
+    const st = (sec.querySelector('.flightStick') ?? sec).getBoundingClientRect(), stage = sec.closest('.deskStage, .mobStage').getBoundingClientRect();
     return [r.left - stage.left, r.top - st.top, r.width, r.height].map((v) => Math.round(v));
   };
   const blocks = {}, text = {};
@@ -80,7 +83,8 @@ MEASURE = """([root, dom, display]) => {
     if (el.closest('[data-block]')) continue;
     const b = boxOf(el); if (b) (blocks.headline ??= []).push(b);
   }
-  return { top, height, width, blocks, text };
+  const full = sec.getBoundingClientRect().height;
+  return { top, height, full, width, blocks, text };
 }"""
 
 
@@ -105,7 +109,10 @@ def main():
                     here = want_page
                 dom = cfg["dom"](s["id"])
                 pre = page.evaluate(MEASURE, [cfg["root"], dom, DISPLAY])
-                page.evaluate(f"window.scrollTo(0, {pre['top']})")
+                # ExtraPoster is photographed at the end of its hold, its copy up
+                # and the held layer resting at the top of the window.
+                to = pre["top"] + (pre["full"] - pre["height"] if s["id"] == "flight" else 0)
+                page.evaluate(f"window.scrollTo(0, {to})")
                 page.wait_for_timeout(3200 if s["id"] == "hero" else 2400)
                 m = page.evaluate(MEASURE, [cfg["root"], dom, DISPLAY])
                 h = min(m["height"], cfg["viewport"]["height"])
