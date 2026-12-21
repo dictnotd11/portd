@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · H1 checked: a reload at the Services fold keeps the screen where it was
+- Changed: nothing in the site. BUGS H1 closed as not a bug, with the evidence.
+- Commits: see this push.
+- Checked (groups E, H): visit the Footer, come back to the Services fold, reload, compare sections' places on screen before and after at 1440×900 Chromium: identical (Services bottom 734 px, Works top 734 px); the scroll number is larger by the Services run only because the page comes back with the hold in place, as `unfoldInPlace` intends. Reload elsewhere on the page (0.25–0.85 of it, Chromium/WebKit, desktop/phone): the same number and the same screen.
+- Effect: + one fewer open bug; the earlier sweep compared scroll numbers, not the screen. − a reader who reloads there and scrolls up goes through the Services run again (as on a first visit), where before the reload it was folded away.
+
 ## 2026-12-21 · Works page: the poster's name no longer lingers over the buttons
 - Changed: leaving the middle poster on /works, the project's name on the cursor is pushed up out of the lens in 0.16 s; moving straight onto a button (HOME, ARCHIVE…) it is gone at once, so the button's word comes up alone. Before, the name stayed on the closing lens and sat over the button's word.
 - Commits: see this push.
