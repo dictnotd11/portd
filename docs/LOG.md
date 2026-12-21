@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · About on the phone opened up: "Me" and "just" show
+- Changed: About on the phone: the graduation card 23 px lower, "just", "graduated", the bio and the button row 73 px lower; the section 780 → 853 tall, everything below moves down with it.
+- Commits: see this push.
+- Checked (groups D, H): share of each word's box not under the card, section at the top of the window: Me 80.6%, just 71.3%, graduated 100% (before: 56%, 33%, 69%), Chromium and WebKit 390×664, Firefox the same; 30 px on: 82.6 / 69.8%; gap under the Footer 0; no page errors.
+- Effect: + the headline reads as This is Me just graduated, the card still overlapping as composed. − About is 73 px taller on the phone.
+
 ## 2026-12-22 · Works page: the posters' flight measured for smoothness
 - Changed: `lib/useRail.ts` can report two corners of every sheet every frame to a probe (`window.__railProbe`, off unless a test sets it), so the rail's smoothness can be measured as STANDARDS asks. No change to what is drawn.
 - Commits: see this push.

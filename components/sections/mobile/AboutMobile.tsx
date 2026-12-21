@@ -8,21 +8,29 @@ import { capTopAt } from "@/lib/capline";
  *
  * The photograph is the desktop's card at a little over half the size: the
  * same 491 x 371 picture leaning the same 8.14 degrees, drawn from the same
- * export and cut by the same outline. The display runs behind it: "just" is
- * all but covered and only "st" shows, which is the frame's own composition.
+ * export and cut by the same outline. The display runs behind it. The frame
+ * had "Me" half hidden and only "st" of "just" showing; the owner opened it up
+ * (2026-12-22): the card moved PHOTO_DOWN lower and "just", "graduated" and
+ * all below SPREAD lower, so about 80% of "Me" and 70% of "just" show and the
+ * section is SPREAD taller.
  *
  * It used to be the phone frame's own export shown through an upright window
  * a little smaller than the picture. The export is the leaning card on a
  * flat grey ground, and the window cut the card's four corners off.
  */
 const K = 258.5 / 491;
+/** Owner, 2026-12-22: the card a little lower, the words after "Me" lower still. */
+const PHOTO_DOWN = 23;
+const SPREAD = 73;
+/** The section's height on the phone: the frame's 780 plus the spread. */
+export const M_ABOUT_H = 780 + SPREAD;
 const COS = Math.cos((8.14 * Math.PI) / 180);
 const SIN = Math.sin((8.14 * Math.PI) / 180);
 /** The leaning card's bounding box, centred where the frame puts the card. */
 const SHOT = (() => {
   const w = (491 * COS + 371 * SIN) * K;
   const h = (491 * SIN + 371 * COS) * K;
-  const cx = 197.28, cy = 339.76;
+  const cx = 197.28, cy = 339.76 + PHOTO_DOWN;
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 })();
 /** The card's outline as a share of that box — the desktop's, see About.tsx. */
@@ -30,8 +38,10 @@ const CLIP = `polygon(0.0% 15.917%, 90.247% 0.0%, 100.0% 84.083%, 9.753% 100.0%)
 
 export default function AboutMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 780);
+  /** Below "Me": moved down by the spread. */
+  const yb = (v: number) => y(v + SPREAD);
   return (
-    <section id="m-about" data-section="m-about" className="msec" style={{ top: r(top), height: r(780) }}>
+    <section id="m-about" data-section="m-about" className="msec" style={{ top: r(top), height: r(M_ABOUT_H) }}>
       <p className="mt mcap11" style={{ left: r(24), top: y(844) }}>(DictnotD)</p>
       <p className="mt mcap11" style={{ left: r(288.14), top: y(844) }}>(aka NganNguyen)</p>
 
@@ -40,8 +50,8 @@ export default function AboutMobile({ top }: { top: number }) {
 
       <h2 className="mt m78" style={{ left: r(24), top: y(952.8) }}>This is</h2>
       <p className="mt m90" style={{ left: r(24), top: y(1011.79) }}>Me</p>
-      <p className="mt m78" style={{ left: r(266.16), top: y(1134.83) }}>just</p>
-      <p className="mt m78" style={{ left: r(66.39), top: y(1202.83) }}>graduated</p>
+      <p className="mt m78" style={{ left: r(266.16), top: yb(1134.83) }}>just</p>
+      <p className="mt m78" style={{ left: r(66.39), top: yb(1202.83) }}>graduated</p>
 
       <span className="depthLayer" data-depth="-0.035">
       <div
@@ -59,14 +69,14 @@ export default function AboutMobile({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: capTopAt("phone", 1296.4, 780, "mbody16", "mcap11") }}>Currently,</p>
-      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(114), top: y(1296.4), width: r(251.9), textIndent: r(100) }}>
+      <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }}>Currently,</p>
+      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(114), top: yb(1296.4), width: r(251.9), textIndent: r(100) }}>
         {bio}
       </p>
 
-      <p className="mt mcap11" data-block="button" style={{ left: r(24), top: y(1445.46) }}>View detail</p>
-      <RedButton className="mt" block="button" style={{ left: r(107.66), top: y(1444.3) }}>GRADUATION PROJECT</RedButton>
-      <p className="mt mcap11" data-block="button" style={{ left: r(304.77), top: y(1445.46) }}>(Grade 3.48/4)</p>
+      <p className="mt mcap11" data-block="button" style={{ left: r(24), top: yb(1445.46) }}>View detail</p>
+      <RedButton className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>GRADUATION PROJECT</RedButton>
+      <p className="mt mcap11" data-block="button" style={{ left: r(304.77), top: yb(1445.46) }}>(Grade 3.48/4)</p>
     </section>
   );
 }

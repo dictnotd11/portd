@@ -72,7 +72,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
-| D1 | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Chờ quyết định |
+| D1 | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Đã sửa (see this push): owner 2026-12-22 — open the section up so about 80% of "Me" and 70% of "just" show |
 
 ## E. Services
 

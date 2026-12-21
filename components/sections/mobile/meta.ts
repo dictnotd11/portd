@@ -6,6 +6,7 @@
  * is exactly as tall as the design and every section sits where it is drawn.
  */
 import { HEIGHT as M_HERO_H } from "../HeroMobile";
+import { M_ABOUT_H } from "./AboutMobile";
 import { M_WORKS_H, M_REEL_RUN } from "./WorksMobile";
 import { M_SERVICES_H, M_SVC_RUN } from "./ServicesMobile";
 import { M_FLIGHT_RUN } from "@/lib/flightRun";
@@ -28,7 +29,8 @@ export const M_HEIGHTS = {
   hero: M_HERO_H,
   // PHONE_FLIGHT_H in lib/flight.ts (Intro, the posters' band, Skills), plus the scroll it holds for.
   flight: PHONE_FLIGHT_H + M_FLIGHT_RUN,
-  about: 780,
+  // The frame's 780, opened up (owner, 2026-12-22; components/sections/mobile/AboutMobile.tsx).
+  about: M_ABOUT_H,
   // The two that hold the page are as tall as what they draw plus the scroll
   // they hold it for; see components/sections/index.ts.
   services: M_SERVICES_H + M_SVC_RUN,
