@@ -30,6 +30,13 @@ import { breakLines } from "@/lib/cursorLabel";
  * as big as the name needs: set in as few lines as fit, evenly, never ending
  * on an orphan word (lib/cursorLabel.ts). Figma 44:2742.
  *
+ * Scroll to top (owner, 2026-12-22): once the page has been read to the end
+ * of the Footer, a pointer held still over nothing clickable grows, in
+ * cursor.topIn (0.2 s), into a slightly bigger lens with a white arrow
+ * pointing up; any movement turns it back into the trail at the same pace.
+ * A click on it glides the page back to the top. Over a button or a name the
+ * usual lens wins.
+ *
  * Only for a mouse or trackpad — a finger has no cursor — and with motion
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
@@ -166,6 +173,67 @@ export default function Cursor() {
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
       let boil = 0;
+      // Scroll to top: how far the cursor has turned into it (0 the trail,
+      // 1 the lens with the arrow), when the pointer last moved, and the
+      // arrow laid on the ink layer.
+      let topP = 0;
+      let movedAt = performance.now();
+      let idleTimer = 0;
+      let arrow: HTMLElement | null = null;
+      let gliding = 0;
+      // Read to the end: the foot of the page is in the window.
+      const atEnd = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const wantsTop = (now: number) =>
+        inside && !gliding && !hot && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
+        !document.documentElement.classList.contains("leaving");
+      const showArrow = (e: number) => {
+        if (e <= 0.001) { if (arrow) arrow.style.visibility = "hidden"; return; }
+        if (!arrow) {
+          arrow = document.createElement("div");
+          arrow.className = "cursorTopArrow";
+          arrow.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4"/><path d="M5 11l7-7 7 7"/></svg>`;
+          arrow.style.width = arrow.style.height = `${C.topArrow}px`;
+          ink.appendChild(arrow);
+        }
+        const j = still ? 0 : C.jag;
+        arrow.style.visibility = "visible";
+        // Centred in the lens, rising a little into place as it opens.
+        arrow.style.transform = `translate3d(${lens.w / 2 + j - C.topArrow / 2}px, ${lens.h / 2 + j - C.topArrow / 2 + (1 - e) * 8}px, 0) scale(${0.6 + 0.4 * e})`;
+        arrow.style.opacity = `${e}`;
+      };
+      // The glide back to the top: it eases in, then slows evenly into the
+      // top. It goes by what is left each frame, so a section that changes
+      // the page's height on the way up (the Services fold, ExtraPoster
+      // coming back) does not throw it off. The reader's own scroll stops it.
+      const stopGlide = () => {
+        if (!gliding) return;
+        cancelAnimationFrame(gliding);
+        gliding = 0;
+        window.removeEventListener("wheel", stopGlide);
+        window.removeEventListener("touchstart", stopGlide);
+        window.removeEventListener("keydown", stopGlide);
+      };
+      const glideToTop = () => {
+        stopGlide();
+        if (still) { window.scrollTo(0, 0); return; }
+        const t0 = performance.now();
+        let prev = t0;
+        const step = (now: number) => {
+          const dt = Math.min(0.05, (now - prev) / 1000);
+          prev = now;
+          const y = window.scrollY;
+          if (y <= 0.5) { stopGlide(); return; }
+          const ramp = Math.min(1, (now - t0) / 300);
+          const k = 1 - Math.exp(-dt / C.topGlide);
+          const d = Math.max(Math.min(y, 1.5), y * k * ramp * ramp);
+          window.scrollTo(0, Math.max(0, y - d));
+          gliding = requestAnimationFrame(step);
+        };
+        gliding = requestAnimationFrame(step);
+        window.addEventListener("wheel", stopGlide, { passive: true });
+        window.addEventListener("touchstart", stopGlide, { passive: true });
+        window.addEventListener("keydown", stopGlide);
+      };
       const pickWrap = (t: Element | null) => {
         // Owner tools (the tuning panels) opt out: a lens over a slider is in the way.
         const el = t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.(WRAP) ?? null);
@@ -218,11 +286,19 @@ export default function Cursor() {
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
         let moving = false;
+        // Turning into the scroll-to-top cursor, or back, at an even pace
+        // over cursor.topIn, shown on an ease in and out.
+        const goal = wantsTop(now) ? 1 : 0;
+        if (still) topP = goal;
+        else if (goal > topP) topP = Math.min(1, topP + dt / C.topIn);
+        else if (goal < topP) topP = Math.max(0, topP - dt / C.topIn);
+        const topE = topP * topP * (3 - 2 * topP);
+        if (topP !== goal) moving = true;
         blobs.forEach((b, i) => {
           const k = still ? 1 : 1 - Math.exp(-dt / b.lag);
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
-          const want = wrapEl || labelEl ? 0 : i === 0 && hot ? C.hotScale : 1;
+          const want = wrapEl || labelEl ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
           b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
@@ -251,8 +327,16 @@ export default function Cursor() {
         lens.w += (tw - lens.w) * kl;
         lens.h += (th - lens.h) * kl;
         if (!wrapEl && !labelEl && lens.w < 1) lens.w = lens.h = 0;
+        if (!wrapEl && !labelEl && topP > 0) {
+          // The scroll-to-top lens sits on the pointer and opens with topP.
+          lens.x = aim.x;
+          lens.y = aim.y;
+          lens.w = lens.h = C.topSize * topE;
+        }
         boil += dt * C.jagSpeed;
         drawLens();
+        showArrow(wrapEl || labelEl ? 0 : topE);
+        if (topP > 0 && !still) moving = true; // its edge keeps boiling
         if ((wrapEl || labelEl) && !still) moving = true; // the edge keeps boiling
         if (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1) moving = true;
         // At rest the loop stops; the next movement starts it again.
@@ -267,6 +351,12 @@ export default function Cursor() {
 
       const move = (e: PointerEvent) => {
         if (e.pointerType === "touch") return;
+        if (Math.abs(e.clientX - aim.x) + Math.abs(e.clientY - aim.y) > 0.5) {
+          movedAt = performance.now();
+          // Once it has stood still long enough the loop looks again.
+          window.clearTimeout(idleTimer);
+          if (atEnd()) idleTimer = window.setTimeout(wake, C.topIdle * 1000 + 20);
+        }
         aim.x = e.clientX;
         aim.y = e.clientY;
         if (!inside) {
@@ -302,6 +392,18 @@ export default function Cursor() {
         if (labelEl) { dropCopy(); setLabel(labelEl.getAttribute("data-cursor-label") ?? ""); }
         else if (was) dropLabelSoon(!!wrapEl);
         if (wrapEl && wrapEl !== copyOf) makeCopy(wrapEl);
+        window.clearTimeout(idleTimer);
+        if (atEnd()) idleTimer = window.setTimeout(wake, C.topIdle * 1000 + 20);
+        wake();
+      };
+      // A click on the scroll-to-top cursor takes the page back to the top.
+      const click = (e: MouseEvent) => {
+        if (topP < 0.5 || wrapEl || labelEl || hot || e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        topP = 0;
+        movedAt = performance.now();
+        glideToTop();
         wake();
       };
       // Leaving the window, the trail is thrown on in the direction it was
@@ -331,7 +433,13 @@ export default function Cursor() {
       document.documentElement.addEventListener("pointerleave", leave);
       window.addEventListener("pointerdown", down, { passive: true });
       window.addEventListener("scroll", rescan, { passive: true, capture: true });
+      window.addEventListener("click", click, { capture: true });
       stop = () => {
+        window.removeEventListener("click", click, { capture: true });
+        window.clearTimeout(idleTimer);
+        stopGlide();
+        arrow?.remove();
+        arrow = null;
         cancelAnimationFrame(frame);
         window.removeEventListener("pointermove", move);
         document.documentElement.removeEventListener("pointerleave", leave);

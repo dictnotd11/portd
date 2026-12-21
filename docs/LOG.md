@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Scroll to top from the end of the page (cursor)
+- Changed: at the end of the page, a still pointer over nothing clickable turns in 0.2 s into a slightly bigger pink lens with a white arrow up; moving turns it back; clicking glides the page to the top. New tokens `motion.cursor.topIdle/topIn/topSize/topArrow/topGlide`.
+- Commits: see this push.
+- Checked (groups G, H): Chromium, Firefox, WebKit at 1440×900: mid-page a still pointer stays the trail; at the end it turns into the arrow lens (74 px with its edge) in about 0.2 s after 80 ms still; a move puts the trail back; over a Footer button the button's own lens, no arrow; a click glides 8456 px to 0 in 2.5–3.2 s with no page error; gap under the Footer 0 after two round trips; smoke test both pages 0 errors.
+- Effect: + a reader at the end of the page gets back to the top in one click, without hunting for a button. − desktop only (a finger has no cursor); the MoreWorks card rail still in view at the end counts as clickable, so the arrow does not show over it; the glide passes through the whole page's motion on the way up.
 ## 2026-12-22 · Contact on the phone: "be a" flush left
 - Changed: Contact on the phone: the line "be a" starts at the left margin under "This could" (x 130.78 → 24). The note over GoodBye stays as composed (owner).
 - Commits: see this push.

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-301 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+306 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -388,6 +388,11 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.labelMaxWidth` | 190 | The widest a line of that name runs before it breaks, in screen px. |
 | `motion.cursor.labelPadX` | 48 | The lens's room left and right of the name, in screen px (the frame's 223 px lens round a 125 px name). |
 | `motion.cursor.labelPadY` | 44 | The lens's room above and below the name, in screen px. |
+| `motion.cursor.topIdle` | 80ms | Scroll to top (owner, 2026-12-22): once the page has been read to the end of the Footer, a pointer that has stood still this long, over nothing clickable, starts turning into the scroll-to-top cursor. |
+| `motion.cursor.topIn` | 200ms | The cursor's change from the trail to the scroll-to-top lens with its arrow, and back the moment the pointer moves (owner: 0.2 s). |
+| `motion.cursor.topSize` | 64 | The scroll-to-top lens across, in screen px: a little bigger than the trail's 36 px head. |
+| `motion.cursor.topArrow` | 22 | The white arrow pointing up inside it, in screen px. |
+| `motion.cursor.topGlide` | 260ms | A click on it glides the page back to the top: the glide's time constant (it slows evenly into the top; it eases in over the first 0.3 s). |
 | `motion.cursor.jagSpeed` | 0.9 | How fast the torn edge boils, in turbulence cells per second. |
 
 ### motion.posters

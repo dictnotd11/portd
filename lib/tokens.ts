@@ -222,6 +222,11 @@ export const tokens = {
       labelMaxWidth: 190,
       labelPadX: 48,
       labelPadY: 44,
+      topIdle: 0.08,
+      topIn: 0.2,
+      topSize: 64,
+      topArrow: 22,
+      topGlide: 0.26,
       jagSpeed: 0.9,
     },
     posters: {
