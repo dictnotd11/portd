@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Contact on the phone: "be a" flush left
+- Changed: Contact on the phone: the line "be a" starts at the left margin under "This could" (x 130.78 → 24). The note over GoodBye stays as composed (owner).
+- Commits: see this push.
+- Checked (groups G, H): 390×664 and 375×553 Chromium/WebKit: both lines start at 24 px, nothing else moved, no page errors.
+- Effect: + the headline's first two lines share one left edge. − none.
+
 ## 2026-12-22 · About on the phone opened up: "Me" and "just" show
 - Changed: About on the phone: the graduation card 23 px lower, "just", "graduated", the bio and the button row 73 px lower; the section 780 → 853 tall, everything below moves down with it.
 - Commits: see this push.

@@ -96,7 +96,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
-| G1 | 2026-12-19 (found) | A note covers "GoodBye" | both | Chờ quyết định (probably meant) |
+| G1 | 2026-12-19 (found) | A note covers "GoodBye" | both | Giữ nguyên (owner, 2026-12-22: the note stays over GoodBye as composed); on the phone "be a" now flush left under "This could" (see this push) |
 | G2 | 2026-12-19 (found; owner confirmed on an iPhone) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section) | phone | Đã sửa (see this push): each note slot and card on its own layer (`force3D` in `cardRail`, `will-change`/`backface-visibility` on `[data-cardslot]`, `[data-card]`), and the row no longer pulls itself sideways while the reader is scrolling (waits `cards.every` after the last scroll). Jitter probe in WebKit: 3–5 left, all the notes' throw-in entrance. The once-per-pass wrap of a note (1725 px) happens off the board (seam at x −669 / 1059). |
 
 ## I. ExtraPoster

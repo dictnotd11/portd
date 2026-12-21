@@ -11,7 +11,8 @@ export default function ContactMobile({ top }: { top: number }) {
   return (
     <section id="m-contact" data-section="m-contact" className="msec" style={{ top: r(top), height: r(800) }}>
       <h2 className="mt m78" style={{ left: r(24), top: y(4705.91) }}>This could</h2>
-      <p className="mt m78" style={{ left: r(130.78), top: y(4773.9) }}>be a</p>
+      {/* Flush left under "This could" (owner, 2026-12-22); the frame set it at 130.78. */}
+      <p className="mt m78" style={{ left: r(24), top: y(4773.9) }}>be a</p>
       <p className="mt m90" style={{ left: r(72), top: y(4832.9) }}>GoodBye</p>
 
       <span className="depthLayer" data-depth="-0.04" data-block="card">
