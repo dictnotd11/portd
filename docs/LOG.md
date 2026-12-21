@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Works page: the posters' flight measured for smoothness
+- Changed: `lib/useRail.ts` can report two corners of every sheet every frame to a probe (`window.__railProbe`, off unless a test sets it), so the rail's smoothness can be measured as STANDARDS asks. No change to what is drawn.
+- Commits: see this push.
+- Checked (group F): Chromium, desktop 1440×900 and phone 390×664, a fling of four wheel turns and a single step, against a build of the commit before the flight: worst corner second difference per 60 fps frame desktop 25.6 vs 23.1 px, phone 30.4 vs 29.8 px (fling), phone one step 1.12 vs 0.80 px; worst travel per frame within the same range. The flight adds no jump; the big numbers are the fling's start, there before.
+- Effect: + the flight's smoothness is on record, not assumed. − none.
+
 ## 2026-12-22 · H1 checked: a reload at the Services fold keeps the screen where it was
 - Changed: nothing in the site. BUGS H1 closed as not a bug, with the evidence.
 - Commits: see this push.

@@ -381,6 +381,11 @@ export function useRail(
           fly(pose, flown, ph, pose.s / mid, FLY);
         }
         const mesh = paperMesh(pose, focal);
+        // The smoothness check (docs/STANDARDS.md: corner travel per frame and
+        // its second difference) reads two corners of every sheet, every
+        // frame, when a probe asks for them. Nothing is kept otherwise.
+        const probe = (window as unknown as { __railProbe?: number[][] }).__railProbe;
+        if (probe) { const e = mesh.px.length - 1; probe.push([m, performance.now(), mesh.px[0], mesh.py[0], mesh.px[e], mesh.py[e]]); }
         if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;
         paint.sheet(mesh, ((m % n) + n) % n, railTuning.shade);
       }
