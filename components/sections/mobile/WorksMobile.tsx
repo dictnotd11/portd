@@ -19,7 +19,12 @@ import { type ReelGeo, reelRun } from "@/lib/track";
  *
  * The motion is read from the geometry below; see reel() in lib/scroll.ts.
  */
-const SLOT = { w: 300, h: 168, top: 356, cx: 195 } as const;
+/**
+ * 4:3 across (owner, 2026-12-22; the frame drew 300 × 168): the same width,
+ * taller, so the row under the reel and the section move down by GROW.
+ */
+const SLOT = { w: 300, h: 225, top: 356, cx: 195 } as const;
+const GROW = SLOT.h - 168;
 /** The neighbours are this much of the middle slot. */
 const SMALL = 0.72;
 /** Centre to centre: a neighbour's inner edge sits 20 inside the screen. */
@@ -37,10 +42,10 @@ export const M_REEL_GEO: ReelGeo = {
 
 export const M_REEL_RUN = reelRun(M_REEL_GEO);
 
-/** The section is the frame's own height; the run is room made below it. */
-export const M_WORKS_H = 701.91;
+/** The frame's height plus the taller slots; the run is room made below it. */
+export const M_WORKS_H = 701.91 + GROW;
 
-const BAND = { left: 24, top: 548, width: 342, height: 88 } as const;
+const BAND = { left: 24, top: 548 + GROW, width: 342, height: 88 } as const;
 
 /** Every project, plus a copy of the last before the first and the first after the last. */
 const SLOTS = [
@@ -57,7 +62,7 @@ export default function WorksMobile({ top }: { top: number }) {
       data-section="m-works"
       data-reelgeo={JSON.stringify(M_REEL_GEO)}
       data-run={M_REEL_RUN}
-      data-focus="19,636"
+      data-focus={`19,${636 + GROW}`}
       className="msec held"
       style={{ top: r(top), height: r(M_WORKS_H + M_REEL_RUN) }}
     >

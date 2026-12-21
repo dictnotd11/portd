@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Works › Projects on the phone: 4:3 posters
+- Changed: the phone reel's slots are 4:3 across (300 × 225, was 300 × 168); the project row under it and everything below move down 57 px.
+- Commits: see this push.
+- Checked (groups F, H): middle slot measured 1.324 wide-to-tall in Chromium 390×664, WebKit 375×553 and Firefox; held reel with its neighbours and the row (year, kind, title, VIEW) below, no overlap; gap under the Footer 0; no page errors.
+- Effect: + the projects show as landscape pictures, more of each screenshot. − the section is 57 px taller on the phone; pictures not made at 4:3 are cropped top and bottom less, left and right more.
+
 ## 2026-12-22 · Scroll to top from the end of the page (cursor)
 - Changed: at the end of the page, a still pointer over nothing clickable turns in 0.2 s into a slightly bigger pink lens with a white arrow up; moving turns it back; clicking glides the page to the top. New tokens `motion.cursor.topIdle/topIn/topSize/topArrow/topGlide`.
 - Commits: see this push.
