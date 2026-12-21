@@ -64,6 +64,7 @@ export const tokens = {
       wipe: 0.95,
       cardWipe: 1,
       roll: 0.46,
+      pressOut: 0.45,
     },
     ease: {
       out: "power3.out",

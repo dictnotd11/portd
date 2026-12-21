@@ -238,7 +238,10 @@ html.arriving .pageCover {
 .tapWord__word {
   display: block;
   transform: translateY(0);
-  transition: transform var(--motion-duration-roll) var(--motion-ease-roll);
+  /* Owner, 2026-12-22: with the roll's front-loaded ease the word was out in
+     a tenth of a second and read as vanishing; it starts slowly and gathers
+     pace instead, so the push is seen. */
+  transition: transform var(--motion-duration-pressOut) var(--motion-ease-leave);
 }
 .tapWord__word--out { transform: translateY(calc(-100% - 0.9em)); }
 [data-tapped] .roll { visibility: hidden; }

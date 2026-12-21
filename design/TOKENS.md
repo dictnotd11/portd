@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-307 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+308 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -143,6 +143,7 @@ Stacking order inside a section, bottom to top.
 | `motion.duration.wipe` | 950ms | A figure uncovered by an edge crossing it. |
 | `motion.duration.cardWipe` | 1000ms | A card uncovered whole. |
 | `motion.duration.roll` | 460ms | A red button's word rolling up to show itself again. |
+| `motion.duration.pressOut` | 450ms | A pressed button's word pushed up out of its mask over the pink (ease.leave: slow start, gathering pace, so it is seen going; owner, 2026-12-22). |
 
 ### motion.ease
 

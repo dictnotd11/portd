@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · A pressed button's word is pushed up out of its mask
+- Changed: pressing a text button with the cursor's lens round it (desktop), its word is now set again in white over the pink and pushed up out of its mask, as the phone's tap already did, instead of vanishing with the cursor. On both boards the push now starts slowly and gathers pace over 0.45 s (ease.leave), so it is seen; with the roll's ease it was out in about 0.1 s.
+- Commits: see this push.
+- Checked (groups H): press HOME on /works, the word's place in its mask read every frame: desktop Chromium 0 → 39% of its height at 254 ms, out by about 330 ms, done 450 ms; WebKit and Firefox the same curve; phone tap (Chromium, WebKit, touch) the same; the page still goes home (about 3.5 s in headless, the flood's own time); no page errors.
+- Effect: + the word leaves the way it came, by its mask, on every press. − none seen.
+
 ## 2026-12-22 · ExtraPoster on the phone: copy apart, bigger posters
 - Changed: on the phone ExtraPoster's held layer fills the window (up to 800): Intro at the top, Skills at the bottom, the posters' band in the middle; the posters are drawn at 0.5 of the desktop (was 0.42) and fly 1.35 times further apart. Skills now comes up once the last poster is clear of the list, never under a sheet.
 - Commits: see this push.

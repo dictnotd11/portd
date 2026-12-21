@@ -158,7 +158,8 @@ function setName(host: HTMLElement, name: string): HTMLElement[] {
 }
 
 /**
- * The pressed word leaving by its mask (owner, 2026-12-21). Where there is no
+ * The pressed word leaving by its mask (owner, 2026-12-21; on the desktop's
+ * lens too since 2026-12-22). Where there is no
  * lens round the button (a tap on the phone, a key press), the pink starts
  * from the button's own box and used to cover its word at once: the word had
  * come up through a mask and went in a blink. Now the word is set again in
@@ -412,6 +413,15 @@ export default function PageTransition() {
       let from: Shape;
       if (lensNow.w >= 1 && lensNow.h >= 1) {
         from = { x: lensNow.x, y: lensNow.y, w: lensNow.w, h: lensNow.h };
+        // The lens's word goes with the cursor in this frame; set it again in
+        // white where it stood and push it up out of its mask over the pink,
+        // as the phone's tap does (owner, 2026-12-22: on the desktop the
+        // pressed button's word vanished at once).
+        const b = wordBox(hit.link);
+        if (b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight) {
+          const mask = tapOut(hit.link, b);
+          if (mask) tapped = { mask, link: hit.link };
+        }
       } else {
         const b = wordBox(hit.link);
         const small = b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight;
