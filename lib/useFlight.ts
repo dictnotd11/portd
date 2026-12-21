@@ -66,10 +66,17 @@ export function useFlight(
     section: React.RefObject<HTMLElement | null>;
     stick: React.RefObject<HTMLElement | null>;
     canvas: React.RefObject<HTMLCanvasElement | null>;
+    /**
+     * Where the path's own board sits, when it is not the held layer itself
+     * (the phone: the layer fills the window and the posters' band sits in
+     * its middle, between Intro at the top and Skills at the bottom).
+     */
+    band?: React.RefObject<HTMLElement | null>;
   },
 ) {
   useEffect(() => {
     const sec = refs.section.current, board = refs.stick.current, el = refs.canvas.current;
+    const origin = refs.band?.current ?? board;
     if (!sec || !board || !el || sec.offsetParent === null) return;
     const pics = posters.filter((p) => p.image);
     const n = pics.length;
@@ -183,7 +190,7 @@ export function useFlight(
       return SPAN.from + (endOf(count, gap) - SPAN.from) * q;
     };
     /** Places between one poster and the next (motion.flight.spacing). */
-    const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing));
+    const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing)) * path.spacing;
 
     let pics_ = run();
     let target = aim(pics_.length, gapOf());
@@ -203,7 +210,7 @@ export function useFlight(
       pics_ = run();
       const gap = gapOf();
       // Board pixels → canvas pixels, read off the section as it is laid out.
-      const sr = board.getBoundingClientRect(), cr = el.getBoundingClientRect();
+      const sr = (origin ?? board).getBoundingClientRect(), cr = el.getBoundingClientRect();
       const s = sr.width / W;
       const vx0 = (cr.left - sr.left) / s, vy0 = (cr.top - sr.top) / s;
       const vx1 = vx0 + cr.width / s, vy1 = vy0 + cr.height / s;
@@ -218,7 +225,13 @@ export function useFlight(
       const introAt = SPAN.from + 0.15 + Math.max(0, Math.min(cnt, C.introAt) - 1) * gap;
       const goneBefore = Math.max(0, cnt - C.skillsLeft) - 1;
       // Never later than just before the end, where a poster and a half are left.
-      const skillsAt = Math.min(Math.max(introAt + gap, SPAN.to + goneBefore * gap), endOf(cnt, gap) - 0.2 * gap);
+      // And not before the last poster is clear of the list (the phone, where
+      // the sheets are big and the list takes the right half): it never
+      // comes up under a sheet.
+      const skillsAt = Math.min(
+        Math.max(introAt + gap, SPAN.to + goneBefore * gap, (cnt - 1) * gap + SPAN.clear - 0.05 * gap),
+        endOf(cnt, gap) - 0.02 * gap,
+      );
       const seen = onScreen && (() => { const b = board.getBoundingClientRect(); return b.bottom > 0 && b.top < window.innerHeight; })();
       if (target >= introAt) copy.reach("intro", seen);
       if (target >= skillsAt) copy.reach("skills", seen);
@@ -295,5 +308,5 @@ export function useFlight(
       ro.disconnect();
       io.disconnect();
     };
-  }, [path, refs.section, refs.stick, refs.canvas]);
+  }, [path, refs.section, refs.stick, refs.canvas, refs.band]);
 }

@@ -41,6 +41,8 @@ export type FlightPath = {
    * standing at the end of the run keep left of it (lib/useFlight.ts).
    */
   copyLeft: number;
+  /** How far apart the posters fly, times motion.flight's spacing (the phone spreads them). */
+  spacing: number;
 };
 
 // Vector 5633 sampled evenly along its length, on the frame's own pixels.
@@ -71,32 +73,33 @@ export const DESK_FLIGHT: FlightPath = {
   focal: 1400,
   line: DESK_LINE,
   copyLeft: 700,
+  spacing: 1,
 };
 
 /**
- * The phone (Figma Section Extra › Mobile, 2026-12-20): Intro across the top,
- * Skills down the right half, and the posters' band between them. The band
- * is the desktop composition seen through a 390 window: the frame from
- * x = 320 scaled by 0.42 (the big sheet a little right of centre, the next
- * one coming up on the left, the one past the bottom left waiting at the
- * edge), set PY0 down the board so the sheets fly under Intro, and the
- * poster and a half left standing at the end of the run stay on the left,
- * clear of the list (from x = 200 the third sheet lay over the list's
- * numbers, from 280 the last one stood over the start of its words). Same line, same
- * poses, same lens to scale.
+ * The phone. The held layer fills the window (up to PHONE_FLIGHT_H) and its
+ * copy stands apart (owner, 2026-12-22: Intro at the top, Skills at the
+ * bottom, space between), with the posters' band in the middle of what is
+ * left. The band is the desktop composition seen through a 390 window, read
+ * from x = PX0 and scaled by PK: bigger sheets than the 0.42 of 2026-12-20
+ * (owner: bigger, and further apart, `phoneSpacing`). The poster and a half
+ * left standing at the end of the run keep left of Skills (copyLeft). Same
+ * line, same poses, same lens to scale.
  */
-const PK = 0.42;
-const PX0 = 320;
-const PY0 = 150;
-/** The phone board's height: Intro, the band and Skills (seven rows at most). */
-export const PHONE_FLIGHT_H = 500;
-const toPhone = (p: Pose): Pose => ({ ...p, x: (p.x - PX0) * PK, y: p.y * PK + PY0, s: p.s * PK });
+const PK = 0.5;
+const PX0 = 340;
+/** The band's height: the desktop board's 817 at the phone's scale. */
+export const PHONE_BAND_H = 817 * PK;
+/** The held layer at its tallest; shorter windows get a shorter layer. */
+export const PHONE_FLIGHT_H = 800;
+const toPhone = (p: Pose): Pose => ({ ...p, x: (p.x - PX0) * PK, y: p.y * PK, s: p.s * PK });
 export const PHONE_FLIGHT: FlightPath = {
-  board: { w: 390, h: PHONE_FLIGHT_H },
+  board: { w: 390, h: PHONE_BAND_H },
   slots: SIZED.map(toPhone),
   focal: 1400 * PK,
-  line: DESK_LINE.map(([x, y]) => [(x - PX0) * PK, y * PK + PY0]),
+  line: DESK_LINE.map(([x, y]) => [(x - PX0) * PK, y * PK]),
   copyLeft: 150,
+  spacing: tokens.motion.flight.phoneSpacing,
 };
 
 // --- the line as a table ---------------------------------------------------

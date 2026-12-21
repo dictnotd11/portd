@@ -284,6 +284,7 @@ export const tokens = {
       contrast: 0,
       desktopStep: 200,
       phoneStep: 150,
+      phoneSpacing: 1.35,
       copy: {
         introAt: 4,
         skillsLeft: 2,

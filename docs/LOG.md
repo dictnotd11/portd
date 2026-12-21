@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · ExtraPoster on the phone: copy apart, bigger posters
+- Changed: on the phone ExtraPoster's held layer fills the window (up to 800): Intro at the top, Skills at the bottom, the posters' band in the middle; the posters are drawn at 0.5 of the desktop (was 0.42) and fly 1.35 times further apart. Skills now comes up once the last poster is clear of the list, never under a sheet.
+- Commits: see this push.
+- Checked (groups I, H): stills down through the run at 390×664, 375×553 and 390×844 (WebKit): Intro at the top, Skills at the bottom of the window, sheets bigger and spaced; Skills rises with the last poster already on the left; scrolling on, About follows; desktop 1440×900 (Chromium) unchanged; no page errors.
+- Effect: + the phone reads like the desktop: copy at the edges, posters in the air between. − the phone's layer depends on the window's height, so the gap between Intro and Skills differs from phone to phone; the Figma Mobile frames are out of date (Figma set aside by the owner).
+
 ## 2026-12-22 · Works › Projects on the phone: 4:3 posters
 - Changed: the phone reel's slots are 4:3 across (300 × 225, was 300 × 168); the project row under it and everything below move down 57 px.
 - Commits: see this push.

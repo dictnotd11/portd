@@ -105,6 +105,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 | I1 | 2026-12-20 (found) | The Intro sentence's capitals peeked under their masks before it rose (40 px, 0.9 line height, parked at the house 155%) | both | Đã sửa (see this push): parked at `clearLift` (185%) |
+| I3 | 2026-12-22 | ExtraPoster on the phone: the copy groups should stand apart (Intro top, Skills bottom, space between), the posters bigger and further apart | phone | Đã sửa (see this push) |
 | I2 | 2026-12-20 (found) | Phone: the third poster lay over Skills' numbers when the list came up | phone | Đã sửa (see this push): the phone band is read from x 280, not 200 |
 
 ## H. Page as a whole

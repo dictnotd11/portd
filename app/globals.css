@@ -498,6 +498,8 @@ img { display: block; }
   background: var(--color-line);
   transform-origin: 0 50%;
 }
+/* The phone: the posters' band in the middle of the held layer (Flight.tsx). */
+.flightBand { position: absolute; left: 0; width: 100%; }
 .flightDeck {
   position: absolute;
   left: 0;

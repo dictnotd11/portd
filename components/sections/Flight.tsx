@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { DESK_FLIGHT, PHONE_FLIGHT, extentOf, type FlightPath } from "@/lib/flight";
+import { DESK_FLIGHT, PHONE_FLIGHT, PHONE_FLIGHT_H, extentOf, type FlightPath } from "@/lib/flight";
 import { useFlight } from "@/lib/useFlight";
 import { FLIGHT_RUN, M_FLIGHT_RUN } from "@/lib/flightRun";
 import { r } from "@/lib/px";
@@ -55,13 +55,16 @@ function DeskCopy() {
 }
 
 /**
- * Phone copy (Figma Section Extra › Mobile, 390 × 500): Intro across the top,
- * Skills down the right half, so the last two posters stand on the left
- * beside it (PHONE_FLIGHT in lib/flight.ts).
+ * Phone copy (owner, 2026-12-22): the held layer fills the window, Intro at
+ * its top and Skills at its bottom, space between them for the posters'
+ * band (PHONE_FLIGHT in lib/flight.ts). Skills runs down the right half, so
+ * the posters left standing at the end of the run keep to its left.
  */
+const M_ROW = 40, M_SK_TOP = 28, M_RULE = 27;
 function PhoneCopy() {
-  const ROW = 40, Y0 = 200, X = 186, W = 184;
+  const X = 186, W = 184;
   const up = { textTransform: "uppercase" } as const;
+  const skH = M_SK_TOP + Math.max(0, flight.skills.length - 1) * M_ROW + M_RULE + 2;
   return (
     <>
       <div data-cue="intro" data-block="intro">
@@ -70,13 +73,13 @@ function PhoneCopy() {
         <p className="mt mcap11" style={{ ...up, left: r(182), top: r(32) }}>Skill acquired</p>
         <p className="mt mh26 wrapText" data-cue-body data-field="flight.intro" style={{ left: r(20), top: r(56), width: r(300) }}>{flight.intro}</p>
       </div>
-      <div data-cue="skills" data-block="skills">
-        <p className="mt mcap11" style={{ ...up, left: r(160), top: r(172) }}>Most favorite projects</p>
+      <div data-cue="skills" data-block="skills" style={{ position: "absolute", left: 0, width: "100%", bottom: r(28), height: r(skH) }}>
+        <p className="mt mcap11" style={{ ...up, left: r(160), top: 0 }}>Most favorite projects</p>
         {flight.skills.map((title, i) => (
           <div key={i} data-cue-row>
-            <p className="mt mcap11" style={{ left: r(160), top: r(Y0 + i * ROW) }}>{String(i + 1).padStart(2, "0")}</p>
-            <p className="mt mh20" data-field="flight.skills.title" data-item={i} style={{ left: r(X), top: r(Y0 + i * ROW), width: r(W) }}>{title}</p>
-            <span className="flightRule" style={{ left: r(X), top: r(Y0 + i * ROW + 27), width: r(W) }} />
+            <p className="mt mcap11" style={{ left: r(160), top: r(M_SK_TOP + i * M_ROW) }}>{String(i + 1).padStart(2, "0")}</p>
+            <p className="mt mh20" data-field="flight.skills.title" data-item={i} style={{ left: r(X), top: r(M_SK_TOP + i * M_ROW), width: r(W) }}>{title}</p>
+            <span className="flightRule" style={{ left: r(X), top: r(M_SK_TOP + i * M_ROW + M_RULE), width: r(W) }} />
           </div>
         ))}
       </div>
@@ -84,27 +87,37 @@ function PhoneCopy() {
   );
 }
 
-function Deck({ path, run, id, top, className, copy }: { path: FlightPath; run: number; id: string; top: number; className: string; copy: React.ReactNode }) {
+function Deck({ path, run, id, top, className, copy, fill }: { path: FlightPath; run: number; id: string; top: number; className: string; copy: React.ReactNode; fill?: number }) {
   const section = useRef<HTMLElement>(null);
   const stick = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  useFlight(path, { section, stick, canvas });
+  const band = useRef<HTMLDivElement>(null);
+  useFlight(path, { section, stick, canvas, band: fill ? band : undefined });
   const { rise, sink } = extentOf(path);
-  const H = path.board.h;
+  const B = path.board.h;
+  // The phone's layer fills the window, up to `fill` (its section is laid out
+  // for the tallest); the desktop's is its board.
+  const H = fill ?? B;
+  const tall = fill ? `min(${r(fill)}, 100svh)` : r(B);
+  const deck = (
+    <canvas
+      ref={canvas}
+      className="flightDeck"
+      aria-hidden
+      data-block="posters"
+      style={{ top: r(-rise), height: r(B + rise + sink) }}
+    />
+  );
   return (
     // Taller than it draws by its run: the layer inside sticks, held in the
     // middle of the window, for that much scroll (owner, 2026-12-17: hold
     // until the whole list has run out).
     <section ref={section} data-section={id} className={className} style={{ top: r(top), height: r(H + run) }}>
-      <div ref={stick} className="flightStick" style={{ height: r(H), top: `calc(50vh - ${r(H / 2)})` }}>
+      <div ref={stick} className="flightStick" style={{ height: tall, top: fill ? `calc(50svh - ${tall} / 2)` : `calc(50vh - ${r(B / 2)})` }}>
         {copy}
-        <canvas
-          ref={canvas}
-          className="flightDeck"
-          aria-hidden
-          data-block="posters"
-          style={{ top: r(-rise), height: r(H + rise + sink) }}
-        />
+        {fill ? (
+          <div ref={band} className="flightBand" style={{ top: `calc(50% - ${r(B / 2)})`, height: r(B) }}>{deck}</div>
+        ) : deck}
       </div>
     </section>
   );
@@ -115,9 +128,9 @@ export default function Flight({ top }: { top: number }) {
 }
 
 export function FlightMobile({ top }: { top: number }) {
-  return <Deck path={PHONE_FLIGHT} run={M_FLIGHT_RUN} id="m-flight" top={top} className="msec flightOpen" copy={<PhoneCopy />} />;
+  return <Deck path={PHONE_FLIGHT} run={M_FLIGHT_RUN} id="m-flight" top={top} className="msec flightOpen" copy={<PhoneCopy />} fill={PHONE_FLIGHT_H} />;
 }
 
 /** Heights for the layouts, which the server reads. */
 export const FLIGHT_H = DESK_FLIGHT.board.h;
-export const M_FLIGHT_H = PHONE_FLIGHT.board.h;
+export const M_FLIGHT_H = PHONE_FLIGHT_H;
