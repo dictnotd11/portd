@@ -13,6 +13,7 @@ Repo: github.com/dictnotd11/portd · deployed: portd-nu.vercel.app · work log: 
 - **Push to `main` without asking** after each verified commit. (2026-12-14)
 - Storyboards in Figma describe the motion's intent, not a frame-exact spec.
 - **Talk by the map's names, never by code ids** (2026-12-16): see Section map.
+- Bugs are classified by side, kỹ thuật (runs wrong) or thiết kế (looks wrong), not by section (owner, 2026-12-23). `docs/BUGS.md` › Two sides.
 
 ## House motion language
 
@@ -237,6 +238,10 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - Held sections (Services, Works) are `position: sticky` layers inside a section that is taller by its run (`lib/hold.ts`). No ancestor of a sticky layer may use `overflow: hidden`; use `overflow: clip`.
 - Breakpoint is 1024; the phone board stops growing at 520 wide. The numbers live in `lib/board.ts` and are repeated in `app/globals.css`.
 - Do not put `loading="lazy"` on an image behind a clip-path mask: it never intersects, so it never loads.
+- **Pictures: smaller, never visibly worse** (owner, 2026-12-23: *kĩ thuật về nén ảnh không giảm chất lượng kể cả khi tôi upload*). The upload in `public/content` is never changed. The build (`scripts/content-versions.mjs`) makes copies from it 480 / 960 / 1440 / 1920 px wide and at full width (at most 2880), in AVIF 4:4:4; compares each with the upload (SSIM ≥ 0.985, worst 1% of blocks ≥ 0.95, colour of the worst 1% of pixels ≤ 8 of 255) and raises the quality 85 → 90 → 95 until it passes; drops a copy that is not lighter (20% at full width) and sends the upload byte for byte. Tried and rejected: WebP at 80 (SSIM 0.979, colour off by 19) and at 90 (colour off by 16), because WebP keeps a quarter of the colour. An uploaded picture is shown with `<Picture sizes>` (`components/Picture.tsx`, true `sizes`: the width it is drawn, crop included); a canvas takes `canvasOf(src)`. Changing the settings means a new `RECIPE` letter. The Archive's are lazy and `lib/useStrip.ts` asks for them two windows ahead, because of the clip rule above.
+- **Read on screen, write in style** (2026-12-22): a board can be drawn smaller than it is laid out. Code that measures with `getBoundingClientRect` to write a style divides by `drawnScale(el)` (`lib/drawnScale.ts`).
+- **The phone board on a wider page** (2026-12-22): sections do not cut their sides, the page does. What flies or slides runs to the window's edge, not the board's.
+- A scroll the site makes itself (`glideTo`) is never held by a section's lock: check `isGuided()`.
 - **Fonts never swap** (owner, 2026-12-17). Every `@font-face` is `font-display: block`; every face is listed in `FACES` (`lib/fonts.ts`), preloaded from it and awaited by `fontsReady()`, never `document.fonts.ready`; `/fonts/*` is immutable for a year, so a changed font needs a new file name (`design/fonts.lock.json`, `npm run fonts:check -- --accept`). `scripts/check-fonts.mjs` runs before every dev and build.
 - **Canvas pictures never stay blank** (owner, 2026-12-17). Load them with `loadArt()` (`lib/art.ts`, retries); a bare `new Image()` outside `app/keystatic` fails the build. Content pictures are served as `path?v=<hash>` (`scripts/content-versions.mjs`) and are immutable for a year. The hero preloads its first pictures (`preload()` in `Posters.tsx`).
 

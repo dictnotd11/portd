@@ -1,4 +1,5 @@
 import RedButton from "@/components/RedButton";
+import { Picture } from "@/components/Picture";
 import { about, bio } from "@/lib/content";
 import { r } from "@/lib/px";
 import { capTopAt } from "@/lib/capline";
@@ -62,8 +63,7 @@ export default function AboutMobile({ top }: { top: number }) {
       >
         {/* The plane a finger tilts, carrying the outline so it turns with it. */}
         <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src={about.photo} alt={about.photoAlt} data-field="about.photo about.photoAlt"
+          <Picture src={about.photo} sizes="min(73vw, 380px)" alt={about.photoAlt} data-field="about.photo about.photoAlt"
             style={{ width: "100%", height: "100%", display: "block" }} />
         </div>
       </div>

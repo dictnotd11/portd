@@ -14,7 +14,7 @@ import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
 import { fly, type Fly } from "./paperFly";
-import { aimOf, jumpTo, lock, smoothScrolling, unlock } from "./smoothScroll";
+import { aimOf, isGuided, jumpTo, lock, smoothScrolling, unlock } from "./smoothScroll";
 import { flightCopy } from "./flightCopy";
 
 const TAU = Math.PI * 2;
@@ -108,7 +108,9 @@ export function useFlight(
     const fit = () => {
       unit = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
+      // As it is on screen: in a short window the band is drawn smaller (.is-short).
+      const box = el.getBoundingClientRect();
+      const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr);
       if (w !== el.width || h !== el.height) { el.width = w; el.height = h; }
     };
     fit();
@@ -233,7 +235,7 @@ export function useFlight(
         else if (!smoothScrolling() && Math.abs(window.scrollY - holdEnd) > 1) jumpTo(holdEnd);
         return;
       }
-      if (reduced || copy.finished() || !Number.isFinite(holdEnd)) return;
+      if (reduced || isGuided() || copy.finished() || !Number.isFinite(holdEnd)) return;
       // Where the scroll is headed, not only where it is: a smooth glide that
       // will end past the hold is caught before it gets there.
       if (Math.max(window.scrollY, aimOf()) > holdEnd && window.scrollY <= holdEnd + 400) {

@@ -213,10 +213,28 @@ export function leadOf(path: PosterPath): number {
   return lead;
 }
 
-/** Arc progress for a progress round the whole lap, lead included. */
-export const arcAt = (q: number, lead: number) => -lead + q * (1 + lead);
+/**
+ * How much arc a sheet flies on past the arc's end, as a share of the arc.
+ *
+ * Nothing on a board as wide as the window: the arc is fitted so a sheet is
+ * out by its end. On a tablet the phone board stands in the middle of a wider
+ * page and the canvas runs `side` board px past it on both sides, so the
+ * circle is carried on until the whole sheet is past the page's edge too.
+ */
+export function tailOf(path: PosterPath, side: number): number {
+  if (side <= 0) return 0;
+  let tail = 0;
+  for (let e = 0; e < 1; e += 0.005) {
+    tail = e;
+    if (buildSheet(1 + e, 0, 0, 0, DEFAULT_TUNING, path).x >= path.board.w + side) break;
+  }
+  return tail;
+}
+
+/** Arc progress for a progress round the whole lap, lead and tail included. */
+export const arcAt = (q: number, lead: number, tail = 0) => -lead + q * (1 + lead + tail);
 /** The lap progress at which a sheet is at arc progress p. */
-export const lapAt = (p: number, lead: number) => (p + lead) / (1 + lead);
+export const lapAt = (p: number, lead: number, tail = 0) => (p + lead) / (1 + lead + tail);
 
 /** How many stations across the sheet, so a renderer can size its loops. */
 export const STATIONS = N;

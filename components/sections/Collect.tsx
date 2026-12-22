@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { Picture } from "@/components/Picture";
 import { numberOf, works, type Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
@@ -155,9 +156,15 @@ export function useCollectEntrance(
   return { onEnter, onMove };
 }
 
-/** A picture in a frame that opens its project, the project's name on the cursor. */
-export function Pic({ i, src, field, pan, px, className = "", style }: {
-  i: number; src: string; field: string; pan: number; px?: number; className?: string; style?: React.CSSProperties;
+/**
+ * A picture in a frame that opens its project, the project's name on the cursor.
+ * `sizes`: how wide the picture is drawn, for the browser to pick its copy by
+ * (a frame shows it by cover, so that is more than the frame). Every picture of
+ * a project opens the same page: only the `first` is a stop for the Tab key and
+ * read out. Off the window they load as the strip nears them (lib/useStrip.ts).
+ */
+export function Pic({ i, src, field, pan, px, sizes, first, className = "", style }: {
+  i: number; src: string; field: string; pan: number; px?: number; sizes: string; first?: boolean; className?: string; style?: React.CSSProperties;
 }) {
   const w = works[i];
   return (
@@ -172,10 +179,10 @@ export function Pic({ i, src, field, pan, px, className = "", style }: {
       data-page-tail={w.tail}
       data-click={`VIEW · ${w.title}`}
       aria-label={w.title}
+      {...(first ? {} : { tabIndex: -1, "aria-hidden": true })}
       style={style}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" decoding="async" data-field={field} data-item={i} />
+      <Picture src={src} sizes={sizes} alt="" loading="lazy" data-field={field} data-item={i} />
     </a>
   );
 }
@@ -185,13 +192,18 @@ export const Lines = ({ of }: { of: string[] }) => (
   <>{of.map((c, k) => <span key={k}>{k > 0 && <br />}{c}</span>)}</>
 );
 
+/** A picture that bleeds: the window's width and the pan, more in a tall window. */
+export const BLEED_SIZES = "max(116vw, 100vh)";
+/** Drawn `n` of the 1440 board's px wide. */
+const wide = (n: number) => `${((n / W) * 100).toFixed(1)}vw`;
+
 const HEADING = { color: "var(--color-heading)" } as const;
 
 function DeskPanel({ kind, i }: Panel) {
   const w = works[i];
   const pics = picturesOf(w);
   const D = DEPTH.desk;
-  if (kind === "bleed") return <Pic i={i} src={pics.bleed} field="works.items.gallery.image" pan={D.pan} className="colBleedPic" />;
+  if (kind === "bleed") return <Pic i={i} src={pics.bleed} field="works.items.gallery.image" pan={D.pan} sizes={BLEED_SIZES} className="colBleedPic" />;
 
   if (kind === "info") {
     const date = dateOf(w);
@@ -211,7 +223,7 @@ function DeskPanel({ kind, i }: Panel) {
             <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
           </div>
         </div>
-        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
+        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} first style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(64), bottom: r(34), gap: r(13) }}>
           <p className="pdTrim d160" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim d160" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
@@ -224,7 +236,7 @@ function DeskPanel({ kind, i }: Panel) {
     const row = (n: number, top: number, src: string, note: string, px: number) => (
       <div className="colRow" data-px={px} style={{ top: r(top), height: r(205) }}>
         <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({numberOf(n)})</p>
-        <Pic i={i} src={src} field="works.items.gallery.image" pan={D.pan} style={{ left: r(285), top: 0, width: r(205), height: r(205) }} />
+        <Pic i={i} src={src} field="works.items.gallery.image" pan={D.pan} sizes={wide(365)} style={{ left: r(285), top: 0, width: r(205), height: r(205) }} />
         {note && <p className="t b16 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(507), top: r(1), width: r(205), ...HEADING }}>{note}</p>}
         <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(507), bottom: 0, lineHeight: 1 }}><Lines of={w.categories} /></p>
       </div>
@@ -233,7 +245,7 @@ function DeskPanel({ kind, i }: Panel) {
       <>
         {row(0, 33, pics.one, w.note, D.row)}
         {row(1, 325, pics.two, "", D.row2)}
-        <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" px={D.second} pan={D.pan} style={{ left: r(839), top: r(34), width: r(574), height: r(732) }} />
+        <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" px={D.second} pan={D.pan} sizes={wide(1300)} style={{ left: r(839), top: r(34), width: r(574), height: r(732) }} />
       </>
     );
   }
@@ -242,16 +254,16 @@ function DeskPanel({ kind, i }: Panel) {
     <>
       <h2 className="sr-only">{w.title}</h2>
       <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({numberOf(i)})</p>
-      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
+      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} sizes={wide(475)} first style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
       <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440), lineHeight: 1 }}><Lines of={w.categories} /></p>
-      <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
+      <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (
         <a className="colLive" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
           <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }}>Available now</span>
           <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }}>Live version</span>
         </a>
       )}
-      <Pic i={i} src={pics.two} field="works.items.gallery.image" px={D.picture} pan={D.pan} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
+      <Pic i={i} src={pics.two} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
       {w.intro && (
         <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="works.items.intro" data-item={i} style={{ left: r(617), top: r(533), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.intro}</p>
       )}

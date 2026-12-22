@@ -1,5 +1,6 @@
 "use client";
 
+import { drawnScale } from "./drawnScale";
 import { keepPlace } from "./keepPlace";
 
 /**
@@ -41,7 +42,9 @@ function textNodes(root: HTMLElement): Text[] {
 
 /** Which line each run of characters sits on, read off the layout. */
 function measure(el: HTMLElement): Run[] {
-  const em = parseFloat(getComputedStyle(el).fontSize) || 16;
+  // On screen: the characters' boxes are read there, and a board drawn small
+  // has its lines closer together than half its own font size.
+  const em = (parseFloat(getComputedStyle(el).fontSize) || 16) * drawnScale(el);
   const range = document.createRange();
   const runs: Run[] = [];
   let line = 0;
@@ -55,7 +58,10 @@ function measure(el: HTMLElement): Run[] {
       if (/\s/.test(text[i])) continue;
       range.setStart(node, i);
       range.setEnd(node, i + 1);
-      const r = [...range.getClientRects()].find((b) => b.width > 0 || b.height > 0);
+      // WebKit gives the first letter after a break inside a word (user-|centric)
+      // two boxes: an empty one at the end of the line before, then its own.
+      const boxes = [...range.getClientRects()];
+      const r = boxes.find((b) => b.width > 0) ?? boxes.find((b) => b.height > 0);
       if (!r) continue;
       if (top === null) { top = r.top; continue; }
       if (r.top > top + em * 0.5) {

@@ -17,6 +17,30 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 **Đã sửa** (fixed, commit) · **Cố ý** (owner says it is meant) ·
 **Chờ thiết kế** (decided, waiting for the owner's design).
 
+## Two sides (owner, 2026-12-23)
+
+*Phải phân theo mặt kĩ thuật và mặt thiết kế.* The **Side** column is the
+classification: every bug is one of the two, and any list of bugs given to
+the owner is sorted by it first, then by kind.
+
+- **Kỹ thuật**: the site runs wrong. The owner sees only the symptom, so an
+  entry here reasons to the cause: symptom, cause, fix. Kinds: Cuộn, Tải
+  trang, Link and bàn phím, SEO and bảo mật, Công cụ.
+- **Thiết kế**: anything the owner can see is wrong, whatever its cause in
+  the code. Kinds: Typo, Responsive, Element (Preloader and Pinky, poster,
+  cursor, nút and menu, note, thẻ, ảnh dự án), Hình ảnh, Nội dung. A type
+  jerk is Typo even when the cause is the engine.
+
+The lettered groups below (by section) only say what to re-check when a part
+of the site is touched; they are not the classification.
+
+Open or waiting (2026-12-23):
+
+| Side | Open |
+|---|---|
+| Kỹ thuật | D2 (link of GRADUATION PROJECT) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page) |
+
 ## Which group a task belongs to
 
 | Group | Covers | Re-check |
@@ -35,122 +59,139 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 ## A. Preloader
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| A1 | 2026-12-17 | Motion stiff and robotic | desktop | Đã sửa (08873bf) |
-| A2 | 2026-12-17 | Can't play it again to check it | desktop | Đã sửa: `/?preloader` (08873bf) |
-| A3 | 2026-12-17 | Pinky rises in several steps; stretches too much going in | desktop | Đã sửa (08873bf) |
-| A4 | 2026-12-17 | Delay after landing before the Rive Pinky and the page | desktop | Đã sửa (08873bf) |
-| A5 | 2026-12-17 | Text bounces | desktop | Đã sửa (08873bf) |
-| A6 | 2026-12-17 | The rise at the start appears instantly instead of rising | desktop | Đã sửa (08873bf); later scenes 1–3 cut (158680c) |
-| A7 | 2026-12-18 | Fading trails behind the posters look bad; use paper physics like Works | desktop | Đã sửa (ab65580) |
-| A8 | 2026-12-18 | After landing she stomps a second time | desktop | Đã sửa (ab65580) |
-| A9 | 2026-12-18 | Posters fly in front of Pinky | desktop | Đã sửa (ab65580) |
-| A10 | 2026-12-18 | Jump stretch too long | desktop | Đã sửa (ab65580) |
-| A11 | 2026-12-18 | Loading digits jump around | desktop | Đã sửa (158680c, 1599e10) |
-| A12 | 2026-12-18 | Count stuck at 23: not the real loading | desktop | Đã sửa: real share loaded (158680c) |
-| A13 | 2026-12-18 | Count drawn over the posters | desktop | Đã sửa (158680c) |
-| A14 | 2026-12-18 | Count pushed out of the window instead of into its mask | desktop | Đã sửa (158680c) |
-| A15 | 2026-12-18 | A second of nothing before the preloader runs | desktop | Đã sửa (158680c) |
-| A16 | 2026-12-19 | Count must go into its mask the moment it reads 100 | desktop | Đã sửa (1599e10) |
-| A17 | 2026-12-19 | Count changes uneven and too fast | desktop | Đã sửa (1599e10) |
-| A18 | 2026-12-19 | (found) Phone overlay used the desktop's hole clip: Pinky showed under the hole | phone | Đã sửa (a811fa3) |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| A1 | Thiết kế · Element: Preloader, Pinky | 2026-12-17 | Motion stiff and robotic | desktop | Đã sửa (08873bf) |
+| A2 | Kỹ thuật · Công cụ | 2026-12-17 | Can't play it again to check it | desktop | Đã sửa: `/?preloader` (08873bf) |
+| A3 | Thiết kế · Element: Preloader, Pinky | 2026-12-17 | Pinky rises in several steps; stretches too much going in | desktop | Đã sửa (08873bf) |
+| A4 | Thiết kế · Element: Preloader, Pinky | 2026-12-17 | Delay after landing before the Rive Pinky and the page | desktop | Đã sửa (08873bf) |
+| A5 | Thiết kế · Typo | 2026-12-17 | Text bounces | desktop | Đã sửa (08873bf) |
+| A6 | Thiết kế · Element: Preloader, Pinky | 2026-12-17 | The rise at the start appears instantly instead of rising | desktop | Đã sửa (08873bf); later scenes 1–3 cut (158680c) |
+| A7 | Thiết kế · Element: poster | 2026-12-18 | Fading trails behind the posters look bad; use paper physics like Works | desktop | Đã sửa (ab65580) |
+| A8 | Thiết kế · Element: Preloader, Pinky | 2026-12-18 | After landing she stomps a second time | desktop | Đã sửa (ab65580) |
+| A9 | Thiết kế · Element: poster | 2026-12-18 | Posters fly in front of Pinky | desktop | Đã sửa (ab65580) |
+| A10 | Thiết kế · Element: Preloader, Pinky | 2026-12-18 | Jump stretch too long | desktop | Đã sửa (ab65580) |
+| A11 | Thiết kế · Element: Preloader, Pinky | 2026-12-18 | Loading digits jump around | desktop | Đã sửa (158680c, 1599e10) |
+| A12 | Kỹ thuật · Tải trang | 2026-12-18 | Count stuck at 23: not the real loading | desktop | Đã sửa: real share loaded (158680c) |
+| A13 | Thiết kế · Element: Preloader, Pinky | 2026-12-18 | Count drawn over the posters | desktop | Đã sửa (158680c) |
+| A14 | Thiết kế · Element: Preloader, Pinky | 2026-12-18 | Count pushed out of the window instead of into its mask | desktop | Đã sửa (158680c) |
+| A15 | Kỹ thuật · Tải trang | 2026-12-18 | A second of nothing before the preloader runs | desktop | Đã sửa (158680c) |
+| A16 | Thiết kế · Element: Preloader, Pinky | 2026-12-19 | Count must go into its mask the moment it reads 100 | desktop | Đã sửa (1599e10) |
+| A17 | Thiết kế · Element: Preloader, Pinky | 2026-12-19 | Count changes uneven and too fast | desktop | Đã sửa (1599e10) |
+| A18 | Thiết kế · Responsive | 2026-12-19 | (found) Phone overlay used the desktop's hole clip: Pinky showed under the hole | phone | Đã sửa (a811fa3) |
 
 ## B. Hero › Posters
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| B1 | 2026-12-19 | Without the preloader the posters pop in; reuse the burst | both | Đã sửa (1599e10) |
-| B2 | 2026-12-21 | Scrolling back up out of ExtraPoster, the posters never come back into the hero: it stays empty | both | Đã sửa (see this push) |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| B1 | Thiết kế · Element: poster | 2026-12-19 | Without the preloader the posters pop in; reuse the burst | both | Đã sửa (1599e10) |
+| B2 | Kỹ thuật · Cuộn | 2026-12-21 | Scrolling back up out of ExtraPoster, the posters never come back into the hero: it stays empty | both | Đã sửa (see this push) |
+| B3 | Thiết kế · Responsive | 2026-12-22 (found) | On a tablet (phone board in the middle of a wider window) the posters were cut in mid-air at the board's edge, 520 px wide; the same for ExtraPoster's posters and MoreWorks' notes | tablet | Đã sửa (see this push): `.msec` no longer cuts the sides, the page does; both decks' canvases are as wide as the page and the arc is carried on until a sheet is past its edge |
 
 ## C. Type and fonts
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| C1 | 2026-12-19 | "Giật phông" on the phone: type looks like it jerks; feels as if desktop fixes were not carried to the phone (owner confirmed on an iPhone) | phone | Đã sửa, chờ chủ xác nhận trên iPhone (see this push). The fonts never swapped (all faces loaded by 0.3 s, root size steady). The shake was moving text redrawn every frame by Safari: the MoreWorks notes (G2) and the drifting headlines. Both now move on their own layer (`force3D`, `will-change`, `backface-visibility`), so Safari moves the drawn text instead of redrawing it. |
-| C3 | 2026-12-20 | Type jerks at the end of its entrance: the mask frame looks wide while the words rise, then narrows when the animation ends | both | Đã sửa (see this push). Wrapping the words in masks changed where the engine laid them out (type trimmed by `text-box`): WebKit played Works, MoreWorks and the phone's About/Works headings 8–32 px lower and they jumped up when the masks came down; Firefox did 2–5 px on the Hero/Gallery bio. `lib/keepPlace.ts` reads every line's place before the masks go on and nudges each mask back (`position: relative; top`), re-reading from a copy of the original markup while the masks are up. `npm run layout:probe` (all engines, both boards, both pages): 0 jumps at unmask; text:audit 0 findings. |
-| C4 | 2026-12-22 (owner) | "Bị trồi 1 xíu chữ trước khi text appear": before a line of copy comes up, the tops of its letters already show as thin dashes under its mask (Collect, Detail, Hero/Works bio, About, Services, ExtraPoster) | both | Đã sửa (see this push). Every split line and word was parked a flat 155% of its line box below its mask; with a line height under 1 (40 px at 0.9, 12 px at 0.8…) the glyphs reach past the box and 0.7–5.6 px of ink stayed inside the mask's lower edge. Now parked by `clearOf(el)`, measured on the line's own ink. Measured: 30 slivers on the live site (/works/01, /collect, Chromium), 0 after, 3 engines, 4 pages, both boards. text:audit checks it (`linepeek`). |
-| C2 | 2026-12-18 (audit) | MoreWorks: "Lively" and the note "My partner" read 11 px and 30 px off after a long jump | phone | Đã sửa: not a bug in the page. The audit compared the same scroll number before and after ExtraPoster leaves the page (the page moves up by its height), so it measured two different places. `scripts/text_audit.py` now returns to where the calm scroll ended; text:audit 0 findings. |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| C1 | Thiết kế · Typo | 2026-12-19 | "Giật phông" on the phone: type looks like it jerks; feels as if desktop fixes were not carried to the phone (owner confirmed on an iPhone) | phone | Đã sửa, chờ chủ xác nhận trên iPhone (see this push). The fonts never swapped (all faces loaded by 0.3 s, root size steady). The shake was moving text redrawn every frame by Safari: the MoreWorks notes (G2) and the drifting headlines. Both now move on their own layer (`force3D`, `will-change`, `backface-visibility`), so Safari moves the drawn text instead of redrawing it. |
+| C3 | Thiết kế · Typo | 2026-12-20 | Type jerks at the end of its entrance: the mask frame looks wide while the words rise, then narrows when the animation ends | both | Đã sửa (see this push). Wrapping the words in masks changed where the engine laid them out (type trimmed by `text-box`): WebKit played Works, MoreWorks and the phone's About/Works headings 8–32 px lower and they jumped up when the masks came down; Firefox did 2–5 px on the Hero/Gallery bio. `lib/keepPlace.ts` reads every line's place before the masks go on and nudges each mask back (`position: relative; top`), re-reading from a copy of the original markup while the masks are up. `npm run layout:probe` (all engines, both boards, both pages): 0 jumps at unmask; text:audit 0 findings. |
+| C4 | Thiết kế · Typo | 2026-12-22 (owner) | "Bị trồi 1 xíu chữ trước khi text appear": before a line of copy comes up, the tops of its letters already show as thin dashes under its mask (Collect, Detail, Hero/Works bio, About, Services, ExtraPoster) | both | Đã sửa (see this push). Every split line and word was parked a flat 155% of its line box below its mask; with a line height under 1 (40 px at 0.9, 12 px at 0.8…) the glyphs reach past the box and 0.7–5.6 px of ink stayed inside the mask's lower edge. Now parked by `clearOf(el)`, measured on the line's own ink. Measured: 30 slivers on the live site (/works/01, /collect, Chromium), 0 after, 3 engines, 4 pages, both boards. text:audit checks it (`linepeek`). |
+| C2 | Kỹ thuật · Công cụ | 2026-12-18 (audit) | MoreWorks: "Lively" and the note "My partner" read 11 px and 30 px off after a long jump | phone | Đã sửa: not a bug in the page. The audit compared the same scroll number before and after ExtraPoster leaves the page (the page moves up by its height), so it measured two different places. `scripts/text_audit.py` now returns to where the calm scroll ended; text:audit 0 findings. |
+| C5 | Thiết kế · Typo | 2026-12-22 (found) | In a window that draws a board smaller (the Archive under 800 px of height, held sections on a phone on its side) a title could stand on one line, cut off, while it rose, and fall into two when it was done; the masks were measured in the wrong px | both | Đã sửa (see this push): what is read on screen and written as style goes through `lib/drawnScale.ts`; `text:audit` reads such boards right too |
+| C6 | Thiết kế · Typo | 2026-12-22 (found) | WebKit: 1 px of some 16 px lines still showed under the mask before they came up | desktop | Đã sửa (see this push): more air in `clearOf` |
+| C7 | Thiết kế · Typo | 2026-12-23 (found) | WebKit (iPhone, Safari): a word broken at its hyphen (user-centric in the bio on the Works page) kept its next letter on the line above while the lines rose, user-c / entric, then the letter jumped down and the line slid 8 px as the masks came off | phone | Đã sửa (see this push): `measure` in `lib/lines.ts` took the empty box WebKit gives that letter at the end of the line above |
 
 ## D. About
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| D1 | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Đã sửa (see this push): owner 2026-12-22 — open the section up so about 80% of "Me" and 70% of "just" show |
-| D2 | 2026-12-22 (found) | The GRADUATION PROJECT button has no link: `RedButton` gets no `href`, so pressing it does nothing | both | Mở (needs the address from the owner) |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| D1 | Thiết kế · Responsive | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Đã sửa (see this push): owner 2026-12-22 — open the section up so about 80% of "Me" and 70% of "just" show |
+| D2 | Kỹ thuật · Link, bàn phím | 2026-12-22 (found) | The GRADUATION PROJECT button has no link: `RedButton` gets no `href`, so pressing it does nothing | both | Mở (needs the address from the owner) |
+| D3 | Thiết kế · Hình ảnh | 2026-12-22 (found) | The About photo is 510 px wide and shown 539 px wide at 1440: soft on a sharp screen. Its Figma original (39:23, 960 px) is there, but figma.com could not be reached to fetch it | both | Mở (needs the picture, in Keystatic) |
 
 ## E. Services
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| E1 | 2026-12-19 (found) | Placeholder content: the four cards share one text, cards 1–3 one picture, and cards 3 and 4 one name, E-commerce Platforms, the design's sample (2026-12-22; before, "(service three)" and "Abc") | both | Mở (CMS content) |
-| E2 | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Chờ quyết định |
-| E3 | 2026-12-21 (owner) | Reaching the 4th card, the page moves on before its picture has opened and its words are up: it cannot be read (at release the picture was still about two thirds shut) | desktop | Đã sửa (see this push): after the settle the board holds still for a read (`read` 700 design px, settle 170 → 240), so the 4th card is all the way up and stands for a moment before the page moves on |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| E1 | Thiết kế · Nội dung | 2026-12-19 (found) | Placeholder content: the four cards share one text, cards 1–3 one picture, and cards 3 and 4 one name, E-commerce Platforms, the design's sample (2026-12-22; before, "(service three)" and "Abc") | both | Mở (CMS content) |
+| E2 | Thiết kế · Typo | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Cố ý theo Figma (2026-12-22): frame 27:1006 draws the next card's title faded at the right edge |
+| E3 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-21 (owner) | Reaching the 4th card, the page moves on before its picture has opened and its words are up: it cannot be read (at release the picture was still about two thirds shut) | desktop | Đã sửa (see this push): after the settle the board holds still for a read (`read` 700 design px, settle 170 → 240), so the 4th card is all the way up and stands for a moment before the page moves on |
+| E4 | Thiết kế · Hình ảnh | 2026-12-22 (found) | Pictures of cards 1–3 were 279 px wide and looked soft | both | Đã sửa (see this push): the same crop cut again from the 1920 px picture of Mooni, 1081 px wide. Card 4's (320 px) has no larger original here: Mở (CMS) |
+| E5 | Thiết kế · Typo | 2026-12-22 (found) | The titles ran over the caption Service as the cards went past it | desktop | Đã sửa (see this push): the words go behind an edge 16 px past the caption |
+| E6 | Thiết kế · Nội dung | 2026-12-22 (found) | Include (3) Focus Areas, with 4 cards | phone | Đã sửa (see this push): it counts the cards |
 
 ## F. Works
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| F1 | 2026-12-19 (found) | Posters crossing cover the italic "Works" in "Most Works" | desktop | Chờ quyết định |
-| F2 | 2026-12-21 | Works page: the posters only hover — they shiver and sway, but nothing reads as a poster flying (Hero and ExtraPoster do: perspective, a path, the paper bending) | both | Đã sửa, chờ chủ xem (see this push): a moving sheet now dips, banks, turns, bows deeper, flaps and lifts off the line with its speed (`lib/paperFly.ts`, `motion.rail.fly`, panel Lúc bay) |
-| F4 | 2026-12-21 | Works page: the posters only come on after all the type has risen (about 2 s); they should follow the words by about half a second | both | Đã sửa (see this push) |
-| F5 | 2026-12-21 | Works page: the project's name on the cursor lingers after the pointer leaves the poster and sits over the word of the next button (HOME, ARCHIVE…) | desktop | Đã sửa (see this push) |
-| F6 | 2026-12-22 | The name on the cursor (Works page poster) does not disappear the way text does: it was cut off by the closing lens, its lines shared one clip so the lower line slid over the upper one, and a new name replaced the old one with no motion | desktop | Đã sửa (see this push): each line its own mask, lines go up behind their own top edges while the lens holds open, the new name rises after the old has started leaving. |
-| F7 | 2026-12-22 | Pressing a project on the Works page: its name on the cursor vanished in one frame with the cursor instead of leaving by its masks | desktop | Đã sửa (see this push): the lines are set again in white over the pink at their exact place and pushed up out of their masks like the pressed button's word. |
-| F8 | 2026-12-22 | Works › Projects on the phone: the posters should be 4:3 across | phone | Đã sửa (see this push) |
-| F3 | 2026-12-21 | Works page: on load the portrait just stands there (no mask entrance) and Pinky pops in; she should come up out of a hole and jump, as in the preloader | desktop (the phone /works has neither) | Đã sửa (see this push) |
-| F9 | 2026-12-22 (found) | Works › Projects: all 9 projects carry the design's sample copy (Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng, Chú thích, Tháng 12), and projects 5–9 its year, 2025: not facts about the projects | both | Mở (CMS content) |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| F1 | Thiết kế · Element: poster | 2026-12-19 (found) | Posters crossing cover the italic "Works" in "Most Works" | desktop | Cố ý theo Figma (2026-12-22): frame 27:1006 draws a poster over Works |
+| F2 | Thiết kế · Element: poster | 2026-12-21 | Works page: the posters only hover — they shiver and sway, but nothing reads as a poster flying (Hero and ExtraPoster do: perspective, a path, the paper bending) | both | Đã sửa, chờ chủ xem (see this push): a moving sheet now dips, banks, turns, bows deeper, flaps and lifts off the line with its speed (`lib/paperFly.ts`, `motion.rail.fly`, panel Lúc bay) |
+| F4 | Thiết kế · Element: poster | 2026-12-21 | Works page: the posters only come on after all the type has risen (about 2 s); they should follow the words by about half a second | both | Đã sửa (see this push) |
+| F5 | Thiết kế · Element: cursor | 2026-12-21 | Works page: the project's name on the cursor lingers after the pointer leaves the poster and sits over the word of the next button (HOME, ARCHIVE…) | desktop | Đã sửa (see this push) |
+| F6 | Thiết kế · Element: cursor | 2026-12-22 | The name on the cursor (Works page poster) does not disappear the way text does: it was cut off by the closing lens, its lines shared one clip so the lower line slid over the upper one, and a new name replaced the old one with no motion | desktop | Đã sửa (see this push): each line its own mask, lines go up behind their own top edges while the lens holds open, the new name rises after the old has started leaving. |
+| F7 | Thiết kế · Element: cursor | 2026-12-22 | Pressing a project on the Works page: its name on the cursor vanished in one frame with the cursor instead of leaving by its masks | desktop | Đã sửa (see this push): the lines are set again in white over the pink at their exact place and pushed up out of their masks like the pressed button's word. |
+| F8 | Thiết kế · Responsive | 2026-12-22 | Works › Projects on the phone: the posters should be 4:3 across | phone | Đã sửa (see this push) |
+| F3 | Thiết kế · Element: Preloader, Pinky | 2026-12-21 | Works page: on load the portrait just stands there (no mask entrance) and Pinky pops in; she should come up out of a hole and jump, as in the preloader | desktop (the phone /works has neither) | Đã sửa (see this push) |
+| F9 | Thiết kế · Nội dung | 2026-12-22 (found) | Works › Projects: all 9 projects carry the design's sample copy (Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng, Chú thích, Tháng 12), and projects 5–9 its year, 2025: not facts about the projects | both | Mở (CMS content) |
 
 ## G. MoreWorks and Footer
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| G1 | 2026-12-19 (found) | A note covers "GoodBye" | both | Giữ nguyên (owner, 2026-12-22: the note stays over GoodBye as composed); on the phone "be a" now flush left under "This could" (see this push) |
-| G2 | 2026-12-19 (found; owner confirmed on an iPhone) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section) | phone | Đã sửa (see this push): each note slot and card on its own layer (`force3D` in `cardRail`, `will-change`/`backface-visibility` on `[data-cardslot]`, `[data-card]`), and the row no longer pulls itself sideways while the reader is scrolling (waits `cards.every` after the last scroll). Jitter probe in WebKit: 3–5 left, all the notes' throw-in entrance. The once-per-pass wrap of a note (1725 px) happens off the board (seam at x −669 / 1059). |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| G1 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-19 (found) | A note covers "GoodBye" | both | Giữ nguyên (owner, 2026-12-22: the note stays over GoodBye as composed); on the phone "be a" now flush left under "This could" (see this push) |
+| G2 | Thiết kế · Typo | 2026-12-19 (found; owner confirmed on an iPhone) | While scrolling, the notes' text jumps frame to frame in WebKit (160–180 jumps of 7–98 px over the section) | phone | Đã sửa (see this push): each note slot and card on its own layer (`force3D` in `cardRail`, `will-change`/`backface-visibility` on `[data-cardslot]`, `[data-card]`), and the row no longer pulls itself sideways while the reader is scrolling (waits `cards.every` after the last scroll). Jitter probe in WebKit: 3–5 left, all the notes' throw-in entrance. The once-per-pass wrap of a note (1725 px) happens off the board (seam at x −669 / 1059). |
 
 ## I. ExtraPoster
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| I1 | 2026-12-20 (found) | The Intro sentence's capitals peeked under their masks before it rose (40 px, 0.9 line height, parked at the house 155%) | both | Đã sửa (see this push): parked at `clearLift` (185%) |
-| I3 | 2026-12-22 | ExtraPoster on the phone: the copy groups should stand apart (Intro top, Skills bottom, space between), the posters bigger and further apart | phone | Đã sửa (see this push) |
-| I2 | 2026-12-20 (found) | Phone: the third poster lay over Skills' numbers when the list came up | phone | Đã sửa (see this push): the phone band is read from x 280, not 200 |
-| I4 | 2026-12-22 | *Bị giật chớp trước lúc cụm content thứ 2 hiện ra*: just before Skills came up the whole screen went blank for about 1.2 s | both | Đã sửa (see this push): the hold's scroll lock put `overflow: hidden` on html and body; the body then clipped its own box and nothing was painted at the scrolled position. The lock now only stops the input events. Video check: no blank frame, desktop and phone |
-| I5 | 2026-12-22 | After the reader stops scrolling, the posters should go on flying like while scrolling, in place | both | Đã sửa (see this push): `motion.flight.idle` |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| I1 | Thiết kế · Typo | 2026-12-20 (found) | The Intro sentence's capitals peeked under their masks before it rose (40 px, 0.9 line height, parked at the house 155%) | both | Đã sửa (see this push): parked at `clearLift` (185%) |
+| I3 | Thiết kế · Responsive | 2026-12-22 | ExtraPoster on the phone: the copy groups should stand apart (Intro top, Skills bottom, space between), the posters bigger and further apart | phone | Đã sửa (see this push) |
+| I2 | Thiết kế · Responsive | 2026-12-20 (found) | Phone: the third poster lay over Skills' numbers when the list came up | phone | Đã sửa (see this push): the phone band is read from x 280, not 200 |
+| I4 | Kỹ thuật · Cuộn | 2026-12-22 | *Bị giật chớp trước lúc cụm content thứ 2 hiện ra*: just before Skills came up the whole screen went blank for about 1.2 s | both | Đã sửa (see this push): the hold's scroll lock put `overflow: hidden` on html and body; the body then clipped its own box and nothing was painted at the scrolled position. The lock now only stops the input events. Video check: no blank frame, desktop and phone |
+| I5 | Thiết kế · Element: poster | 2026-12-22 | After the reader stops scrolling, the posters should go on flying like while scrolling, in place | both | Đã sửa (see this push): `motion.flight.idle` |
+| I6 | Thiết kế · Responsive | 2026-12-22 (found) | Phone on its side: Skills was written over Intro | phone | Đã sửa (see this push): copy and posters are drawn smaller until both fit |
+| I7 | Thiết kế · Responsive | 2026-12-22 (found) | Very wide, low window (2560×1080): the captions were cut by the window's top | desktop | Đã sửa (see this push) |
 
 ## H. Page as a whole
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| H2 | 2026-12-21 (owner) | Phone: tapping a text button that goes to another page (Go to HOME, …) made its word vanish at once under the pink, though it had come up through a mask | phone | Đã sửa (see this push): the word is set in white over the pink and pushed up out of its mask at the roll's pace |
-| H3 | 2026-12-22 | Desktop: hover a button and press it, and its word vanishes at once; it should be pushed up out of its mask, then gone | desktop (and the phone's push made visible) | Đã sửa (see this push) |
-| H4 | 2026-12-22 (owner) | The cursor changes shape too suddenly and stiffly for a liquid cursor: growing round a button's word it should spread softly, like the pink of the page transition | both (desktop cursor; the phone has none) | Rút lại (owner, 2026-12-22: "quá tệ"): reverted with H5, see H6 |
-| H6 | 2026-12-22 (owner) | After H4/H5: "lấy lại bản cursor trước khi tôi yêu cầu chỉnh sửa về phần liquid và biến đổi shape, … không cần cố làm nó liquid mà chỉ cần smooth việc đổi shape" | both (desktop cursor) | Đã sửa (see this push): the earlier cursor back, each change of shape eased in and out (420 / 340 ms), carrying its speed when the goal changes |
-| H5 | 2026-12-22 (owner) | "Tôi không thích nó bị snap": after H4 the lens still jolted whenever its goal changed mid-way (sliding to the next button, leaving and coming back): each change started a new run from a standstill, and between two buttons it shrank into the pointer and swelled again | both (desktop cursor) | Rút lại (owner, 2026-12-22: "quá tệ"): reverted, see H6 |
-| H7 | 2026-12-22 (owner) | "animation của nó chưa mượt và vẫn giật, đã vậy còn bị chậm lại cursor khi hover": changing shape the cursor stutters, and over a button it slows down | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the ease no longer restarts on every pointer move (lens at most 231 → about 30 px from the pointer on leaving a button), the head stays on the pointer throughout, the goo filter covers the trail instead of the window (median frame 50 → 16.7 ms on the test machine). Checked in Chromium, Firefox and WebKit. |
-| H8 | 2026-12-23 (owner) | Over a button the cursor snaps to it and feels stuck to the lump, instead of just moving there and changing shape | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the lens stays centred on the pointer, only its size changes; the pull to the button (`magnet`) is gone |
-| H1 | 2026-12-20 (found, on main before this push too) | Reload lands 1577 px (phone 2225 px) lower when the page is reloaded at the Services fold after it has folded once (visit the bottom, scroll back to the fold, reload). Elsewhere a reload lands where it was | both | Không phải lỗi (2026-12-22): the screen does not move. Re-checked at 1440×900 after a round trip to the Footer: before the reload Services ends at 734 px and Works starts at 734 px, after it the same. Only the scroll number differs, by the Services run, because the page reloads with the hold in place (the fold puts it back on unload, `unfoldInPlace`, on purpose) and it is folded again only once the services are out of the window. Elsewhere the number is equal too (0.25, 0.55, 0.7, 0.85 of the page, and 0.3–0.5 without the round trip, Chromium/WebKit, desktop and phone) |
-| — | 2026-12-22 sweep, with smooth scroll | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works`, wheel round trip | both | Sạch |
-| — | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| H2 | Thiết kế · Element: nút, menu | 2026-12-21 (owner) | Phone: tapping a text button that goes to another page (Go to HOME, …) made its word vanish at once under the pink, though it had come up through a mask | phone | Đã sửa (see this push): the word is set in white over the pink and pushed up out of its mask at the roll's pace |
+| H3 | Thiết kế · Element: nút, menu | 2026-12-22 | Desktop: hover a button and press it, and its word vanishes at once; it should be pushed up out of its mask, then gone | desktop (and the phone's push made visible) | Đã sửa (see this push) |
+| H4 | Thiết kế · Element: cursor | 2026-12-22 (owner) | The cursor changes shape too suddenly and stiffly for a liquid cursor: growing round a button's word it should spread softly, like the pink of the page transition | both (desktop cursor; the phone has none) | Rút lại (owner, 2026-12-22: "quá tệ"): reverted with H5, see H6 |
+| H6 | Thiết kế · Element: cursor | 2026-12-22 (owner) | After H4/H5: "lấy lại bản cursor trước khi tôi yêu cầu chỉnh sửa về phần liquid và biến đổi shape, … không cần cố làm nó liquid mà chỉ cần smooth việc đổi shape" | both (desktop cursor) | Đã sửa (see this push): the earlier cursor back, each change of shape eased in and out (420 / 340 ms), carrying its speed when the goal changes |
+| H5 | Thiết kế · Element: cursor | 2026-12-22 (owner) | "Tôi không thích nó bị snap": after H4 the lens still jolted whenever its goal changed mid-way (sliding to the next button, leaving and coming back): each change started a new run from a standstill, and between two buttons it shrank into the pointer and swelled again | both (desktop cursor) | Rút lại (owner, 2026-12-22: "quá tệ"): reverted, see H6 |
+| H7 | Thiết kế · Element: cursor | 2026-12-22 (owner) | "animation của nó chưa mượt và vẫn giật, đã vậy còn bị chậm lại cursor khi hover": changing shape the cursor stutters, and over a button it slows down | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the ease no longer restarts on every pointer move (lens at most 231 → about 30 px from the pointer on leaving a button), the head stays on the pointer throughout, the goo filter covers the trail instead of the window (median frame 50 → 16.7 ms on the test machine). Checked in Chromium, Firefox and WebKit. |
+| H8 | Thiết kế · Element: cursor | 2026-12-23 (owner) | Over a button the cursor snaps to it and feels stuck to the lump, instead of just moving there and changing shape | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the lens stays centred on the pointer, only its size changes; the pull to the button (`magnet`) is gone |
+| H9 | Kỹ thuật · Cuộn | 2026-12-22 (found) | Jumping to the foot of Home (End key, scrollbar) stopped one Services run short of it (1440: 7309 instead of 9656) | both | Đã sửa (see this push): the fold reads the scroll before it shortens the page |
+| H10 | Kỹ thuật · Cuộn | 2026-12-22 (found) | Phone: Go to › ABOUT stopped at the end of ExtraPoster, 664 px before About: the hold that waits for the copy caught the glide | phone | Đã sửa (see this push): a glide the site itself makes is let through (`isGuided`) |
+| H11 | Kỹ thuật · SEO, bảo mật | 2026-12-22 (found) | An address with no page showed Next's bare 404; no robots.txt, no sitemap, no picture when a link to Home, Works or Archive is shared; no security headers; Archive's tab title said Collect | both | Đã sửa (see this push) |
+| H1 | Kỹ thuật · Cuộn | 2026-12-20 (found, on main before this push too) | Reload lands 1577 px (phone 2225 px) lower when the page is reloaded at the Services fold after it has folded once (visit the bottom, scroll back to the fold, reload). Elsewhere a reload lands where it was | both | Không phải lỗi (2026-12-22): the screen does not move. Re-checked at 1440×900 after a round trip to the Footer: before the reload Services ends at 734 px and Works starts at 734 px, after it the same. Only the scroll number differs, by the Services run, because the page reloads with the hold in place (the fold puts it back on unload, `unfoldInPlace`, on purpose) and it is folded again only once the services are out of the window. Elsewhere the number is equal too (0.25, 0.55, 0.7, 0.85 of the page, and 0.3–0.5 without the round trip, Chromium/WebKit, desktop and phone) |
+| — | Kỹ thuật | 2026-12-22 sweep, with smooth scroll | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works`, wheel round trip | both | Sạch |
+| — | Kỹ thuật | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |
 
 ## J. Detail
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| J1 | 2026-12-22 | Going to a project's page, the page transition shows "Details": it must show that project's name instead, and the name set in Moraic and Swear together (Swear alone is too stiff for a project name). Only for the transition into a project's page; the other pages keep their name in Swear. Owner is preparing the design and will say when it is ready: wait for it, build nothing before. Where the name comes from now: `data-page-name="Details"` on VIEW (Works › Projects, both boards), the Works page's posters (`RailHit`), Collect's cards (both boards) and PREV./NEXT on a project's page (both boards); drawn by `components/PageTransition.tsx` (d160 / m90, `--cover-name`, carried to the next page). Long names (Mooni Mobile Application, 24 letters) must fit the window. | both | Đã sửa (see this push): Figma 70:594, `.coverProj` in `components/PageTransition.tsx`; the break is the CMS field Dòng 2 của tên |
-| J6 | 2026-12-22 | Going into a project's page, only the name's first line (Moraic) left the pink; the second line (Swear) stood still and was cut by the shrinking pink: one stagger ran through all 27 letters, so Swear started only after Moraic had gone | both | Đã sửa (see this push): every line of the name leaves at the same moment, letter by letter within its line |
-| J7 | 2026-12-22 | The Go to row on a project's page (and on Collect) lit HOME grey, as if you were on the home page; a project belongs to WORKS, Collect is ARCHIVE. One page had three names in the row (archive, ARCHIVES, Collect) | both | Đã sửa (see this push): `lib/sitemap.ts` / `docs/SITEMAP.md`; on a project's page WORKS is grey and still opens the list, HOME and ARCHIVE pink; on Collect ARCHIVE is grey; ARCHIVE everywhere |
-| J2 | 2026-12-22 | Scrolling a project's page, the pictures were cut at the top of the project's name; they must run over Works Details up to the window's top edge (Figma 72:1293) | desktop (the phone has no still layer) | Đã sửa (see this push) |
-| J3 | 2026-12-22 | A project's pictures must be 80 px apart; PREV. / NEXT must sit at the bottom of the screen (on a window taller than the 800 px board they floated above it) | both / desktop | Đã sửa (see this push) |
-| J4 | 2026-12-22 | On scroll the headline must leave and the row under it move up into its place, one after the other and smoothly; the headline comes back only once the pictures are at their start | desktop (the phone's headline scrolls away with the page) | Đã sửa (see this push): `lib/headAway.ts` |
-| J5 | 2026-12-22 (found) | Go to and HOME / COLLECT / WORKS stood 4 px lower than DICT / NGAN NGUYEN; the frame has them on one baseline | desktop | Đã sửa (see this push) |
-| J8 | 2026-12-22 (found) | Scrolled further down a project's page, the pictures pass over the row HOME / ARCHIVE / WORKS, so it cannot be pressed until the reader scrolls back up | desktop | Chờ quyết định |
-| J9 | 2026-12-22 (found) | Mooni Mobile Application and Mooni Website Promotional show the same pictures: the 4 Ảnh chi tiết, Ảnh Collect and Ảnh Collect 2 are identical files | both | Mở (CMS content) |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| J1 | Thiết kế · Typo | 2026-12-22 | Going to a project's page, the page transition shows "Details": it must show that project's name instead, and the name set in Moraic and Swear together (Swear alone is too stiff for a project name). Only for the transition into a project's page; the other pages keep their name in Swear. Owner is preparing the design and will say when it is ready: wait for it, build nothing before. Where the name comes from now: `data-page-name="Details"` on VIEW (Works › Projects, both boards), the Works page's posters (`RailHit`), Collect's cards (both boards) and PREV./NEXT on a project's page (both boards); drawn by `components/PageTransition.tsx` (d160 / m90, `--cover-name`, carried to the next page). Long names (Mooni Mobile Application, 24 letters) must fit the window. | both | Đã sửa (see this push): Figma 70:594, `.coverProj` in `components/PageTransition.tsx`; the break is the CMS field Dòng 2 của tên |
+| J6 | Thiết kế · Typo | 2026-12-22 | Going into a project's page, only the name's first line (Moraic) left the pink; the second line (Swear) stood still and was cut by the shrinking pink: one stagger ran through all 27 letters, so Swear started only after Moraic had gone | both | Đã sửa (see this push): every line of the name leaves at the same moment, letter by letter within its line |
+| J7 | Thiết kế · Element: nút, menu | 2026-12-22 | The Go to row on a project's page (and on Collect) lit HOME grey, as if you were on the home page; a project belongs to WORKS, Collect is ARCHIVE. One page had three names in the row (archive, ARCHIVES, Collect) | both | Đã sửa (see this push): `lib/sitemap.ts` / `docs/SITEMAP.md`; on a project's page WORKS is grey and still opens the list, HOME and ARCHIVE pink; on Collect ARCHIVE is grey; ARCHIVE everywhere |
+| J2 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-22 | Scrolling a project's page, the pictures were cut at the top of the project's name; they must run over Works Details up to the window's top edge (Figma 72:1293) | desktop (the phone has no still layer) | Đã sửa (see this push) |
+| J3 | Thiết kế · Responsive | 2026-12-22 | A project's pictures must be 80 px apart; PREV. / NEXT must sit at the bottom of the screen (on a window taller than the 800 px board they floated above it) | both / desktop | Đã sửa (see this push) |
+| J4 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-22 | On scroll the headline must leave and the row under it move up into its place, one after the other and smoothly; the headline comes back only once the pictures are at their start | desktop (the phone's headline scrolls away with the page) | Đã sửa (see this push): `lib/headAway.ts` |
+| J5 | Thiết kế · Element: nút, menu | 2026-12-22 (found) | Go to and HOME / COLLECT / WORKS stood 4 px lower than DICT / NGAN NGUYEN; the frame has them on one baseline | desktop | Đã sửa (see this push) |
+| J8 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-22 (found) | Scrolled further down a project's page, the pictures pass over the row HOME / ARCHIVE / WORKS, so it cannot be pressed until the reader scrolls back up | desktop | Giữ nguyên (2026-12-22): it follows J2 (the owner: pictures run over the headline to the top) and 72:1293; PREV. / NEXT stay in reach, and the Tab key brings the row back |
+| J9 | Thiết kế · Hình ảnh | 2026-12-22 (found) | Mooni Mobile Application and Mooni Website Promotional show the same pictures: the 4 Ảnh chi tiết, Ảnh Collect and Ảnh Collect 2 are identical files | both | Mở (CMS content) |
+| J10 | Kỹ thuật · SEO, bảo mật | 2026-12-22 (found) | A screen reader and a search engine read the name as Mooni MobileApplication, without the space | both | Đã sửa (see this push) |
 
 ## K. Collect
 
-| # | Reported | What | Board | Status |
-|---|---|---|---|---|
-| — | 2026-12-22 first build | Sweep 6 sizes × 3 engines, motion on and off: no page errors, no sideways overflow, last panel on the right edge, reload keeps its place, no broken pictures, no hidden type | both | Sạch |
-| K1 | 2026-12-22 (owner) | Archived and DICT / SKILL ACQUIRED (SKILL) should disappear as the reader starts to scroll, run by the scroll's progress, not a timed motion | both | Đã làm (see this push): scrubbed over the first 360 design px (phone 200), back down when scrolled back |
-| K2 | 2026-12-22 (found) | On a window taller than 800 the bleeding picture left 50 px of page above and below it | desktop | Đã sửa trước khi push |
+| # | Side | Reported | What | Board | Status |
+|---|---|---|---|---|---|
+| — | Kỹ thuật | 2026-12-22 first build | Sweep 6 sizes × 3 engines, motion on and off: no page errors, no sideways overflow, last panel on the right edge, reload keeps its place, no broken pictures, no hidden type | both | Sạch |
+| K1 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-22 (owner) | Archived and DICT / SKILL ACQUIRED (SKILL) should disappear as the reader starts to scroll, run by the scroll's progress, not a timed motion | both | Đã làm (see this push): scrubbed over the first 360 design px (phone 200), back down when scrolled back |
+| K2 | Thiết kế · Responsive | 2026-12-22 (found) | On a window taller than 800 the bleeding picture left 50 px of page above and below it | desktop | Đã sửa trước khi push |
+| K3 | Kỹ thuật · Tải trang | 2026-12-22 (found) | The Archive loaded 6.5 MB of pictures as it opened, on the phone too | both | Đã sửa (see this push): sized copies, in AVIF with full colour, each compared with the upload (STANDARDS › Engineering, Pictures), and a project's pictures load as the strip nears them: 0.8 MB desktop, 1 MB phone; none seen blank while scrolling through |
+| K4 | Kỹ thuật · Link, bàn phím | 2026-12-22 (found) | The Tab key went to pictures far out of the window, nothing on screen showing where it was | desktop | Đã sửa (see this push): one stop per project, and the strip glides to it |
+| K5 | Thiết kế · Responsive | 2026-12-22 (found) | Phone on its side: the date was written over the copy, which was cut off at the foot | phone | Đã sửa (see this push): the panels are drawn smaller in a window under 600 design px of height |

@@ -52,9 +52,14 @@ type Glide = { isRunning: boolean; from: number; value: number; to: number };
  * it came from, where it is, where it is going — moves by dy, so it carries on
  * unbroken from the new place and ends dy from where it would have. The nav's
  * glide to Works crosses the Services fold and still lands on Works.
+ *
+ * `from`: where the page stood before the caller changed its height. A page
+ * made shorter under a reader at its foot is pulled up by the browser itself,
+ * so a scroll read afterwards has the move in it already (2026-12-22, bug H7:
+ * End, or the scrollbar dragged to the bottom, landed a Services run short).
  */
-export function shiftBy(dy: number) {
-  const y = Math.max(0, window.scrollY + dy);
+export function shiftBy(dy: number, from = window.scrollY) {
+  const y = Math.max(0, from + dy);
   if (!lenis) {
     window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
     return;
@@ -72,9 +77,39 @@ export function shiftBy(dy: number) {
   } else lenis.scrollTo(y, { immediate: true, force: true });
 }
 
+/**
+ * A glide the reader asked for by name (the nav) is on its way. A section that
+ * would hold the page on the way past (ExtraPoster) lets it through: held, the
+ * phone's ABOUT stopped at ExtraPoster for good (2026-12-22, bug H8). It ends
+ * when the page gets there, when the reader takes over, or after GUIDE_MAX.
+ */
+let guided = false;
+const GUIDE_MAX = 4000;
+let letGo = () => {};
+const guide = (top: number) => {
+  letGo();
+  guided = true;
+  const t0 = performance.now();
+  let raf = 0;
+  letGo = () => {
+    guided = false;
+    cancelAnimationFrame(raf);
+    for (const e of ["wheel", "touchmove", "keydown"]) window.removeEventListener(e, letGo);
+    letGo = () => {};
+  };
+  const watch = () => {
+    if (Math.abs(window.scrollY - top) < 2 || performance.now() - t0 > GUIDE_MAX) letGo();
+    else raf = requestAnimationFrame(watch);
+  };
+  raf = requestAnimationFrame(watch);
+  for (const e of ["wheel", "touchmove", "keydown"]) window.addEventListener(e, letGo, { passive: true });
+};
+export const isGuided = () => guided;
+
 /** A jump the reader asked for (the nav): glides with smooth scroll, else the browser's smooth. */
 export function glideTo(y: number, instant = false) {
   const top = Math.max(0, Math.round(y));
+  guide(top);
   if (lenis) {
     lenis.resize();
     lenis.scrollTo(top, instant ? { immediate: true, force: true } : { force: true, duration: 1.2 });

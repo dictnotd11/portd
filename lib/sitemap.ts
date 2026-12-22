@@ -37,11 +37,11 @@ export type GoTo = {
   state: "active" | "parent" | "inactive";
 };
 
-/** The Go to row as the page `here` draws it. */
-export function goTo(here: PageId): GoTo[] {
+/** The Go to row as the page `here` draws it (null: the 404, on no page). */
+export function goTo(here: PageId | null): GoTo[] {
   return ROW.map((id) => {
     const p = PAGES[id];
-    const state = id === here ? "active" : PAGES[here].parent === id ? "parent" : "inactive";
+    const state = id === here ? "active" : here && PAGES[here].parent === id ? "parent" : "inactive";
     // On the home page its own tab goes to its top rather than loading it again.
     const href = id === "home" && here === "home" ? "#home" : p.path;
     return { id, label: p.label!, href, state };

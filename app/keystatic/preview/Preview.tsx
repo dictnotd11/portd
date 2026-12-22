@@ -235,7 +235,7 @@ export default function Preview() {
       const els = [...d.querySelectorAll(`[data-field~="${key}"]`)].filter((el) => item === "" || (el as HTMLElement).dataset.item === item);
       for (const el of els as HTMLElement[]) {
         if (draft.image) {
-          if (el instanceof HTMLImageElement) { el.removeAttribute("srcset"); el.src = draft.value; }
+          if (el instanceof HTMLImageElement) { el.parentElement?.querySelectorAll(":scope > source").forEach((o) => o.removeAttribute("srcset")); el.src = draft.value; }
           continue;
         }
         if (el.dataset.field?.includes(" ")) continue; // a picture with its description

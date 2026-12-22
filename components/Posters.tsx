@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
+import { canvasOf } from "@/lib/pictures";
 import { loadArt, type Art } from "@/lib/art";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -14,6 +15,7 @@ import {
   deckClock,
   lapAt,
   leadOf,
+  tailOf,
   DESK_PATH,
   type PosterPath,
   type Sheet,
@@ -87,7 +89,7 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
   // The pictures the deck opens with go in the page's own <head>, so they
   // load with the HTML instead of after the scripts (lib/art.ts).
   for (let i = 0; i < Math.min(path.count, posters.length); i++) {
-    if (posters[i].image) preload(posters[i].image, { as: "image", fetchPriority: "high" });
+    if (posters[i].image) preload(canvasOf(posters[i].image), { as: "image", fetchPriority: "high" });
   }
 
   useEffect(() => {
@@ -102,36 +104,19 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     const COUNT = path.count;
     const CYCLE = path.count * path.interval;
     const LEAD = leadOf(path);
+    // How far the canvas runs past the board on either side, board px: nothing
+    // but on a tablet, where the phone board stands in the middle of a wider
+    // page and a sheet is cut by the page's edge, not the board's (`fit`).
+    let SIDE = 0;
+    let TAIL = 0;
     // Lap offsets: the first sheet sits where the design draws it, the rest
     // evenly round the lap from there.
-    const OFFSETS = Array.from({ length: COUNT }, (_, i) => (lapAt(AT_A, LEAD) + i / COUNT) % 1);
-
-    /**
-     * The burst (owner, 2026-12-18; every opening since 2026-12-19). The deck
-     * never opens on the design frame, which made the posters pop in: when the
-     * page arrives (after the preloader, a page transition, a reload, a first
-     * visit without the preloader, on both boards) every sheet that would be
-     * on the board shoots out from under the bottom edge, along this same
-     * arc, and slows down evenly to the deck's own pace. A sheet is held back
-     * by D·(1 − t/burst)², which takes its speed down in a straight line and
-     * meets the deck's place and speed together at the end. The furthest-on
-     * sheet leaves first and fastest, so none overtakes another. A sheet
-     * already under the edge keeps its place.
-     */
-    const BURST = tokens.motion.posters.burst;
-    const FROM = lapAt(0.06, LEAD);
-    const HELD = OFFSETS.map((o) => {
-      if (!BURST || o <= FROM) return 0;
-      const rank = OFFSETS.filter((q) => q > o).length;
-      return o - (FROM - 0.025 * rank);
-    });
-    const heldBack = (i: number, clock: number) => (clock >= BURST ? 0 : HELD[i] * (1 - clock / BURST) ** 2);
-
-    // --- artwork ----------------------------------------------------------
-    // Decoded once and kept. Until one is ready the sheet shows its paper
-    // colour, so a poster is never a hole in the page.
-    // loadArt asks again for a picture whose request failed (lib/art.ts).
-    const art: (Art | null)[] = posters.map((c) => (c.image ? loadArt(c.image) : null));
+    const OFFSETS: number[] = [];
+    const lay = () => {
+      TAIL = tailOf(path, SIDE);
+      for (let i = 0; i < COUNT; i++) OFFSETS[i] = (lapAt(AT_A, LEAD, TAIL) + i / COUNT) % 1;
+    };
+    lay();
 
     // --- the backing store ------------------------------------------------
     // The board is laid out in rem, so its pixel size follows the viewport.
@@ -148,10 +133,41 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       if (w === el.width && h === el.height) return false;
       el.width = w;
       el.height = h;
-      scale = w / BOARD_W;
+      scale = h / BOARD_H;
+      const side = (w / scale - BOARD_W) / 2;
+      const was = SIDE;
+      SIDE = side < 1 ? 0 : side;
+      if (SIDE !== was) lay();
       return true;
     };
     fit();
+
+    /**
+     * The burst (owner, 2026-12-18; every opening since 2026-12-19). The deck
+     * never opens on the design frame, which made the posters pop in: when the
+     * page arrives (after the preloader, a page transition, a reload, a first
+     * visit without the preloader, on both boards) every sheet that would be
+     * on the board shoots out from under the bottom edge, along this same
+     * arc, and slows down evenly to the deck's own pace. A sheet is held back
+     * by D·(1 − t/burst)², which takes its speed down in a straight line and
+     * meets the deck's place and speed together at the end. The furthest-on
+     * sheet leaves first and fastest, so none overtakes another. A sheet
+     * already under the edge keeps its place.
+     */
+    const BURST = tokens.motion.posters.burst;
+    const FROM = lapAt(0.06, LEAD, TAIL);
+    const HELD = OFFSETS.map((o) => {
+      if (!BURST || o <= FROM) return 0;
+      const rank = OFFSETS.filter((q) => q > o).length;
+      return o - (FROM - 0.025 * rank);
+    });
+    const heldBack = (i: number, clock: number) => (clock >= BURST ? 0 : HELD[i] * (1 - clock / BURST) ** 2);
+
+    // --- artwork ----------------------------------------------------------
+    // Decoded once and kept. Until one is ready the sheet shows its paper
+    // colour, so a poster is never a hole in the page.
+    // loadArt asks again for a picture whose request failed (lib/art.ts).
+    const art: (Art | null)[] = posters.map((c) => (c.image ? loadArt(c.image) : null));
 
     const trace = (sh: Sheet) => traceSheet(ctx, sh);
     const dress = (sh: Sheet, img: HTMLImageElement, step = 1) => dressSheet(ctx, sh, img, step);
@@ -179,7 +195,7 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       // strength. Nothing fades: a sheet arrives by crossing an edge and
       // leaves the same way, and the path is fitted so that both happen at
       // the edge rather than in the middle of the hero.
-      if (sheet.x > BOARD_W || sheet.x + sheet.w < 0 || sheet.y > BOARD_H || sheet.y + sheet.h < 0) return null;
+      if (sheet.x > BOARD_W + SIDE || sheet.x + sheet.w < -SIDE || sheet.y > BOARD_H || sheet.y + sheet.h < 0) return null;
 
       ctx.save();
       trace(sheet);
@@ -190,9 +206,9 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     };
 
     const wipe = (all: boolean) => {
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.setTransform(scale, 0, 0, scale, SIDE * scale, 0);
       if (all) {
-        ctx.clearRect(0, 0, BOARD_W, BOARD_H);
+        ctx.clearRect(-SIDE, 0, BOARD_W + 2 * SIDE, BOARD_H);
         last.fill(null);
         return;
       }
@@ -239,8 +255,8 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     const onScreenBox = (b: Box | null) => {
       if (!b) return false;
       const cr = el.getBoundingClientRect();
-      const k = cr.width / BOARD_W;
-      const x0 = cr.left + b.x * k, x1 = cr.left + (b.x + b.w) * k;
+      const k = cr.height / BOARD_H;
+      const x0 = cr.left + (b.x + SIDE) * k, x1 = cr.left + (b.x + SIDE + b.w) * k;
       const y0 = cr.top + b.y * k, y1 = cr.top + (b.y + b.h) * k;
       return x1 > 0 && x0 < window.innerWidth && y1 > 0 && y0 < window.innerHeight;
     };
@@ -432,14 +448,14 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
           // Keep where it would be, so coming back to the top can tell
           // whether letting it go would show it popping in.
           const a = art[carrying[i] % posters.length];
-          const sh = a ? buildSheet(arcAt(p, LEAD), clock, i * 2.1, 0, tuningRef.current, path) : null;
+          const sh = a ? buildSheet(arcAt(p, LEAD, TAIL), clock, i * 2.1, 0, tuningRef.current, path) : null;
           last[i] = null;
           parkedBox[i] = sh ? { x: sh.x, y: sh.y, w: sh.w, h: sh.h } : null;
           continue;
         }
         // The sheet only starts living once the design frame has been seen.
         const settle = tuningRef.current.settleIn;
-        last[i] = draw(i, carrying[i], arcAt(p, LEAD), clock, settle <= 0 ? 1 : Math.min(1, clock / settle), 1, i * 2.1, lean);
+        last[i] = draw(i, carrying[i], arcAt(p, LEAD, TAIL), clock, settle <= 0 ? 1 : Math.min(1, clock / settle), 1, i * 2.1, lean);
       }
 
     };

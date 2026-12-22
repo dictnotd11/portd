@@ -1,5 +1,6 @@
 import { tokens } from "@/lib/tokens";
 import { works } from "@/lib/content";
+import { canvasOf } from "@/lib/pictures";
 
 import RedButton from "../RedButton";
 
@@ -137,7 +138,7 @@ export default function Works({ top }: { top: number }) {
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img decoding="async" src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} {...(i >= 0 && i < works.length ? { "data-field": "works.items.image", "data-item": i } : {})} />
+              <img decoding="async" src={canvasOf(w.image)} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} {...(i >= 0 && i < works.length ? { "data-field": "works.items.image", "data-item": i } : {})} />
             </div>
           ))}
         </div>
@@ -165,7 +166,7 @@ export default function Works({ top }: { top: number }) {
             </div>
             <div data-part style={{ width: r(105), height: r(96), overflow: "hidden", flex: "none" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img decoding="async" src={w.image} alt="" aria-hidden data-field="works.items.image" data-item={i} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img decoding="async" src={canvasOf(w.image)} alt="" aria-hidden data-field="works.items.image" data-item={i} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}

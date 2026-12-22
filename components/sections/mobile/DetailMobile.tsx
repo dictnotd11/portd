@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Picture } from "@/components/Picture";
 import { numberOf, works } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
@@ -59,8 +60,7 @@ export default function DetailMobile({ index }: { index: number }) {
           aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
           style={{ width: r(120), height: r(67.5) }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={o.image} alt="" loading="lazy" decoding="async" data-field="works.items.image" data-item={j} />
+          <Picture src={o.image} sizes="min(31vw, 160px)" alt="" loading="lazy" decoding="async" data-field="works.items.image" data-item={j} />
         </a>
       </div>
     );
@@ -112,7 +112,7 @@ export default function DetailMobile({ index }: { index: number }) {
           <div className="pdInfoText" style={{ gap: r(20) }}>
             <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title works.items.tail" data-item={index}>
               {w.head}
-              {w.tail && <><br />{w.tail}</>}
+              {w.tail && <>{" "}<br />{w.tail}</>}
             </h2>
             {w.intro && (
               <p className="pdTrim mbody16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={index}>{w.intro}</p>
@@ -133,13 +133,12 @@ export default function DetailMobile({ index }: { index: number }) {
 
       <div className="pdmStrip" data-block="pictures" style={{ marginTop: r(40), gap: r(40) }}>
         {w.gallery.map((src, k) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Picture
             key={`${src}-${k}`}
             src={src}
+            sizes="min(87.7vw, 456px)"
             alt={k === 0 ? w.title : ""}
             {...(k < 1 ? { "data-fig": "" } : { loading: "lazy" as const })}
-            decoding="async"
             data-field="works.items.gallery.image"
             data-item={index}
           />

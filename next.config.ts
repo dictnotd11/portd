@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // The fonts never change under the same name (scripts/check-fonts.mjs
   // enforces it), so a browser keeps them a year and never asks again. With
   // Vercel's default (max-age=0, must-revalidate) every page change waited on
@@ -9,7 +10,23 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Files are only what they say they are, other sites get no more than
+        // our address, and nobody else may show the site (or the CMS) in a
+        // frame; the CMS preview frames it from the same address.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+      {
         source: "/fonts/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Named by their content (scripts/content-versions.mjs).
+        source: "/sized/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {

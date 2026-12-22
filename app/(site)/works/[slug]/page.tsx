@@ -10,7 +10,7 @@ import { numberOf, works } from "@/lib/content";
  * their number, so a link that has to outlive a rename (the CMS preview,
  * /map) can use one.
  */
-export const dynamicParams = false;
+export const dynamicParams = true; // a name that is no project's is the site's own 404 (find, below)
 
 export function generateStaticParams() {
   return [...works.map((w) => ({ slug: w.slug })), ...works.map((_, i) => ({ slug: numberOf(i) }))];

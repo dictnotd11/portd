@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Desktop from "@/components/Desktop";
 import Mobile from "@/components/Mobile";
 import Preloader from "@/components/Preloader";
 import RailTuner from "@/components/works/RailTuner";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Page() {
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import { drawnScale } from "./drawnScale";
 import { CLEAR, CLEAR_LIFT } from "./motion";
 import { firstTop, keepPlaceOf } from "./keepPlace";
 
@@ -40,6 +41,7 @@ function lastBaseline(root: HTMLElement): number | null {
   let best: { bottom: number; base: number } | null = null;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
+  const z = drawnScale(root);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const host = n.parentElement;
     if (!n.textContent?.trim() || !host || host.closest(".rollNext, .sr-only")) continue;
@@ -52,7 +54,7 @@ function lastBaseline(root: HTMLElement): number | null {
     const cs = getComputedStyle(host);
     ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m = ruler.measureText("H");
-    const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    const a = m.fontBoundingBoxAscent * z, d = m.fontBoundingBoxDescent * z;
     best = { bottom: q.bottom, base: q.top + (q.height - (a + d)) / 2 + a };
   }
   return best ? best.base : null;
@@ -67,6 +69,7 @@ function lastBaseline(root: HTMLElement): number | null {
 function firstInkTop(root: HTMLElement): number | null {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
+  const z = drawnScale(root);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const host = n.parentElement;
     if (!n.textContent?.trim() || !host || host.closest(".rollNext, .sr-only")) continue;
@@ -78,8 +81,8 @@ function firstInkTop(root: HTMLElement): number | null {
     const cs = getComputedStyle(host);
     ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m = ruler.measureText(n.textContent.trim());
-    const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
-    return q.top + (q.height - (a + d)) / 2 + a - m.actualBoundingBoxAscent;
+    const a = m.fontBoundingBoxAscent * z, d = m.fontBoundingBoxDescent * z;
+    return q.top + (q.height - (a + d)) / 2 + a - m.actualBoundingBoxAscent * z;
   }
   return null;
 }
@@ -121,6 +124,7 @@ export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {
   // box trimmed to one line, so its second line was cut off for the whole
   // rise and popped in at the end (owner, 2026-12-17). The lower edge is let
   // down to the last line's baseline, then the usual bleed below it.
+  const z = drawnScale(el); // boxes are read on screen, the clip is written in the board's own px
   const box = el.getBoundingClientRect();
   const base = lastBaseline(shift);
   const below = base === null ? 0 : Math.max(0, base - box.bottom);
@@ -135,16 +139,16 @@ export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {
   // to its own ink, or the last pixels of every capital popped in at the end.
   const ink = firstInkTop(shift);
   const above = ink === null ? 0 : Math.max(0, box.top - 0.45 * box.height - ink);
-  const bottomEdge = below > 0.5 ? `calc(${-bleed}em - ${below.toFixed(1)}px)` : `${-bleed}em`;
+  const bottomEdge = below > 0.5 ? `calc(${-bleed}em - ${(below / z).toFixed(1)}px)` : `${-bleed}em`;
   const topEdge = o.closeTop
-    ? `${-Math.max(0, box.top - (ink ?? box.top) + 1).toFixed(1)}px`
-    : above > 0.5 ? `calc(-45% - ${above.toFixed(1)}px)` : "-45%";
+    ? `${-(Math.max(0, box.top - (ink ?? box.top) + 1) / z).toFixed(1)}px`
+    : above > 0.5 ? `calc(-45% - ${(above / z).toFixed(1)}px)` : "-45%";
   // How far a piece must travel to be fully out of sight, below the lower
   // edge on the way in and above the upper edge on the way out, measured on
   // its ink. The house distance (clearLift, in the shift's height) is a
   // minimum; a piece that would still show a sliver there goes further.
   if (h > 0) {
-    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const fs = (parseFloat(getComputedStyle(el).fontSize) || 16) * z;
     const lowEdge = box.bottom + bleed * fs + below;
     const highEdge = box.top - 0.45 * box.height - above;
     const inkTop = ink ?? box.top;
@@ -171,6 +175,7 @@ function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
   let top = Infinity, bottom = -Infinity;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
+  const z = drawnScale(root);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const host = n.parentElement;
     const text = n.textContent?.trim();
@@ -180,13 +185,13 @@ function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
     const cs = getComputedStyle(host);
     ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m = ruler.measureText(text);
-    const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    const a = m.fontBoundingBoxAscent * z, d = m.fontBoundingBoxDescent * z;
     range.selectNodeContents(n);
     for (const q of range.getClientRects()) {
       if (q.width < 0.5) continue;
       const base = q.top + (q.height - (a + d)) / 2 + a;
-      top = Math.min(top, base - m.actualBoundingBoxAscent);
-      bottom = Math.max(bottom, base + m.actualBoundingBoxDescent);
+      top = Math.min(top, base - m.actualBoundingBoxAscent * z);
+      bottom = Math.max(bottom, base + m.actualBoundingBoxDescent * z);
     }
   }
   return Number.isFinite(top) ? { top, bottom } : null;
@@ -203,16 +208,20 @@ function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
 export function clearOf(piece: Element, dir: 1 | -1 = 1, least: number = CLEAR): number {
   const el = piece as HTMLElement;
   const mask = el.parentElement;
-  const h = el.offsetHeight;
+  const z = drawnScale(el);
+  const h = el.offsetHeight * z;
   const ink = h ? inkOf(el) : null;
   if (!mask || !ink) return dir * least;
   const cs = getComputedStyle(mask);
   const fs = parseFloat(cs.fontSize) || 16;
-  const len = (v: string | undefined) => (!v ? 0 : v.endsWith("em") ? parseFloat(v) * fs : parseFloat(v) || 0);
+  const len = (v: string | undefined) => (!v ? 0 : (v.endsWith("em") ? parseFloat(v) * fs : parseFloat(v) || 0) * z);
   const inset = cs.clipPath.startsWith("inset(") ? cs.clipPath.slice(6, -1).split(/\s+/) : [];
   const [t, , b = t] = inset;
   const box = mask.getBoundingClientRect();
-  const ty = new DOMMatrix(getComputedStyle(el).transform).m42; // read at rest; taken off if not
-  const need = dir > 0 ? box.bottom - len(b) - (ink.top - ty) + 2 : ink.bottom - ty - (box.top + len(t)) + 2;
+  const ty = new DOMMatrix(getComputedStyle(el).transform).m42 * z; // read at rest; taken off if not
+  // Some air past the edge: WebKit rounds a face's own ascent, and a sliver of
+  // a pixel or two was still over it at 16 px type.
+  const air = 0.35 * fs * z;
+  const need = dir > 0 ? box.bottom - len(b) - (ink.top - ty) + air : ink.bottom - ty - (box.top + len(t)) + air;
   return dir * Math.max(least, (need / h) * 100);
 }

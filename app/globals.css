@@ -475,7 +475,9 @@ img { display: block; }
 .mt { font-weight: 400; }
 /* One section of the mobile board: the frame's own width, placed at the
    frame's own offset, as tall as the frame draws it. */
-.msec { position: absolute; left: 0; width: 24.375rem; overflow: hidden; overflow: clip; }
+/* Cut top and bottom only: at the sides the page's edge does it (.stageWrap),
+   so on a tablet, wider than the board, nothing stops in mid-air. */
+.msec { position: absolute; left: 0; width: 24.375rem; overflow: hidden; overflow: visible clip; }
 /* A section that holds the page clips on its held layer instead: the layer is
    parked a long way outside the section's own box once its run is over, and
    a clip on the section would take the whole of it off the page. */
@@ -554,17 +556,20 @@ img { display: block; }
 
 /* The phone's deck: the same canvas over the phone's hero. Heights come
    from the path (board plus reach), set on the element. */
-.mposters { width: 24.375rem; }
+/* As wide as the page, which on a tablet is more than the board (Posters.tsx,
+   SIDE). */
+.mposters { left: calc(50% - 50vw); width: 100vw; }
 
 /* The heroes do not clip top and bottom: the deck's canvas runs on under the
    next section, so a sheet rises from under the screen's edge instead of
    being cut by the hero's. The sides are still cut, by the board and page. */
-.heroOpen, .msec.heroOpen { overflow: visible; overflow: clip visible; }
+.heroOpen { overflow: visible; overflow: clip visible; }
+.msec.heroOpen, .msec.flightOpen { overflow: visible; }
 
 /* Flight's deck runs past the section's top and bottom (lib/flight.ts,
    extentOf) so a sheet going out over the hero or coming in past About is
    cut only by the screen's edge. */
-.flightOpen, .msec.flightOpen { overflow: visible; overflow: clip visible; }
+.flightOpen { overflow: visible; overflow: clip visible; }
 /* The sections after ExtraPoster share one layer, laid over the whole stage. */
 .afterFlight {
   position: absolute;
@@ -598,6 +603,21 @@ img { display: block; }
   pointer-events: none;
   z-index: var(--layer-posters);
 }
+
+/* The phone's deck is as wide as the page, more than the board on a tablet. */
+.flightBand .flightDeck { left: calc(50% - 50vw); width: 100vw; }
+/* The phone's copy in a window too short for Intro over Skills (a phone on
+   its side): the two are drawn smaller, --copy-k, rather than one over the
+   other, and the posters with them, so the last one stands clear of both. */
+.flightCopy { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.is-short > .flightCopy {
+  height: calc(100% / var(--copy-k));
+  transform: scale(var(--copy-k));
+  transform-origin: 50% 0;
+  z-index: var(--layer-type);
+}
+.is-short > .flightBand { transform: scale(var(--copy-k)); z-index: var(--layer-posters); }
+.is-short > .flightBand .flightDeck { left: calc(50% - 50vw / var(--copy-k)); width: calc(100vw / var(--copy-k)); }
 
 /* ---------- the works reel ---------- */
 /* The layer the section is held by: it is fixed to the viewport while the
@@ -1021,6 +1041,10 @@ a.railHit { cursor: pointer; }
   background: var(--color-line);
 }
 
+/* The 404 (components/sections/NotFound.tsx): one window. */
+.missing { position: relative; height: 100vh; height: 100svh; min-height: 15rem; overflow: clip; }
+.missing--phone { width: 24.375rem; margin: 0 auto; }
+
 /* Phone: the page reads top to bottom in the 390 column. */
 .pdm { position: relative; margin: 0 auto; box-sizing: border-box; }
 .pdmHead { position: relative; }
@@ -1055,7 +1079,8 @@ a.railHit { cursor: pointer; }
   transform: scale(var(--k));
   transform-origin: 0 0;
 }
-.colm .colBoard { inset: 0; width: 100%; height: 100%; transform: none; }
+/* Drawn smaller only in a window too short for a panel (a phone on its side). */
+.colm .colBoard { inset: 0 auto auto 0; width: calc(100% / var(--k)); height: calc(100% / var(--k)); }
 .colHead { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
 .colHead :is(p, h1) { margin: 0; }
 .colHead a { pointer-events: auto; }
