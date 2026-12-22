@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Cursor: no lag and no stutter over buttons (H7)
+- Changed: the look and the times (420 / 340 ms) are as they were; what moves them is not. (1) The pink head stays on the pointer all the time, under the lens too; before, it vanished over a button and grew back late. (2) The lens follows the head and is only drawn to the button by an ease; before, that ease started again on every pointer move and the lens hung behind. (3) The head tows the lens, so a quick move from one button to the next stays one shape. (4) The goo filter covers the trail's own box instead of the whole window, the page is measured once a frame before anything is written, and the button under the pointer is no longer measured on every move. New token `motion.cursor.tow` 60 ms. Spec in STANDARDS › Cursor.
+- Commits: see this push.
+- Checked (groups H: H3–H7; F: F5–F7), Chromium only (Firefox and WebKit could not be downloaded here), production builds before and after, same pointer path on `/works` at 1440 × 800: lens to pointer at most 231 → about 50 px crossing ARCHIVE, 153 → about 30 px leaving it, 76 → 9 px moving on a project's name; median frame 50 → 16.7 ms (software rendering, so only the ratio means something). Filmed in 67 ms steps before and after and looked at. Name lens, name to button, both presses, scroll to top, reduced motion, buttons scrolled under a still pointer; stills or lens logs at 1366 × 650, 1440 × 900, 820 × 1180. No page errors, build and types clean. Not run: text:audit, layout:probe (no type or layout changed), the phone sizes (no cursor).
+- Effect: + the cursor keeps the hand's speed everywhere. − on a quick exit the round head shows at the lens's edge for a few frames; Safari and Firefox still to be looked at.
+
 ## 2026-12-22 · The design's sample copy in place of the bracketed placeholders
 - Changed: (1) Works › Projects, all 9: Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng and Chú thích carry the words drawn in Figma Port 2028 (Detail 39:69, Collect 64:204, Works 27:1098) instead of (type), (intro), (category)…; Tháng is 12 for all, as the frame's 12 . 2025, and projects 5–9, which had no year, say 2025. (2) Services: cards 3 and 4, (service three) and Abc, now read E-commerce Platforms with the frame's text (27:1127, 27:1128). Names, pictures, the years of projects 1–4 and cards 1–2 are untouched. MoreWorks already had the frame's words.
 - Commits: see this push.

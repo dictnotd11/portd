@@ -124,10 +124,14 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
    the blobs in it are melted together by the goo filter. Once it is running
    the native cursor is hidden everywhere, links included — over a link the
    blob swells instead of the arrow turning into a hand. */
-.cursor { position: fixed; inset: 0; z-index: var(--layer-cursor); pointer-events: none; }
+.cursor { position: fixed; inset: 0; z-index: var(--layer-cursor); contain: strict; pointer-events: none; }
+/* Only as big as the trail: the script moves and sizes it, since the filter
+   costs by area. */
 .cursorBlobs {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  will-change: transform;
   filter: url(#cursor-goo);
   opacity: 0;
   transition: opacity var(--motion-duration-react) ease;
