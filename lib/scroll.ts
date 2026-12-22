@@ -1283,7 +1283,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
 
     exits.forEach((e) => {
       if (!e.mask) return;
-      gsap.set(e.mask.shift, { yPercent: SVC_SINK * (Number(e.mask.shift.dataset.reach) || 1) * (leave(clamp01((intro - e.at) / (1 - e.at))) as number) });
+      // Up behind its mask's top edge, as every text leaves (owner,
+      // 2026-12-22: the intro used to sink downward, the one exit on the site
+      // that went down). Scrolled back, it comes back down the way it went.
+      gsap.set(e.mask.shift, { yPercent: -liftOf(e.mask.shift) * (leave(clamp01((intro - e.at) / (1 - e.at))) as number) });
     });
 
     const sunk = leave(clamp01(intro)) as number;
@@ -1299,8 +1302,14 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       // The title is on the board before its cluster arrives, so it leaves
       // the way the rest of the intro does and comes back up with the
       // cluster. The paragraph was never there to leave.
+      // A waiting title leaves upward with the intro; once its cluster comes
+      // (the intro is gone by then: measured, sunk = 1 at every title's first
+      // move), it rises from below its lower edge like the rest of the
+      // cluster. The switch happens while it is out of sight above.
       c.heads.forEach((line, k) => {
-        gsap.set(line, { yPercent: SVC_SINK * (1 - (c.head[k] ?? 0)) * (G.offstage ? 1 : sunk) });
+        const h = c.head[k] ?? 0;
+        const y = G.offstage ? SVC_SINK * (1 - h) : h > 0 && sunk >= 0.999 ? SVC_SINK * (1 - h) : -SVC_SINK * (1 - h) * sunk;
+        gsap.set(line, { yPercent: y });
       });
       c.lines.forEach((line, k) => {
         gsap.set(line, { yPercent: SVC_SINK * (1 - (c.copyAt[k] ?? 0)) });

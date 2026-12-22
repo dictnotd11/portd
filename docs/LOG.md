@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Text leaves the same way everywhere (audit)
+- Changed: audited every place text disappears. Services' intro (headline, (such as), bio) sank downward behind its lower edge, the only text on the site that left downward; it now goes up behind its top edge by `liftOf` on `ease.leave`, and the waiting service titles leave up with it, then rise from below with their cluster. The cursor's name leaves on `ease.settle` (it was on `ease.leave`, against the rule). Everything else already matched: Works › Projects' row, the pressed button's word, the page transition's name, the preloader's count, the cursor's name.
+- Commits: see this push.
+- Checked (groups C, E): Services filmed desktop and phone (intro cut at its top edge going up); exited pieces show no ink inside their masks, 3 engines × 2 boards; text:audit 0 findings; layout probe 0 jumps at unmask.
+- Effect: + one rule for every exit: up behind the top edge. − scrolled back, Services' intro now comes back down from above (the scroll running it back), not up from below.
+
 ## 2026-12-22 · ExtraPoster: no blank flash before Skills; posters fly in place when the scroll stops
 - Changed: the screen no longer goes white for about a second just before Skills comes up (bug I4: the hold's scroll lock had hidden the page's overflow, which made the page clip itself; the lock now only stops the wheel, touch and scroll keys). Once the reader stops scrolling, the posters on screen go on flying where they are, the Works way (tip, bank, turn, wind curl, lift, the paper flapping), on a slow swinging wind (`motion.flight.idle`; I5); scrolling again hands back to the scroll. This replaces the end-of-run flutter and the no-float rule (STANDARDS › ExtraPoster).
 - Commits: see this push.
