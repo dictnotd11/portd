@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Cursor: no more snapping when it changes shape (H5)
+- Changed: the lens round a button's word or a project's name now moves on springs instead of timed runs: it grows out of the head itself, slides from one button to the next in one flow (it no longer shrinks into the pointer in the gap between them: 140 ms grace), and when the pointer leaves and comes back half-way it turns round without stopping. It disappears only once it is exactly the head again, so the trail takes over seamlessly. Tokens: `motion.cursor.morphIn` / `morphOut` now mean the spring's settle time (650 / 550 ms), new `wrapGrace` 140 ms; `motion.ease.morph` removed. Spec in STANDARDS › Cursor.
+- Commits: see this push.
+- Checked (groups H: H3, H4, H5; F: F5, F6, F7): per-frame log of the lens in Chromium, Firefox and WebKit over ARCHIVE → WORKS → away → back → away: the lens appears at 46 × 46 (the head with its torn edge) and disappears at 46 × 46; ARCHIVE → WORKS goes 117 → 109 px wide with no dip; filmed at 25 fps and looked at frame by frame (enter: the trail's drop becomes the lens; switch: one slide; leave: falls with the pointer and shrinks). Stills in Firefox (VIEW, CONTACT), WebKit (GRADUATION PROJECT 820 × 1180), Chromium phone board (FIGMA): lens round the word, word centred. Works page name lens opens and closes. Reduced motion: lens at once. Type check and build clean, no page errors. The full 6-size sweep was not rerun (only the cursor changed).
+- Effect: + the cursor stays one liquid shape through every change, in step with the page transition. − sliding off a button, the lens waits 0.14 s before it starts drawing back.
+
 ## 2026-12-22 · Cursor: soft, unhurried change of shape (H4)
 - Changed: over a button, a name or leaving them, the cursor no longer snaps: the lens grows out of the head itself and spreads to the word in 0.65 s, eased gently at both ends on how much it covers (like the page transition's pink); moving to the next button it flows straight across; leaving, it draws back into the head in 0.55 s while the trail grows back under it. New tokens `motion.cursor.morphIn`, `morphOut`, `motion.ease.morph`. Spec in STANDARDS › Cursor.
 - Commits: see this push.

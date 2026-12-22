@@ -163,7 +163,6 @@ Each curve is stored as a cubic Bézier for CSS and tools; $extensions name the 
 | `motion.ease.leave` | power2.in ≈ cubic-bezier(0.55, 0.085, 0.68, 0.53) | Type sinking away as Services takes the page. |
 | `motion.ease.glide` | none ≈ cubic-bezier(0, 0, 1, 1) | A physical object gliding: no acceleration. |
 | `motion.ease.roll` | cubic-bezier(0.22, 1, 0.36, 1) | The red buttons' roll (CSS only). |
-| `motion.ease.morph` | power3.inOut ≈ cubic-bezier(0.645, 0.045, 0.355, 1) | The cursor changing shape (owner, 2026-12-22: soft and unhurried, spreading like the page transition's pink): the trail melting into a lens round a word or a name, one lens flowing to the next, the lens drawing back into the trail. Eased on the area the pink covers, like the transition's flood, gentle at both ends. |
 
 ### motion.stagger
 
@@ -384,8 +383,9 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.wrapMaxWidth` | 520 | Anything clickable wider than this is not wrapped; the head swells over it instead. |
 | `motion.cursor.wrapMaxHeight` | 160 | Anything clickable taller than this is not wrapped either. |
 | `motion.cursor.wrapLag` | 110ms | Once the lens has opened round a button, how fast it keeps up with the button (a scroll) and its lean toward the pointer. |
-| `motion.cursor.morphIn` | 650ms | The trail melting into a lens round a word or a name, spreading from the head's own size and place (motion.ease.morph). Also one lens flowing into the next. |
-| `motion.cursor.morphOut` | 550ms | The lens drawing back into the head at the pointer, the trail growing back under it as it goes. |
+| `motion.cursor.morphIn` | 650ms | The trail melting into a lens round a word or a name: how long the lens's spring (critically damped, no overshoot) takes to settle. It spreads from the head's own size and place, and carries its speed on into a new goal (the next button) instead of snapping (owner, 2026-12-22). |
+| `motion.cursor.wrapGrace` | 140ms | Off a button, the lens keeps to it this long before drawing back, so sliding across the gap to the next button it flows straight on instead of shrinking and swelling again. |
+| `motion.cursor.morphOut` | 550ms | The lens drawing back into the head at the pointer, the trail growing back under it as it goes: the spring's settle time. |
 | `motion.cursor.magnet` | 0.14 | How far the wrapped lens leans toward the pointer, as a share of the pointer's distance from the button's centre. |
 | `motion.cursor.jag` | 5 | The torn-ink edge of the lens (hover-17's turbulent inversion lens): how far the edge wanders, in screen px. |
 | `motion.cursor.jagScale` | 0.06 | Grain of the torn edge: turbulence cells per screen px. |
