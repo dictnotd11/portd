@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Cursor: soft, unhurried change of shape (H4)
+- Changed: over a button, a name or leaving them, the cursor no longer snaps: the lens grows out of the head itself and spreads to the word in 0.65 s, eased gently at both ends on how much it covers (like the page transition's pink); moving to the next button it flows straight across; leaving, it draws back into the head in 0.55 s while the trail grows back under it. New tokens `motion.cursor.morphIn`, `morphOut`, `motion.ease.morph`. Spec in STANDARDS › Cursor.
+- Commits: see this push.
+- Checked (groups H, F: F5, F6): filmed at 25 fps in Chromium over ARCHIVE → WORKS → away: about 16 frames of steady spreading, no frame jumps; stills in Firefox (VIEW, CONTACT, 1440 × 900), WebKit (GRADUATION PROJECT, 820 × 1180) and Chromium phone board (FIGMA, 390 × 664): lens round the word, white word centred; Works page name lens opens round "Mooni Mobile Application" and closes after leaving; reduced motion: lens there at once, gone after a scroll; type check and build clean, no page errors. The full 6-size sweep was not rerun (only the cursor changed).
+- Effect: + the cursor reads as liquid, in step with the page transition. − the lens takes about half a second to be fully round a word, so a quick pass over a button shows it only half open.
 ## 2026-12-22 · Detail: pictures 80 px apart, PREV. / NEXT at the bottom of the screen
 - Changed: on a project's page the pictures are 80 px apart (were 8); 40 on the phone, in proportion to its narrower pictures. PREV. and NEXT hang from the window's bottom, 37 px above it at any window height; before, they were placed on the 800 px board and floated above the bottom of a taller window. On the phone they stay at the end of the page, under the last picture.
 - Commits: see this push.

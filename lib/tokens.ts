@@ -79,6 +79,7 @@ export const tokens = {
       leave: "power2.in",
       glide: "none",
       roll: "cubic-bezier(0.22, 1, 0.36, 1)",
+      morph: "power3.inOut",
     },
     stagger: {
       word: 0.055,
@@ -217,6 +218,8 @@ export const tokens = {
       wrapMaxWidth: 520,
       wrapMaxHeight: 160,
       wrapLag: 0.11,
+      morphIn: 0.65,
+      morphOut: 0.55,
       magnet: 0.14,
       jag: 5,
       jagScale: 0.06,

@@ -50,6 +50,7 @@
   --motion-ease-leave: cubic-bezier(0.55, 0.085, 0.68, 0.53);
   --motion-ease-glide: cubic-bezier(0, 0, 1, 1);
   --motion-ease-roll: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-morph: cubic-bezier(0.645, 0.045, 0.355, 1);
   --motion-stagger-word: 55ms;
   --motion-stagger-line: 90ms;
   --motion-stagger-group: 70ms;

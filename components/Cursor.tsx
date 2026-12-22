@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import gsap from "gsap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
@@ -18,8 +19,8 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * into one round blob when it stops. A blur-and-threshold filter is what
  * makes them read as one liquid shape instead of five dots.
  *
- * Added here: over a button or link the trail melts away and the cursor zooms
- * out into a pink lens that wraps the button, inside a torn-ink edge that
+ * Added here: over a button or link the trail melts into a pink lens that
+ * spreads from the head's own size and place until it wraps the button, inside a torn-ink edge that
  * keeps boiling (the edge of hover-17's turbulent lens). The button's word is
  * drawn again on the lens in white, rolling as the word under it rolls. The
  * lens leans a little toward the pointer and follows the button if the page
@@ -264,6 +265,46 @@ export default function Cursor() {
       const pickLabel = (t: Element | null) =>
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
+      // Changing shape (owner, 2026-12-22: soft and unhurried, spreading like
+      // the page transition's pink). Each change of what the lens is for —
+      // a word, a name, nothing — starts a run from the shape it has now to
+      // the new one, over cursor.morphIn (morphOut back into the trail), on
+      // motion.ease.morph, eased on the area it covers. The goal is read live
+      // every frame, so a run follows a button the page scrolls, and the
+      // pointer when the lens is drawing back into it.
+      const ease = gsap.parseEase(tokens.motion.ease.morph);
+      let goalOf: unknown = null;
+      let run = { p: 1, dur: C.morphIn as number, x: 0, y: 0, w: 0, h: 0, out: false };
+      let squeeze = 1;
+      const startRun = (out: boolean) => {
+        let { x, y, w, h } = lens;
+        if (w < 1 || h < 1) {
+          // Out of nothing: the lens starts as the head, where the head is.
+          const head = blobs[0];
+          const d = C.size * Math.max(0.2, head.scale);
+          x = head.x; y = head.y; w = h = d;
+        }
+        run = { p: 0, dur: out ? C.morphOut : C.morphIn, x, y, w, h, out };
+      };
+      // Size at e along the run, so that the area grows on the ease, not the
+      // width: the flood is felt evenly, as in the page transition.
+      const sizeAt = (e: number, tw: number, th: number) => {
+        const a0 = run.w * run.h, a1 = tw * th;
+        const a = a0 + (a1 - a0) * e;
+        const dw = tw - run.w, dh = th - run.h;
+        // (run.w + dw·s)(run.h + dh·s) = a, solved for s in [0, 1].
+        const A = dw * dh, B = run.w * dh + run.h * dw, Cc = a0 - a;
+        let k = e;
+        if (Math.abs(A) > 1e-6) {
+          const disc = B * B - 4 * A * Cc;
+          if (disc >= 0) {
+            const r1 = (-B + Math.sqrt(disc)) / (2 * A), r2 = (-B - Math.sqrt(disc)) / (2 * A);
+            k = r1 >= -1e-6 && r1 <= 1 + 1e-6 ? r1 : r2;
+          }
+        } else if (Math.abs(B) > 1e-6) k = -Cc / B;
+        k = Math.min(1, Math.max(0, k));
+        return { w: run.w + dw * k, h: run.h + dh * k };
+      };
       let boil = 0;
       // Scroll to top: how far the cursor has turned into it (0 the trail,
       // 1 the lens with the arrow), when the pointer last moved, and the
@@ -393,8 +434,15 @@ export default function Cursor() {
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
           const holding = !wrapEl && !labelEl && now < holdUntil;
-          const want = wrapEl || labelEl || holding ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
-          b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
+          const lensed = wrapEl || labelEl || holding;
+          const want = lensed ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
+          if (!still && run.p < 1 && (lensed || run.out)) {
+            // The trail melts into the lens on the lens's own run, and grows
+            // back under it as the lens draws back into the head.
+            const e = ease(run.p);
+            b.scale = run.out ? Math.max(b.scale, e) : Math.min(b.scale, 1 - e);
+          } else if (!still && lens.w >= 1 && !lensed && run.out) b.scale = Math.min(b.scale, 0);
+          else b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
         });
@@ -421,12 +469,43 @@ export default function Cursor() {
           tw = b.width + 2 * C.wrapPadX;
           th = b.height + 2 * C.wrapPadY;
         }
-        const kl = still ? 1 : 1 - Math.exp(-dt / C.wrapLag);
-        lens.x += (tx - lens.x) * kl;
-        lens.y += (ty - lens.y) * kl;
-        lens.w += (tw - lens.w) * kl;
-        lens.h += (th - lens.h) * kl;
-        if (!wrapEl && !labelEl && lens.w < 1) lens.w = lens.h = 0;
+        // What the lens is for now; a change starts a new run.
+        const holdingNow = !wrapEl && !labelEl && now < holdUntil;
+        const aimFor: unknown = labelEl ?? wrapEl ?? (holdingNow ? "hold" : null);
+        if (aimFor !== goalOf) {
+          // Drawing back only if there is a lens to draw back.
+          if (aimFor || lens.w >= 1) startRun(!aimFor);
+          goalOf = aimFor;
+        }
+        if (!aimFor) {
+          // Back into the head: its own size, where the head is.
+          const head = blobs[0];
+          tx = head.x; ty = head.y; tw = th = C.size;
+        }
+        squeeze += (1 - squeeze) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
+        if (still) {
+          lens.x = tx; lens.y = ty;
+          lens.w = aimFor ? tw : 0; lens.h = aimFor ? th : 0;
+          run.p = 1;
+        } else if (run.p < 1) {
+          run.p = Math.min(1, run.p + dt / run.dur);
+          const e = ease(run.p);
+          const sz = sizeAt(e, tw, th);
+          lens.x = run.x + (tx - run.x) * e;
+          lens.y = run.y + (ty - run.y) * e;
+          lens.w = sz.w * squeeze;
+          lens.h = sz.h * (squeeze * 0.9 + 0.1);
+          // Drawn back into the head: the trail takes over.
+          if (run.p >= 1 && !aimFor) lens.w = lens.h = 0;
+          moving = true;
+        } else if (aimFor) {
+          // Open: keep up with the button (a scroll) and the lean, softly.
+          const kl = 1 - Math.exp(-dt / C.wrapLag);
+          lens.x += (tx - lens.x) * kl;
+          lens.y += (ty - lens.y) * kl;
+          lens.w += (tw * squeeze - lens.w) * kl;
+          lens.h += (th * (squeeze * 0.9 + 0.1) - lens.h) * kl;
+        } else lens.w = lens.h = 0;
         if (!wrapEl && !labelEl && topP > 0) {
           // The scroll-to-top lens sits on the pointer and opens with topP.
           lens.x = aim.x;
@@ -438,7 +517,8 @@ export default function Cursor() {
         showArrow(wrapEl || labelEl ? 0 : topE);
         if (topP > 0 && !still) moving = true; // its edge keeps boiling
         if ((wrapEl || labelEl) && !still) moving = true; // the edge keeps boiling
-        if (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1) moving = true;
+        if (aimFor && (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1)) moving = true;
+        if (Math.abs(1 - squeeze) > 0.002) moving = true;
         // At rest the loop stops; the next movement starts it again.
         frame = moving ? requestAnimationFrame(loop) : 0;
       };
@@ -525,7 +605,7 @@ export default function Cursor() {
       const down = () => {
         blobs[0].scale *= C.pressScale;
         // A press squeezes the lens too, a touch, and it springs back.
-        if (wrapEl || labelEl) { lens.w *= 0.94; lens.h *= 0.9; }
+        if (wrapEl || labelEl) squeeze = 0.94;
         wake();
       };
 
