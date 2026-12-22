@@ -28,6 +28,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | F. Works | sections Works / m-works, `/works` Gallery | settled screenshots, the rail on `/works` |
 | G. MoreWorks and Footer | sections MoreWorks (`lively`) / Footer (`contact`), both boards | settled screenshots, `jitter_probe.py` in WebKit, gap under the Footer is 0 |
 | I. ExtraPoster | `components/sections/Flight.tsx`, `lib/useFlight.ts`, `lib/flightCopy.ts`, `lib/flight.ts` | scroll through the hold on desktop 1440×900 and phone 390×664, Chromium/Firefox/WebKit: Intro comes up as the 4th poster comes in, Skills when 2 are left, rows 0.05 s apart with their rules; scroll back up: copy stays, posters run back; reload mid-hold plays, reload below shows at rest; reduced motion shows it; no peek under the masks (text:audit) |
+| J. Detail | `/works/<slug>` (09 · Detail): `components/sections/Detail.tsx`, `mobile/DetailMobile.tsx`, `app/(site)/works/[slug]` | desktop 1440×800 and 1366×650: only the pictures move, they go out of sight at the top of the name (not over the headline), the last one ends 48 px above the window's bottom; PREV./NEXT open the neighbours (the first's PREV. is the last); phone 390×664 reads top to bottom with PREV./NEXT under the pictures; 3 engines, no page errors |
 | H. Page as a whole | page transition, scroll, reload, sizes | the sweep: 6 window sizes × 3 engines, `/` and `/works`: page errors, sideways overflow, gap under the Footer, broken pictures, reload keeps its place |
 
 ## A. Preloader
@@ -116,3 +117,9 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | H3 | 2026-12-22 | Desktop: hover a button and press it, and its word vanishes at once; it should be pushed up out of its mask, then gone | desktop (and the phone's push made visible) | Đã sửa (see this push) |
 | H1 | 2026-12-20 (found, on main before this push too) | Reload lands 1577 px (phone 2225 px) lower when the page is reloaded at the Services fold after it has folded once (visit the bottom, scroll back to the fold, reload). Elsewhere a reload lands where it was | both | Không phải lỗi (2026-12-22): the screen does not move. Re-checked at 1440×900 after a round trip to the Footer: before the reload Services ends at 734 px and Works starts at 734 px, after it the same. Only the scroll number differs, by the Services run, because the page reloads with the hold in place (the fold puts it back on unload, `unfoldInPlace`, on purpose) and it is folded again only once the services are out of the window. Elsewhere the number is equal too (0.25, 0.55, 0.7, 0.85 of the page, and 0.3–0.5 without the round trip, Chromium/WebKit, desktop and phone) |
 | — | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |
+
+## J. Detail
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+

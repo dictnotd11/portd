@@ -33,7 +33,7 @@ const OPEN_KEY = "portd.cmsPreview.open";
 const BOARD_KEY = "portd.cmsPreview.board";
 const PINK = "#e11768";
 
-const PAGE_NAME: Record<string, string> = { "/": "Trang chủ", "/works": "Trang Works" };
+const PAGE_NAME: Record<string, string> = { "/": "Trang chủ", "/works": "Trang Works", "/works/01": "Trang chi tiết" };
 
 const entryOfUrl = () => {
   const m = location.pathname.match(/\/singleton\/([^/?#]+)/);

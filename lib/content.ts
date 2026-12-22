@@ -89,23 +89,84 @@ export const services: { title: string; body: string; image: string; alt: string
 /**
  * The projects the Works section runs through.
  *
- * TO FILL THIS IN: open /keystatic → 04 · Works. The section reads the length of
+ * TO FILL THIS IN: open /keystatic → 05 · Works. The section reads the length of
  * this array, so adding or removing a project changes how far the carousel
  * runs, which image sits in which slot and what the row under the headline
  * says, with no other edit anywhere.
  *
- * `(year)` and `(type)` are placeholders standing in until you have the real
- * copy — they are deliberately conspicuous so none of them ships by accident.
- * `href` is where VIEW goes, and `#` keeps it inert until there is a case
- * study to link to.
+ * `(year)`, `(type)`, `(intro)`… are placeholders standing in until you have
+ * the real copy — they are deliberately conspicuous so none of them ships by
+ * accident.
+ *
+ * Every project has its own page (09 · Detail): `href` is where VIEW and the
+ * Works page's poster go, `/works/<slug>`. Its pictures are the Ảnh chi tiết
+ * list, or the thumbnail while that list is empty.
  */
-export const works: {
+export type Work = {
   year: string;
   kind: string;
   title: string;
+  /** The URL name of its page: the title, lower case, words joined by dashes. */
+  slug: string;
+  /** Its page. */
   href: string;
   image: string;
-}[] = worksData.items.map((w) => ({ ...w, image: v(w.image) }));
+  intro: string;
+  categories: string[];
+  scope: string;
+  skills: string[];
+  /** The 16:9 pictures down its page, never empty. */
+  gallery: string[];
+};
+
+/** "Mooni Mobile Application" → "mooni-mobile-application" (Vietnamese marks dropped). */
+export const slugOf = (title: string) =>
+  title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "project";
+
+/** A longText with one entry per line → the entries. */
+const linesOf = (s: string | undefined) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+
+type RawWork = {
+  title: string; year: string; kind: string; image: string;
+  intro?: string; categories?: string; scope?: string; skills?: string;
+  gallery?: { image?: string }[];
+};
+
+// Keystatic leaves an optional field out of the file when it is empty.
+export const works: Work[] = (() => {
+  const seen = new Map<string, number>();
+  return (worksData.items as RawWork[]).map((w) => {
+    // Two projects with one name still get a page each.
+    const base = slugOf(w.title);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    const slug = n > 1 ? `${base}-${n}` : base;
+    const image = v(w.image);
+    const pictures = (w.gallery ?? []).map((g) => g.image).filter((x): x is string => !!x).map(v);
+    return {
+      year: w.year,
+      kind: w.kind,
+      title: w.title,
+      slug,
+      href: `/works/${slug}`,
+      image,
+      intro: (w.intro ?? "").trim(),
+      categories: linesOf(w.categories),
+      scope: (w.scope ?? "").trim(),
+      skills: linesOf(w.skills),
+      gallery: pictures.length ? pictures : [image],
+    };
+  });
+})();
+
+/** A project's number as the detail page prints it: 1 → "01". */
+export const numberOf = (i: number) => String(i + 1).padStart(2, "0");
 
 export const notes: {
   tone: "lime" | "cream";

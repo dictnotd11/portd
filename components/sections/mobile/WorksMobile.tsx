@@ -109,8 +109,8 @@ export default function WorksMobile({ top }: { top: number }) {
                 <p className="mcap11" data-part data-field="works.items.kind" data-item={i} style={{ margin: 0 }}>{w.kind}</p>
                 <p className="m24 wrapText" data-part data-field="works.items.title" data-item={i} style={{ margin: 0 }}>{w.title}</p>
               </div>
-              <span data-part data-field="works.items.href" data-item={i} style={{ display: "block", flex: "none" }}>
-                <RedButton href={w.href} track={`VIEW · ${w.title}`}>VIEW</RedButton>
+              <span data-part style={{ display: "block", flex: "none" }}>
+                <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName="Details">VIEW</RedButton>
               </span>
             </div>
           ))}

@@ -102,8 +102,15 @@ export function contentWarnings(files: Map<string, Saved>): string[] {
       (["year", "kind", "title"] as const).filter((k) => PLACEHOLDER.test(w[k] ?? "")).map((k) => `${w.title || "?"}: ${k === "year" ? "Năm" : k === "kind" ? "Loại" : "Tên"}`),
     );
     if (holes.length) out.push(`Works › Projects còn ${holes.length} ô đang là chữ tạm trong ngoặc: ${holes.slice(0, 4).join(", ")}${holes.length > 4 ? "…" : ""}.`);
-    const noLink = works.filter((w) => !w.href || w.href === "#").length;
-    if (noLink) out.push(`Works › Projects: ${noLink} project chưa có link, nút VIEW của chúng sẽ không bấm được.`);
+    const NAMES = { intro: "Giới thiệu", scope: "Vai trò", categories: "Thể loại", skills: "Kỹ năng" } as const;
+    const empty = works.flatMap((w) =>
+      (Object.keys(NAMES) as (keyof typeof NAMES)[])
+        .filter((k) => !(w[k] ?? "").trim() || (w[k] ?? "").split("\n").some((l) => PLACEHOLDER.test(l.trim())))
+        .map((k) => `${w.title || "?"}: ${NAMES[k]}`),
+    );
+    if (empty.length) out.push(`09 · Detail: ${empty.length} ô của trang chi tiết còn trống hoặc là chữ tạm: ${empty.slice(0, 4).join(", ")}${empty.length > 4 ? "…" : ""}.`);
+    const noPics = (works as unknown as { gallery?: unknown[] }[]).filter((w) => !w.gallery?.length).length;
+    if (noPics) out.push(`09 · Detail: ${noPics} project chưa có Ảnh chi tiết, trang của chúng tạm dùng Thumbnail.`);
   }
 
   const services = items("content/services.json");

@@ -1,0 +1,185 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { numberOf, works } from "@/lib/content";
+import { prefersReducedMotion } from "@/lib/motion";
+import { intro } from "@/lib/reveal";
+import { fontsReady } from "@/lib/fonts";
+import { tokens } from "@/lib/tokens";
+import { r } from "@/lib/px";
+import RedButton from "../RedButton";
+
+/** The board as drawn (Figma Port 2028 › Project Detail, 39:69). */
+const W = 1440;
+const H = 800;
+/** Where the pictures' column sits, and the line above which it is hidden. */
+export const STRIP = { left: 287, top: 279, width: 646, gap: 8, bottom: 48 } as const;
+/** CATEGORY's lines are 12 px apart; SCOPE keeps the frame's distance under its last line (63 px under the first of three). */
+const LINE = 12;
+
+/** The project before and after `i`, the list read round in a ring. */
+export const neighbours = (i: number) => {
+  const n = works.length;
+  return { prev: (i - 1 + n) % n, next: (i + 1) % n };
+};
+
+/**
+ * A project's page on the desktop board (09 · Detail).
+ *
+ * One section. Everything on the board stands still in a layer held to the
+ * window; only the 16:9 pictures move, with the page's own scroll, in a
+ * column under that layer. Above the column's starting line (the top of the
+ * project's name) the layer is the page's colour, so the pictures go out of
+ * sight there as if behind a mask, and nothing scrolls over the headline.
+ *
+ * A window too short for the 800 px board scales the board and the column
+ * down together (`--k`), the way the Works page fits a short window.
+ */
+export default function Detail({ index }: { index: number }) {
+  const section = useRef<HTMLElement>(null);
+  const w = works[index];
+  const { prev, next } = neighbours(index);
+  const scopeTop = 63 + (Math.max(1, w.categories.length) - 3) * LINE;
+
+  // The board's scale: the whole of its 800 px in the window, never bigger than drawn.
+  useLayoutEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const fit = () => {
+      const unit = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+      const k = Math.max(tokens.motion.hold.smallest, Math.min(1, window.innerHeight / (H * unit)));
+      el.style.setProperty("--k", k.toFixed(4));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(document.documentElement);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
+
+  // The house entrance: display words rise in their masks, copy line by line.
+  useEffect(() => {
+    const el = section.current;
+    if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    fontsReady().then(() => {
+      if (!cancelled) cleanup = intro(el);
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  const pager = (which: "prev" | "next") => {
+    const j = which === "prev" ? prev : next;
+    const o = works[j];
+    const right = which === "next";
+    return (
+      <div
+        className="pdPager"
+        data-block="pager"
+        style={{ left: r(right ? 1281 : 64), top: r(683), width: r(95), alignItems: right ? "flex-end" : "flex-start" }}
+      >
+        <p className="pdTrim" data-reveal="micro" style={{ textAlign: right ? "right" : "left" }}>
+          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName="Details">
+            {right ? "next" : "prev."}
+          </RedButton>
+        </p>
+        <a
+          className="pdThumb"
+          href={o.href}
+          data-cursor-label={o.title}
+          data-page-name="Details"
+          data-click={`${right ? "NEXT" : "PREV."} · ${o.title}`}
+          aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
+          style={{ width: r(95), height: r(53) }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={o.image} alt="" data-fig data-field="works.items.image" data-item={j} decoding="async" />
+        </a>
+      </div>
+    );
+  };
+
+  return (
+    <section ref={section} id="detail" data-section="detail" className="pd">
+      <div className="pdStick" data-stick>
+        <div className="pdBoard" style={{ width: r(W), height: r(H) }}>
+          {/* The pictures go out of sight above this line. */}
+          <div className="pdBand" aria-hidden style={{ height: r(STRIP.top) }} />
+
+          <p className="t d140" data-reveal="display" style={{ left: r(57), top: r(41) }}>Works</p>
+          <h1 className="t d160" data-reveal="display" style={{ left: r(408), top: r(44) }}>
+            Details<span className="sr-only">: {w.title}</span>
+          </h1>
+
+          <div className="pdCount" aria-label={`Project ${index + 1} of ${works.length}`} style={{ right: r(63.5), top: r(44), gap: r(13) }}>
+            <p className="pdTrim d160" data-reveal="display" aria-hidden>{numberOf(index)}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/figma/detail-slash.svg" alt="" aria-hidden data-fig style={{ width: r(31.5), height: r(96) }} />
+            <p className="pdTrim d160" data-reveal="display" aria-hidden style={{ color: "var(--color-faint)" }}>{numberOf(works.length - 1)}</p>
+          </div>
+
+          <div className="pdCrumb" data-block="skills" style={{ left: r(64), top: r(167), gap: r(20) }}>
+            <p className="pdTrim up12" data-reveal="micro">Dict</p>
+            <p className="pdTrim up12" data-reveal="micro">/</p>
+            <p className="pdTrim up12" data-reveal="micro">Skill acquired</p>
+          </div>
+          {w.skills.length > 0 && (
+            <p className="t up12" data-reveal="body" data-block="skills" data-field="works.items.skills" data-item={index} style={{ left: r(285), top: r(167), lineHeight: 0.95 }}>
+              {w.skills.map((s, k) => (
+                <span key={k}>{k > 0 && <br />}{s}</span>
+              ))}
+            </p>
+          )}
+
+          <p className="t h40" data-reveal="eyebrow" data-block="info" style={{ left: r(64), top: r(279), color: "var(--color-heading)" }}>
+            ({numberOf(index)})
+          </p>
+
+          <div className="pdInfo" data-block="info" style={{ left: r(1060), top: r(279), width: r(316), gap: r(39) }}>
+            <div className="pdInfoText" style={{ gap: r(32) }}>
+              <h2 className="pdTrim h40 wrapText" data-reveal="body" data-field="works.items.title" data-item={index}>{w.title}</h2>
+              {w.intro && (
+                <p className="pdTrim b16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={index}>{w.intro}</p>
+              )}
+            </div>
+            <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
+              <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }}>category</p>
+              <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={index} style={{ left: r(111), top: 0, lineHeight: 1 }}>
+                {w.categories.map((c, k) => (
+                  <span key={k}>{k > 0 && <br />}{c}</span>
+                ))}
+              </p>
+              <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }}>scope</p>
+              <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={index} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
+            </div>
+          </div>
+
+          {pager("prev")}
+          {pager("next")}
+        </div>
+      </div>
+
+      <div className="pdStrip" data-block="pictures">
+        {w.gallery.map((src, k) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={`${src}-${k}`}
+            src={src}
+            alt={k === 0 ? w.title : ""}
+            {...(k < 2 ? { "data-fig": "" } : { loading: "lazy" as const })}
+            decoding="async"
+            data-field="works.items.gallery.image"
+            data-item={index}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}

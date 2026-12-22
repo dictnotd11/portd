@@ -279,7 +279,7 @@ sections:
       - id: projects
         name: Projects
         cms: works
-        what: Carousel project, mỗi project có nút VIEW
+        what: Carousel project, mỗi project có nút VIEW mở trang chi tiết của nó (09 · Detail)
         fields:
           items:
             type: list
@@ -298,10 +298,6 @@ sections:
             type: text
             label: Loại
             hint: Ví dụ UI/UX, Web Design, Branding.
-          items.href:
-            type: text
-            label: Link VIEW
-            hint: "Để # khi chưa có case study, nút VIEW sẽ mờ."
           items.image:
             type: image
             label: Thumbnail
@@ -411,3 +407,75 @@ sections:
         cms: works
         what: Mỗi project trong 04 · Works › Projects là một tờ poster bay trên dải. Tờ giữa là project đang xem, bấm vào để mở; cuộn để đẩy sang project kế tiếp. Ảnh và link lấy từ đó, không có ô riêng.
         uses: [ items ]
+  - id: detail
+    no: "09"
+    name: Detail
+    page: /works/01
+    onPage: "Works Details · 01 / 06 · trang chi tiết mỗi project (/works/<tên-project>, hoặc /works/01, /works/02… theo thứ tự)"
+    desktop: components/sections/Detail.tsx
+    phone: components/sections/mobile/DetailMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: "Works Details và số thứ tự 01 / 06: số của project trên tổng số project, tự đếm theo thứ tự ở 05 · Works › Projects"
+      - id: skills
+        name: Skills
+        cms: works
+        what: "DICT / SKILL ACQUIRED và cột kỹ năng của project, dưới Works"
+        fields:
+          items.skills:
+            type: longText
+            label: Kỹ năng
+            hint: Cột SKILL ACQUIRED ở trang chi tiết. Mỗi dòng một kỹ năng, trang tự in hoa.
+            required: false
+      - id: info
+        name: Info
+        cms: works
+        what: "Số (01), tên project, đoạn giới thiệu, CATEGORY và SCOPE ở cột phải"
+        phone: "Phone: số và tên project trên cùng một hàng, giới thiệu và CATEGORY, SCOPE xếp dưới."
+        uses: [ items.title ]
+        fields:
+          items.intro:
+            type: longText
+            label: Giới thiệu
+            hint: Đoạn giới thiệu chung về project, dưới tên project ở trang chi tiết. Khoảng 3–5 dòng.
+            required: false
+          items.categories:
+            type: longText
+            label: Thể loại
+            hint: "Hàng CATEGORY. Mỗi dòng một thể loại, ví dụ uiux, website, presentation; trang tự in hoa."
+            required: false
+          items.scope:
+            type: text
+            label: Vai trò
+            hint: "Hàng SCOPE: phần việc của bạn trong project, ví dụ UI Designer."
+            required: false
+      - id: pictures
+        name: Pictures
+        cms: works
+        what: Ảnh 16:9 xếp dọc, cuộn trang để xem tiếp; các phần khác đứng yên (desktop)
+        phone: "Phone: cả trang cuộn, ảnh rộng hết board, xếp dưới phần Info."
+        uses: [ items.image ]
+        fields:
+          items.gallery:
+            type: list
+            label: Ảnh chi tiết
+            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Để trống thì trang dùng Thumbnail."
+            item: Ảnh
+            min: 0
+          items.gallery.image:
+            type: image
+            label: Ảnh
+            hint: Ngang 16:9, rộng từ 1600px để nét trên màn hình lớn.
+            folder: works
+            picture:
+              shape: landscape
+              ratio: 1.778
+              minWidth: 1600
+      - id: pager
+        name: Pager
+        cms: works
+        what: "PREV. và NEXT: Thumbnail của project trước và sau, góc dưới trái và phải; project cuối nối về project đầu"
+        phone: "Phone: PREV. và NEXT nằm cuối trang, dưới ảnh."
+        uses: [ items.image, items.title ]

@@ -23,6 +23,8 @@ export const tokens = {
     inkSoft: "rgba(76, 60, 53, 0.5)",
     hole: "#3e3e3e",
     line: "#c6c6c6",
+    heading: "#141414",
+    faint: "#d2d2d2",
   },
   font: {
     sans: "\"Moraic\", \"Inter Variable\", \"Inter\", sans-serif",

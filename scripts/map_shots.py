@@ -48,6 +48,8 @@ def expect(board, section, block):
         ("contact", "links"): [x["label"] for x in s["socials"]],
         ("flight", "intro"): [C["flight"]["intro"][:60]],
         ("flight", "skills"): [x["title"] for x in C["flight"]["skills"][:1]],
+        ("detail", "info"): [C["works"]["items"][0]["title"]],
+        ("detail", "skills"): [l for l in C["works"]["items"][0].get("skills", "").split("\n")[:1] if l.strip()],
     }
     return table.get((section, block), [])
 

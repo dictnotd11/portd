@@ -72,6 +72,17 @@ Between Hero and About; owner, 2026-12-17; Figma Port 2028 › Frame 5, node 27:
 - Scroll is endless (2026-12-17): the run is `LOOPS` (24) decks, the page opens mid-run, and when the scroll rests ≥2 decks from the middle it jumps back by whole decks (invisible). Phone board is held by its top edge (bio runs past short windows).
 - The owner tunes the rail live on `/works` (panel `components/works/RailTuner.tsx`, owner only): `motion.rail.size.contrast`, `size.falloff`, `perspective`, `shade`, `bob.*`, `push.*`, scroll per project. Values live in `lib/railTuning.ts`; Lưu commits only the changed numbers into `design/tokens.json` via `lib/tokenSave.ts` (text edit, layout kept). The generated token files are then stale in git until the next `npm run tokens`: pull and run it before working on tokens.
 
+### Detail (09, `/works/<slug>`)
+
+Owner, 2026-12-22; Figma Port 2028 › Project Detail, node 39:69.
+
+- **One section; only the 16:9 pictures move.** Everything else on the desktop board stands still in a layer held to the window (`.pdStick`); the pictures are a column in the page's own flow under it, so they move with the native scroll, no script. Above the top of the project's name (y 279) the layer is the page's colour (`.pdBand`): the pictures go out of sight there, never over the headline. The last picture ends 48 px above the window's bottom.
+- A window too short for 800 scales the board and the column together (`--k`, set in `Detail.tsx`; floor `motion.hold.smallest`).
+- The number is the project's place in Works › Projects over the list's length, two digits (01 / 06). PREV. and NEXT are the neighbours, the list read as a ring; their thumbnails are the projects' Thumbnail; the pink shows Details.
+- A project's URL is its title (`slugOf` in `lib/content.ts`); `/works/01`… open the same pages by number and are what the CMS preview and /map use.
+- Ảnh chi tiết empty → the page shows the Thumbnail. Kỹ năng and Thể loại are one entry per line. SCOPE keeps the frame's distance under CATEGORY's last line.
+- Phone: no frame; the page reads top to bottom (headline, number, skills, (01) and the name with intro and CATEGORY/SCOPE, pictures the board's width, PREV./NEXT under them).
+
 ### Preloader
 
 2026-12-17 desktop; **both boards since 2026-12-19** (owner). Figma Port 2028 › Preloader (section 39:1412).

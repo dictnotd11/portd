@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-308 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+310 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -28,6 +28,8 @@ The palette. Each colour is named for what it is, not where it is used.
 | `color.inkSoft` | rgba(76, 60, 53, 0.5) | A softer word inside a sentence: ink at 50%. |
 | `color.hole` | #3e3e3e | The hole Pinky jumps out of (the preloader's, and on /works her entrance). |
 | `color.line` | #c6c6c6 | The rules under the rows of ExtraPoster › Skills (Figma Section Extra, 56:450). |
+| `color.heading` | #141414 | A project's name and intro on its detail page (Figma Project Detail, 39:69). |
+| `color.faint` | #d2d2d2 | The total and the slash in a project's 01 / 06 (Figma Project Detail, 39:69). |
 
 ### font
 

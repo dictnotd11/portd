@@ -4,43 +4,75 @@
       "title": "Mooni Mobile Application",
       "year": "2026",
       "kind": "(type)",
-      "href": "#",
-      "image": "/content/works/items/0/image.webp"
+      "image": "/content/works/items/0/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": [
+        {
+          "image": "/content/works/items/0/gallery/0/image.webp"
+        }
+      ]
     },
     {
       "title": "Mooni Website",
       "year": "2026",
       "kind": "(type)",
-      "href": "#",
-      "image": "/content/works/items/1/image.webp"
+      "image": "/content/works/items/1/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": [
+        {
+          "image": "/content/works/items/1/gallery/0/image.webp"
+        }
+      ]
     },
     {
       "title": "Corelia",
       "year": "2026",
       "kind": "(type)",
-      "href": "#",
-      "image": "/content/works/items/2/image.webp"
+      "image": "/content/works/items/2/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": []
     },
     {
       "title": "Phe La",
       "year": "2025",
       "kind": "(type)",
-      "href": "#",
-      "image": "/content/works/items/3/image.webp"
+      "image": "/content/works/items/3/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": []
     },
     {
       "title": "OneApp",
       "year": "(year)",
       "kind": "(type)",
-      "href": "#",
-      "image": "/content/works/items/4/image.webp"
+      "image": "/content/works/items/4/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": []
     },
     {
       "title": "UpYouth",
       "year": "(year)",
       "kind": "(type)",
-      "href": "#",
-      "image": "/content/works/items/5/image.webp"
+      "image": "/content/works/items/5/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": []
     }
   ]
 }

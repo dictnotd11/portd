@@ -29,7 +29,7 @@ export default function RailHit({ path, index }: { path: RailPath; index: number
   return (
     <>
       {wk && wk.href && wk.href !== "#" ? (
-        <a className="railHit" data-block="posters" data-work={index} data-cursor-label={wk.title} href={wk.href} data-click={`VIEW · ${wk.title}`} aria-label={wk.title} style={style} />
+        <a className="railHit" data-block="posters" data-work={index} data-cursor-label={wk.title} href={wk.href} data-click={`VIEW · ${wk.title}`} data-page-name="Details" aria-label={wk.title} style={style} />
       ) : (
         <span className="railHit" data-block="posters" data-work={index} data-cursor-label={wk.title} aria-hidden style={style} />
       )}
