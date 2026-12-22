@@ -23,8 +23,8 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * keeps boiling (the edge of hover-17's turbulent lens). The head stays on the
  * pointer under the lens, so the cursor never stops following the hand. The button's word is
  * drawn again on the lens in white, rolling as the word under it rolls. The
- * lens leans a little toward the pointer and follows the button if the page
- * scrolls under it. Over anything clickable that is too
+ * lens stays on the pointer and only changes its shape: it is never pulled to
+ * the button (owner, 2026-12-23). Over anything clickable that is too
  * big to wrap (a card, a rail) the head swells instead.
  *
  * Over a place that names something (`data-cursor-label`: the Works page's
@@ -52,8 +52,8 @@ const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='h
 const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
 
 /* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
-   chỉ cần smooth việc đổi shape"). One number — the lens's size, how far it
-   has let go of the pointer, a blob's scale — eased to its goal on a cubic
+   chỉ cần smooth việc đổi shape"). One number — the lens's width or height,
+   a blob's scale — eased to its goal on a cubic
    that starts from the speed it already has and ends at rest. A run starts
    only when the cursor is given something new to do (`start`): a goal that
    merely moves (a button under a scroll) is followed inside the run. Starting
@@ -138,8 +138,8 @@ export default function Cursor() {
       const aim = { x: -999, y: -999 };
       let inside = false;
       let hot = false;
-      // The lens: centre, size and corner, eased toward the button it wraps,
-      // or toward nothing at the pointer when there is none.
+      // The lens: centre (the pointer) and size, eased to the size of the word
+      // it is for, or to nothing when there is none.
       let wrapEl: Element | null = null;
       // The white copy of the wrapped button's word, laid on the lens. It
       // stays with the last button until the lens has shrunk away.
@@ -313,12 +313,12 @@ export default function Cursor() {
       const pickLabel = (t: Element | null) =>
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
-      // Its place is the pointer's (the head's), drawn toward the button by
-      // `hold`: 0 on the pointer, 1 round the button. So it never waits for
-      // an ease to catch the pointer up; only letting go and taking hold ease.
-      // `ax`, `ay`: the middle of the button, gliding from one to the next.
-      const glides = { ax: new Glide(), ay: new Glide(), hold: new Glide(), w: new Glide(), h: new Glide() };
-      const slack = { x: 0, y: 0 };
+      // Its place is the pointer's, always: nothing draws it to the button
+      // (owner, 2026-12-23: a cursor that feels stuck to the button is a
+      // fail). Only its size eases.
+      const glides = { w: new Glide(), h: new Glide() };
+      // The wrapped word's box, as last measured by the loop.
+      let word: { left: number; top: number; width: number; height: number } | null = null;
       // What the lens is for: a new run starts when this changes.
       let shapeFor: Element | string | null = null;
       let boil = 0;
@@ -388,10 +388,15 @@ export default function Cursor() {
       const pickWrap = (t: Element | null) => {
         // Owner tools (the tuning panels) opt out: a lens over a slider is in the way.
         const el = t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.(WRAP) ?? null);
-        // Measured once, on the way in: not again for every move over it.
-        if (!el || el === wrapEl) return el;
-        const b = wordBox(el);
-        return b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight ? el : null;
+        if (!el) return null;
+        // Over the same button the loop's own measure serves: the page is
+        // not measured again for every move.
+        const b = el === wrapEl && word ? word : wordBox(el);
+        if (!(b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight)) return null;
+        // A box far wider than its word (Contact's heading): away from the
+        // word there is nothing to show on the lens, so the head only swells.
+        const dx = Math.max(b.left - aim.x, aim.x - b.left - b.width), dy = Math.max(b.top - aim.y, aim.y - b.top - b.height);
+        return dx <= C.wrapPadX && dy <= C.wrapPadY ? el : null;
       };
       type Box = { left: number; top: number; width: number; height: number };
       // `at0`, the button's own box, is read before anything is written in the
@@ -444,7 +449,7 @@ export default function Cursor() {
         last = now;
         let moving = false;
         // Every measure of the page first, every write after.
-        const word = wrapEl ? wordBox(wrapEl) : null;
+        word = wrapEl ? wordBox(wrapEl) : null;
         const copyBox = copy && copyOf ? copyOf.getBoundingClientRect() : null;
         // Turning into the scroll-to-top cursor, or back, at an even pace
         // over cursor.topIn, shown on an ease in and out.
@@ -474,8 +479,8 @@ export default function Cursor() {
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05) moving = true;
         });
         fitLayer();
-        // The lens: zoom out round the button, leaning toward the pointer; or
-        // back down into the pointer once there is no button.
+        // The lens: zoom out round the button, staying on the pointer; or
+        // back down to nothing there once there is no button.
         let tw = 0, th = 0;
         let job: Element | string | null = null;
         if (labelEl) {
@@ -498,44 +503,22 @@ export default function Cursor() {
           job = wrapEl;
         }
         const head = blobs[0];
-        const cx = word ? word.left + word.width / 2 : glides.ax.v;
-        const cy = word ? word.top + word.height / 2 : glides.ay.v;
         if (job !== shapeFor) {
           shapeFor = job;
           const dur = tw > 0 ? C.shapeIn : C.shapeOut;
           // Taking over from the scroll-to-top lens, from the size it has.
           if (topP > 0 && glides.w.v < lens.w) { glides.w.set(lens.w); glides.h.set(lens.h); }
-          glides.w.start(dur); glides.h.start(dur); glides.hold.start(dur);
-          if (word) {
-            // On the pointer the lens has no button to come from.
-            if (glides.hold.v < 0.01) { glides.ax.set(cx); glides.ay.set(cy); }
-            else { glides.ax.start(dur); glides.ay.start(dur); }
-          }
+          glides.w.start(dur); glides.h.start(dur);
         }
-        const goals = { ax: cx, ay: cy, hold: word ? 1 : 0, w: tw, h: th };
-        for (const k of ["ax", "ay", "hold", "w", "h"] as const) {
+        const goals = { w: tw, h: th };
+        for (const k of ["w", "h"] as const) {
           if (still) glides[k].set(goals[k]);
           else if (glides[k].step(goals[k], dt)) moving = true;
         }
-        const held = glides.hold.v;
-        const bx = glides.ax.v + (head.x - glides.ax.v) * C.magnet;
-        const by = glides.ay.v + (head.y - glides.ay.v) * C.magnet;
-        lens.x = head.x + (bx - head.x) * held;
-        lens.y = head.y + (by - head.y) * held;
+        lens.x = head.x;
+        lens.y = head.y;
         lens.w = Math.max(0, glides.w.v);
         lens.h = Math.max(0, glides.h.v);
-        // The head tows the lens: it never runs clear of it, so a quick hand
-        // does not break the cursor into two pieces. A button whose box is
-        // wider than its word lets the pointer stand further off (`slack`).
-        const ease = still ? 1 : 1 - Math.exp(-dt / C.tow);
-        const tow = (at: number, to: number, half: number, slack: number) => {
-          const most = Math.max(half - C.size / 4, slack, 0);
-          return Math.max(to - most, Math.min(to + most, at));
-        };
-        slack.x += ((word ? Math.abs(cx - head.x) : 0) - slack.x) * ease;
-        slack.y += ((word ? Math.abs(cy - head.y) : 0) - slack.y) * ease;
-        lens.x = tow(lens.x, head.x, lens.w / 2, slack.x);
-        lens.y = tow(lens.y, head.y, lens.h / 2, slack.y);
         if (!wrapEl && !labelEl && topP > 0) {
           // The scroll-to-top lens sits on the pointer and opens with topP.
           // The last button's word goes with its own lens, not on into this one.
