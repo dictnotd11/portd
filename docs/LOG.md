@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Cursor: no snapping to buttons (H8)
+- Changed: over a button the pink lens stays on the pointer and only changes its size; before, it was pulled to the middle of the button and followed the hand at 14 %. The word stays in its place: white under the lens, its own colour outside it. In a box far wider than its word (Contact's heading) the lens opens only at the word. Tokens `motion.cursor.magnet` and `tow` removed. Spec in STANDARDS › Cursor.
+- Commits: see this push.
+- Checked (groups H: H3–H8; F: F5–F7), Chromium, Firefox, WebKit, production build: lens to pointer at most 18 / 13 / 14 px leaving ARCHIVE (the head's usual lag); name lens, name to button, both presses, scroll to top in the three; reduced motion, buttons scrolled under a still pointer, CONTACT and FIGMA in the Footer, and 1366 × 650, 1440 × 900, 820 × 1180 in Chromium. Filmed and looked at frame by frame. No page errors, build and types clean. Not run: text:audit, layout:probe (no type or layout changed).
+- Effect: + the cursor goes where the hand goes, everywhere. − with the pointer at the end of a word the lens covers only part of it, so the word is two colours there.
+
 ## 2026-12-22 · Cursor: no lag and no stutter over buttons (H7)
 - Changed: the look and the times (420 / 340 ms) are as they were; what moves them is not. (1) The pink head stays on the pointer all the time, under the lens too; before, it vanished over a button and grew back late. (2) The lens follows the head and is only drawn to the button by an ease; before, that ease started again on every pointer move and the lens hung behind. (3) The head tows the lens, so a quick move from one button to the next stays one shape. (4) The goo filter covers the trail's own box instead of the whole window, the page is measured once a frame before anything is written, and the button under the pointer is no longer measured on every move. New token `motion.cursor.tow` 60 ms. Spec in STANDARDS › Cursor.
 - Commits: see this push.
