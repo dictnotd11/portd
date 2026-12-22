@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-321 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+319 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -376,16 +376,14 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.goo` | 15 | Blur before the threshold that melts the blobs into one shape. |
 | `motion.cursor.fling` | 400 | How far the trail is thrown on when the pointer leaves the window, in screen px. |
 | `motion.cursor.hotScale` | 1.35 | The head over anything clickable. |
-| `motion.cursor.hotLag` | 140ms |  |
+| `motion.cursor.hotLag` | 300ms | How long the head takes to swell over something clickable, to squeeze back after a press, and the trail to melt away under a lens or come back: one smooth ease in and out (owner, 2026-12-22: smooth, not liquid). |
 | `motion.cursor.pressScale` | 0.8 | The head squeezes on a press and springs back. |
 | `motion.cursor.wrapPadX` | 26 | Over a button the cursor grows into a lens that wraps it: room left and right of the button, in screen px. |
 | `motion.cursor.wrapPadY` | 18 | The lens's room above and below the button, in screen px. |
 | `motion.cursor.wrapMaxWidth` | 520 | Anything clickable wider than this is not wrapped; the head swells over it instead. |
 | `motion.cursor.wrapMaxHeight` | 160 | Anything clickable taller than this is not wrapped either. |
-| `motion.cursor.wrapLag` | 110ms | Once the lens has opened round a button, how fast it keeps up with the button (a scroll) and its lean toward the pointer. |
-| `motion.cursor.morphIn` | 650ms | The trail melting into a lens round a word or a name: how long the lens's spring (critically damped, no overshoot) takes to settle. It spreads from the head's own size and place, and carries its speed on into a new goal (the next button) instead of snapping (owner, 2026-12-22). |
-| `motion.cursor.wrapGrace` | 140ms | Off a button, the lens keeps to it this long before drawing back, so sliding across the gap to the next button it flows straight on instead of shrinking and swelling again. |
-| `motion.cursor.morphOut` | 550ms | The lens drawing back into the head at the pointer, the trail growing back under it as it goes: the spring's settle time. |
+| `motion.cursor.shapeIn` | 420ms | The cursor changing shape (owner, 2026-12-22: smooth, not liquid): how long the lens takes to open round a word or a name, or to pass from one to the next. Eased in and out; a change of goal half-way carries on from the lens's speed, so it never jolts. |
+| `motion.cursor.shapeOut` | 340ms | The lens closing back into the pointer, eased the same way. |
 | `motion.cursor.magnet` | 0.14 | How far the wrapped lens leans toward the pointer, as a share of the pointer's distance from the button's centre. |
 | `motion.cursor.jag` | 5 | The torn-ink edge of the lens (hover-17's turbulent inversion lens): how far the edge wanders, in screen px. |
 | `motion.cursor.jagScale` | 0.06 | Grain of the torn edge: turbulence cells per screen px. |

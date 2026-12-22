@@ -18,8 +18,8 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * into one round blob when it stops. A blur-and-threshold filter is what
  * makes them read as one liquid shape instead of five dots.
  *
- * Added here: over a button or link the trail melts into a pink lens that
- * spreads from the head's own size and place until it wraps the button, inside a torn-ink edge that
+ * Added here: over a button or link the trail melts away and the cursor zooms
+ * out into a pink lens that wraps the button, inside a torn-ink edge that
  * keeps boiling (the edge of hover-17's turbulent lens). The button's word is
  * drawn again on the lens in white, rolling as the word under it rolls. The
  * lens leans a little toward the pointer and follows the button if the page
@@ -49,6 +49,32 @@ const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='h
 // Every red label is wrapped, the ones with no case study yet included: they
 // look and roll like every other button, so the cursor treats them the same.
 const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
+
+/* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
+   chỉ cần smooth việc đổi shape"). One number — the lens's place or size, a
+   blob's scale — eased to its goal on a cubic that starts from the speed it
+   already has and ends at rest. From rest that is a plain ease in and out;
+   when the goal changes half-way it bends into the new one without a jolt.
+   A value set from outside (a press, the pointer) is taken as it is. */
+class Glide {
+  v = 0; vel = 0;
+  private from = 0; private v0 = 0; private to = NaN; private t = 0; private dur = 1;
+  set(v: number) { this.v = v; this.vel = 0; this.to = NaN; }
+  step(goal: number, dt: number, dur: number) {
+    if (!(Math.abs(goal - this.to) <= 0.01)) {
+      this.from = this.v; this.v0 = this.vel; this.to = goal; this.t = 0; this.dur = dur;
+    }
+    if (this.t >= this.dur) { this.v = this.to; this.vel = 0; return false; }
+    this.t = Math.min(this.dur, this.t + dt);
+    const p = this.t / this.dur, D = this.dur, p2 = p * p, p3 = p2 * p;
+    this.v = (2 * p3 - 3 * p2 + 1) * this.from + (p3 - 2 * p2 + p) * this.v0 * D + (-2 * p3 + 3 * p2) * this.to;
+    this.vel = ((6 * p2 - 6 * p) * this.from + (3 * p2 - 4 * p + 1) * this.v0 * D + (-6 * p2 + 6 * p) * this.to) / D;
+    if (this.t >= this.dur) { this.v = this.to; this.vel = 0; }
+    return true;
+  }
+  /** Move the whole glide by d (the thing it follows moved: a scroll). */
+  shift(d: number) { this.v += d; this.from += d; this.to += d; }
+}
 
 export default function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
@@ -83,7 +109,7 @@ export default function Cursor() {
         host.appendChild(el);
         // Head fastest, tail slowest: the time constants run evenly between.
         const lag = count < 2 ? C.lead : C.lead + ((C.trail - C.lead) * i) / (count - 1);
-        return { el, x: -999, y: -999, lag, scale: 1, vs: 0 };
+        return { el, x: -999, y: -999, lag, scale: 1, glide: new Glide() };
       });
 
       const aim = { x: -999, y: -999 };
@@ -264,35 +290,11 @@ export default function Cursor() {
       const pickLabel = (t: Element | null) =>
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
-      // Changing shape (owner, 2026-12-22: soft and unhurried, spreading like
-      // the page transition's pink; then "không thích nó bị snap"). Position
-      // and size each ride a critically damped spring: no overshoot, they
-      // start from rest and settle into place, and when the goal changes
-      // half-way (the pointer slides on to the next button, or away) they
-      // carry their speed into the new goal instead of stopping and starting
-      // again — nothing snaps. Out of nothing the lens starts as the head,
-      // where the head is. A button that moves under it (a scroll) carries
-      // the lens with it; the spring only handles the lens's own way.
-      // cursor.morphIn / morphOut are the time the spring takes to settle.
-      const vel = { x: 0, y: 0, w: 0, h: 0 };
-      // Off a button the lens keeps to it for cursor.wrapGrace, so across the
-      // gap to the next button it flows straight on.
-      let lastWrap: Element | null = null;
-      let graceUntil = 0;
+      const glides = { x: new Glide(), y: new Glide(), w: new Glide(), h: new Glide() };
+      // The button the lens is round, and where its middle was last frame:
+      // a scroll moves the lens with it, outside the glide.
       let carriedBy: Element | null = null;
       const carried = { x: 0, y: 0 };
-      const spring = (k: "x" | "y" | "w" | "h", target: number, w: number, dt: number) => {
-        // Semi-implicit steps no longer than 1/240 s keep it steady.
-        const n = Math.max(1, Math.ceil(dt * 240));
-        const h = dt / n;
-        for (let i = 0; i < n; i++) {
-          vel[k] += (w * w * (target - lens[k]) - 2 * w * vel[k]) * h;
-          lens[k] += vel[k] * h;
-        }
-      };
-      // A critically damped spring is within 0.3 % of its goal after about
-      // 8.4 / ω: ω is set from the settle time.
-      const omegaIn = 8.4 / C.morphIn, omegaOut = 8.4 / C.morphOut;
       let boil = 0;
       // Scroll to top: how far the cursor has turned into it (0 the trail,
       // 1 the lens with the arrow), when the pointer last moved, and the
@@ -368,8 +370,10 @@ export default function Cursor() {
         Object.assign(lensNow, { x: lens.x, y: lens.y, w: lens.w, h: lens.h, boil });
         if (lens.w < 1 || lens.h < 1) {
           setLens("visibility", "hidden");
-          dropCopy();
-          dropLabel();
+          // Not yet open (it eases out of nothing) is not closed: the word
+          // and the name stay while the lens is still for them.
+          if (!wrapEl) dropCopy();
+          if (!labelEl) dropLabel();
           return;
         }
         const j = still ? 0 : C.jag;
@@ -417,32 +421,17 @@ export default function Cursor() {
         else if (goal < topP) topP = Math.max(0, topP - dt / C.topIn);
         const topE = topP * topP * (3 - 2 * topP);
         if (topP !== goal) moving = true;
-        if (wrapEl) { lastWrap = wrapEl; graceUntil = 0; }
-        else if (lastWrap && !labelEl) {
-          if (!graceUntil) graceUntil = now + C.wrapGrace * 1000;
-          if (now >= graceUntil || !lastWrap.isConnected) { lastWrap = null; graceUntil = 0; }
-          else moving = true;
-        } else { lastWrap = null; graceUntil = 0; }
-        const wrapNow = wrapEl ?? lastWrap;
         blobs.forEach((b, i) => {
           const k = still ? 1 : 1 - Math.exp(-dt / b.lag);
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
-          const holding = !wrapNow && !labelEl && now < holdUntil;
-          const lensed = wrapNow || labelEl || holding;
-          const want = lensed ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
-          if (!still && (lensed || lens.w >= 1)) {
-            // The trail melts into the lens, and grows back under it as the
-            // lens draws back into the head, on a spring of the lens's pace.
-            const w = lensed ? omegaIn : omegaOut;
-            const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
-            for (let s = 0; s < n; s++) {
-              b.vs += (w * w * (want - b.scale) - 2 * w * b.vs) * h;
-              b.scale = Math.max(0, b.scale + b.vs * h);
-            }
-          } else {
-            b.vs = 0;
-            b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
+          const holding = !wrapEl && !labelEl && now < holdUntil;
+          const want = wrapEl || labelEl || holding ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
+          if (still) b.scale = want;
+          else {
+            if (b.glide.v !== b.scale) b.glide.set(b.scale);
+            b.glide.step(want, dt, C.hotLag);
+            b.scale = b.glide.v;
           }
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
@@ -457,59 +446,41 @@ export default function Cursor() {
           if (name !== labelText) setLabel(name);
           tw = labelBox.w + 2 * C.labelPadX;
           th = labelBox.h + 2 * C.labelPadY;
-        } else if (!wrapNow && now < holdUntil) {
+        } else if (!wrapEl && now < holdUntil) {
           // A name on its way out: the lens holds until it is gone.
           tw = holdW;
           th = holdH;
           moving = true;
-        } else if (wrapNow) {
-          const b = wordBox(wrapNow);
+        } else if (wrapEl) {
+          const b = wordBox(wrapEl);
           const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
           tx = cx + (aim.x - cx) * C.magnet;
           ty = cy + (aim.y - cy) * C.magnet;
           tw = b.width + 2 * C.wrapPadX;
           th = b.height + 2 * C.wrapPadY;
         }
-        // What the lens is for now.
-        const holdingNow = !wrapNow && !labelEl && now < holdUntil;
-        const aimFor: unknown = labelEl ?? wrapNow ?? (holdingNow ? "hold" : null);
-        if (aimFor && lens.w < 1) {
-          // Out of nothing: the lens starts as the head, where the head is.
-          const head = blobs[0];
-          lens.x = head.x; lens.y = head.y;
-          lens.w = lens.h = C.size * Math.max(0.2, head.scale);
-          vel.x = vel.y = vel.w = vel.h = 0;
-        }
         // A button moving under the lens (a scroll) takes the lens with it.
-        if (wrapNow) {
-          const b = wordBox(wrapNow);
+        if (wrapEl) {
+          const b = wordBox(wrapEl);
           const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-          if (carriedBy === wrapNow) { lens.x += cx - carried.x; lens.y += cy - carried.y; }
-          carriedBy = wrapNow; carried.x = cx; carried.y = cy;
+          if (carriedBy === wrapEl) {
+            lens.x += cx - carried.x; lens.y += cy - carried.y;
+            glides.x.shift(cx - carried.x); glides.y.shift(cy - carried.y);
+          }
+          carriedBy = wrapEl; carried.x = cx; carried.y = cy;
         } else carriedBy = null;
-        if (!aimFor) {
-          // Back into the head: its own size, where the head is.
-          const head = blobs[0];
-          tx = head.x; ty = head.y; tw = th = C.size;
-        }
         if (still) {
-          lens.x = tx; lens.y = ty;
-          lens.w = aimFor ? tw : 0; lens.h = aimFor ? th : 0;
-        } else if (aimFor || lens.w >= 1) {
-          const w = aimFor ? omegaIn : omegaOut;
-          spring("x", tx, w, dt);
-          spring("y", ty, w, dt);
-          spring("w", tw, w, dt);
-          spring("h", th, w, dt);
-          if (!aimFor) {
-            // Drawn back into the head: once it is the head, the trail takes over.
-            const off = Math.abs(lens.w - tw) + Math.abs(lens.h - th) + Math.abs(lens.x - tx) + Math.abs(lens.y - ty);
-            const speed = Math.abs(vel.w) + Math.abs(vel.h) + Math.abs(vel.x) + Math.abs(vel.y);
-            if (off < 2 && speed < 40) { lens.w = lens.h = 0; vel.x = vel.y = vel.w = vel.h = 0; }
-            else moving = true;
+          lens.x = tx; lens.y = ty; lens.w = tw; lens.h = th;
+        } else {
+          const dur = tw > 0 ? C.shapeIn : C.shapeOut;
+          for (const k of ["x", "y", "w", "h"] as const) {
+            if (glides[k].v !== lens[k]) glides[k].set(lens[k]);
+            glides[k].step(k === "x" ? tx : k === "y" ? ty : k === "w" ? tw : th, dt, dur);
+            lens[k] = glides[k].v;
           }
         }
-        if (!wrapNow && !labelEl && topP > 0) {
+        if (!wrapEl && !labelEl && lens.w < 1) lens.w = lens.h = 0;
+        if (!wrapEl && !labelEl && topP > 0) {
           // The scroll-to-top lens sits on the pointer and opens with topP.
           lens.x = aim.x;
           lens.y = aim.y;
@@ -517,10 +488,10 @@ export default function Cursor() {
         }
         boil += dt * C.jagSpeed;
         drawLens();
-        showArrow(wrapNow || labelEl ? 0 : topE);
+        showArrow(wrapEl || labelEl ? 0 : topE);
         if (topP > 0 && !still) moving = true; // its edge keeps boiling
-        if ((wrapNow || labelEl) && !still) moving = true; // the edge keeps boiling
-        if (aimFor && (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1 || Math.abs(vel.w) + Math.abs(vel.h) > 0.5)) moving = true;
+        if ((wrapEl || labelEl) && !still) moving = true; // the edge keeps boiling
+        if (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1) moving = true;
         // At rest the loop stops; the next movement starts it again.
         frame = moving ? requestAnimationFrame(loop) : 0;
       };
@@ -606,8 +577,8 @@ export default function Cursor() {
       };
       const down = () => {
         blobs[0].scale *= C.pressScale;
-        // A press squeezes the lens, a touch; its spring brings it back.
-        if (wrapEl || labelEl) { vel.w -= lens.w * 2; vel.h -= lens.h * 2.8; }
+        // A press squeezes the lens too, a touch, and it springs back.
+        if (wrapEl || labelEl) { lens.w *= 0.94; lens.h *= 0.9; }
         wake();
       };
 
