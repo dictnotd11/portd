@@ -1,6 +1,7 @@
 # portd — Dict / Ngan Nguyen portfolio
 
-Built from the Figma file **Port 2028** (`cVbckFhcWCpbe7Av3936lS`, node `1:2`).
+Built from the Figma file **Port 2028** (`cVbckFhcWCpbe7Av3936lS`; Home is
+`27:1006` on the desktop, `17:178` on the phone).
 
 ## Stack
 
@@ -14,7 +15,7 @@ The Figma page is a fixed 1440 x 4959 composition, so the desktop view is a
 **1440px stage** that `components/Stage.tsx` scales down proportionally to the
 viewport (never up past 1:1). Every element keeps its exact Figma coordinate.
 
-Below 900px the stage is hidden and `components/Mobile.tsx` renders the same
+Below 1024px the stage is hidden and `components/Mobile.tsx` renders the same
 content as a normal responsive flow.
 
 ## Fonts

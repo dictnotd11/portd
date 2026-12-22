@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Docs put right after a review; /map pictures retaken
+- Changed: (1) every `/map` picture and outline retaken: Collect and Detail showed the design before the last changes, and the phone's Hero was caught half-way through its entrance, without its Go to row. (2) `scripts/map_shots.py` waits for the preloader to be over before it photographs the Hero; on a slow machine it caught the entrance. (3) STANDARDS: the last places that still said ARCHIVES and COLLECT for the tab now say ARCHIVE. (4) BUGS: the second F6 (4:3 posters on the phone) is now F8; E1 rewritten to what the CMS holds; new D2 (GRADUATION PROJECT has no link), J8 (pictures over the Go to row, waits for a decision), J9 (both Mooni projects show the same pictures). (5) README: the Figma frames of Home (`1:2` no longer exists) and the board switch, 1024.
+- Commits: see this push.
+- Checked: the retaken Hero, Works page, Detail and Collect pictures looked at beside the old ones on both boards; no block flagged hard-coded; `npm run build` clean. No page of the site changed, so the bug groups' browser re-checks, text:audit and layout:probe were not run.
+- Effect: + /map shows the site as it is, and a new session reads one name per page. − D2, J8, J9 and E1 stay open: they need the owner's content or decision.
+
 ## 2026-12-22 · A project's name leaves whole; the Go to row follows the site's map
 - Changed: (1) going into a project's page, the name on the pink now leaves all at once: Moraic, Swear and DICT / NGAN NGUYEN start together, each line letter by letter; before, Swear waited for every Moraic letter and was cut by the pink still standing. (2) New `docs/SITEMAP.md` (IA & Sitemap) and `lib/sitemap.ts`: Home, Archive (`/collect`), Works, and Detail (`/works/<slug>`) as a detail page under Works. Every Go to row is drawn from it: on a project's page WORKS is grey (still opens the list) and HOME, ARCHIVE pink; on Collect ARCHIVE is grey, HOME and WORKS pink; before, HOME was grey on both. The archive tab is ARCHIVE everywhere (was archive, ARCHIVES, Collect). `CLAUDE.md` points to the new file.
 - Commits: see this push.
