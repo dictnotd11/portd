@@ -979,6 +979,9 @@ a.railHit { cursor: pointer; }
   top: 0;
   transform: translateX(-50%) scale(var(--k));
   transform-origin: 50% 0;
+  /* The window's height in the board's own px, so what hangs from the board's bottom (PREV., NEXT) sits at the window's. */
+  height: calc(100vh / var(--k));
+  height: calc(100svh / var(--k));
 }
 .pdTrim { margin: 0; white-space: nowrap; text-box: trim-both cap alphabetic; }
 .pdTrim.wrapText { white-space: normal; }
@@ -998,7 +1001,7 @@ a.railHit { cursor: pointer; }
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--k) * 0.5rem);
+  gap: calc(var(--k) * 5rem);
   /* From the layer's top back up to the section's, then down to the line. */
   margin-top: calc(-100vh + var(--k) * 17.4375rem);
   margin-top: calc(-100svh + var(--k) * 17.4375rem);

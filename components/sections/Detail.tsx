@@ -14,7 +14,9 @@ import Tab from "../Tab";
 const W = 1440;
 const H = 800;
 /** Where the pictures' column sits before the page is scrolled. */
-export const STRIP = { left: 287, top: 279, width: 646, gap: 8, bottom: 48 } as const;
+export const STRIP = { left: 287, top: 279, width: 646, gap: 80, bottom: 48 } as const;
+/** PREV. and NEXT stand this far above the window's bottom, whatever its height (the frame's 763 of 800). */
+const PAGER_BOTTOM = 37;
 /** CATEGORY's lines are 12 px apart; SCOPE keeps the frame's distance under its last line (63 px under the first of three). */
 const LINE = 12;
 
@@ -90,7 +92,7 @@ export default function Detail({ index }: { index: number }) {
       <div
         className="pdPager"
         data-block="pager"
-        style={{ left: r(right ? 1281 : 64), top: r(683), width: r(95), alignItems: right ? "flex-end" : "flex-start" }}
+        style={{ left: r(right ? 1281 : 64), bottom: r(PAGER_BOTTOM), width: r(95), alignItems: right ? "flex-end" : "flex-start" }}
       >
         <p className="pdTrim" data-reveal="micro" style={{ textAlign: right ? "right" : "left" }}>
           <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail}>
@@ -117,7 +119,7 @@ export default function Detail({ index }: { index: number }) {
   return (
     <section ref={section} id="detail" data-section="detail" className="pd">
       <div className="pdStick" data-stick>
-        <div className="pdBoard" style={{ width: r(W), height: r(H) }}>
+        <div className="pdBoard" style={{ width: r(W) }}>
           <p className="t d140" data-reveal="display" style={{ left: r(57), top: r(41) }}>Works</p>
           <h1 className="t d160" data-reveal="display" style={{ left: r(408), top: r(44) }}>
             Details<span className="sr-only">: {w.title}</span>

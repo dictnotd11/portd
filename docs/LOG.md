@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Detail: pictures 80 px apart, PREV. / NEXT at the bottom of the screen
+- Changed: on a project's page the pictures are 80 px apart (were 8); 40 on the phone, in proportion to its narrower pictures. PREV. and NEXT hang from the window's bottom, 37 px above it at any window height; before, they were placed on the 800 px board and floated above the bottom of a taller window. On the phone they stay at the end of the page, under the last picture.
+- Commits: see this push.
+- Checked (group J): measured in Chromium, Firefox and WebKit at 1440 × 800 / 900 / 1080, 1920 × 1080, 1366 × 650, 1280 × 560, 1024 × 1366 and the phone 390 × 664, at the top and at the end of the page: gap 80 (phone 40) board px, the thumbnails 37 board px above the window's bottom, the last picture 48; no page errors, no sideways overflow.
+- Effect: + each picture reads on its own; + PREV. / NEXT are in the screen's corners on any screen. − a page with the same pictures is longer to scroll (216 px with four).
+
 ## 2026-12-22 · Pressing a project: its name leaves by its masks (F7)
 - Changed: pressing a poster on the Works page, the project's name on the cursor used to vanish with the cursor (html.leaving). Now each line is set again in white over the flooding pink, at the same place and in the same mask, and pushed up out of it (pressOut 450 ms, ease.leave, 45 ms apart), as the pressed button's word is.
 - Commits: see this push.

@@ -132,6 +132,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 |---|---|---|---|---|
 | J1 | 2026-12-22 | Going to a project's page, the page transition shows "Details": it must show that project's name instead, and the name set in Moraic and Swear together (Swear alone is too stiff for a project name). Only for the transition into a project's page; the other pages keep their name in Swear. Owner is preparing the design and will say when it is ready: wait for it, build nothing before. Where the name comes from now: `data-page-name="Details"` on VIEW (Works › Projects, both boards), the Works page's posters (`RailHit`), Collect's cards (both boards) and PREV./NEXT on a project's page (both boards); drawn by `components/PageTransition.tsx` (d160 / m90, `--cover-name`, carried to the next page). Long names (Mooni Mobile Application, 24 letters) must fit the window. | both | Đã sửa (see this push): Figma 70:594, `.coverProj` in `components/PageTransition.tsx`; the break is the CMS field Dòng 2 của tên |
 | J2 | 2026-12-22 | Scrolling a project's page, the pictures were cut at the top of the project's name; they must run over Works Details up to the window's top edge (Figma 72:1293) | desktop (the phone has no still layer) | Đã sửa (see this push) |
+| J3 | 2026-12-22 | A project's pictures must be 80 px apart; PREV. / NEXT must sit at the bottom of the screen (on a window taller than the 800 px board they floated above it) | both / desktop | Đã sửa (see this push) |
 
 ## K. Collect
 

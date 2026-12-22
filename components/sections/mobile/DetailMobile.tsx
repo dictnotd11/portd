@@ -131,7 +131,7 @@ export default function DetailMobile({ index }: { index: number }) {
         </div>
       </div>
 
-      <div className="pdmStrip" data-block="pictures" style={{ marginTop: r(40), gap: r(8) }}>
+      <div className="pdmStrip" data-block="pictures" style={{ marginTop: r(40), gap: r(40) }}>
         {w.gallery.map((src, k) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
