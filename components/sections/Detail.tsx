@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { numberOf, works } from "@/lib/content";
+import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 import { headAway } from "@/lib/headAway";
@@ -21,12 +22,12 @@ const PAGER_BOTTOM = 37;
 /** CATEGORY's lines are 12 px apart; SCOPE keeps the frame's distance under its last line (63 px under the first of three). */
 const LINE = 12;
 
-/** The Go to row of a project's page (Figma 39:69): HOME grey, COLLECT and WORKS pink. */
-export const DETAIL_NAV: { label: string; href: string; muted?: boolean }[] = [
-  { label: "Home", href: "/", muted: true },
-  { label: "Collect", href: "/collect" },
-  { label: "Works", href: "/works" },
-];
+/**
+ * The Go to row of a project's page. A project's page is a detail page under
+ * WORKS (lib/sitemap.ts), so WORKS is the grey one and still opens the list;
+ * HOME and ARCHIVE are pink (owner, 2026-12-22; Figma 39:69 had HOME grey).
+ */
+export const DETAIL_NAV = goTo("detail");
 
 /** The project before and after `i`, the list read round in a ring. */
 export const neighbours = (i: number) => {
@@ -152,7 +153,7 @@ export default function Detail({ index }: { index: number }) {
           <p className="t cap12 pdRise" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(167) }}>Go to</p>
           <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(159.5), gap: r(64) }}>
             {DETAIL_NAV.map((n) => (
-              <Tab key={n.label} label={n.label} href={n.href} muted={n.muted} />
+              <Tab key={n.label} label={n.label} href={n.href} state={n.state} />
             ))}
           </nav>
 

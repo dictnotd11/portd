@@ -12,7 +12,9 @@ portd-nu.vercel.app by Vercel.
    task, find its group(s) there; after it, re-check every entry in those
    groups (fixed ones too) before pushing, and fix any that came back. A bug
    the owner reports goes in at once, in its group.
-4. Pull the newest `main` first: other sessions and the owner's CMS and `/map`
+4. **`docs/SITEMAP.md`** — the site's pages, which are detail pages, and
+   which Go to tab is grey on each (code: `lib/sitemap.ts`).
+5. Pull the newest `main` first: other sessions and the owner's CMS and `/map`
    saves commit to it all the time.
 
 When you finish a piece of work, in the same push:

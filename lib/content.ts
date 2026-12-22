@@ -1,3 +1,4 @@
+import { goTo } from "./sitemap";
 // All copy for the site lives in /content, one JSON file per part of the page,
 // and is edited at /keystatic (see keystatic.config.ts). This module is the
 // one place the sections read it from; nothing below should hold copy itself.
@@ -33,11 +34,7 @@ export const bio: string = siteData.bio;
 /** The picture in About, on both boards. */
 export const about: { photo: string; photoAlt: string } = { ...aboutData, photo: v(aboutData.photo) };
 
-export const nav: { label: string; href: string; state: "active" | "inactive" }[] = [
-  { label: "Home", href: "#home", state: "active" },
-  { label: "archive", href: "/collect", state: "inactive" },
-  { label: "Works", href: "/works", state: "inactive" },
-];
+export const nav = goTo("home");
 
 /**
  * What the flying posters in the hero carry. A poster picks up the next entry

@@ -11,16 +11,14 @@ export default function Tab({
   label,
   href,
   state = "inactive",
-  muted = false,
 }: {
   label: string;
   href: string;
-  state?: "active" | "inactive";
-  /** grey like the active tab, still a link, not the page you are on (a project's page: HOME, Figma 39:69) */
-  muted?: boolean;
+  /** lib/sitemap.ts: parent is the list a detail page belongs to, grey like the active tab and still a link */
+  state?: "active" | "parent" | "inactive";
 }) {
   const current = state === "active";
-  if (muted) {
+  if (state === "parent") {
     return (
       <span className="tab">
         <a className="label tabLink" href={href} data-state="active">{label}</a>

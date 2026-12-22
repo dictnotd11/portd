@@ -422,7 +422,7 @@ sections:
       - id: nav
         name: Nav
         cms: null
-        what: "Go to: HOME (xám, vẫn bấm được), COLLECT, WORKS"
+        what: "Go to: HOME, ARCHIVE (hồng), WORKS (xám vì trang này thuộc Works, vẫn bấm được để về danh sách). Xem docs/SITEMAP.md"
       - id: skills
         name: Skills
         cms: works
@@ -503,7 +503,7 @@ sections:
       - id: nav
         name: Nav
         cms: null
-        what: "Go to: HOME (xám, vẫn bấm được), COLLECT, WORKS; rút lên cùng headline"
+        what: "Go to: HOME, ARCHIVE (xám, trang đang mở), WORKS; rút lên cùng headline"
       - id: panels
         name: Panels
         cms: works

@@ -415,7 +415,21 @@ export default function PageTransition() {
         const R0 = shape.w / 2;
         const clear = run.coverOf(Math.max(0, 1 - (reach + 2 * P.jag) / R0));
         const leaveAt = Math.min(1, Math.max(P.nameOutAt, clear));
-        tween.to(letters, { yPercent: -P.travel, duration: P.nameOut, ease: P.nameOutEase, stagger: P.nameOutStagger }, timeAt(1 - leaveAt, P.shrink, P.spreadEase));
+        // Every line of the name leaves at the same moment, each letter by
+        // letter within its own line (owner, 2026-12-22): a project's name
+        // has three lines (Moraic, Swear, the credit), and one stagger run
+        // through all of them held the Swear line still until the pink had
+        // already cut it.
+        const at = timeAt(1 - leaveAt, P.shrink, P.spreadEase);
+        const lines = new Map<Element, HTMLElement[]>();
+        for (const g of letters) {
+          const line = g.closest(".coverProj__head, .coverProj__tail, .coverProj__by, .coverName__line") ?? g.parentElement!;
+          if (!lines.has(line)) lines.set(line, []);
+          lines.get(line)!.push(g);
+        }
+        for (const group of lines.values()) {
+          tween.to(group, { yPercent: -P.travel, duration: P.nameOut, ease: P.nameOutEase, stagger: P.nameOutStagger }, at);
+        }
       }
     };
 

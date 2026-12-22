@@ -26,7 +26,7 @@ const ROW = { left: 92.4, width: 273.6 } as const;
 
 const PLACES = [
   { label: "ABOUT", href: "#m-about" },
-  { label: "ARCHIVES", href: "/collect" },
+  { label: "ARCHIVE", href: "/collect" },
   { label: "WORKS", href: "/works" },
 ];
 

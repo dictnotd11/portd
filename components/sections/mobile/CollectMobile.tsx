@@ -6,8 +6,7 @@ import { LOOPS, useStrip } from "@/lib/useStrip";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
 import Tab from "../../Tab";
-import { DETAIL_NAV } from "../Detail";
-import { DEPTH, ENTER_AT, Lines, PANELS, Pic, dateOf, picturesOf, useCollectEntrance, type Panel } from "../Collect";
+import { ARCHIVE_NAV, DEPTH, ENTER_AT, Lines, PANELS, Pic, dateOf, picturesOf, useCollectEntrance, type Panel } from "../Collect";
 
 /**
  * The panels on the phone board, design px wide. There is no phone frame:
@@ -114,7 +113,7 @@ export default function CollectMobile() {
             <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(90), top: r(158) }}>Ngan<br />Nguyen</p>
             <p className="t mcap11" data-reveal="micro" data-block="nav" style={{ left: r(20), top: r(203) }}>Go to</p>
             <nav className="navRow pdmNav mnav" data-block="nav" style={{ position: "absolute", left: r(90), top: r(196), gap: r(24) }}>
-              {DETAIL_NAV.map((n) => <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} muted={n.muted} />)}
+              {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} />)}
             </nav>
           </div>
 

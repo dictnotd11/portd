@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy } from "@/lib/content";
+import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 import { DESK_RAIL, runOf } from "@/lib/rail";
@@ -19,12 +20,8 @@ const RUN = tokens.motion.rail.desktopRun;
 /** Scroll the page holds while the deck runs through every project. */
 export const GALLERY_RUN = runOf(RUN, works.length);
 
-/** The Works page's nav: you are on WORKS, so it is the grey one. */
-export const WORKS_NAV: { label: string; href: string; state: "active" | "inactive" }[] = [
-  { label: "Home", href: "/", state: "inactive" },
-  { label: "archive", href: "/collect", state: "inactive" },
-  { label: "Works", href: "/works", state: "active" },
-];
+/** The Works page's nav: you are on WORKS, so it is the grey one (lib/sitemap.ts). */
+export const WORKS_NAV = goTo("works");
 
 /**
  * The Works page as drawn at 1440 (Figma 39:140).

@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · A project's name leaves whole; the Go to row follows the site's map
+- Changed: (1) going into a project's page, the name on the pink now leaves all at once: Moraic, Swear and DICT / NGAN NGUYEN start together, each line letter by letter; before, Swear waited for every Moraic letter and was cut by the pink still standing. (2) New `docs/SITEMAP.md` (IA & Sitemap) and `lib/sitemap.ts`: Home, Archive (`/collect`), Works, and Detail (`/works/<slug>`) as a detail page under Works. Every Go to row is drawn from it: on a project's page WORKS is grey (still opens the list) and HOME, ARCHIVE pink; on Collect ARCHIVE is grey, HOME and WORKS pink; before, HOME was grey on both. The archive tab is ARCHIVE everywhere (was archive, ARCHIVES, Collect). `CLAUDE.md` points to the new file.
+- Commits: see this push.
+- Checked (groups H, J, K, F): per-frame log arriving on Mooni Mobile Application, 1440 × 900, Chromium, Firefox, WebKit: and again on Mooni Website Promotional on both boards (390 × 664 too): the first letter of Moraic, Swear and the credit leave in the same frame, every letter ends out of its mask; Go to states on `/`, `/works`, `/works/01`, `/collect`, both boards, 3 engines: as the table in SITEMAP.md, no page errors; text:audit 0 findings (it now skips type that is never drawn: the pink's name while hidden, `.sr-only`).
+- Effect: + the transition ends cleanly, the Go to row says where you are. − the phone's home row has ABOUT instead of HOME (its frame), so nothing is grey there; Detail and Collect now differ from Figma, where HOME is grey.
+
 ## 2026-12-22 · Detail: the headline leaves on scroll and the row under it takes its place
 - Changed: on a project's page (desktop), as the reader starts to scroll, Works then Details go up behind their masks and the row under them (DICT / NGAN NGUYEN, Go to, HOME, COLLECT, WORKS) glides up into their place, piece after piece, about 1.4 s in all (Figma 72:1293). It runs back only when the pictures are at their start again. New tokens `motion.detail.rise`, `riseStagger`, `wake`; `lib/headAway.ts`. The masks no longer measure screen-reader-only text (`lib/maskup.ts`). Also: that row now stands on one baseline, as the frame has it (Go to and the buttons were 4 px low, J5). Phone unchanged: its headline scrolls away with the page.
 - Commits: see this push.

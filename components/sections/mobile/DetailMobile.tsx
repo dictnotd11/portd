@@ -92,7 +92,7 @@ export default function DetailMobile({ index }: { index: number }) {
         <p className="pdTrim mcap11" data-reveal="micro" style={{ width: r(92), flex: "none" }}>Go to</p>
         <nav className="pdmNav mnav" style={{ gap: r(32) }}>
           {DETAIL_NAV.map((n) => (
-            <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} muted={n.muted} />
+            <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} />
           ))}
         </nav>
       </div>

@@ -11,6 +11,7 @@ window.__maskAudit = () => {
       if (!n.data.trim()) continue;
       const host = n.parentElement;
       if (host.closest('.rollNext')) continue; // the roll's second copy, hidden by the roll
+      if (host.closest('.sr-only')) continue; // for screen readers only, never drawn
       const cs = getComputedStyle(host);
       cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const r = document.createRange(); r.selectNodeContents(n);
@@ -36,6 +37,8 @@ window.__maskAudit = () => {
     if (!el.textContent.trim()) continue;
     const isMask = el.querySelector(':scope > .revealShift, :scope > .revealWord, :scope > .revealLine') || /mask/.test(el.className);
     if (!isMask) continue;
+    // Not drawn at all (inside display:none, e.g. the pink's hidden name between transitions): nothing to see.
+    if (!el.getClientRects().length) continue;
     const sec = el.closest('[data-section]')?.dataset.section || 'intro';
     const key = sec + ' · ' + el.textContent.trim().slice(0, 24);
     const issues = [];

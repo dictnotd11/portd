@@ -10,7 +10,10 @@ import { tokens } from "@/lib/tokens";
 import { LOOPS, useStrip } from "@/lib/useStrip";
 import { r } from "@/lib/px";
 import Tab from "../Tab";
-import { DETAIL_NAV } from "./Detail";
+import { goTo } from "@/lib/sitemap";
+
+/** The Go to row of the Collect page: ARCHIVE is the page you are on (lib/sitemap.ts). */
+export const ARCHIVE_NAV = goTo("archive");
 
 /** The board as drawn (Figma Port 2028 › Collect, 63:150 and the frames after it): one panel. */
 const W = 1440;
@@ -303,7 +306,7 @@ export default function Collect() {
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>
             <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(170.5) }}>Go to</p>
             <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(163), gap: r(64) }}>
-              {DETAIL_NAV.map((n) => <Tab key={n.label} label={n.label} href={n.href} muted={n.muted} />)}
+              {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label} href={n.href} state={n.state} />)}
             </nav>
           </div>
 
