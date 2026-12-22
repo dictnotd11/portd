@@ -14,7 +14,8 @@ by the part of the site it belongs to. Names follow the section map
    date and the owner's words. Update the status when it is fixed (commit).
 
 Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
-**Đã sửa** (fixed, commit) · **Cố ý** (owner says it is meant).
+**Đã sửa** (fixed, commit) · **Cố ý** (owner says it is meant) ·
+**Chờ thiết kế** (decided, waiting for the owner's design).
 
 ## Which group a task belongs to
 
@@ -126,6 +127,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
+| J1 | 2026-12-22 | Going to a project's page, the page transition shows "Details": it must show that project's name instead, and the name set in Moraic and Swear together (Swear alone is too stiff for a project name). Only for the transition into a project's page; the other pages keep their name in Swear. Owner is preparing the design and will say when it is ready: wait for it, build nothing before. Where the name comes from now: `data-page-name="Details"` on VIEW (Works › Projects, both boards), the Works page's posters (`RailHit`), Collect's cards (both boards) and PREV./NEXT on a project's page (both boards); drawn by `components/PageTransition.tsx` (d160 / m90, `--cover-name`, carried to the next page). Long names (Mooni Mobile Application, 24 letters) must fit the window. | both | Chờ thiết kế |
 
 ## K. Collect
 
