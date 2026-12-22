@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · The design's sample copy in place of the bracketed placeholders
+- Changed: (1) Works › Projects, all 9: Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng and Chú thích carry the words drawn in Figma Port 2028 (Detail 39:69, Collect 64:204, Works 27:1098) instead of (type), (intro), (category)…; Tháng is 12 for all, as the frame's 12 . 2025, and projects 5–9, which had no year, say 2025. (2) Services: cards 3 and 4, (service three) and Abc, now read E-commerce Platforms with the frame's text (27:1127, 27:1128). Names, pictures, the years of projects 1–4 and cards 1–2 are untouched. MoreWorks already had the frame's words.
+- Commits: see this push.
+- Checked (groups E, F, J, K; H in part), Chromium only (Firefox and WebKit are not on this machine): every project page at 1440 × 800 and 390 × 664, three of them at 1366 × 650 and two at 375 × 553, `/`, `/works`, `/collect` on both boards: no bracketed placeholder left, no copy over other copy on Detail, no sideways overflow, no page errors; stills of Detail, Collect and Services looked at; the mask audit's checks on `/works/01`, `/works/07`, `/works`, `/collect` (its first 14000 px): 0 findings. `npm run build` clean. Not run: the full 6-size sweep, layout:probe, map:shots (the /map pictures still show the brackets).
+- Effect: + the site reads as the design does, nothing in brackets. − it is sample copy that now looks real: nine projects share one text, and the dates 12 and 2025 are the frame's, not the projects'. Real copy goes in at /keystatic/projects (E1, F9).
+
 ## 2026-12-22 · Docs put right after a review; /map pictures retaken
 - Changed: (1) every `/map` picture and outline retaken: Collect and Detail showed the design before the last changes, and the phone's Hero was caught half-way through its entrance, without its Go to row. (2) `scripts/map_shots.py` waits for the preloader to be over before it photographs the Hero; on a slow machine it caught the entrance. (3) STANDARDS: the last places that still said ARCHIVES and COLLECT for the tab now say ARCHIVE. (4) BUGS: the second F6 (4:3 posters on the phone) is now F8; E1 rewritten to what the CMS holds; new D2 (GRADUATION PROJECT has no link), J8 (pictures over the Go to row, waits for a decision), J9 (both Mooni projects show the same pictures). (5) README: the Figma frames of Home (`1:2` no longer exists) and the board switch, 1024.
 - Commits: see this push.
