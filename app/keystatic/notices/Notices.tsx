@@ -18,14 +18,18 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import config from "../../../keystatic.config";
-import { ENTRIES, fieldsOf, titleOf } from "../../../lib/sections";
+import { ENTRIES, fieldsOf, titleOf, type Field } from "../../../lib/sections";
 import { BRANCH } from "./github";
 import { dismiss, getToasts, show, subscribe, type Toast } from "./store";
 import { checkOnOpen, state } from "./watch";
 
 // ── Pictures ──────────────────────────────────────────────────────────────
 
-type Profile = { name: string; shape: "landscape" | "portrait"; ratio?: number; minW: number };
+export type Profile = { name: string; shape: "landscape" | "portrait"; ratio?: number; minW: number };
+
+/** The rules of one picture field, from its `picture` in design/site.yaml. */
+export const profileOf = (f: Field, name = f.label): Profile | undefined =>
+  f.picture ? { name, shape: f.picture.shape, ratio: f.picture.ratio, minW: f.picture.minWidth } : undefined;
 
 // Keyed by the CMS entry (the singleton in the URL): the rules of its picture
 // field, written in design/site.yaml (`picture`), named by the block it shows in.
@@ -65,8 +69,9 @@ async function dimensions(file: File): Promise<{ w: number; h: number } | null> 
   }
 }
 
-export async function checkPicture(file: File, part: string | null) {
-  const p = part ? PROFILES[part] : undefined;
+/** `part` is the CMS entry (its first picture field's rules), or a field's own rules. */
+export async function checkPicture(file: File, part: string | Profile | null) {
+  const p = typeof part === "string" ? PROFILES[part] : (part ?? undefined);
   const label = file.name.length > 40 ? `${file.name.slice(0, 37)}…` : file.name;
 
   if (!file.type.startsWith("image/")) {
@@ -159,6 +164,11 @@ function useWatchPage() {
     let raf = 0;
     const read = () => {
       raf = 0;
+      // Works is edited in the Projects table; ?classic keeps Keystatic's form.
+      if (/\/singleton\/works\/?$/.test(location.pathname) && !location.search.includes("classic")) {
+        location.replace("/keystatic/projects");
+        return;
+      }
       setUnsaved(hasUnsaved());
 
       const dialog = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some((d) =>
@@ -245,9 +255,12 @@ function useWatchPage() {
     };
     const onChange = (e: Event) => {
       const t = e.target as HTMLInputElement | null;
-      if (t?.type === "file") onFiles(t.files);
+      // A page that checks its own pictures (the Projects table) says so.
+      if (t?.type === "file" && !t.closest("[data-own-check]")) onFiles(t.files);
     };
-    const onDrop = (e: DragEvent) => onFiles(e.dataTransfer?.files);
+    const onDrop = (e: DragEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-own-check]")) onFiles(e.dataTransfer?.files);
+    };
 
     // The network.
     const offline = () =>

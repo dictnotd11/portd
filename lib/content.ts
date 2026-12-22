@@ -123,15 +123,8 @@ export type Work = {
   poster: string;
 };
 
-/** "Mooni Mobile Application" → "mooni-mobile-application" (Vietnamese marks dropped). */
-export const slugOf = (title: string) =>
-  title
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "project";
+export { slugOf } from "./slug";
+import { slugOf } from "./slug";
 
 /** A longText with one entry per line → the entries. */
 const linesOf = (s: string | undefined) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
