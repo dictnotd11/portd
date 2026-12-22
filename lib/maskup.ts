@@ -42,7 +42,7 @@ function lastBaseline(root: HTMLElement): number | null {
   const range = document.createRange();
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const host = n.parentElement;
-    if (!n.textContent?.trim() || !host || host.closest(".rollNext")) continue;
+    if (!n.textContent?.trim() || !host || host.closest(".rollNext, .sr-only")) continue;
     range.selectNodeContents(n);
     const rects = [...range.getClientRects()].filter((q) => q.width >= 0.5);
     const q = rects[rects.length - 1];
@@ -69,7 +69,7 @@ function firstInkTop(root: HTMLElement): number | null {
   const range = document.createRange();
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const host = n.parentElement;
-    if (!n.textContent?.trim() || !host || host.closest(".rollNext")) continue;
+    if (!n.textContent?.trim() || !host || host.closest(".rollNext, .sr-only")) continue;
     range.selectNodeContents(n);
     const q = [...range.getClientRects()].find((r) => r.width >= 0.5);
     if (!q) continue;
@@ -174,7 +174,7 @@ function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const host = n.parentElement;
     const text = n.textContent?.trim();
-    if (!text || !host || host.closest(".rollNext")) continue;
+    if (!text || !host || host.closest(".rollNext, .sr-only")) continue;
     ruler ??= document.createElement("canvas").getContext("2d");
     if (!ruler) return null;
     const cs = getComputedStyle(host);

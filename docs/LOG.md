@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Detail: the headline leaves on scroll and the row under it takes its place
+- Changed: on a project's page (desktop), as the reader starts to scroll, Works then Details go up behind their masks and the row under them (DICT / NGAN NGUYEN, Go to, HOME, COLLECT, WORKS) glides up into their place, piece after piece, about 1.4 s in all (Figma 72:1293). It runs back only when the pictures are at their start again. New tokens `motion.detail.rise`, `riseStagger`, `wake`; `lib/headAway.ts`. The masks no longer measure screen-reader-only text (`lib/maskup.ts`). Also: that row now stands on one baseline, as the frame has it (Go to and the buttons were 4 px low, J5). Phone unchanged: its headline scrolls away with the page.
+- Commits: see this push.
+- Checked (groups J, C): Chromium, Firefox, WebKit at 1440 × 800: scrolled 187 px the row is at 45 and the first picture at 92, the frame's numbers; near the top but not at it (40 px) the headline stays away; at the top it is back and the page is pixel-identical to before (the pointer apart); turning round half-way ends at rest; a reload part-way down settles in the scrolled state; reduced motion switches at once; COLLECT hovers and opens from its new place; no page errors. Sweep 6 sizes × 3 engines × /, /works, /collect and three project pages: no page errors, no sideways overflow, no broken pictures.
+- Effect: + the pictures read in a cleaner frame and the nav stays in view for the first stretch. − scrolled further the pictures still pass over the row, so HOME / COLLECT / WORKS are out of reach there.
+
 ## 2026-12-22 · Cursor: the earlier cursor back, with smooth changes of shape (H6)
 - Changed: the liquid attempts of H4 and H5 are undone: the cursor is again the one from before them (the lens opens out of nothing at the pointer, the trail shrinks away, the lens closes back into the pointer). Only the timing is new: every change of shape — the lens opening round a word or a name, passing to the next button, closing; the head swelling; the trail melting away and coming back; the press squeeze — eases in and out instead of starting at full speed, and a change of goal half-way carries on from the speed it has. Tokens: `motion.cursor.shapeIn` 420 ms, `shapeOut` 340 ms, `hotLag` 140 → 300 ms; `wrapLag` removed (it was the old chase). Spec in STANDARDS › Cursor.
 - Commits: see this push.

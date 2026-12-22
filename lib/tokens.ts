@@ -291,6 +291,11 @@ export const tokens = {
       phoneLeave: 200,
       leaveStagger: 0.06,
     },
+    detail: {
+      rise: 0.8,
+      riseStagger: 0.04,
+      wake: 6,
+    },
     flight: {
       scale: 1.25,
       spacing: 1,

@@ -1077,6 +1077,8 @@ a.railHit { cursor: pointer; }
 .colDate { position: absolute; display: flex; align-items: center; z-index: 0; }
 /* A project's Go to row: the tabs at their own width, 64 px apart (Figma 39:69). */
 .pdNav .tab { flex: none; }
+/* The row under a project's headline, moving up into its place: 122 px, 167 to 45 (Figma 72:1293; lib/headAway.ts). */
+.pdRise, .pdNav .tab { transform: translateY(calc(var(--up, 0) * -7.625rem)); }
 .pdNav { width: auto; }
 .pdmNavRow { align-items: flex-end; }
 .pdmNav { display: flex; align-items: flex-end; }

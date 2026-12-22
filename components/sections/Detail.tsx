@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { numberOf, works } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
+import { headAway } from "@/lib/headAway";
 import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
@@ -38,8 +39,9 @@ export const neighbours = (i: number) => {
  *
  * One section. Everything on the board stands still in a layer held to the
  * window; only the 16:9 pictures move, with the page's own scroll, in a
- * column over that layer: scrolled, they pass over Works Details and the Go
- * to row and leave by the window's top edge (Figma 72:1293).
+ * column over that layer: scrolled, they pass over it and leave by the
+ * window's top edge. As the scroll starts, Works Details leaves and the row
+ * under it moves up into its place (Figma 72:1293, lib/headAway.ts).
  *
  * A window too short for the 800 px board scales the board and the column
  * down together (`--k`), the way the Works page fits a short window.
@@ -70,16 +72,26 @@ export default function Detail({ index }: { index: number }) {
   }, []);
 
   // The house entrance: display words rise in their masks, copy line by line.
+  // Once it is over (its own masks are down) the headline may make room for
+  // the row under it as the page is scrolled (lib/headAway.ts).
   useEffect(() => {
     const el = section.current;
-    if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    if (!el || el.offsetParent === null) return;
+    const still = prefersReducedMotion();
     let cleanup: (() => void) | undefined;
+    let away: (() => void) | undefined;
     let cancelled = false;
-    fontsReady().then(() => {
-      if (!cancelled) cleanup = intro(el);
+    const follow = () => {
+      const all = (sel: string) => [...el.querySelectorAll<HTMLElement>(sel)];
+      if (!cancelled) away = headAway(all("[data-head]"), all(".pdRise, .pdNav .tab"), still);
+    };
+    if (still) follow();
+    else fontsReady().then(() => {
+      if (!cancelled) cleanup = intro(el, { onDone: follow });
     });
     return () => {
       cancelled = true;
+      away?.();
       cleanup?.();
     };
   }, []);
@@ -120,8 +132,8 @@ export default function Detail({ index }: { index: number }) {
     <section ref={section} id="detail" data-section="detail" className="pd">
       <div className="pdStick" data-stick>
         <div className="pdBoard" style={{ width: r(W) }}>
-          <p className="t d140" data-reveal="display" style={{ left: r(57), top: r(41) }}>Works</p>
-          <h1 className="t d160" data-reveal="display" style={{ left: r(408), top: r(44) }}>
+          <p className="t d140" data-reveal="display" data-head style={{ left: r(57), top: r(41) }}>Works</p>
+          <h1 className="t d160" data-reveal="display" data-head style={{ left: r(408), top: r(44) }}>
             Details<span className="sr-only">: {w.title}</span>
           </h1>
 
@@ -132,12 +144,13 @@ export default function Detail({ index }: { index: number }) {
             <p className="pdTrim d160" data-reveal="display" aria-hidden style={{ color: "var(--color-faint)" }}>{numberOf(works.length - 1)}</p>
           </div>
 
-          <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }}>Dict</p>
-          <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
-          <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>
+          {/* One row on one baseline (Figma 39:69): the buttons' line box puts their capitals 3.5 px lower than the frame's trimmed one. */}
+          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }}>Dict</p>
+          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
+          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>
 
-          <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(170.5) }}>Go to</p>
-          <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(163), gap: r(64) }}>
+          <p className="t cap12 pdRise" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(167) }}>Go to</p>
+          <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(159.5), gap: r(64) }}>
             {DETAIL_NAV.map((n) => (
               <Tab key={n.label} label={n.label} href={n.href} muted={n.muted} />
             ))}

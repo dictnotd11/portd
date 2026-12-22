@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-319 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+322 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -486,6 +486,16 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
 | `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
+
+### motion.detail
+
+09 · Detail (/works/<slug>): as the reader starts to scroll, Works Details leaves and the row under it (DICT / NGAN NGUYEN, Go to, HOME, COLLECT, WORKS) glides up into its place; back at the top it runs back (owner, 2026-12-22, Figma 72:1293; lib/headAway.ts). The headline's own leave is reel.rowLeave / rowStagger, the wait before the row is reel.rowGap.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.detail.rise` | 800ms | One piece of the row gliding up (ease.inOut). |
+| `motion.detail.riseStagger` | 40ms | Between one piece of the row and the next, left to right. |
+| `motion.detail.wake` | 6px | How far the page must be scrolled for it to start: past a trackpad's tremble. |
 
 ### motion.flight
 
