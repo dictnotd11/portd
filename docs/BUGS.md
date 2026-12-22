@@ -109,6 +109,8 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | I1 | 2026-12-20 (found) | The Intro sentence's capitals peeked under their masks before it rose (40 px, 0.9 line height, parked at the house 155%) | both | Đã sửa (see this push): parked at `clearLift` (185%) |
 | I3 | 2026-12-22 | ExtraPoster on the phone: the copy groups should stand apart (Intro top, Skills bottom, space between), the posters bigger and further apart | phone | Đã sửa (see this push) |
 | I2 | 2026-12-20 (found) | Phone: the third poster lay over Skills' numbers when the list came up | phone | Đã sửa (see this push): the phone band is read from x 280, not 200 |
+| I4 | 2026-12-22 | *Bị giật chớp trước lúc cụm content thứ 2 hiện ra*: just before Skills came up the whole screen went blank for about 1.2 s | both | Đã sửa (see this push): the hold's scroll lock put `overflow: hidden` on html and body; the body then clipped its own box and nothing was painted at the scrolled position. The lock now only stops the input events. Video check: no blank frame, desktop and phone |
+| I5 | 2026-12-22 | After the reader stops scrolling, the posters should go on flying like while scrolling, in place | both | Đã sửa (see this push): `motion.flight.idle` |
 
 ## H. Page as a whole
 

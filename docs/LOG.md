@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · ExtraPoster: no blank flash before Skills; posters fly in place when the scroll stops
+- Changed: the screen no longer goes white for about a second just before Skills comes up (bug I4: the hold's scroll lock had hidden the page's overflow, which made the page clip itself; the lock now only stops the wheel, touch and scroll keys). Once the reader stops scrolling, the posters on screen go on flying where they are, the Works way (tip, bank, turn, wind curl, lift, the paper flapping), on a slow swinging wind (`motion.flight.idle`; I5); scrolling again hands back to the scroll. This replaces the end-of-run flutter and the no-float rule (STANDARDS › ExtraPoster).
+- Commits: see this push.
+- Checked (group I, all entries; group B handoff unchanged): videos of a fast scroll through the hold, 1440×900 wheel and 390×664 touch swipes: no blank frame (lowest ink per frame never under 3% of the median); held at the hold's end until Skills is up, then released. Two stills 0.7 s apart with the page still: the posters moved (desktop 97k px, phone 7k px changed). Reload mid-hold and below the section, 3 engines × 2 boards × motion on/off: lands on the same scroll, Intro and Skills shown, no lock left on, no page errors. text:audit 0 findings.
+- Effect: + no flash; + the posters never freeze, the section reads alive when the reader pauses. − the motion in place is a new constant movement on screen; its strength and pace are `idle.amount`, `idle.sway`, `idle.flap` in tokens (not on the panel yet).
 ## 2026-12-22 · "Appear / disappear" of text means the house motion
 - Changed: `docs/STANDARDS.md` › Text in and out writes down, with the tokens, what the owner means when a text should appear or disappear: rise from behind its own mask (display word by word, copy line by line, captions whole, `ease.out`), and leave upward behind its own mask's top edge (`ease.leave`, ~420–450 ms, 70 ms apart; `ease.settle` when it answers the reader at once), never a fade. Any session applies it without asking.
 - Commits: see this push.

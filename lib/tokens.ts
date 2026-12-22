@@ -302,9 +302,12 @@ export const tokens = {
         lineStagger: 0.16,
         row: 1.2,
       },
-      flutter: {
-        ramp: 0.12,
-        amount: 1,
+      idle: {
+        amount: 0.55,
+        sway: 0.32,
+        flap: 0.07,
+        flapHz: 1.1,
+        settle: 0.6,
       },
     },
     preloader: {

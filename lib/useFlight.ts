@@ -13,6 +13,7 @@ import { tokens } from "./tokens";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
+import { fly, type Fly } from "./paperFly";
 import { aimOf, jumpTo, lock, smoothScrolling, unlock } from "./smoothScroll";
 import { flightCopy } from "./flightCopy";
 
@@ -54,10 +55,13 @@ const TAU = Math.PI * 2;
  * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
  * spring, so nothing drifts once the reader stops, either way. In flight a
  * sheet tips into the air and the air curls it a little further, both
- * levelling off (tanh). Through the run a poster moves only when the scroll
- * moves it (owner, 2026-12-18); the ones left standing at the end flutter in
- * place by the clock (owner, 2026-12-21, motion.flight.flutter). Lean and curl read the
- * Works rail's live values (lib/railTuning.ts). Nothing
+ * levelling off (tanh). Once the reader stops, every poster on screen goes
+ * on flying where it is (owner, 2026-12-22; motion.flight.idle): the Works
+ * flight's tip, bank, turn, wind curl and lift (lib/paperFly.ts), driven by a
+ * slow wind swinging back and forth instead of by the scroll, the paper
+ * flapping. It comes up as the scroll settles and gives way to the scroll's
+ * own lean and curl when the reader scrolls again. Lean, curl and the flight
+ * read the Works rail's live values (lib/railTuning.ts). Nothing
  * fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
  */
@@ -201,6 +205,8 @@ export function useFlight(
     let at = target, speed = 0;
     let guide = target, guideSpeed = 0;
     let lean = 0, curlAir = 0;
+    /** 0 while the scroll moves the deck, 1 once it has settled (eased). */
+    let still = 0;
     const born = performance.now();
     let last = born;
     let onScreen = true;
@@ -297,9 +303,15 @@ export function useFlight(
       // of the run flutter in place, by the clock. It comes up over the run's
       // last stretch and goes as the reader scrolls back into it; through the
       // run a poster moves only when the scroll moves it (2026-12-18).
-      const F = tokens.motion.flight.flutter;
-      const k = Math.max(0, Math.min(1, (q - (1 - F.ramp)) / F.ramp));
-      const alive = F.amount * k * k * (3 - 2 * k);
+      // Flight in place (owner, 2026-12-22): how still the scroll is, eased.
+      const I = tokens.motion.flight.idle;
+      const stillNow = 1 - Math.tanh(Math.abs(speed) / 0.25);
+      still += (stillNow - still) * (1 - Math.exp(-dt / Math.max(0.05, I.settle / 1000)));
+      const alive = arrivedAt() < 0 ? 0 : still;
+      const FLY: Fly = {
+        tip: railTuning.flyTip, bank: railTuning.flyBank, turn: railTuning.flyTurn, air: railTuning.flyAir,
+        flutter: I.flap, flutterHz: I.flapHz, rise: railTuning.flyRise, speedRef: 1,
+      };
 
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
       const mid = path.slots[1].s;
@@ -313,14 +325,14 @@ export function useFlight(
         const pose = poseOf(u);
         if (!reduced) {
           const ph = m * 2.399;
-          const w = (TAU * time) / railTuning.bobPeriod;
-          const a = alive;
-          pose.y += a * railTuning.bobY * (pose.s / mid) * Math.sin(w + ph);
-          pose.yaw += a * railTuning.bobTurn * Math.sin(w * 0.71 + ph + 1.3);
-          pose.pitch += a * railTuning.bobTurn * Math.sin(w * 0.89 + ph + 2.1);
-          pose.roll += a * railTuning.bobTurn * 0.6 * Math.sin(w * 0.53 + ph + 0.4);
-          pose.cv += a * railTuning.bobCurl * Math.sin(w * 0.77 + ph + 2.7);
-          pose.cu += a * railTuning.bobCurl * 0.6 * Math.sin(w * 0.61 + ph + 0.9);
+          if (alive > 0.001) {
+            // A slow wind, its own phase for each poster, swinging back and
+            // forth: the poster tips, banks and turns one way and back, its
+            // bows deepen with the gusts and it lifts a little, all where it is.
+            const w = TAU * I.sway * time + ph;
+            const gust = 0.6 + 0.4 * Math.sin(w * 0.73 + ph * 1.7);
+            fly(pose, { v: alive * I.amount * Math.sin(w), a: alive * I.amount * gust, phase: TAU * I.flapHz * time }, ph, pose.s / mid, FLY);
+          }
           pose.pitch += lean;
           pose.roll += lean * 0.5;
           pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;

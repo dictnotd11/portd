@@ -100,7 +100,9 @@ export function settle() {
  * `unlock` (ExtraPoster keeps its layer held until its copy has come up,
  * owner 2026-12-22). The events are stopped where they start, so it holds
  * with smooth scroll (Lenis stops too) and with the browser's own scroll
- * alike. Locks nest by name.
+ * alike. Locks nest by name. Never `overflow: hidden` on the root for this
+ * (2026-12-22, bug I4): on html and body together it made the body clip its
+ * own box and the whole screen went blank for the length of the hold.
  */
 const locks = new Set<string>();
 const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);

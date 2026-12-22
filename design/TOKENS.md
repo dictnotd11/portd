@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-312 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+315 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -504,14 +504,17 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 | `motion.flight.copy.lineStagger` | 160ms | Between one line of the Intro sentence and the next (house 90 ms). |
 | `motion.flight.copy.row` | 1200ms | A row of Skills (number and words) rising; rows rowStagger apart. |
 
-### motion.flight.flutter
+### motion.flight.idle
 
-The posters left standing at the end of ExtraPoster's run (a poster and a half) flutter in place by the clock (owner, 2026-12-21), with motion.rail.bob's float, turn and curl.
+Once the reader stops scrolling, ExtraPoster's posters go on flying where they are (owner, 2026-12-22: *sau khi user lướt xong vẫn bay theo kiểu như lúc scroll nhưng là tại chỗ*): the Works flight's tip, bank, turn, wind curl and lift (motion.rail.fly), driven by a slow wind that swings back and forth instead of by the scroll, and the paper flapping. It comes up as the scroll settles and gives way to the scroll's own flight when the reader scrolls again. Replaces the end-of-run flutter (2026-12-21) and the no-float rule (2026-12-18).
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.flight.flutter.ramp` | 0.12 | The share of the run, at its end, over which the flutter comes up (and goes, on the way back). |
-| `motion.flight.flutter.amount` | 1 | How much of motion.rail.bob the flutter uses. |
+| `motion.flight.idle.amount` | 0.55 | How strong the flight in place is, against a full-speed scroll's (0 none, 1 as strong). |
+| `motion.flight.idle.sway` | 0.32 | Swings of the wind per second: how often a poster tips one way and back. |
+| `motion.flight.idle.flap` | 0.07 | Radians the paper's bows wave by as it flaps in place. |
+| `motion.flight.idle.flapHz` | 1.1 | Flaps per second in place. |
+| `motion.flight.idle.settle` | 600ms | Time the flight in place takes to come up once the scroll stops (and to give way when it starts). |
 
 ### motion.preloader
 
