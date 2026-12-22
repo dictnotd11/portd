@@ -42,6 +42,9 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
 const C = tokens.motion.cursor;
+const D = tokens.motion.duration;
+const S = tokens.motion.stagger;
+const R = tokens.motion.reel;
 const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='hot'], [data-tilt], [data-cardrail]";
 // Every red label is wrapped, the ones with no case study yet included: they
 // look and roll like every other button, so the cursor treats them the same.
@@ -98,8 +101,14 @@ export default function Cursor() {
       // rules the copy, taken out of its place, does not carry.
       let nudge: { x: number; y: number } | null = null;
       const dropCopy = () => { copy?.remove(); copy = null; copyOf = null; };
+      // Names on their way out. Onto a button they go at once, so a name
+      // never sits over the button's word (BUGS F5).
+      const leaving = new Set<HTMLElement>();
       const makeCopy = (el: Element) => {
         dropCopy();
+        leaving.forEach((n) => n.remove());
+        leaving.clear();
+        holdUntil = 0;
         const c = el.cloneNode(true) as HTMLElement;
         const cs = getComputedStyle(el);
         c.removeAttribute("href");
@@ -131,31 +140,105 @@ export default function Cursor() {
         // Tracking is -0.05em, as the frame sets it.
         return measure.measureText(str).width - 0.05 * C.labelSize * Math.max(0, str.length - 1);
       };
-      const setLabel = (text: string) => {
-        if (labelNode?.classList.contains("cursorLabelOut")) { window.clearTimeout(outTimer); labelNode.classList.remove("cursorLabelOut"); labelText = ""; }
-        if (text === labelText && labelNode) return;
-        if (!labelNode) {
-          labelNode = document.createElement("div");
-          labelNode.className = "cursorLabel";
-          labelNode.style.fontSize = `${C.labelSize}px`;
-          ink.appendChild(labelNode);
-        }
-        labelNode.replaceChildren(
+      /**
+       * Each line of the name is its own mask (owner, 2026-12-22: the name's
+       * leave was not the site's leave). Its top edge closes on the line's
+       * own ink, so a line on its way up never shows over the line above;
+       * its lower edge is let down for descenders. `--out` is how far up the
+       * line must go to be wholly behind that top edge.
+       */
+      const maskLines = (node: HTMLElement) => {
+        const lines = [...node.querySelectorAll<HTMLElement>(":scope > .cursorLabelLine")];
+        if (!measure) measure = document.createElement("canvas").getContext("2d");
+        lines.forEach((line, i) => {
+          const text = line.firstElementChild as HTMLElement;
+          const box = line.getBoundingClientRect();
+          const r = document.createRange();
+          r.selectNodeContents(text);
+          const q = [...r.getClientRects()][0];
+          let inkTop = 0, inkBottom = box.height;
+          if (q && measure) {
+            const cs = getComputedStyle(text);
+            measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const m = measure.measureText(text.textContent ?? "");
+            const base = q.top + (q.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+            inkTop = base - m.actualBoundingBoxAscent - box.top;
+            inkBottom = base + m.actualBoundingBoxDescent - box.top;
+          }
+          const top = Math.min(0, inkTop - 0.5);
+          line.style.clipPath = `inset(${top.toFixed(1)}px -0.3em -0.45em -0.3em)`;
+          line.style.setProperty("--out", `${(-(inkBottom - top + 1)).toFixed(1)}px`);
+          line.style.setProperty("--in", `${(box.height + 0.45 * C.labelSize - inkTop + 1).toFixed(1)}px`);
+          line.style.setProperty("--i", String(i));
+        });
+        return lines.length;
+      };
+      const buildLabel = (text: string) => {
+        const node = document.createElement("div");
+        node.className = "cursorLabel";
+        node.style.fontSize = `${C.labelSize}px`;
+        node.style.setProperty("--label-out", `${C.labelOut}s`);
+        node.style.setProperty("--label-in", `${D.micro}s`);
+        node.style.setProperty("--label-stagger", `${S.micro}s`);
+        node.replaceChildren(
           ...breakLines(text, widthOf, C.labelMaxWidth).map((line) => {
+            const mask = document.createElement("span");
+            mask.className = "cursorLabelLine";
             const span = document.createElement("span");
+            span.className = "cursorLabelText";
             span.textContent = line;
-            return span;
+            mask.appendChild(span);
+            return mask;
           }),
         );
+        return node;
+      };
+      /** Sends a shown name up behind its lines' top edges, then removes it. */
+      const sendOff = (node: HTMLElement, at: string) => {
+        node.style.transform = at;
+        // A line that had not finished rising goes back down the way it came,
+        // never up across the spot the new name is about to take.
+        node.querySelectorAll<HTMLElement>(":scope > .cursorLabelLine").forEach((line) => {
+          const t = line.firstElementChild as HTMLElement | null;
+          const y = t ? new DOMMatrixReadOnly(getComputedStyle(t).transform).m42 || parseFloat(getComputedStyle(t).translate.split(" ")[1] ?? "0") : 0;
+          if (y > 0.5) line.style.setProperty("--out", line.style.getPropertyValue("--in"));
+        });
+        const n = node.querySelectorAll(":scope > .cursorLabelLine").length;
+        node.classList.remove("cursorLabelIn", "cursorLabelWait");
+        node.classList.add("cursorLabelOut");
+        leaving.add(node);
+        window.setTimeout(() => { node.remove(); leaving.delete(node); }, (C.labelOut + S.micro * Math.max(0, n - 1)) * 1000 + 40);
+      };
+      const setLabel = (text: string) => {
+        if (text === labelText && labelNode) return;
+        // A name already showing under a still pointer (the page scrolled to
+        // the next project) leaves up, and the new one rises from below a
+        // moment later, as one text taking another's place does on the site.
+        const replacing = !!(labelNode && labelText && !still);
+        if (labelNode) {
+          if (replacing) sendOff(labelNode, labelNode.style.transform);
+          else labelNode.remove();
+        }
+        labelNode = buildLabel(text);
+        ink.appendChild(labelNode);
         labelText = text;
         labelBox.w = labelNode.offsetWidth;
         labelBox.h = labelNode.offsetHeight;
+        maskLines(labelNode);
+        if (replacing) {
+          const node = labelNode;
+          node.classList.add("cursorLabelWait");
+          node.style.setProperty("--label-gap", `${R.rowGap}s`);
+          requestAnimationFrame(() => requestAnimationFrame(() => node.classList.replace("cursorLabelWait", "cursorLabelIn")));
+        }
       };
       let outTimer = 0;
+      // While a name leaves, the lens holds this size until holdUntil.
+      let holdUntil = 0, holdW = 0, holdH = 0;
       const dropLabel = () => {
         window.clearTimeout(outTimer);
-        labelNode?.classList.remove("cursorLabelOut");
-        labelNode?.replaceChildren();
+        labelNode?.remove();
+        labelNode = null;
         labelText = "";
       };
       // Leaving the name (owner, 2026-12-21): it is pushed up out of the lens
@@ -164,11 +247,19 @@ export default function Cursor() {
       // Going straight onto a button it is simply gone.
       const dropLabelSoon = (ontoButton: boolean) => {
         if (!labelNode || !labelText) return;
-        if (ontoButton) { dropLabel(); return; }
-        labelNode.style.setProperty("--label-out", `${C.labelOut}s`);
-        labelNode.classList.add("cursorLabelOut");
-        window.clearTimeout(outTimer);
-        outTimer = window.setTimeout(dropLabel, C.labelOut * 1000);
+        if (ontoButton || still) { dropLabel(); return; }
+        // The lens stays open, the size it was, until the last line is out:
+        // closing at once cut the name off with the lens instead of letting
+        // it leave (owner, 2026-12-22). Then it closes onto the pointer.
+        const n = labelNode.querySelectorAll(":scope > .cursorLabelLine").length;
+        holdUntil = performance.now() + (C.labelOut + S.micro * Math.max(0, n - 1)) * 1000;
+        holdW = labelBox.w + 2 * C.labelPadX;
+        holdH = labelBox.h + 2 * C.labelPadY;
+        // Each line up behind its own top edge, top line first, on
+        // ease.settle so it moves on the first frame; the node goes with it.
+        sendOff(labelNode, labelNode.style.transform);
+        labelNode = null;
+        labelText = "";
       };
       const pickLabel = (t: Element | null) =>
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
@@ -301,7 +392,8 @@ export default function Cursor() {
           const k = still ? 1 : 1 - Math.exp(-dt / b.lag);
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
-          const want = wrapEl || labelEl ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
+          const holding = !wrapEl && !labelEl && now < holdUntil;
+          const want = wrapEl || labelEl || holding ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
           b.scale += (want - b.scale) * (still ? 1 : 1 - Math.exp(-dt / C.hotLag));
           if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
@@ -316,6 +408,11 @@ export default function Cursor() {
           if (name !== labelText) setLabel(name);
           tw = labelBox.w + 2 * C.labelPadX;
           th = labelBox.h + 2 * C.labelPadY;
+        } else if (!wrapEl && now < holdUntil) {
+          // A name on its way out: the lens holds until it is gone.
+          tw = holdW;
+          th = holdH;
+          moving = true;
         } else if (wrapEl) {
           const b = wordBox(wrapEl);
           const cx = b.left + b.width / 2, cy = b.top + b.height / 2;

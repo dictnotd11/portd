@@ -167,7 +167,23 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
-.cursorLabel span { display: block; }
+/* Each line of the name is its own mask (components/Cursor.tsx sets its
+   clip and the distances): it leaves up behind its own top edge, top line
+   first, on ease.settle (motion.cursor.labelOut); a new name rises from
+   below its lines' lower edges (duration.micro, ease.out) once the old one
+   has started leaving (reel.rowGap). */
+.cursorLabelLine { display: block; }
+.cursorLabelText { display: block; translate: 0 0; }
+.cursorLabelOut .cursorLabelText {
+  translate: 0 var(--out, -150%);
+  transition: translate var(--label-out, 0.16s) var(--motion-ease-settle);
+  transition-delay: calc(var(--i, 0) * var(--label-stagger, 0.045s));
+}
+.cursorLabelWait .cursorLabelText { translate: 0 var(--in, 150%); }
+.cursorLabelIn .cursorLabelText {
+  transition: translate var(--label-in, 0.5s) var(--motion-ease-out);
+  transition-delay: calc(var(--label-gap, 0.34s) + var(--i, 0) * var(--label-stagger, 0.045s));
+}
 /* The arrow on the scroll-to-top cursor (components/Cursor.tsx). */
 .cursorTopArrow {
   position: absolute;
@@ -178,8 +194,7 @@ a.label:focus-visible .rollIn { transform: translateY(-100%); }
   transform-origin: 50% 50%;
 }
 /* Leaving a name: its lines pushed up out of the lens (components/Cursor.tsx). */
-.cursorLabelOut { clip-path: inset(-0.1em -0.3em -0.45em -0.3em); }
-.cursorLabelOut span { translate: 0 -150%; transition: translate var(--label-out, 0.16s) var(--motion-ease-settle); }
+
 .cursorInkWord {
   position: absolute;
   left: 0;

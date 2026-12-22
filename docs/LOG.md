@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · The name on the cursor leaves like all text (F6)
+- Changed: the project's name on the cursor (Works page) now leaves line by line, each line up behind its own top edge (160 ms, ease.settle, 45 ms apart), with the lens held open until the last line is out; before, the lens closed at once and cut the name off, and both lines shared one clip. A name changing under a still pointer leaves up and the new one rises from below 340 ms later; an unfinished line goes back down.
+- Commits: see this push.
+- Checked (group F, F5 and F6): per-frame log in Chromium, Firefox, WebKit: lens 229 px wide until both lines reach their top edge (−20.5 / −25.5 px), then closes; replacement: old up, new rising after the gap, unfinished line sent down; poster straight onto HOME: 0 frames with a name over the button's word; scroll-to-top cursor still works; smoke both pages 0 errors.
+- Effect: + the cursor's name now leaves the way every other text does. − leaving the poster, the pink lens stays about 0.2 s longer before it closes.
+
 ## 2026-12-22 · Projects from Figma, a project's name on the pink, Detail updated, sample pictures
 - Changed: Works › Projects follows Figma 70:594: Corelia → Corelia Website Revamp, Phe La → Phe La Website Redesign, OneApp → OneApp Web3 Application, UpYouth → UpYouth Website Revamp; added Vietnam Dental Care and Travel, HaAnHuy’ Birthday Landing Page, Corelia Academy Application at the end (9 projects; the frame's three repeats left out, its "Wesbite" read as Website). New CMS field Dòng 2 của tên (`items.tail`): where the name goes down a line. Going into a project's page, the pink now shows its name the Figma way: first line Moraic, second line Swear, DICT / NGAN NGUYEN in the indent (BUGS J1); other pages keep their name in Swear. Detail per the updated 39:69: DICT / NGAN NGUYEN, the Go to row (HOME grey, COLLECT, WORKS), skills on the left, (01) lower; the name on the right breaks at Dòng 2; phone in step. Sample pictures for testing the scroll: four random 16:9 photos (picsum.photos, Unsplash licence) on every project's Ảnh chi tiết (Mooni's two keep their cover first), and the three new projects' thumbnails are samples too.
 - Commits: see this push.
