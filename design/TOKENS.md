@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-310 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+312 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -445,6 +445,15 @@ How the paper moves. Live-tunable on /lab.
 | `motion.posters.wave.settleIn` | 1.4 |  |
 | `motion.posters.wave.scaleBack` | 0.35 |  |
 | `motion.posters.wave.scaleFront` | 1.42 |  |
+
+### motion.smooth
+
+Smooth scroll (owner, 2026-12-22): on a mouse or trackpad the page eases toward where the wheel asks instead of stepping there. Lenis moves the real window scroll, so sticky sections, ScrollTrigger and the canvases read it as before. Off on touch and with reduced motion. lib/smoothScroll.ts, components/SmoothScroll.tsx.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.smooth.lerp` | 0.1 | Share of the way left the page travels each frame (60 fps). Lower is smoother and slower to settle (0.1 settles a wheel notch in about half a second); 1 is the browser's own step. |
+| `motion.smooth.wheel` | 1 | How far one wheel notch or trackpad swipe goes, against the browser's own distance. |
 
 ### motion.transition
 

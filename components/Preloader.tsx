@@ -15,6 +15,7 @@ import { BREAKPOINT } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { DUR, EASE } from "@/lib/motion";
 import { ART_MID, BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
+import { jumpTo } from "@/lib/smoothScroll";
 
 const M = tokens.motion;
 const P = M.preloader;
@@ -330,7 +331,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
     const html = document.documentElement;
     if (!el || !html.classList.contains("preloading")) return;
     el.classList.add("live");
-    window.scrollTo(0, 0);
+    jumpTo(0);
 
     let killed = false;
     const tweens: gsap.core.Animation[] = [];

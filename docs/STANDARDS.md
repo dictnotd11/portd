@@ -120,6 +120,12 @@ Owner, 2026-12-22; Figma Port 2028 › Project Detail, node 39:69.
 
 - Owner only (2026-12-17): a tuning panel opens only when `isOwner()` (`lib/owner.ts`) — GitHub says the account signed in to the CMS in this browser can push to the repo, checked once per visit, no request for visitors. No `?tune`, no localStorage flag alone. Drafts apply only when `knownOwner()`. A new owner tool uses the same gate.
 
+### Smooth scroll
+
+- (owner, 2026-12-22: "smooth scroll cho toàn bộ website mà không ảnh hưởng đến loading hay các hiệu ứng khác") **Lenis** eases the wheel on a mouse or trackpad (`motion.smooth.lerp` 0.1, `motion.smooth.wheel` 1; owner panel group Cuộn mượt, live). It moves the real window scroll — no wrapper, no transform — so sticky holds, ScrollTrigger, the canvases and reload restoration read the scroll as before. GSAP's ScrollSmoother was not used: it moves the page in a transformed wrapper, which breaks `position: sticky` (Services, Works, ExtraPoster) and every fixed layer.
+- Off on touch (`(hover: hover) and (pointer: fine)` only), with reduced motion and in the CMS preview. Lenis is a lazy chunk fetched after the load event (initial JS +0.6 kB gz, preloader timing unchanged); it holds the page still while `html.preloading`. Driven by `gsap.ticker`, `ScrollTrigger.update` on every Lenis scroll, `lenis.resize()` on every ScrollTrigger refresh. `lenis` is pinned (1.3.32): `shiftBy` moves its glide's internals.
+- **Code never calls `window.scrollTo`/`scrollBy` itself**: `lib/smoothScroll.ts` — `jumpTo(y)` (now), `shiftBy(dy)` (the page changes height under the reader: the whole glide in progress moves by dy and carries on; the Services fold, the Works page's endless re-centre), `glideTo(y)` (the nav), `settle()` (drop a glide before moving the page frame by frame, the cursor's glide to the top). A bare scrollTo mid-glide is put straight back by Lenis.
+
 ## Design tokens (2026-12-15)
 
 - Every design value lives in `design/tokens.json` (DTCG 2025.10 format): colours, fonts, type scale of both boards, boards and breakpoint, layers, and all motion timing and choreography.

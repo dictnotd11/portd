@@ -12,6 +12,7 @@
 import { tokens } from "./tokens";
 
 const T = tokens.motion.transition;
+const S = tokens.motion.smooth;
 const E = tokens.motion.ease;
 
 export type TransitionTuning = {
@@ -30,6 +31,9 @@ export type TransitionTuning = {
   spreadEase: string;
   nameInEase: string;
   nameOutEase: string;
+  /** Smooth scroll (motion.smooth), on the same panel: it is on every page. */
+  scrollLerp: number;
+  scrollWheel: number;
 };
 
 export const transitionDefaults = (): TransitionTuning => ({
@@ -48,6 +52,8 @@ export const transitionDefaults = (): TransitionTuning => ({
   spreadEase: E.spread,
   nameInEase: E.nameIn,
   nameOutEase: E.nameOut,
+  scrollLerp: S.lerp,
+  scrollWheel: S.wheel,
 });
 
 /** The values in force. Replaced by the panel; read each time the transition plays. */
@@ -58,7 +64,7 @@ export const DRAFT_KEY = "portd.transitionTuning.v1";
 type NumKey = Exclude<keyof TransitionTuning, "spreadEase" | "nameInEase" | "nameOutEase">;
 type EaseKey = "spreadEase" | "nameInEase" | "nameOutEase";
 
-export type Group = "Lớp hồng" | "Tên trang hiện" | "Giữ" | "Tên trang mất";
+export type Group = "Lớp hồng" | "Tên trang hiện" | "Giữ" | "Tên trang mất" | "Cuộn mượt";
 
 /**
  * A number the panel adjusts: where it lives in tokens.json, how it is shown
@@ -157,6 +163,11 @@ export const KNOBS: Knob[] = [
     path: [...P, "nameOutStagger"], min: 0, max: 0.3, step: 0.005, unit: "s" },
   { kind: "ease", key: "nameOutEase", label: "Ease chữ mất", hint: "out: chữ bắn lên ngay. in: chữ khởi động chậm rồi vụt đi (trông như mất trễ hơn mốc).", group: "Tên trang mất",
     path: ["motion", "ease", "nameOut"], choices: LEAVE },
+  // Cuộn mượt — takes effect at once, on this page
+  { kind: "number", key: "scrollLerp", label: "Độ mượt", hint: "Mỗi khung hình trang đi bấy nhiêu phần quãng còn lại. Nhỏ hơn: trôi mượt và lâu dừng hơn. 1: cuộn như trình duyệt, không mượt. Chỉ trên chuột và trackpad.", group: "Cuộn mượt",
+    path: ["motion", "smooth", "lerp"], min: 0.03, max: 1, step: 0.01, unit: "" },
+  { kind: "number", key: "scrollWheel", label: "Quãng mỗi lần cuộn", hint: "Một nấc chuột hay một lần vuốt trackpad đi xa bao nhiêu so với trình duyệt. 1: như trình duyệt.", group: "Cuộn mượt",
+    path: ["motion", "smooth", "wheel"], min: 0.4, max: 2, step: 0.05, unit: "" },
 ];
 
 const listeners = new Set<() => void>();

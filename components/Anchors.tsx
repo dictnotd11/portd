@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
+import { glideTo } from "@/lib/smoothScroll";
 
 /**
  * The nav's jumps.
@@ -9,7 +10,8 @@ import { prefersReducedMotion } from "@/lib/motion";
  * The board is one tall page of absolutely positioned sections, and leaving
  * those jumps to the browser lands them short: it resolves the anchor against
  * a layout the motion has since moved under it. Reading the section's own
- * offset and scrolling there is exact, and it keeps the glide.
+ * offset and scrolling there is exact, and it keeps the glide (smooth scroll
+ * when it runs, lib/smoothScroll.ts; else the browser's own).
  */
 export default function Anchors() {
   useEffect(() => {
@@ -24,10 +26,7 @@ export default function Anchors() {
       // Measured, not summed: Services holds the page by pushing everything
       // below it down with a transform, which offsetTop does not see.
       const top = target.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({
-        top: Math.max(0, Math.round(top)),
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
+      glideTo(top, prefersReducedMotion());
       history.pushState(null, "", href);
     };
     document.addEventListener("click", onClick);

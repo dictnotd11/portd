@@ -28,6 +28,7 @@ import {
   travel as travelOf,
   setOff,
 } from "./track";
+import { shiftBy } from "./smoothScroll";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 // A phone's toolbars slide away as the page scrolls and the window grows by
@@ -1458,7 +1459,6 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     requestAnimationFrame(() => {
       queued = false;
       if (dead || folded === to) return;
-      const y = window.scrollY;
       const px = SVC_RUN * unit();
       folded = to;
       if (to) {
@@ -1466,7 +1466,8 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
         shorten(stage, "height");
         shorten(grid, "height");
         below.forEach((el) => shorten(el, "top"));
-        window.scrollTo(0, Math.max(0, y - px));
+        // Up by the run, and a smooth-scroll glide under way goes on from there.
+        shiftBy(-px);
       } else {
         restore();
       }
@@ -1487,7 +1488,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const px = SVC_RUN * unit();
     folded = false;
     restore();
-    window.scrollBy(0, px);
+    shiftBy(px);
   };
   window.addEventListener("pagehide", unfoldInPlace);
   window.addEventListener("beforeunload", unfoldInPlace);

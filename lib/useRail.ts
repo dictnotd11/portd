@@ -14,6 +14,7 @@ import { BREAKPOINT } from "./board";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "@/lib/art";
 import { fly, flightState, type Fly } from "./paperFly";
+import { shiftBy } from "./smoothScroll";
 
 const R = tokens.motion.rail;
 const TAU = Math.PI * 2;
@@ -148,7 +149,8 @@ export function useRail(
     };
     /** Scroll to stand on unwrapped project p, at the same spot within its step. */
     const scrollFor = (p: number, within = 0) => secTop + lift + (run.lead + p * run.step + within) * unit;
-    const jump = (y: number) => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+    // By the difference, so a smooth-scroll glide under way goes on from the new place.
+    const jump = (y: number) => shiftBy(y - window.scrollY);
     // Open in the middle, on the project the page was on (a reload keeps it).
     {
       const p = aimRaw();

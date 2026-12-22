@@ -4,6 +4,7 @@ import { FACES } from "@/lib/fonts";
 import "../globals.css";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import Anchors from "@/components/Anchors";
+import SmoothScroll from "@/components/SmoothScroll";
 import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
 import OwnerDeployStatus from "@/components/OwnerDeployStatus";
@@ -105,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <RootScale />
         <Anchors />
+        <SmoothScroll />
         {children}
         <PageTransition />
         <TransitionTuner />

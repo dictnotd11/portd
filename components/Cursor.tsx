@@ -5,6 +5,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { breakLines } from "@/lib/cursorLabel";
+import { jumpTo, settle } from "@/lib/smoothScroll";
 
 /**
  * The cursor: a short trail of pink blobs that runs after the pointer and
@@ -215,7 +216,9 @@ export default function Cursor() {
       };
       const glideToTop = () => {
         stopGlide();
-        if (still) { window.scrollTo(0, 0); return; }
+        // Smooth scroll's own glide would pull the page back to where it was going.
+        settle();
+        if (still) { jumpTo(0); return; }
         const t0 = performance.now();
         let prev = t0;
         const step = (now: number) => {

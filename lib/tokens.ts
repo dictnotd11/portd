@@ -265,6 +265,10 @@ export const tokens = {
         scaleFront: 1.42,
       },
     },
+    smooth: {
+      lerp: 0.1,
+      wheel: 1,
+    },
     transition: {
       expand: 1.5,
       nameAt: 0.6,
