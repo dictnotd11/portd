@@ -83,7 +83,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
-| E1 | 2026-12-19 (found) | Placeholder content: cards 1–3 (E-commerce Website, Landing Page, "(service three)") share one picture and one text, and a card "Abc" (re-read in `content/services.json`, 2026-12-22) | both | Mở (CMS content) |
+| E1 | 2026-12-19 (found) | Placeholder content: the four cards share one text, cards 1–3 one picture, and cards 3 and 4 one name, E-commerce Platforms, the design's sample (2026-12-22; before, "(service three)" and "Abc") | both | Mở (CMS content) |
 | E2 | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Chờ quyết định |
 | E3 | 2026-12-21 (owner) | Reaching the 4th card, the page moves on before its picture has opened and its words are up: it cannot be read (at release the picture was still about two thirds shut) | desktop | Đã sửa (see this push): after the settle the board holds still for a read (`read` 700 design px, settle 170 → 240), so the 4th card is all the way up and stands for a moment before the page moves on |
 
@@ -99,6 +99,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | F7 | 2026-12-22 | Pressing a project on the Works page: its name on the cursor vanished in one frame with the cursor instead of leaving by its masks | desktop | Đã sửa (see this push): the lines are set again in white over the pink at their exact place and pushed up out of their masks like the pressed button's word. |
 | F8 | 2026-12-22 | Works › Projects on the phone: the posters should be 4:3 across | phone | Đã sửa (see this push) |
 | F3 | 2026-12-21 | Works page: on load the portrait just stands there (no mask entrance) and Pinky pops in; she should come up out of a hole and jump, as in the preloader | desktop (the phone /works has neither) | Đã sửa (see this push) |
+| F9 | 2026-12-22 (found) | Works › Projects: all 9 projects carry the design's sample copy (Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng, Chú thích, Tháng 12), and projects 5–9 its year, 2025: not facts about the projects | both | Mở (CMS content) |
 
 ## G. MoreWorks and Footer
 
