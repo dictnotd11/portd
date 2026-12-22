@@ -109,6 +109,9 @@ def main():
                     page.goto(BASE + want_page, wait_until="networkidle", timeout=120000)
                     page.mouse.move(-10, -10)
                     here = want_page
+                if s["id"] == "hero":
+                    # The first open of a visit plays the preloader: photograph the Hero once it is over.
+                    page.wait_for_function("!document.documentElement.classList.contains('preloading')", timeout=30000)
                 dom = cfg["dom"](s["id"])
                 pre = page.evaluate(MEASURE, [cfg["root"], dom, DISPLAY])
                 # ExtraPoster is photographed at the end of its hold, its copy up

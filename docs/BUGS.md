@@ -77,12 +77,13 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 | D1 | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Đã sửa (see this push): owner 2026-12-22 — open the section up so about 80% of "Me" and 70% of "just" show |
+| D2 | 2026-12-22 (found) | The GRADUATION PROJECT button has no link: `RedButton` gets no `href`, so pressing it does nothing | both | Mở (needs the address from the owner) |
 
 ## E. Services
 
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
-| E1 | 2026-12-19 (found) | Placeholder content: card "(service three)" (picture is a blue bar) and a card "Abc" | both | Mở (CMS content) |
+| E1 | 2026-12-19 (found) | Placeholder content: cards 1–3 (E-commerce Website, Landing Page, "(service three)") share one picture and one text, and a card "Abc" (re-read in `content/services.json`, 2026-12-22) | both | Mở (CMS content) |
 | E2 | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Chờ quyết định |
 | E3 | 2026-12-21 (owner) | Reaching the 4th card, the page moves on before its picture has opened and its words are up: it cannot be read (at release the picture was still about two thirds shut) | desktop | Đã sửa (see this push): after the settle the board holds still for a read (`read` 700 design px, settle 170 → 240), so the 4th card is all the way up and stands for a moment before the page moves on |
 
@@ -96,7 +97,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | F5 | 2026-12-21 | Works page: the project's name on the cursor lingers after the pointer leaves the poster and sits over the word of the next button (HOME, ARCHIVE…) | desktop | Đã sửa (see this push) |
 | F6 | 2026-12-22 | The name on the cursor (Works page poster) does not disappear the way text does: it was cut off by the closing lens, its lines shared one clip so the lower line slid over the upper one, and a new name replaced the old one with no motion | desktop | Đã sửa (see this push): each line its own mask, lines go up behind their own top edges while the lens holds open, the new name rises after the old has started leaving. |
 | F7 | 2026-12-22 | Pressing a project on the Works page: its name on the cursor vanished in one frame with the cursor instead of leaving by its masks | desktop | Đã sửa (see this push): the lines are set again in white over the pink at their exact place and pushed up out of their masks like the pressed button's word. |
-| F6 | 2026-12-22 | Works › Projects on the phone: the posters should be 4:3 across | phone | Đã sửa (see this push) |
+| F8 | 2026-12-22 | Works › Projects on the phone: the posters should be 4:3 across | phone | Đã sửa (see this push) |
 | F3 | 2026-12-21 | Works page: on load the portrait just stands there (no mask entrance) and Pinky pops in; she should come up out of a hole and jump, as in the preloader | desktop (the phone /works has neither) | Đã sửa (see this push) |
 
 ## G. MoreWorks and Footer
@@ -140,6 +141,8 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | J3 | 2026-12-22 | A project's pictures must be 80 px apart; PREV. / NEXT must sit at the bottom of the screen (on a window taller than the 800 px board they floated above it) | both / desktop | Đã sửa (see this push) |
 | J4 | 2026-12-22 | On scroll the headline must leave and the row under it move up into its place, one after the other and smoothly; the headline comes back only once the pictures are at their start | desktop (the phone's headline scrolls away with the page) | Đã sửa (see this push): `lib/headAway.ts` |
 | J5 | 2026-12-22 (found) | Go to and HOME / COLLECT / WORKS stood 4 px lower than DICT / NGAN NGUYEN; the frame has them on one baseline | desktop | Đã sửa (see this push) |
+| J8 | 2026-12-22 (found) | Scrolled further down a project's page, the pictures pass over the row HOME / ARCHIVE / WORKS, so it cannot be pressed until the reader scrolls back up | desktop | Chờ quyết định |
+| J9 | 2026-12-22 (found) | Mooni Mobile Application and Mooni Website Promotional show the same pictures: the 4 Ảnh chi tiết, Ảnh Collect and Ảnh Collect 2 are identical files | both | Mở (CMS content) |
 
 ## K. Collect
 
