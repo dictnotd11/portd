@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · ExtraPoster stays held until its copy is all up
+- Changed: on the way down, if the reader reaches the end of ExtraPoster's hold while Intro or Skills is still coming up, the page waits there, the layer in place, until every line and rule is up, then scrolls on. With smooth scroll the page eases into that stop instead of overshooting and being pulled back. Only once per load (the copy plays once); scrolling back up is not held. Rule in STANDARDS › ExtraPoster.
+- Commits: 6de5a17 and this push.
+- Checked: 1440×900 Chromium, fast wheel (250 px a notch): scroll eases 1921 → 1957 against a hold end of 1959, held until the last row's rule is drawn, then goes on; slow wheel (90 px): never held. 390×664 touch (CDP swipes): held at 1896 until the last rule is drawn. Firefox/WebKit sweep 6 sizes: no page errors.
+- Effect: + the copy is always seen whole before the section goes. − a fast scroller feels the page pause for up to the length of the Skills reveal (about half a second to a second; capped at 4 s).
+
 ## 2026-12-22 · ARCHIVE opens the Collect page
 - Changed: every ARCHIVE button (home page Hero › Nav, phone ARCHIVES, and the Works page's Go to row on both boards) now opens `/collect` with the page transition (the pink comes up with Archive on it). Before, it jumped to the Works section on the home page. Rule changed in STANDARDS › Section map (owner: *trang archive đó chính là collect*).
 - Commits: see this push.
