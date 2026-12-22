@@ -966,11 +966,11 @@ a.railHit { cursor: pointer; }
 
 /* ---------- a project's page (app/(site)/works/[slug], 09 · Detail) ----------
    Desktop: one section. The board stands still in a layer held to the
-   window; the 16:9 pictures are a column in the page's own flow, under that
-   layer, so they move with the scroll itself (no script, no lag). Above the
-   column's starting line the layer is the page's colour (.pdBand) and the
-   pictures pass out of sight there. --k scales the board and the column
-   together on a window too short for 800 (components/sections/Detail.tsx). */
+   window; the 16:9 pictures are a column in the page's own flow, over that
+   layer, so they move with the scroll itself (no script, no lag), pass over
+   the headline and leave by the window's top edge (Figma 72:1293). --k
+   scales the board and the column together on a window too short for 800
+   (components/sections/Detail.tsx). */
 .pd { --k: 1; position: relative; min-height: 100vh; min-height: 100svh; }
 .pdStick { position: sticky; top: 0; z-index: 1; height: 100vh; height: 100svh; }
 .pdBoard {
@@ -980,7 +980,6 @@ a.railHit { cursor: pointer; }
   transform: translateX(-50%) scale(var(--k));
   transform-origin: 50% 0;
 }
-.pdBand { position: absolute; left: 0; top: 0; width: 100%; background: var(--color-bg); }
 .pdTrim { margin: 0; white-space: nowrap; text-box: trim-both cap alphabetic; }
 .pdTrim.wrapText { white-space: normal; }
 .pdCount { position: absolute; display: flex; align-items: center; z-index: var(--layer-type); }
@@ -996,7 +995,7 @@ a.railHit { cursor: pointer; }
 .pdThumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pdStrip {
   position: relative;
-  z-index: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: calc(var(--k) * 0.5rem);

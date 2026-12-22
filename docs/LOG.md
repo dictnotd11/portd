@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Detail: the pictures scroll over the headline (Figma 72:1293)
+- Changed: on a project's page (desktop) the pictures now pass over Works Details and the Go to row and leave by the window's top edge, instead of being cut at the top of the project's name. Everything else stands still as before. The phone is unchanged: its whole page scrolls, nothing stands still for the pictures to cross.
+- Commits: see this push.
+- Checked (group J): by the mouse wheel in Chromium, Firefox and WebKit at 1440 × 800 and 1366 × 650: scrolled 492 px the first picture's top is at −213, the frame's own number, and the pictures are over the headline and the Go to row; the headline has not moved; NEXT can be pressed throughout; the last picture still ends 48 px above the bottom (752 of 800); HOME can be pressed at the top of the page; no page errors, no sideways overflow
+- Effect: + the pictures get the window's full height while reading. − scrolled, HOME / COLLECT / WORKS are under the pictures, as the frame draws it; they are back at the top of the page.
+
 ## 2026-12-22 · The name on the cursor leaves like all text (F6)
 - Changed: the project's name on the cursor (Works page) now leaves line by line, each line up behind its own top edge (160 ms, ease.settle, 45 ms apart), with the lens held open until the last line is out; before, the lens closed at once and cut the name off, and both lines shared one clip. A name changing under a still pointer leaves up and the new one rises from below 340 ms later; an unfinished line goes back down.
 - Commits: see this push.

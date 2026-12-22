@@ -13,12 +13,11 @@ import Tab from "../Tab";
 /** The board as drawn (Figma Port 2028 › Project Detail, 39:69). */
 const W = 1440;
 const H = 800;
-/** Where the pictures' column sits, and the line above which it is hidden. */
+/** Where the pictures' column sits before the page is scrolled. */
 export const STRIP = { left: 287, top: 279, width: 646, gap: 8, bottom: 48 } as const;
 /** CATEGORY's lines are 12 px apart; SCOPE keeps the frame's distance under its last line (63 px under the first of three). */
 const LINE = 12;
 
-/** The project before and after `i`, the list read round in a ring. */
 /** The Go to row of a project's page (Figma 39:69): HOME grey, COLLECT and WORKS pink. */
 export const DETAIL_NAV: { label: string; href: string; muted?: boolean }[] = [
   { label: "Home", href: "/", muted: true },
@@ -26,6 +25,7 @@ export const DETAIL_NAV: { label: string; href: string; muted?: boolean }[] = [
   { label: "Works", href: "/works" },
 ];
 
+/** The project before and after `i`, the list read round in a ring. */
 export const neighbours = (i: number) => {
   const n = works.length;
   return { prev: (i - 1 + n) % n, next: (i + 1) % n };
@@ -36,9 +36,8 @@ export const neighbours = (i: number) => {
  *
  * One section. Everything on the board stands still in a layer held to the
  * window; only the 16:9 pictures move, with the page's own scroll, in a
- * column under that layer. Above the column's starting line (the top of the
- * project's name) the layer is the page's colour, so the pictures go out of
- * sight there as if behind a mask, and nothing scrolls over the headline.
+ * column over that layer: scrolled, they pass over Works Details and the Go
+ * to row and leave by the window's top edge (Figma 72:1293).
  *
  * A window too short for the 800 px board scales the board and the column
  * down together (`--k`), the way the Works page fits a short window.
@@ -119,9 +118,6 @@ export default function Detail({ index }: { index: number }) {
     <section ref={section} id="detail" data-section="detail" className="pd">
       <div className="pdStick" data-stick>
         <div className="pdBoard" style={{ width: r(W), height: r(H) }}>
-          {/* The pictures go out of sight above this line. */}
-          <div className="pdBand" aria-hidden style={{ height: r(STRIP.top) }} />
-
           <p className="t d140" data-reveal="display" style={{ left: r(57), top: r(41) }}>Works</p>
           <h1 className="t d160" data-reveal="display" style={{ left: r(408), top: r(44) }}>
             Details<span className="sr-only">: {w.title}</span>
