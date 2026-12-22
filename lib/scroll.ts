@@ -1096,6 +1096,9 @@ const SVC_ORDER = {
 /** How slowly the services find their way back to the start after the reader has left. */
 const SVC_REWIND = M.services.rewindLag;
 
+/** Between Services' caption and the edge the columns' words go behind, design px. */
+const CAPTION_AIR = 16;
+
 function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: Kill[]) {
   const stick = section.querySelector<HTMLElement>("[data-stick]");
   const track = section.querySelector<HTMLElement>("[data-track]");
@@ -1155,6 +1158,9 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     return {
       i,
       lag: SVC_LAG.fill + (i % 3) * SVC_LAG.spread,
+      card: el.querySelector<HTMLElement>(".svcCard"),
+      /** how much of the words is behind the caption's edge, design px */
+      behind: 0,
       rule: el.querySelector<HTMLElement>("[data-rule]"),
       title: el.querySelector<HTMLElement>("[data-title]"),
       shot: el.querySelector<HTMLElement>("[data-shot]"),
@@ -1280,6 +1286,20 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const paint = (intro: number, done: number) => {
     gsap.set(track, { x: -at * rem() / 16 });
     gsap.set(eyebrow, { x: Math.max(0, at - (SVC.x0 - SVC.home)) * rem() / 16 });
+    // The caption stops at the left margin and the columns go on: their words
+    // go behind an edge just past it instead of running over it. The phone's
+    // caption stands above the titles and nothing meets it.
+    if (G.visible > 1) {
+      const u = rem() / 16;
+      const edge = (eyebrow.offsetLeft + eyebrow.offsetWidth) / u + Math.max(0, at - (SVC.x0 - SVC.home)) + CAPTION_AIR;
+      cols.forEach((c) => {
+        const over = Math.max(0, edge - (SVC.x0 + c.i * SVC.pitch));
+        const behind = Math.min(Math.round(over * 10) / 10, SVC.pitch);
+        if (!c.card || behind === c.behind) return;
+        c.behind = behind;
+        c.card.style.clipPath = behind ? `inset(-2rem -4rem -2rem ${behind / 16}rem)` : "";
+      });
+    }
 
     exits.forEach((e) => {
       if (!e.mask) return;
@@ -1469,6 +1489,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       queued = false;
       if (dead || folded === to) return;
       const px = SVC_RUN * unit();
+      const y = window.scrollY; // read before the page gets shorter (shiftBy)
       folded = to;
       if (to) {
         shorten(section, "height");
@@ -1476,7 +1497,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
         shorten(grid, "height");
         below.forEach((el) => shorten(el, "top"));
         // Up by the run, and a smooth-scroll glide under way goes on from there.
-        shiftBy(-px);
+        shiftBy(-px, y);
       } else {
         restore();
       }
@@ -1600,6 +1621,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       if (c.shotIn && !c.shotIn.hasAttribute("data-fig")) gsap.set(c.shotIn, { clipPath: "inset(0% 0% 100% 0%)" });
     });
     gsap.set([track, eyebrow], { clearProps: "transform" });
+    cols.forEach((c) => { if (c.card) c.card.style.clipPath = ""; });
   });
 }
 

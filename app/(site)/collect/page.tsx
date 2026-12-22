@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/site";
 import Collect from "@/components/sections/Collect";
 import CollectMobile from "@/components/sections/mobile/CollectMobile";
 
+// The page has one name everywhere: Archive (docs/SITEMAP.md).
+const TITLE = "Archive — Dict";
+const ABOUT = "Archived projects by Ngan Nguyen (Dict), read sideways.";
+
 export const metadata: Metadata = {
-  title: "Collect — Dict",
-  description: "Archived projects by Ngan Nguyen (Dict), read sideways.",
+  title: TITLE,
+  description: ABOUT,
   alternates: { canonical: "/collect" },
+  openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: "Dict", images: [SHARE_IMAGE] },
 };
 
 /** The Collect page (10 · Collect): one strip per board, only one of them shown. */

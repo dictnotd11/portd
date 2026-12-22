@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { DESK_FLIGHT, PHONE_FLIGHT, PHONE_FLIGHT_H, extentOf, type FlightPath } from "@/lib/flight";
 import { useFlight } from "@/lib/useFlight";
 import { FLIGHT_RUN, M_FLIGHT_RUN } from "@/lib/flightRun";
@@ -87,12 +87,39 @@ function PhoneCopy() {
   );
 }
 
+/** The desktop's layer never goes up past the window's top further than this:
+ *  the captions, 106 down it, stay in sight in a very wide, low window. */
+const CAPTION_AT = 66;
+
 function Deck({ path, run, id, top, className, copy, fill }: { path: FlightPath; run: number; id: string; top: number; className: string; copy: React.ReactNode; fill?: number }) {
   const section = useRef<HTMLElement>(null);
   const stick = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const band = useRef<HTMLDivElement>(null);
   useFlight(path, { section, stick, canvas, band: fill ? band : undefined });
+  const words = useRef<HTMLDivElement>(null);
+  // Intro hangs from the layer's top, Skills stands on its bottom: a window
+  // too short for the two draws them, and the posters, smaller (.is-short in
+  // globals.css).
+  useEffect(() => {
+    const el = words.current, layer = stick.current;
+    if (!el || !layer) return;
+    const fit = () => {
+      const intro = el.querySelector<HTMLElement>("[data-cue-body]");
+      const skills = el.querySelector<HTMLElement>('[data-cue="skills"]');
+      if (!intro || !skills || !layer.offsetHeight) return;
+      const u = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+      const need = intro.offsetTop + intro.offsetHeight + skills.offsetHeight + (28 + 24) * u;
+      const k = Math.min(1, layer.offsetHeight / need);
+      layer.classList.toggle("is-short", k < 1);
+      layer.style.setProperty("--copy-k", k.toFixed(4));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(layer);
+    ro.observe(el.querySelector("[data-cue-body]") ?? el);
+    return () => ro.disconnect();
+  }, []);
   const { rise, sink } = extentOf(path);
   const B = path.board.h;
   // The phone's layer fills the window, up to `fill` (its section is laid out
@@ -113,8 +140,8 @@ function Deck({ path, run, id, top, className, copy, fill }: { path: FlightPath;
     // middle of the window, for that much scroll (owner, 2026-12-17: hold
     // until the whole list has run out).
     <section ref={section} data-section={id} className={className} style={{ top: r(top), height: r(H + run) }}>
-      <div ref={stick} className="flightStick" style={{ height: tall, top: fill ? `calc(50svh - ${tall} / 2)` : `calc(50vh - ${r(B / 2)})` }}>
-        {copy}
+      <div ref={stick} className="flightStick" style={{ height: tall, top: fill ? `calc(50svh - ${tall} / 2)` : `max(calc(50vh - ${r(B / 2)}), ${r(-CAPTION_AT)})` }}>
+        {fill ? <div ref={words} className="flightCopy">{copy}</div> : copy}
         {fill ? (
           <div ref={band} className="flightBand" style={{ top: `calc(50% - ${r(B / 2)})`, height: r(B) }}>{deck}</div>
         ) : deck}

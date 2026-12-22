@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { Picture } from "@/components/Picture";
 import { numberOf, works } from "@/lib/content";
 import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -122,8 +123,7 @@ export default function Detail({ index }: { index: number }) {
           aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
           style={{ width: r(95), height: r(53) }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={o.image} alt="" data-fig data-field="works.items.image" data-item={j} decoding="async" />
+          <Picture src={o.image} sizes="6.6vw" alt="" data-fig data-field="works.items.image" data-item={j} />
         </a>
       </div>
     );
@@ -173,7 +173,7 @@ export default function Detail({ index }: { index: number }) {
             <div className="pdInfoText" style={{ gap: r(32) }}>
               <h2 className="pdTrim h40 wrapText" data-reveal="body" data-field="works.items.title works.items.tail" data-item={index}>
                 {w.head}
-                {w.tail && <><br />{w.tail}</>}
+                {w.tail && <>{" "}<br />{w.tail}</>}
               </h2>
               {w.intro && (
                 <p className="pdTrim b16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={index}>{w.intro}</p>
@@ -198,13 +198,12 @@ export default function Detail({ index }: { index: number }) {
 
       <div className="pdStrip" data-block="pictures">
         {w.gallery.map((src, k) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Picture
             key={`${src}-${k}`}
             src={src}
+            sizes="44.9vw"
             alt={k === 0 ? w.title : ""}
             {...(k < 2 ? { "data-fig": "" } : { loading: "lazy" as const })}
-            decoding="async"
             data-field="works.items.gallery.image"
             data-item={index}
           />

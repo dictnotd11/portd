@@ -1,3 +1,4 @@
+import { Picture } from "@/components/Picture";
 import { bio, services } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
@@ -194,9 +195,9 @@ export default function Services({ top }: { top: number }) {
                     {...(i === 0 ? { "data-fig": "shot" } : {})}
                     style={i === 0 ? undefined : { clipPath: "inset(0% 0% 100% 0%)" }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img decoding="async"
+                    <Picture
                       src={s.image}
+                      sizes="26vw"
                       alt={s.alt}
                       data-img
                       data-field="services.items.image services.items.alt"

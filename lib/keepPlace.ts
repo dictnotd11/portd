@@ -1,3 +1,5 @@
+import { drawnScale } from "./drawnScale";
+
 /**
  * Masks never move the words they hold.
  *
@@ -85,10 +87,11 @@ function firstTop(el: Element): number | null {
 export function keepPlace<T>(els: HTMLElement[], build: () => T, masks = ".revealLine-mask, .revealWord-mask"): T {
   // The markup as it is before the split: the layout to keep is its layout.
   const originals = els.map((el) => el.cloneNode(true) as HTMLElement);
-  const widths = els.map((el) => el.getBoundingClientRect().width);
+  const scales = els.map(drawnScale);
+  const widths = els.map((el, i) => el.getBoundingClientRect().width / scales[i]);
   const before = els.map((el) => lineTops(el));
   const out = build();
-  const place = (el: HTMLElement, was: number[]) => {
+  const place = (el: HTMLElement, was: number[], z: number) => {
     if (!was.length || !el.isConnected) return;
     const boxes = [...el.querySelectorAll<HTMLElement>(masks)];
     if (!boxes.length) return;
@@ -99,7 +102,7 @@ export function keepPlace<T>(els: HTMLElement[], build: () => T, masks = ".revea
     moved.forEach((d) => { d.style.transform = "none"; });
     const at = boxes.map((b) => {
       const t = firstTop(b);
-      return t === null ? null : t - (parseFloat(b.style.top) || 0);
+      return t === null ? null : t - (parseFloat(b.style.top) || 0) * z;
     });
     moved.forEach((d, i) => { d.style.transform = kept[i]; });
     // Group the masks into lines by where they sit.
@@ -112,7 +115,7 @@ export function keepPlace<T>(els: HTMLElement[], build: () => T, masks = ".revea
       if (t === null) return;
       const row = rows.findIndex((r) => Math.abs(r - t) < 3);
       const want = was[Math.min(row, was.length - 1)] ?? was[0];
-      const d = want - (rows[row] ?? t);
+      const d = (want - (rows[row] ?? t)) / z;
       if (Math.abs(d) < 0.3) {
         b.style.removeProperty("top");
         return;
@@ -121,7 +124,7 @@ export function keepPlace<T>(els: HTMLElement[], build: () => T, masks = ".revea
       b.style.top = `${d.toFixed(2)}px`;
     });
   };
-  els.forEach((el, i) => place(el, before[i]));
+  els.forEach((el, i) => place(el, before[i], scales[i]));
   // Read again once the page has settled: a font that has just arrived can
   // change the layout the masks come down to (Firefox closed the Hero's bio
   // up 2.5 px after the split was built). Until the entrance plays the words
@@ -133,7 +136,7 @@ export function keepPlace<T>(els: HTMLElement[], build: () => T, masks = ".revea
     // Back on the page, in the element's own frame. The element's box does
     // not move when its contents are split, only its height can change.
     const top = el.getBoundingClientRect().top;
-    place(el, rel.map((t) => t + top));
+    place(el, rel.map((t) => t + top), drawnScale(el));
   });
   // Then keep reading while the masks are up (a quarter of a second apart,
   // which costs nothing): whatever settles the layout, a font, a late style,
@@ -158,7 +161,7 @@ export function keepPlaceOf(el: HTMLElement, inner: HTMLElement, wasTop: number 
   if (wasTop === null) return;
   const now = firstTop(inner);
   if (now === null) return;
-  const d = wasTop - now;
+  const d = (wasTop - now) / drawnScale(el);
   if (Math.abs(d) < 0.3) return;
   inner.style.position = "relative";
   inner.style.top = `${d.toFixed(2)}px`;

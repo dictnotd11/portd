@@ -14,10 +14,11 @@ import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
+import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import { PREVIEW_NAME } from "@/lib/cmsPreview";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portd-nu.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Dict — Interface Designer",
   description:
     "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
@@ -26,7 +27,10 @@ export const metadata: Metadata = {
     description:
       "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
     type: "website",
+    siteName: "Dict",
+    images: [SHARE_IMAGE],
   },
+  twitter: { card: "summary_large_image" },
   // The name under the icon when the site is pinned to an iPhone home screen.
   appleWebApp: { title: "Dict" },
 };

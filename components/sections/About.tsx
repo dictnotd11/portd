@@ -1,3 +1,4 @@
+import { Picture } from "@/components/Picture";
 import { about, bio } from "@/lib/content";
 import RedButton from "../RedButton";
 
@@ -68,8 +69,7 @@ export default function About({ top }: { top: number }) {
             can keep writing y without touching the rotation, and it carries
             the frame's outline so the outline turns with it. */}
         <div data-tilt style={{ width: "100%", height: "100%", clipPath: CLIP }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src={about.photo} alt={about.photoAlt} data-field="about.photo about.photoAlt"
+          <Picture src={about.photo} sizes="37.5vw" alt={about.photoAlt} data-field="about.photo about.photoAlt"
             style={{ width: "100%", height: "100%", display: "block" }} />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { tokens } from "@/lib/tokens";
+import { Picture } from "@/components/Picture";
 import { bio, services } from "@/lib/content";
 
 import { r } from "@/lib/px";
@@ -93,7 +94,7 @@ export default function ServicesMobile({ top }: { top: number }) {
           {bio}
         </p>
 
-        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }}>Include (3) Focus Areas</p>
+        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }}>Include ({services.length}) Focus Areas</p>
         <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(232), top: y(2149.97), width: r(134) }}>
           Combining creativity with data-driven insights to develop engaging digital products.
         </p>
@@ -137,9 +138,9 @@ export default function ServicesMobile({ top }: { top: number }) {
                   style={{ left: 0, top: r(COL.shotTop), width: r(COL.width), height: r(COL.shotMax), clipPath: `inset(0 0 ${shotShut(M_SVC_GEO, shotH)}% 0)` }}
                 >
                   <span className="svcShotIn" data-shotin style={{ clipPath: "inset(0% 0% 100% 0%)" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img decoding="async"
+                    <Picture
                       src={s.image}
+                      sizes="min(88vw, 455px)"
                       alt={s.alt}
                       data-img
                       data-field="services.items.image services.items.alt"

@@ -1,3 +1,7 @@
+// A board drawn smaller than it is laid out (a short window): boxes are read on
+// screen, font sizes and clips in the board's own px (lib/drawnScale.ts).
+window.__drawn = (el) => { let k = 1; for (let p = el.parentElement; p; p = p.parentElement) { const t = getComputedStyle(p).transform; if (t !== 'none') { const m = new DOMMatrix(t); k *= Math.hypot(m.a, m.b); } } return k; };
+const __fit = (m, z) => ({ fontBoundingBoxAscent: m.fontBoundingBoxAscent * z, fontBoundingBoxDescent: m.fontBoundingBoxDescent * z, actualBoundingBoxAscent: m.actualBoundingBoxAscent * z, actualBoundingBoxDescent: m.actualBoundingBoxDescent * z });
 window.__maskAudit = () => {
   const out = [];
   const px = (v, ref) => v.endsWith('%') ? parseFloat(v) / 100 * ref : parseFloat(v);
@@ -17,7 +21,7 @@ window.__maskAudit = () => {
       const r = document.createRange(); r.selectNodeContents(n);
       const rects = [...r.getClientRects()];
       // one rect per line fragment; text of that fragment is unknown, use the whole node's ink (conservative)
-      const m = cv.measureText(n.data.trim());
+      const m = __fit(cv.measureText(n.data.trim()), __drawn(host));
       const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
       for (const q of rects) {
         if (q.width < 0.5) continue;
@@ -53,7 +57,8 @@ window.__maskAudit = () => {
     if (t) {
       const vals = cp.slice(6, -1).split(/\s+(?![^(]*\))/).filter(Boolean);
       const [top, right = top, bottom = top, left = right] = vals;
-      const reg = { top: b.top + px(top, b.height), bottom: b.bottom - px(bottom, b.height), left: b.left + px(left, b.width), right: b.right - px(right, b.width) };
+      const z = __drawn(el), z1 = (v, ref) => v.endsWith('%') ? px(v, ref) : px(v, ref) * z;
+      const reg = { top: b.top + z1(top, b.height), bottom: b.bottom - z1(bottom, b.height), left: b.left + z1(left, b.width), right: b.right - z1(right, b.width) };
       const fs = parseFloat(cs.fontSize) || 16;
       const over = { top: reg.top - t.top, bottom: t.bottom - reg.bottom, left: reg.left - t.left, right: t.right - reg.right };
       for (const k in over) if (over[k] > 1) issues.push(`${k} ink cut ${over[k].toFixed(1)}px (${(over[k] / fs).toFixed(2)}em)`);
@@ -96,11 +101,12 @@ window.__parkedPeek = () => {
     const calcPx = (v, ref) => { if (!v.startsWith('calc')) return px(v, ref); const p = /(-?[\d.]+)%/.exec(v), q = /- ([\d.]+)px/.exec(v), e = /(-?[\d.]+)em/.exec(v); return (p ? parseFloat(p[1]) / 100 * ref : 0) + (e ? parseFloat(e[1]) * parseFloat(cs.fontSize) : 0) - (q ? parseFloat(q[1]) : 0); };
     const vals = cp.slice(6, -1).split(/\s+(?![^(]*\))/).filter(Boolean);
     const [top, right = top, bottom = top] = vals;
-    const regTop = b.top + calcPx(top, b.height), regBot = b.bottom - calcPx(bottom, b.height);
+    const z = __drawn(el), zpx = (v, ref) => calcPx(v, ref / z) * z;
+    const regTop = b.top + zpx(top, b.height), regBot = b.bottom - zpx(bottom, b.height);
     const r = document.createRange(); r.selectNodeContents(sh); const rects = [...r.getClientRects()].filter(q => q.width > 0.5 && !(q.height > 0 && false));
     // visible text (not the roll's hidden copy)
     let tTop = 1e9, tBot = -1e9; const w = document.createTreeWalker(sh, NodeFilter.SHOW_TEXT); let n;
-    const cv2 = document.createElement('canvas').getContext('2d'); while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.rollNext')) continue; const c2 = getComputedStyle(n.parentElement); cv2.font = `${c2.fontStyle} ${c2.fontWeight} ${c2.fontSize} ${c2.fontFamily}`; const mm = cv2.measureText(n.data.trim()); const fa = mm.fontBoundingBoxAscent, fd = mm.fontBoundingBoxDescent; const rr = document.createRange(); rr.selectNodeContents(n); for (const q of rr.getClientRects()) { if (q.width < .5) continue; const base = q.top + (q.height - (fa + fd)) / 2 + fa; tTop = Math.min(tTop, base - mm.actualBoundingBoxAscent); tBot = Math.max(tBot, base + mm.actualBoundingBoxDescent); } }
+    const cv2 = document.createElement('canvas').getContext('2d'); while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.rollNext')) continue; const c2 = getComputedStyle(n.parentElement); cv2.font = `${c2.fontStyle} ${c2.fontWeight} ${c2.fontSize} ${c2.fontFamily}`; const mm = __fit(cv2.measureText(n.data.trim()), __drawn(sh)); const fa = mm.fontBoundingBoxAscent, fd = mm.fontBoundingBoxDescent; const rr = document.createRange(); rr.selectNodeContents(n); for (const q of rr.getClientRects()) { if (q.width < .5) continue; const base = q.top + (q.height - (fa + fd)) / 2 + fa; tTop = Math.min(tTop, base - mm.actualBoundingBoxAscent); tBot = Math.max(tBot, base + mm.actualBoundingBoxDescent); } }
     const inside = yp > 0 ? regBot - tTop : tBot - regTop; // overlap with the open region
     if (inside > 1) out.push({ text: el.textContent.trim().slice(0, 20), yp, overlap: +inside.toFixed(1), sec: el.closest('[data-section]')?.dataset.section });
   }
@@ -113,7 +119,7 @@ window.__parkedPeek = () => {
 window.__linePeek = () => {
   const out = [];
   const cv = document.createElement('canvas').getContext('2d');
-  const len = (v, fs) => v.endsWith('em') ? parseFloat(v) * fs : v.endsWith('%') ? NaN : parseFloat(v);
+  const len = (v, fs, z) => v.endsWith('em') ? parseFloat(v) * fs : v.endsWith('%') ? NaN : parseFloat(v) * z;
   for (const mask of document.querySelectorAll('.revealLine-mask, .revealWord-mask')) {
     const piece = mask.firstElementChild; if (!piece) continue;
     const h = piece.offsetHeight; if (!h) continue;
@@ -123,24 +129,24 @@ window.__linePeek = () => {
     // left there), not one already on its way.
     const was = piece.__peekTy; piece.__peekTy = ty;
     if (Math.abs(yp) < 150 || was === undefined || Math.abs(was - ty) > 0.01) continue;
-    const cs = getComputedStyle(mask), fs = parseFloat(cs.fontSize);
+    const cs = getComputedStyle(mask), z = __drawn(mask), fs = parseFloat(cs.fontSize) * z;
     const cp = cs.clipPath; if (!cp.startsWith('inset(')) continue;
     const v = cp.slice(6, -1).split(/\s+/);
     const [t, r = t, b = t] = v;
     const mb = mask.getBoundingClientRect();
-    const bottom = mb.bottom - len(b, fs);
+    const bottom = mb.bottom - len(b, fs, z);
     let inkTop = 1e9, inkBot = -1e9;
     const w = document.createTreeWalker(piece, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
       if (!n.data.trim()) continue;
       const c2 = getComputedStyle(n.parentElement);
       cv.font = `${c2.fontStyle} ${c2.fontWeight} ${c2.fontSize} ${c2.fontFamily}`;
-      const m = cv.measureText(n.data.trim()); const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      const m = __fit(cv.measureText(n.data.trim()), z); const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
       const rr = document.createRange(); rr.selectNodeContents(n);
       for (const q of rr.getClientRects()) { if (q.width < .5) continue; const base = q.top + (q.height - (fa + fd)) / 2 + fa; inkTop = Math.min(inkTop, base - m.actualBoundingBoxAscent); inkBot = Math.max(inkBot, base + m.actualBoundingBoxDescent); }
     }
     if (inkTop > 1e8) continue;
-    const over = yp > 0 ? bottom - inkTop : inkBot - (mb.top + len(t, fs));
+    const over = yp > 0 ? bottom - inkTop : inkBot - (mb.top + len(t, fs, z));
     if (over > 0.5 && getComputedStyle(piece).visibility !== 'hidden') out.push({ text: piece.textContent.trim().slice(0, 24), yp: +yp.toFixed(0), overlap: +over.toFixed(1), sec: mask.closest('[data-section]')?.dataset.section });
   }
   return out;

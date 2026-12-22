@@ -75,6 +75,12 @@ export function useStrip(
       })),
     }));
     const entered = new Set<number>();
+    // The pictures are `loading="lazy"`, and the layer's clip hides them from
+    // the browser's own look-ahead: they would only be asked for once in
+    // sight. So the strip asks for a panel's as it comes within two windows,
+    // whichever way the reader is going.
+    const waiting = panels.map((p) => [...p.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')]);
+    const NEAR = 2;
 
     let s = 1; // CSS px on screen per board px (unit × the board's scale)
     let u = 1; // CSS px per design px, before the board's own scale
@@ -124,6 +130,10 @@ export function useStrip(
         }
         const left = (at - x) * s;
         const pw = w * s;
+        if (waiting[i].length && Math.min(left, Math.abs(left + pw - deck * s)) < vw * NEAR) {
+          waiting[i].forEach((img) => { img.loading = "eager"; });
+          waiting[i] = [];
+        }
         if (!entered.has(i) && left < vw * enterAt) {
           entered.add(i);
           o.onEnter(i);
@@ -187,7 +197,26 @@ export function useStrip(
       if (to !== undefined) glideTo(from + to * s);
     };
 
+    // The Tab key on a picture out of the window: bring its panel in (the clip
+    // keeps the browser from doing it, and the focus was out of sight).
+    const onFocus = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.matches(":focus-visible")) return;
+      const box = t.getBoundingClientRect();
+      if (box.left >= 0 && box.right <= section.clientWidth) return;
+      const i = panels.findIndex((p) => p.contains(t));
+      if (i < 0) return;
+      const from = window.scrollY + section.getBoundingClientRect().top;
+      const at = along();
+      // The panel's place in the loop nearest to where the page is, on the run.
+      const loop = Math.max(0, Math.min(LOOPS - 1, Math.round((at - start[i]) / deck)));
+      // So that the picture itself, not only the panel's edge, is in the window.
+      const inset = Math.max(0, (box.right - panels[i].getBoundingClientRect().left) - section.clientWidth) / s;
+      glideTo(from + (loop * deck + start[i] + inset) * s, still);
+    };
+
     refit();
+    strip.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", refit);
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -197,6 +226,7 @@ export function useStrip(
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(rest);
+      strip.removeEventListener("focusin", onFocus);
       window.removeEventListener("scroll", soon);
       window.removeEventListener("resize", refit);
       window.removeEventListener("wheel", onWheel);

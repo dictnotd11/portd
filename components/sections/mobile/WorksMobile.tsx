@@ -1,5 +1,6 @@
 import { tokens } from "@/lib/tokens";
 import { works } from "@/lib/content";
+import { canvasOf } from "@/lib/pictures";
 
 import RedButton from "@/components/RedButton";
 import { r } from "@/lib/px";
@@ -89,7 +90,7 @@ export default function WorksMobile({ top }: { top: number }) {
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img decoding="async" src={w.image} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} {...(i >= 0 && i < works.length ? { "data-field": "works.items.image", "data-item": i } : {})} />
+                <img decoding="async" src={canvasOf(w.image)} alt={i >= 0 && i < works.length ? w.title : ""} aria-hidden={i < 0 || i >= works.length} {...(i >= 0 && i < works.length ? { "data-field": "works.items.image", "data-item": i } : {})} />
               </div>
             ))}
           </div>

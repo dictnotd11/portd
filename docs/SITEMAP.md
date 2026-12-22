@@ -14,6 +14,7 @@ Cập nhật lần cuối: 2026-12-22.
 └── /works            Works      trang 08 · Gallery (chọn dự án)
     └── /works/<slug> Detail     trang 09 · Detail, một trang cho mỗi dự án (/works/01, /works/02… cũng mở được)
 
+(địa chỉ sai)         404        trang Not here, hàng Go to mở cả ba tab (chưa có frame Figma)
 /lab                  ngoài site: trang thử chuyển động, không index, không có trong Nav
 /keystatic, /map      trang của chủ site (CMS, bản đồ section), chỉ người có quyền push repo dùng được
 ```
@@ -24,6 +25,10 @@ Cập nhật lần cuối: 2026-12-22.
 | Archive | `/collect` | trang chính | — | ARCHIVE |
 | Works | `/works` | trang danh sách | — | WORKS |
 | Detail | `/works/<slug>` | trang chi tiết | Works | không có tab riêng |
+| 404 | mọi địa chỉ không có trang | trang lỗi | — | không có tab riêng, không tab nào xám |
+
+`/sitemap.xml` và `/robots.txt` (cho máy tìm kiếm) tự dựng từ `lib/sitemap.ts` và
+Works › Projects: thêm trang hay dự án là có, không phải sửa tay.
 
 Một trang chỉ có một tên trong Nav. Trước 2026-12-22 trang `/collect` mang ba
 tên: archive (desktop), ARCHIVES (phone, Home), Collect (Detail). Giờ mọi nơi

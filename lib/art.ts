@@ -1,3 +1,5 @@
+import { canvasOf } from "./pictures";
+
 /**
  * Pictures drawn on a canvas (the hero's poster deck, the Works rail).
  *
@@ -22,7 +24,8 @@ const failed = new Set<() => void>();
 let listening = false;
 
 /** Loads `src` into an image that keeps trying until it has a picture. */
-export function loadArt(src: string): Art {
+export function loadArt(upload: string): Art {
+  const src = canvasOf(upload);
   const img = new Image();
   img.decoding = "async";
   let tries = 0;
