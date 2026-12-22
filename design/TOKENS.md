@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-322 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+323 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -384,6 +384,7 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.wrapMaxHeight` | 160 | Anything clickable taller than this is not wrapped either. |
 | `motion.cursor.shapeIn` | 420ms | The cursor changing shape (owner, 2026-12-22: smooth, not liquid): how long the lens takes to open round a word or a name, or to pass from one to the next. Eased in and out; a change of goal half-way carries on from the lens's speed, so it never jolts. |
 | `motion.cursor.shapeOut` | 340ms | The lens closing back into the pointer, eased the same way. |
+| `motion.cursor.tow` | 60ms | The cursor's head tows the lens so the two never part (owner, 2026-12-22: the cursor must not lag over buttons). A button wider than its word lets the pointer stand off the lens; this is how fast that room closes once the pointer has left it. |
 | `motion.cursor.magnet` | 0.14 | How far the wrapped lens leans toward the pointer, as a share of the pointer's distance from the button's centre. |
 | `motion.cursor.jag` | 5 | The torn-ink edge of the lens (hover-17's turbulent inversion lens): how far the edge wanders, in screen px. |
 | `motion.cursor.jagScale` | 0.06 | Grain of the torn edge: turbulence cells per screen px. |

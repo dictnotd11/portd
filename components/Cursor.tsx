@@ -20,7 +20,8 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  *
  * Added here: over a button or link the trail melts away and the cursor zooms
  * out into a pink lens that wraps the button, inside a torn-ink edge that
- * keeps boiling (the edge of hover-17's turbulent lens). The button's word is
+ * keeps boiling (the edge of hover-17's turbulent lens). The head stays on the
+ * pointer under the lens, so the cursor never stops following the hand. The button's word is
  * drawn again on the lens in white, rolling as the word under it rolls. The
  * lens leans a little toward the pointer and follows the button if the page
  * scrolls under it. Over anything clickable that is too
@@ -51,29 +52,28 @@ const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='h
 const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
 
 /* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
-   chỉ cần smooth việc đổi shape"). One number — the lens's place or size, a
-   blob's scale — eased to its goal on a cubic that starts from the speed it
-   already has and ends at rest. From rest that is a plain ease in and out;
-   when the goal changes half-way it bends into the new one without a jolt.
-   A value set from outside (a press, the pointer) is taken as it is. */
+   chỉ cần smooth việc đổi shape"). One number — the lens's size, how far it
+   has let go of the pointer, a blob's scale — eased to its goal on a cubic
+   that starts from the speed it already has and ends at rest. A run starts
+   only when the cursor is given something new to do (`start`): a goal that
+   merely moves (a button under a scroll) is followed inside the run. Starting
+   again on every move of the goal kept the ease in its slow first moment, and
+   the lens hung behind a moving pointer (BUGS H7). */
 class Glide {
   v = 0; vel = 0;
-  private from = 0; private v0 = 0; private to = NaN; private t = 0; private dur = 1;
-  set(v: number) { this.v = v; this.vel = 0; this.to = NaN; }
-  step(goal: number, dt: number, dur: number) {
-    if (!(Math.abs(goal - this.to) <= 0.01)) {
-      this.from = this.v; this.v0 = this.vel; this.to = goal; this.t = 0; this.dur = dur;
-    }
-    if (this.t >= this.dur) { this.v = this.to; this.vel = 0; return false; }
+  private from = 0; private v0 = 0; private t = 0; private dur = 0;
+  /** Take a value as it is, at rest. */
+  set(v: number) { this.v = v; this.vel = 0; this.t = this.dur = 0; }
+  start(dur: number) { this.from = this.v; this.v0 = this.vel; this.t = 0; this.dur = dur; }
+  /** Returns whether the run is still on. */
+  step(goal: number, dt: number) {
     this.t = Math.min(this.dur, this.t + dt);
+    if (this.t >= this.dur) { this.v = goal; this.vel = 0; return false; }
     const p = this.t / this.dur, D = this.dur, p2 = p * p, p3 = p2 * p;
-    this.v = (2 * p3 - 3 * p2 + 1) * this.from + (p3 - 2 * p2 + p) * this.v0 * D + (-2 * p3 + 3 * p2) * this.to;
-    this.vel = ((6 * p2 - 6 * p) * this.from + (3 * p2 - 4 * p + 1) * this.v0 * D + (-6 * p2 + 6 * p) * this.to) / D;
-    if (this.t >= this.dur) { this.v = this.to; this.vel = 0; }
+    this.v = (2 * p3 - 3 * p2 + 1) * this.from + (p3 - 2 * p2 + p) * this.v0 * D + (-2 * p3 + 3 * p2) * goal;
+    this.vel = ((6 * p2 - 6 * p) * this.from + (3 * p2 - 4 * p + 1) * this.v0 * D + (-6 * p2 + 6 * p) * goal) / D;
     return true;
   }
-  /** Move the whole glide by d (the thing it follows moved: a scroll). */
-  shift(d: number) { this.v += d; this.from += d; this.to += d; }
 }
 
 export default function Cursor() {
@@ -109,8 +109,31 @@ export default function Cursor() {
         host.appendChild(el);
         // Head fastest, tail slowest: the time constants run evenly between.
         const lag = count < 2 ? C.lead : C.lead + ((C.trail - C.lead) * i) / (count - 1);
-        return { el, x: -999, y: -999, lag, scale: 1, glide: new Glide() };
+        return { el, x: -999, y: -999, lag, size, want: 1, glide: new Glide() };
       });
+      blobs.forEach((b) => b.glide.set(1));
+      // The goo filter is paid for by area, every frame: the layer is kept to
+      // the box round the trail, not the whole window. Its size moves in
+      // steps, so it is not made anew each frame.
+      const box = { w: 0, h: 0 };
+      const fitLayer = () => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const b of blobs) {
+          if (b.glide.v < 0.01) continue;
+          const m = (b.size / 2) * b.glide.v + 3 * C.goo;
+          x0 = Math.min(x0, b.x - m); x1 = Math.max(x1, b.x + m);
+          y0 = Math.min(y0, b.y - m); y1 = Math.max(y1, b.y + m);
+        }
+        const none = x0 > x1;
+        host.style.visibility = none ? "hidden" : "visible";
+        if (none) return;
+        x0 = Math.floor(x0); y0 = Math.floor(y0);
+        const w = Math.ceil((x1 - x0) / 64) * 64, h = Math.ceil((y1 - y0) / 64) * 64;
+        if (w !== box.w) host.style.width = `${(box.w = w)}px`;
+        if (h !== box.h) host.style.height = `${(box.h = h)}px`;
+        host.style.transform = `translate3d(${x0}px, ${y0}px, 0)`;
+        for (const b of blobs) b.el.style.transform = `translate3d(${b.x - x0}px, ${b.y - y0}px, 0) scale(${b.glide.v})`;
+      };
 
       const aim = { x: -999, y: -999 };
       let inside = false;
@@ -290,11 +313,14 @@ export default function Cursor() {
       const pickLabel = (t: Element | null) =>
         t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
-      const glides = { x: new Glide(), y: new Glide(), w: new Glide(), h: new Glide() };
-      // The button the lens is round, and where its middle was last frame:
-      // a scroll moves the lens with it, outside the glide.
-      let carriedBy: Element | null = null;
-      const carried = { x: 0, y: 0 };
+      // Its place is the pointer's (the head's), drawn toward the button by
+      // `hold`: 0 on the pointer, 1 round the button. So it never waits for
+      // an ease to catch the pointer up; only letting go and taking hold ease.
+      // `ax`, `ay`: the middle of the button, gliding from one to the next.
+      const glides = { ax: new Glide(), ay: new Glide(), hold: new Glide(), w: new Glide(), h: new Glide() };
+      const slack = { x: 0, y: 0 };
+      // What the lens is for: a new run starts when this changes.
+      let shapeFor: Element | string | null = null;
       let boil = 0;
       // Scroll to top: how far the cursor has turned into it (0 the trail,
       // 1 the lens with the arrow), when the pointer last moved, and the
@@ -362,11 +388,15 @@ export default function Cursor() {
       const pickWrap = (t: Element | null) => {
         // Owner tools (the tuning panels) opt out: a lens over a slider is in the way.
         const el = t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.(WRAP) ?? null);
-        if (!el) return null;
+        // Measured once, on the way in: not again for every move over it.
+        if (!el || el === wrapEl) return el;
         const b = wordBox(el);
         return b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight ? el : null;
       };
-      const drawLens = () => {
+      type Box = { left: number; top: number; width: number; height: number };
+      // `at0`, the button's own box, is read before anything is written in the
+      // frame, so drawing never makes the browser lay the page out twice.
+      const drawLens = (at0: Box | null) => {
         Object.assign(lensNow, { x: lens.x, y: lens.y, w: lens.w, h: lens.h, boil });
         if (lens.w < 1 || lens.h < 1) {
           setLens("visibility", "hidden");
@@ -392,7 +422,7 @@ export default function Cursor() {
           labelNode.style.transform = `translate3d(${ox - labelBox.w / 2}px, ${oy - labelBox.h / 2}px, 0)`;
         }
         if (copy && copyOf) {
-          const b = copyOf.getBoundingClientRect();
+          const b = at0 ?? copyOf.getBoundingClientRect();
           copy.style.width = `${b.width}px`;
           copy.style.height = `${b.height}px`;
           const at = (dx: number, dy: number) =>
@@ -413,6 +443,9 @@ export default function Cursor() {
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
         let moving = false;
+        // Every measure of the page first, every write after.
+        const word = wrapEl ? wordBox(wrapEl) : null;
+        const copyBox = copy && copyOf ? copyOf.getBoundingClientRect() : null;
         // Turning into the scroll-to-top cursor, or back, at an even pace
         // over cursor.topIn, shown on an ease in and out.
         const goal = wantsTop(now) ? 1 : 0;
@@ -426,19 +459,25 @@ export default function Cursor() {
           b.x += (aim.x - b.x) * k;
           b.y += (aim.y - b.y) * k;
           const holding = !wrapEl && !labelEl && now < holdUntil;
-          const want = wrapEl || labelEl || holding ? 0 : i === 0 && hot ? C.hotScale : 1 - topE;
-          if (still) b.scale = want;
+          // Under a lens the trail melts away, but the head stays: it is
+          // covered by the lens, and the moment the pointer is out of it the
+          // cursor is there, at the pointer, at full speed.
+          const covered = !!(wrapEl || labelEl || holding);
+          const want = i === 0 ? (covered ? 1 : hot ? C.hotScale : 1 - topE) : covered ? 0 : 1 - topE;
+          // The scroll-to-top turn is eased already, by topE.
+          if (still || (topP > 0 && !covered && !hot)) b.glide.set(want);
           else {
-            if (b.glide.v !== b.scale) b.glide.set(b.scale);
-            b.glide.step(want, dt, C.hotLag);
-            b.scale = b.glide.v;
+            if (Math.abs(want - b.want) > 0.001) b.glide.start(C.hotLag);
+            if (b.glide.step(want, dt)) moving = true;
           }
-          if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05 || Math.abs(want - b.scale) > 0.002) moving = true;
-          b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${b.scale})`;
+          b.want = want;
+          if (Math.abs(aim.x - b.x) > 0.05 || Math.abs(aim.y - b.y) > 0.05) moving = true;
         });
+        fitLayer();
         // The lens: zoom out round the button, leaning toward the pointer; or
         // back down into the pointer once there is no button.
-        let tx = aim.x, ty = aim.y, tw = 0, th = 0;
+        let tw = 0, th = 0;
+        let job: Element | string | null = null;
         if (labelEl) {
           // The name can change under a still pointer (the page scrolled to
           // the next project): it is read again every frame.
@@ -446,52 +485,70 @@ export default function Cursor() {
           if (name !== labelText) setLabel(name);
           tw = labelBox.w + 2 * C.labelPadX;
           th = labelBox.h + 2 * C.labelPadY;
+          job = `name:${name}`;
         } else if (!wrapEl && now < holdUntil) {
           // A name on its way out: the lens holds until it is gone.
           tw = holdW;
           th = holdH;
+          job = "holding";
           moving = true;
-        } else if (wrapEl) {
-          const b = wordBox(wrapEl);
-          const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-          tx = cx + (aim.x - cx) * C.magnet;
-          ty = cy + (aim.y - cy) * C.magnet;
-          tw = b.width + 2 * C.wrapPadX;
-          th = b.height + 2 * C.wrapPadY;
+        } else if (word) {
+          tw = word.width + 2 * C.wrapPadX;
+          th = word.height + 2 * C.wrapPadY;
+          job = wrapEl;
         }
-        // A button moving under the lens (a scroll) takes the lens with it.
-        if (wrapEl) {
-          const b = wordBox(wrapEl);
-          const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-          if (carriedBy === wrapEl) {
-            lens.x += cx - carried.x; lens.y += cy - carried.y;
-            glides.x.shift(cx - carried.x); glides.y.shift(cy - carried.y);
-          }
-          carriedBy = wrapEl; carried.x = cx; carried.y = cy;
-        } else carriedBy = null;
-        if (still) {
-          lens.x = tx; lens.y = ty; lens.w = tw; lens.h = th;
-        } else {
+        const head = blobs[0];
+        const cx = word ? word.left + word.width / 2 : glides.ax.v;
+        const cy = word ? word.top + word.height / 2 : glides.ay.v;
+        if (job !== shapeFor) {
+          shapeFor = job;
           const dur = tw > 0 ? C.shapeIn : C.shapeOut;
-          for (const k of ["x", "y", "w", "h"] as const) {
-            if (glides[k].v !== lens[k]) glides[k].set(lens[k]);
-            glides[k].step(k === "x" ? tx : k === "y" ? ty : k === "w" ? tw : th, dt, dur);
-            lens[k] = glides[k].v;
+          // Taking over from the scroll-to-top lens, from the size it has.
+          if (topP > 0 && glides.w.v < lens.w) { glides.w.set(lens.w); glides.h.set(lens.h); }
+          glides.w.start(dur); glides.h.start(dur); glides.hold.start(dur);
+          if (word) {
+            // On the pointer the lens has no button to come from.
+            if (glides.hold.v < 0.01) { glides.ax.set(cx); glides.ay.set(cy); }
+            else { glides.ax.start(dur); glides.ay.start(dur); }
           }
         }
-        if (!wrapEl && !labelEl && lens.w < 1) lens.w = lens.h = 0;
+        const goals = { ax: cx, ay: cy, hold: word ? 1 : 0, w: tw, h: th };
+        for (const k of ["ax", "ay", "hold", "w", "h"] as const) {
+          if (still) glides[k].set(goals[k]);
+          else if (glides[k].step(goals[k], dt)) moving = true;
+        }
+        const held = glides.hold.v;
+        const bx = glides.ax.v + (head.x - glides.ax.v) * C.magnet;
+        const by = glides.ay.v + (head.y - glides.ay.v) * C.magnet;
+        lens.x = head.x + (bx - head.x) * held;
+        lens.y = head.y + (by - head.y) * held;
+        lens.w = Math.max(0, glides.w.v);
+        lens.h = Math.max(0, glides.h.v);
+        // The head tows the lens: it never runs clear of it, so a quick hand
+        // does not break the cursor into two pieces. A button whose box is
+        // wider than its word lets the pointer stand further off (`slack`).
+        const ease = still ? 1 : 1 - Math.exp(-dt / C.tow);
+        const tow = (at: number, to: number, half: number, slack: number) => {
+          const most = Math.max(half - C.size / 4, slack, 0);
+          return Math.max(to - most, Math.min(to + most, at));
+        };
+        slack.x += ((word ? Math.abs(cx - head.x) : 0) - slack.x) * ease;
+        slack.y += ((word ? Math.abs(cy - head.y) : 0) - slack.y) * ease;
+        lens.x = tow(lens.x, head.x, lens.w / 2, slack.x);
+        lens.y = tow(lens.y, head.y, lens.h / 2, slack.y);
         if (!wrapEl && !labelEl && topP > 0) {
           // The scroll-to-top lens sits on the pointer and opens with topP.
+          // The last button's word goes with its own lens, not on into this one.
+          if (glides.w.v < 1) dropCopy();
           lens.x = aim.x;
           lens.y = aim.y;
           lens.w = lens.h = C.topSize * topE;
         }
         boil += dt * C.jagSpeed;
-        drawLens();
+        drawLens(copyBox);
         showArrow(wrapEl || labelEl ? 0 : topE);
         if (topP > 0 && !still) moving = true; // its edge keeps boiling
         if ((wrapEl || labelEl) && !still) moving = true; // the edge keeps boiling
-        if (Math.abs(tw - lens.w) > 0.1 || Math.abs(th - lens.h) > 0.1 || Math.abs(tx - lens.x) > 0.1 || Math.abs(ty - lens.y) > 0.1) moving = true;
         // At rest the loop stops; the next movement starts it again.
         frame = moving ? requestAnimationFrame(loop) : 0;
       };
@@ -508,7 +565,8 @@ export default function Cursor() {
           movedAt = performance.now();
           // Once it has stood still long enough the loop looks again.
           window.clearTimeout(idleTimer);
-          if (atEnd()) idleTimer = window.setTimeout(wake, C.topIdle * 1000 + 20);
+          // (Whether the page is at its end is asked then, not on every move.)
+          idleTimer = window.setTimeout(() => { if (atEnd()) wake(); }, C.topIdle * 1000 + 20);
         }
         aim.x = e.clientX;
         aim.y = e.clientY;
@@ -523,8 +581,6 @@ export default function Cursor() {
         hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
         const named = pickLabel(t);
         const next = named ? null : pickWrap(t);
-        // A lens that is not out yet starts at the pointer, so it grows from the cursor.
-        if ((next || named) && !wrapEl && !labelEl && lens.w < 1) { lens.x = aim.x; lens.y = aim.y; }
         if (named) {
           dropCopy();
           setLabel(named.getAttribute("data-cursor-label") ?? "");
@@ -576,9 +632,14 @@ export default function Cursor() {
         wake();
       };
       const down = () => {
-        blobs[0].scale *= C.pressScale;
+        const head = blobs[0].glide;
+        head.set(head.v * C.pressScale);
+        head.start(C.hotLag);
         // A press squeezes the lens too, a touch, and it springs back.
-        if (wrapEl || labelEl) { lens.w *= 0.94; lens.h *= 0.9; }
+        if (wrapEl || labelEl) {
+          glides.w.set(glides.w.v * 0.94); glides.w.start(C.shapeIn);
+          glides.h.set(glides.h.v * 0.9); glides.h.start(C.shapeIn);
+        }
         wake();
       };
 
@@ -624,7 +685,7 @@ export default function Cursor() {
     <>
     <div className="cursor" aria-hidden>
       <svg width="0" height="0" style={{ position: "absolute" }}>
-        <filter id="cursor-goo">
+        <filter id="cursor-goo" x="0" y="0" width="1" height="1">
           <feGaussianBlur in="SourceGraphic" stdDeviation={tokens.motion.cursor.goo} result="blur" />
           <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 35 -10" />
         </filter>

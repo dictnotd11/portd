@@ -218,6 +218,7 @@ export const tokens = {
       wrapMaxHeight: 160,
       shapeIn: 0.42,
       shapeOut: 0.34,
+      tow: 0.06,
       magnet: 0.14,
       jag: 5,
       jagScale: 0.06,
