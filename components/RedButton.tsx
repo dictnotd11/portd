@@ -23,6 +23,7 @@ export default function RedButton({
   track,
   block,
   pageName,
+  pageTail,
   children,
 }: {
   href?: string;
@@ -35,12 +36,14 @@ export default function RedButton({
   block?: string;
   /** the name the page transition puts on the pink, when it is not the button's word */
   pageName?: string;
+  /** a project's name: the second line, set in Swear on the pink (with pageName as the first) */
+  pageTail?: string;
   children: React.ReactNode;
 }) {
   const cls = `label ${className}`.trim();
   if (href && href !== "#") {
     return (
-      <a className={cls} href={href} style={style} data-click={track} data-block={block} data-page-name={pageName} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+      <a className={cls} href={href} style={style} data-click={track} data-block={block} data-page-name={pageName} data-page-tail={pageTail || undefined} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
         <Roll>{children}</Roll>
       </a>
     );

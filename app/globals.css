@@ -277,6 +277,75 @@ html.arriving .coverName__line { display: inline; }
 html.arriving .coverName__line::after { content: var(--cover-name, ""); }
 html.arriving .coverName { animation: coverLetGo 0s 10s forwards; }
 
+/* A project's name on the pink (Figma Port 2028 › Page Transition to Project
+   Detail, 70:594): its first line in Moraic (d140), its second (Dòng 2 của
+   tên) a line down and in Swear Cilati (d160), DICT / NGAN NGUYEN in the
+   second line's indent. Laid out on the 1440 × 800 frame in the window's
+   middle; --u is one px of that frame. On the phone the frame is drawn at
+   1 px and the whole is scaled to the screen's width, the second line still
+   indented, the credit under it at the phone's own size. --cover-k is that
+   scale (and on a desktop window too narrow for a long name, less than 1):
+   worked out by the page that floods and handed on to the next in its note,
+   so the head's stand-in draws the name where the script will. */
+.coverProj {
+  --u: calc(1rem / 16);
+  --k: var(--cover-k, 1);
+  position: absolute;
+  left: calc(50vw - 720 * var(--u));
+  top: calc(50vh - 400 * var(--u));
+  width: calc(1440 * var(--u));
+  height: calc(800 * var(--u));
+  transform: scale(var(--k));
+  transform-origin: calc(76 * var(--u)) calc(384 * var(--u));
+  display: none;
+}
+.coverName--proj .coverProj,
+html.arriving.arrivingProject .coverProj { display: block; }
+.coverName--proj .coverName__line,
+html.arriving.arrivingProject .coverName__line { display: none !important; }
+.coverProj .coverProj__line {
+  position: absolute;
+  margin: 0;
+  white-space: pre;
+  line-height: 1;
+  color: var(--color-white);
+  text-box: trim-both cap alphabetic;
+}
+.coverProj .coverProj__head { left: calc(76 * var(--u)); top: calc(263 * var(--u)); font-size: calc(140 * var(--u)); letter-spacing: -0.05em; }
+.coverProj .coverProj__tail { left: calc(341 * var(--u)); top: calc(394 * var(--u)); font-size: calc(160 * var(--u)); letter-spacing: -0.05em; }
+.coverProj__by {
+  position: absolute;
+  left: calc(76 * var(--u));
+  top: calc(475 * var(--u));
+  display: flex;
+  align-items: flex-start;
+  color: var(--color-white);
+  font-family: var(--font-sans);
+  font-size: calc(12 * var(--u));
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.coverProj__by > span { display: inline-block; text-box: trim-both cap alphabetic; }
+/* NGAN over NGUYEN, 0.8 apart; the pair trimmed to its first cap and last baseline. */
+.coverProj__name > .coverName__mask { display: block; width: max-content; }
+.coverProj__by > span:nth-child(1) { width: calc(90 * var(--u)); }
+.coverProj__by > span:nth-child(2) { width: calc(21 * var(--u)); }
+@media (max-width: 1023.98px) {
+  .coverProj { --u: 1px; left: calc(1.5rem - 76px); top: calc(50vh - 384px); }
+  /* The credit at the phone's mcap11, under the second line's left edge. */
+  .coverProj__by {
+    left: 341px;
+    top: calc(394px + 128px + 0.9rem / var(--k));
+    font-size: calc(0.70625rem / var(--k));
+  }
+  .coverProj__by > span:nth-child(1) { width: calc(3.2rem / var(--k)); }
+  .coverProj__by > span:nth-child(2) { width: calc(1rem / var(--k)); }
+}
+html.arriving.arrivingProject .coverProj__head::after { content: var(--cover-name, ""); }
+html.arriving.arrivingProject .coverProj__tail::after { content: var(--cover-tail, ""); }
+
 /* ---------- the preloader ----------
    components/Preloader.tsx: the home page's first open in a visit, on both
    boards (phone since 2026-12-19). The head script puts `preloading` on <html> before the first
@@ -983,3 +1052,10 @@ a.railHit { cursor: pointer; }
 }
 .colmPic { height: min(27.75rem, calc(100% - 12.125rem)); aspect-ratio: 537 / 737; }
 .colDate { position: absolute; display: flex; align-items: center; z-index: 0; }
+/* A project's Go to row: the tabs at their own width, 64 px apart (Figma 39:69). */
+.pdNav .tab { flex: none; }
+.pdNav { width: auto; }
+.pdmNavRow { align-items: flex-end; }
+.pdmNav { display: flex; align-items: flex-end; }
+.pdmNav .tab { flex: none; }
+.pdmSide { display: flex; flex-direction: column; }

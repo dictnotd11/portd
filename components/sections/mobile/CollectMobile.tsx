@@ -88,7 +88,8 @@ export default function CollectMobile() {
                     data-fig
                     data-px={D.picture}
                     data-pan={D.pan}
-                    data-page-name="Details"
+                    data-page-name={w.head}
+                    data-page-tail={w.tail}
                     data-click={`VIEW · ${w.title}`}
                     aria-label={w.title}
                     style={{ left: r(330), top: r(TOP) }}

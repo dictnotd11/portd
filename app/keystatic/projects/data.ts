@@ -25,6 +25,7 @@ export type Project = {
   kind: string;
   image: string;
   month?: string;
+  tail?: string;
   intro?: string;
   categories?: string;
   scope?: string;

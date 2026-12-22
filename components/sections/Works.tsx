@@ -170,7 +170,7 @@ export default function Works({ top }: { top: number }) {
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}
             <span data-part style={{ display: "block", flex: "none" }}>
-              <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName="Details">VIEW</RedButton>
+              <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName={w.head} pageTail={w.tail}>VIEW</RedButton>
             </span>
           </div>
         ))}

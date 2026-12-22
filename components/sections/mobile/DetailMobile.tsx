@@ -7,16 +7,18 @@ import { intro } from "@/lib/reveal";
 import { fontsReady } from "@/lib/fonts";
 import { r } from "@/lib/px";
 import RedButton from "../../RedButton";
-import { neighbours } from "../Detail";
+import { DETAIL_NAV, neighbours } from "../Detail";
+import Tab from "../../Tab";
 
 /**
  * A project's page on the phone board (09 · Detail). There is no phone frame:
  * this is the desktop's page told top to bottom in the 390 column.
  *
  * A layer held to the window would leave the pictures a sliver of a phone's
- * screen, so here the whole page scrolls: Works Details and the number, the
- * skills, the name with its intro and CATEGORY / SCOPE, then the 16:9
- * pictures the board's full width, and PREV. / NEXT under the last one.
+ * screen, so here the whole page scrolls: Works Details and the number,
+ * DICT / NGAN NGUYEN, the Go to row, the skills and (01) on the left beside
+ * the name with its intro and CATEGORY / SCOPE, then the 16:9 pictures the
+ * board's full width, and PREV. / NEXT under the last one.
  */
 export default function DetailMobile({ index }: { index: number }) {
   const section = useRef<HTMLElement>(null);
@@ -44,14 +46,15 @@ export default function DetailMobile({ index }: { index: number }) {
     return (
       <div className="pdmPager" style={{ alignItems: right ? "flex-end" : "flex-start", gap: r(12) }}>
         <p className="pdTrim" data-reveal="micro">
-          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName="Details">
+          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail}>
             {right ? "next" : "prev."}
           </RedButton>
         </p>
         <a
           className="pdThumb"
           href={o.href}
-          data-page-name="Details"
+          data-page-name={o.head}
+          data-page-tail={o.tail}
           data-click={`${right ? "NEXT" : "PREV."} · ${o.title}`}
           aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
           style={{ width: r(120), height: r(67.5) }}
@@ -79,26 +82,38 @@ export default function DetailMobile({ index }: { index: number }) {
         <p className="pdTrim m90" data-reveal="display" aria-hidden style={{ color: "var(--color-faint)" }}>{numberOf(works.length - 1)}</p>
       </div>
 
-      <div className="pdmRow" data-block="skills" style={{ marginTop: r(40), gap: r(12) }}>
-        <div className="pdCrumb" style={{ position: "static", gap: r(14), width: r(156), flex: "none" }}>
-          <p className="pdTrim mcap11" data-reveal="micro">Dict</p>
-          <p className="pdTrim mcap11" data-reveal="micro">/</p>
-          <p className="pdTrim mcap11" data-reveal="micro">Skill acquired</p>
-        </div>
-        {w.skills.length > 0 && (
-          <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.skills" data-item={index} style={{ lineHeight: 0.95 }}>
-            {w.skills.map((s, k) => (
-              <span key={k}>{k > 0 && <br />}{s}</span>
-            ))}
-          </p>
-        )}
+      <div className="pdmRow" data-block="headline" style={{ marginTop: r(40) }}>
+        <p className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ width: r(92), flex: "none" }}>Dict</p>
+        <p className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ width: r(18), flex: "none" }}>/</p>
+        <p className="pdTrim mcap11 pdUp" data-reveal="micro">Ngan<br />Nguyen</p>
       </div>
 
-      <div className="pdmRow" data-block="info" style={{ marginTop: r(48), gap: r(12) }}>
-        <p className="pdTrim mh26" data-reveal="eyebrow" style={{ width: r(78), flex: "none", color: "var(--color-heading)" }}>({numberOf(index)})</p>
-        <div className="pdInfo pdmInfo" style={{ gap: r(28), flex: 1, minWidth: 0 }}>
+      <div className="pdmRow pdmNavRow" data-block="nav" style={{ marginTop: r(32) }}>
+        <p className="pdTrim mcap11" data-reveal="micro" style={{ width: r(92), flex: "none" }}>Go to</p>
+        <nav className="pdmNav mnav" style={{ gap: r(32) }}>
+          {DETAIL_NAV.map((n) => (
+            <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} muted={n.muted} />
+          ))}
+        </nav>
+      </div>
+
+      <div className="pdmRow" style={{ marginTop: r(48) }}>
+        <div className="pdmSide" style={{ width: r(92), flex: "none", gap: r(40) }}>
+          {w.skills.length > 0 && (
+            <p className="pdTrim mcap11 pdUp" data-reveal="body" data-block="skills" data-field="works.items.skills" data-item={index} style={{ lineHeight: 0.95 }}>
+              {w.skills.map((s, k) => (
+                <span key={k}>{k > 0 && <br />}{s}</span>
+              ))}
+            </p>
+          )}
+          <p className="pdTrim mh26" data-reveal="eyebrow" data-block="info" style={{ color: "var(--color-heading)" }}>({numberOf(index)})</p>
+        </div>
+        <div className="pdInfo pdmInfo" data-block="info" style={{ gap: r(28), flex: 1, minWidth: 0 }}>
           <div className="pdInfoText" style={{ gap: r(20) }}>
-            <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title" data-item={index}>{w.title}</h2>
+            <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title works.items.tail" data-item={index}>
+              {w.head}
+              {w.tail && <><br />{w.tail}</>}
+            </h2>
             {w.intro && (
               <p className="pdTrim mbody16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={index}>{w.intro}</p>
             )}

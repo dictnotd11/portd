@@ -30,7 +30,7 @@ const LIST = ALL.items;
 
 /** The panel's groups. A field the spec adds later lands in "Khác". */
 const GROUPS: { title: string; keys: string[] }[] = [
-  { title: "Thông tin", keys: ["title", "year", "month", "kind", "scope"] },
+  { title: "Thông tin", keys: ["title", "tail", "year", "month", "kind", "scope"] },
   { title: "Nội dung", keys: ["intro", "categories", "skills"] },
   { title: "Ảnh", keys: ["image", "poster", "gallery"] },
 ];

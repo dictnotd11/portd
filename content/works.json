@@ -2,6 +2,7 @@
   "items": [
     {
       "title": "Mooni Mobile Application",
+      "tail": "Application",
       "year": "2026",
       "kind": "(type)",
       "image": "/content/works/items/0/image.webp",
@@ -12,12 +13,22 @@
       "gallery": [
         {
           "image": "/content/works/items/0/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/0/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/0/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/0/gallery/3/image.webp"
         }
       ],
       "poster": "/content/works/items/0/poster.webp"
     },
     {
       "title": "Mooni Website Promotional",
+      "tail": "Promotional",
       "year": "2026",
       "kind": "(type)",
       "image": "/content/works/items/1/image.webp",
@@ -28,12 +39,22 @@
       "gallery": [
         {
           "image": "/content/works/items/1/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/1/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/1/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/1/gallery/3/image.webp"
         }
       ],
       "poster": "/content/works/items/1/poster.webp"
     },
     {
-      "title": "Corelia",
+      "title": "Corelia Website Revamp",
+      "tail": "Revamp",
       "year": "2026",
       "kind": "(type)",
       "image": "/content/works/items/2/image.webp",
@@ -41,10 +62,24 @@
       "categories": "(category)",
       "scope": "(scope)",
       "skills": "(skill)",
-      "gallery": []
+      "gallery": [
+        {
+          "image": "/content/works/items/2/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/2/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/2/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/2/gallery/3/image.webp"
+        }
+      ]
     },
     {
-      "title": "Phe La",
+      "title": "Phe La Website Redesign",
+      "tail": "Redesign",
       "year": "2025",
       "kind": "(type)",
       "image": "/content/works/items/3/image.webp",
@@ -52,10 +87,24 @@
       "categories": "(category)",
       "scope": "(scope)",
       "skills": "(skill)",
-      "gallery": []
+      "gallery": [
+        {
+          "image": "/content/works/items/3/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/3/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/3/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/3/gallery/3/image.webp"
+        }
+      ]
     },
     {
-      "title": "OneApp",
+      "title": "OneApp Web3 Application",
+      "tail": "Application",
       "year": "(year)",
       "kind": "(type)",
       "image": "/content/works/items/4/image.webp",
@@ -63,10 +112,24 @@
       "categories": "(category)",
       "scope": "(scope)",
       "skills": "(skill)",
-      "gallery": []
+      "gallery": [
+        {
+          "image": "/content/works/items/4/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/4/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/4/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/4/gallery/3/image.webp"
+        }
+      ]
     },
     {
-      "title": "UpYouth",
+      "title": "UpYouth Website Revamp",
+      "tail": "Revamp",
       "year": "(year)",
       "kind": "(type)",
       "image": "/content/works/items/5/image.webp",
@@ -74,7 +137,95 @@
       "categories": "(category)",
       "scope": "(scope)",
       "skills": "(skill)",
-      "gallery": []
+      "gallery": [
+        {
+          "image": "/content/works/items/5/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/5/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/5/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/5/gallery/3/image.webp"
+        }
+      ]
+    },
+    {
+      "title": "Vietnam Dental Care and Travel",
+      "tail": "Care and Travel",
+      "year": "(year)",
+      "kind": "(type)",
+      "image": "/content/works/items/6/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": [
+        {
+          "image": "/content/works/items/6/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/6/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/6/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/6/gallery/3/image.webp"
+        }
+      ]
+    },
+    {
+      "title": "HaAnHuy’ Birthday Landing Page",
+      "tail": "Landing Page",
+      "year": "(year)",
+      "kind": "(type)",
+      "image": "/content/works/items/7/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": [
+        {
+          "image": "/content/works/items/7/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/gallery/3/image.webp"
+        }
+      ]
+    },
+    {
+      "title": "Corelia Academy Application",
+      "tail": "Application",
+      "year": "(year)",
+      "kind": "(type)",
+      "image": "/content/works/items/8/image.webp",
+      "intro": "(intro)",
+      "categories": "(category)",
+      "scope": "(scope)",
+      "skills": "(skill)",
+      "gallery": [
+        {
+          "image": "/content/works/items/8/gallery/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/8/gallery/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/8/gallery/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/8/gallery/3/image.webp"
+        }
+      ]
     }
   ]
 }

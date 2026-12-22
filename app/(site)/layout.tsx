@@ -84,7 +84,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               // seconds is from some other visit.
               "try{var s=sessionStorage.getItem('" + COVER_KEY + "');if(s){sessionStorage.removeItem('" + COVER_KEY + "');" +
               "var o=JSON.parse(s);if(o&&Date.now()-o.t<15000){e.classList.add('arriving');" +
-              "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));}}}catch(_){}" +
+              "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));" +
+              // A project's name: its second line, in Swear, and the scale it was drawn at.
+              "if(typeof o.tail==='string'&&o.tail){e.classList.add('arrivingProject');e.style.setProperty('--cover-tail',JSON.stringify(o.tail));" +
+              "if(typeof o.k==='number'&&o.k>0)e.style.setProperty('--cover-k',String(o.k));}}}}catch(_){}" +
               // ExtraPoster used to leave the page once passed and noted it
               // here; it stays now (owner, 2026-12-20). Clear an old note.
               "try{sessionStorage.removeItem('portd:flightGone');}catch(_){}" +

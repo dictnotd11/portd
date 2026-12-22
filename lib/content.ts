@@ -121,7 +121,29 @@ export type Work = {
   month: string;
   /** The portrait picture on the Collect page: Ảnh Collect, or the thumbnail. */
   poster: string;
+  /**
+   * The name in its two lines (Dòng 2 của tên): `head` stays in Moraic,
+   * `tail` goes down a line and into Swear on the page transition to the
+   * project (Figma 70:594). "Vietnam Dental" / "Care and Travel".
+   */
+  head: string;
+  tail: string;
 };
+
+/**
+ * Where a name goes down a line: the CMS's Dòng 2 when the name ends with it,
+ * else its last word. A one-word name has no second line.
+ */
+export function splitName(title: string, tail?: string): { head: string; tail: string } {
+  const t = title.trim().replace(/\s+/g, " ");
+  const want = (tail ?? "").trim().replace(/\s+/g, " ");
+  if (want && want.length < t.length && t.toLowerCase().endsWith(want.toLowerCase())) {
+    const head = t.slice(0, t.length - want.length).trim();
+    if (head) return { head, tail: t.slice(t.length - want.length) };
+  }
+  const cut = t.lastIndexOf(" ");
+  return cut > 0 ? { head: t.slice(0, cut), tail: t.slice(cut + 1) } : { head: t, tail: "" };
+}
 
 export { slugOf } from "./slug";
 import { slugOf } from "./slug";
@@ -133,7 +155,7 @@ type RawWork = {
   title: string; year: string; kind: string; image: string;
   intro?: string; categories?: string; scope?: string; skills?: string;
   gallery?: { image?: string }[];
-  month?: string; poster?: string | null;
+  month?: string; poster?: string | null; tail?: string;
 };
 
 // Keystatic leaves an optional field out of the file when it is empty.
@@ -161,6 +183,7 @@ export const works: Work[] = (() => {
       gallery: pictures.length ? pictures : [image],
       month: (w.month ?? "").trim(),
       poster: w.poster ? v(w.poster) : image,
+      ...splitName(w.title, w.tail),
     };
   });
 })();

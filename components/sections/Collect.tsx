@@ -215,7 +215,8 @@ export default function Collect() {
                     data-px={D.picture}
                     data-pan={D.pan}
                     data-cursor-label={w.title}
-                    data-page-name="Details"
+                    data-page-name={w.head}
+                    data-page-tail={w.tail}
                     data-click={`VIEW · ${w.title}`}
                     aria-label={w.title}
                     style={{ left: r(839), top: r(33), width: r(537), height: r(737) }}

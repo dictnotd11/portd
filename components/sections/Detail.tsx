@@ -8,6 +8,7 @@ import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
 import RedButton from "../RedButton";
+import Tab from "../Tab";
 
 /** The board as drawn (Figma Port 2028 › Project Detail, 39:69). */
 const W = 1440;
@@ -18,6 +19,13 @@ export const STRIP = { left: 287, top: 279, width: 646, gap: 8, bottom: 48 } as 
 const LINE = 12;
 
 /** The project before and after `i`, the list read round in a ring. */
+/** The Go to row of a project's page (Figma 39:69): HOME grey, COLLECT and WORKS pink. */
+export const DETAIL_NAV: { label: string; href: string; muted?: boolean }[] = [
+  { label: "Home", href: "/", muted: true },
+  { label: "Collect", href: "/collect" },
+  { label: "Works", href: "/works" },
+];
+
 export const neighbours = (i: number) => {
   const n = works.length;
   return { prev: (i - 1 + n) % n, next: (i + 1) % n };
@@ -86,7 +94,7 @@ export default function Detail({ index }: { index: number }) {
         style={{ left: r(right ? 1281 : 64), top: r(683), width: r(95), alignItems: right ? "flex-end" : "flex-start" }}
       >
         <p className="pdTrim" data-reveal="micro" style={{ textAlign: right ? "right" : "left" }}>
-          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName="Details">
+          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail}>
             {right ? "next" : "prev."}
           </RedButton>
         </p>
@@ -94,7 +102,8 @@ export default function Detail({ index }: { index: number }) {
           className="pdThumb"
           href={o.href}
           data-cursor-label={o.title}
-          data-page-name="Details"
+          data-page-name={o.head}
+          data-page-tail={o.tail}
           data-click={`${right ? "NEXT" : "PREV."} · ${o.title}`}
           aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
           style={{ width: r(95), height: r(53) }}
@@ -125,26 +134,35 @@ export default function Detail({ index }: { index: number }) {
             <p className="pdTrim d160" data-reveal="display" aria-hidden style={{ color: "var(--color-faint)" }}>{numberOf(works.length - 1)}</p>
           </div>
 
-          <div className="pdCrumb" data-block="skills" style={{ left: r(64), top: r(167), gap: r(20) }}>
-            <p className="pdTrim up12" data-reveal="micro">Dict</p>
-            <p className="pdTrim up12" data-reveal="micro">/</p>
-            <p className="pdTrim up12" data-reveal="micro">Skill acquired</p>
-          </div>
+          <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }}>Dict</p>
+          <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
+          <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>
+
+          <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(170.5) }}>Go to</p>
+          <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(163), gap: r(64) }}>
+            {DETAIL_NAV.map((n) => (
+              <Tab key={n.label} label={n.label} href={n.href} muted={n.muted} />
+            ))}
+          </nav>
+
           {w.skills.length > 0 && (
-            <p className="t up12" data-reveal="body" data-block="skills" data-field="works.items.skills" data-item={index} style={{ left: r(285), top: r(167), lineHeight: 0.95 }}>
+            <p className="t up12" data-reveal="body" data-block="skills" data-field="works.items.skills" data-item={index} style={{ left: r(64), top: r(279), lineHeight: 0.95 }}>
               {w.skills.map((s, k) => (
                 <span key={k}>{k > 0 && <br />}{s}</span>
               ))}
             </p>
           )}
 
-          <p className="t h40" data-reveal="eyebrow" data-block="info" style={{ left: r(64), top: r(279), color: "var(--color-heading)" }}>
+          <p className="t h40" data-reveal="eyebrow" data-block="info" style={{ left: r(64), top: r(516), color: "var(--color-heading)" }}>
             ({numberOf(index)})
           </p>
 
           <div className="pdInfo" data-block="info" style={{ left: r(1060), top: r(279), width: r(316), gap: r(39) }}>
             <div className="pdInfoText" style={{ gap: r(32) }}>
-              <h2 className="pdTrim h40 wrapText" data-reveal="body" data-field="works.items.title" data-item={index}>{w.title}</h2>
+              <h2 className="pdTrim h40 wrapText" data-reveal="body" data-field="works.items.title works.items.tail" data-item={index}>
+                {w.head}
+                {w.tail && <><br />{w.tail}</>}
+              </h2>
               {w.intro && (
                 <p className="pdTrim b16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={index}>{w.intro}</p>
               )}

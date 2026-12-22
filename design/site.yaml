@@ -418,11 +418,15 @@ sections:
       - id: headline
         name: Headline
         cms: null
-        what: "Works Details và số thứ tự 01 / 06: số của project trên tổng số project, tự đếm theo thứ tự ở 05 · Works › Projects"
+        what: "Works Details, số thứ tự 01 / 09 (số của project trên tổng số project, tự đếm theo thứ tự ở 05 · Works › Projects) và DICT / NGAN NGUYEN"
+      - id: nav
+        name: Nav
+        cms: null
+        what: "Go to: HOME (xám, vẫn bấm được), COLLECT, WORKS"
       - id: skills
         name: Skills
         cms: works
-        what: "DICT / SKILL ACQUIRED và cột kỹ năng của project, dưới Works"
+        what: "Cột kỹ năng của project, bên trái, ngang hàng với ảnh đầu"
         fields:
           items.skills:
             type: longText
@@ -432,10 +436,15 @@ sections:
       - id: info
         name: Info
         cms: works
-        what: "Số (01), tên project, đoạn giới thiệu, CATEGORY và SCOPE ở cột phải"
-        phone: "Phone: số và tên project trên cùng một hàng, giới thiệu và CATEGORY, SCOPE xếp dưới."
+        what: "Số (01) bên trái phía dưới; tên project (xuống dòng ở Dòng 2 của tên), đoạn giới thiệu, CATEGORY và SCOPE ở cột phải"
+        phone: "Phone: kỹ năng và (01) ở cột trái, cạnh tên, giới thiệu, CATEGORY và SCOPE."
         uses: [ items.title ]
         fields:
+          items.tail:
+            type: text
+            label: Dòng 2 của tên
+            hint: "Mấy chữ cuối của Tên xuống dòng: trên màn chuyển trang sang project, dòng này đổi sang Swear nghiêng (Figma 70:594); ở trang chi tiết tên cũng xuống dòng ở đây. Ví dụ Care and Travel. Để trống: chữ cuối cùng."
+            required: false
           items.intro:
             type: longText
             label: Giới thiệu

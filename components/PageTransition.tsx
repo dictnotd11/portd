@@ -31,7 +31,10 @@ import { knownOwner } from "@/lib/owner";
  * to wake its motion never leaves a pink blob standing in the middle.
  *
  * The name is the pressed button's own word (HOME → Home), or a link's
- * `data-page-name` where its word is not the page's name.
+ * `data-page-name` where its word is not the page's name. A link into a
+ * project's page also has `data-page-tail`: the name's second line, and the
+ * name is set the project's way (Moraic, then Swear a line down, with the
+ * credit; Figma 70:594, .coverProj).
  *
  * On a phone there is no cursor, so the shape floods out of the tapped
  * button's own box, the size the lens would have been.
@@ -124,27 +127,22 @@ function timeAt(share: number, duration: number, ease: string): number {
   return ((lo + hi) / 2) * duration;
 }
 
-/** The page's name as the pressed button says it: HOME → Home. */
-function pageName(link: HTMLAnchorElement): string {
+/** A name for the pink: one line, or a project's two (`tail` set: Moraic, then Swear a line down). */
+export type CoverName = { name: string; tail?: string };
+
+/** The page's name as the pressed button says it: HOME → Home. A link into a project gives its name's two lines. */
+function pageName(link: HTMLAnchorElement): CoverName {
   const own = link.dataset.pageName;
-  if (own) return own;
+  if (own) return { name: own, tail: link.dataset.pageTail || undefined };
   const face = link.querySelector(".rollFace:not(.rollNext)") ?? link;
   const words = (face.textContent ?? "").replace(/\s+/g, " ").trim();
-  return words.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  return { name: words.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) };
 }
 
-/**
- * The name, set letter by letter, each letter in a mask of its own. Written
- * into the board's own name line (desktop or phone, whichever is showing),
- * in place of the head's stand-in. Returns the letters that move.
- */
-function setName(host: HTMLElement, name: string): HTMLElement[] {
-  const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
-  const line = host.querySelector<HTMLElement>(phone ? ".coverName__phone" : ".coverName__desk");
-  host.querySelectorAll(".coverName__line").forEach((l) => l.replaceChildren());
-  if (!line || !name) return [];
-  const moving: HTMLElement[] = [];
-  for (const ch of Array.from(name)) {
+/** Letters, each in its own mask, appended to `line`. */
+function maskLetters(line: HTMLElement, text: string): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  for (const ch of Array.from(text)) {
     const mask = document.createElement("span");
     mask.className = "coverName__mask";
     const glyph = document.createElement("span");
@@ -152,9 +150,57 @@ function setName(host: HTMLElement, name: string): HTMLElement[] {
     glyph.textContent = ch === " " ? "\u00a0" : ch;
     mask.appendChild(glyph);
     line.appendChild(mask);
-    moving.push(glyph);
+    out.push(glyph);
   }
-  return moving;
+  return out;
+}
+
+/**
+ * The scale a project's name is drawn at (.coverProj, --cover-k): on the
+ * phone, the frame's composition brought to the screen's width less its
+ * 24 px sides; on a desktop window, 1, or less where a long name would run
+ * past the right edge (76 px kept on that side, as on the left).
+ */
+function projectScale(host: HTMLElement): number {
+  const box = host.querySelector<HTMLElement>(".coverProj");
+  if (!box) return 1;
+  box.style.setProperty("--k", "1");
+  const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
+  const u = phone ? 1 : (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+  const left = box.getBoundingClientRect().left + 76 * u;
+  let right = left;
+  box.querySelectorAll<HTMLElement>(".coverProj__head, .coverProj__tail").forEach((l) => {
+    right = Math.max(right, l.getBoundingClientRect().right);
+  });
+  const room = phone ? window.innerWidth - 24 - 24 : window.innerWidth - 76 * u - 76 * u;
+  const k = Math.min(1, room / Math.max(1, right - left));
+  box.style.setProperty("--k", k.toFixed(4));
+  return k;
+}
+
+/**
+ * The name, set letter by letter, each letter in a mask of its own. Written
+ * into the board's own name line (desktop or phone, whichever is showing),
+ * in place of the head's stand-in. Returns the letters that move.
+ */
+function setName(host: HTMLElement, name: string, tail?: string): HTMLElement[] {
+  const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
+  host.querySelectorAll(".coverName__line, .coverProj__line").forEach((l) => l.replaceChildren());
+  const project = !!(name && tail);
+  host.classList.toggle("coverName--proj", project);
+  if (!name) return [];
+  if (project) {
+    const head = host.querySelector<HTMLElement>(".coverProj__head");
+    const tl = host.querySelector<HTMLElement>(".coverProj__tail");
+    if (!head || !tl) return [];
+    const moving = [...maskLetters(head, name), ...maskLetters(tl, tail!)];
+    projectScale(host);
+    // The credit rises with them, word by word, after the name.
+    moving.push(...host.querySelectorAll<HTMLElement>(".coverProj__by .coverName__glyph"));
+    return moving;
+  }
+  const line = host.querySelector<HTMLElement>(phone ? ".coverName__phone" : ".coverName__desk");
+  return line ? maskLetters(line, name) : [];
 }
 
 /**
@@ -258,11 +304,11 @@ export default function PageTransition() {
      * where the pink has reached), and once it has stood whole for nameHold
      * `then` runs.
      */
-    const flood = (from: Shape, name: string, then: () => void) => {
+    const flood = (from: Shape, said: CoverName, then: () => void) => {
       boil = lensNow.boil;
       shape = { ...from };
       const R = coverRadius(from.x, from.y);
-      const letters = setName(nameHost, name);
+      const letters = setName(nameHost, said.name, said.tail);
       gsap.set(letters, { yPercent: P.travel });
       gsap.ticker.remove(tick);
       gsap.ticker.add(tick);
@@ -333,12 +379,21 @@ export default function PageTransition() {
       // The script has the pink and the name now; the head's full-screen
       // stand-ins can go. The name is set again, letter by letter, where the
       // stand-in stood.
-      const said = getComputedStyle(document.documentElement).getPropertyValue("--cover-name").trim();
-      let name = "";
-      try { name = said ? JSON.parse(said) : ""; } catch { name = ""; }
-      const letters = setName(nameHost, name);
-      document.documentElement.classList.remove("arriving");
-      document.documentElement.style.removeProperty("--cover-name");
+      const css = getComputedStyle(document.documentElement);
+      const read = (v: string) => {
+        const said = css.getPropertyValue(v).trim();
+        try { return said ? String(JSON.parse(said)) : ""; } catch { return ""; }
+      };
+      const name = read("--cover-name");
+      const tail = read("--cover-tail");
+      // The stand-ins go first: a project's name is measured for its scale,
+      // and the head's copy beside the letters would double its width.
+      const root = document.documentElement;
+      root.classList.remove("arriving", "arrivingProject");
+      root.style.removeProperty("--cover-name");
+      root.style.removeProperty("--cover-tail");
+      root.style.removeProperty("--cover-k");
+      const letters = setName(nameHost, name, tail || undefined);
 
       const ready = Promise.race([
         fontsReady(),
@@ -436,12 +491,15 @@ export default function PageTransition() {
           from = { x: keyed ? r.left + r.width / 2 : e.clientX, y: keyed ? r.top + r.height / 2 : e.clientY, w: s, h: s };
         }
       }
-      const go = (name: string) => {
-        try { sessionStorage.setItem(COVER_KEY, JSON.stringify({ t: Date.now(), name })); } catch { /* private mode: the page opens without the pink */ }
+      const said = pageName(hit.link);
+      const go = () => {
+        // The scale a project's name was drawn at goes with it, so the next
+        // page's stand-in puts it in the same place before its script runs.
+        const k = said.tail ? Number(getComputedStyle(nameHost.querySelector(".coverProj")!).getPropertyValue("--k")) || 1 : 1;
+        try { sessionStorage.setItem(COVER_KEY, JSON.stringify({ t: Date.now(), name: said.name, tail: said.tail, k })); } catch { /* private mode: the page opens without the pink */ }
         location.assign(hit.url.href);
       };
-      const name = pageName(hit.link);
-      flood(from, name, () => go(name));
+      flood(from, said, go);
     };
 
     // Back to this page from the next one: the browser may hand back the page
@@ -467,7 +525,7 @@ export default function PageTransition() {
       leaving = true;
       tween?.kill();
       document.documentElement.classList.add("leaving");
-      flood({ x: d.x, y: d.y, w: d.w, h: d.h }, d.name, () => {
+      flood({ x: d.x, y: d.y, w: d.w, h: d.h }, { name: d.name }, () => {
         const letters = Array.from(nameHost.querySelectorAll<HTMLElement>(".coverName__glyph"));
         drawBack(letters, () => {
           leaving = false;
@@ -498,6 +556,18 @@ export default function PageTransition() {
       <div ref={nameRef} className="coverName" aria-hidden>
         <span className="coverName__line coverName__desk d160" />
         <span className="coverName__line coverName__phone m90" />
+        <div className="coverProj">
+          <span className="coverProj__line coverProj__head d140" />
+          <span className="coverProj__line coverProj__tail d160" />
+          <span className="coverProj__by">
+            <span className="coverName__mask"><span className="coverName__glyph">Dict</span></span>
+            <span className="coverName__mask"><span className="coverName__glyph">/</span></span>
+            <span className="coverProj__name">
+              <span className="coverName__mask"><span className="coverName__glyph">Ngan</span></span>
+              <span className="coverName__mask"><span className="coverName__glyph">Nguyen</span></span>
+            </span>
+          </span>
+        </div>
       </div>
     </>
   );
