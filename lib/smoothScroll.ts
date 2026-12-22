@@ -94,3 +94,45 @@ export function nudge(dy: number) {
 export function settle() {
   if (lenis && lenis.isScrolling === "smooth") lenis.scrollTo(window.scrollY, { immediate: true, force: true });
 }
+
+/**
+ * Hold the page still: no wheel, no touch, no scroll keys move it until
+ * `unlock` (ExtraPoster keeps its layer held until its copy has come up,
+ * owner 2026-12-22). The events are stopped where they start, so it holds
+ * with smooth scroll (Lenis stops too) and with the browser's own scroll
+ * alike. Locks nest by name.
+ */
+const locks = new Set<string>();
+const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);
+const block = (e: Event) => {
+  if (e instanceof KeyboardEvent && !KEYS.has(e.key)) return;
+  e.preventDefault();
+  // Lenis listens on the window too; it must not see these either.
+  e.stopImmediatePropagation();
+};
+const OPT: AddEventListenerOptions = { passive: false, capture: true };
+/**
+ * `at`: where to hold. With smooth scroll a glide already heading past it is
+ * turned to end there (it eases in and stops at `at`, no overshoot and pull
+ * back); without, the page is put there.
+ */
+export function lock(name: string, at?: number) {
+  if (locks.has(name)) return;
+  locks.add(name);
+  if (at !== undefined) {
+    if (lenis) { lenis.resize(); lenis.scrollTo(Math.max(0, at), { force: true }); }
+    else jumpTo(at);
+  }
+  if (locks.size > 1) return;
+  window.addEventListener("wheel", block, OPT);
+  window.addEventListener("touchmove", block, OPT);
+  window.addEventListener("keydown", block, OPT);
+  document.documentElement.classList.add("scrollLocked");
+}
+export function unlock(name: string) {
+  if (!locks.delete(name) || locks.size) return;
+  window.removeEventListener("wheel", block, OPT);
+  window.removeEventListener("touchmove", block, OPT);
+  window.removeEventListener("keydown", block, OPT);
+  document.documentElement.classList.remove("scrollLocked");
+}

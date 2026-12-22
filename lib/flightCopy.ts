@@ -51,6 +51,8 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
   const undo: Record<Cue, (() => void)[]> = { intro: [], skills: [] };
   const tl: Partial<Record<Cue, gsap.core.Timeline>> = {};
   const due = new Set<Cue>();
+  /** Cues that are wholly up: played to the end, or shown at rest. */
+  const up = new Set<Cue>();
   let ready = false;
   let dead = false;
 
@@ -64,7 +66,7 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
   const arm = (c: Cue) => {
     const g = groups[c];
     if (!g) return;
-    const t = gsap.timeline({ paused: true, defaults: { ease: EASE.out }, onComplete: () => settle(c) });
+    const t = gsap.timeline({ paused: true, defaults: { ease: EASE.out }, onComplete: () => { settle(c); up.add(c); } });
     if (c === "intro") {
       const caps = [...g.querySelectorAll<HTMLElement>(":scope > p:not([data-cue-body])")];
       const masks = caps.map((el) => maskUp(el, M.mask.bleed));
@@ -109,14 +111,16 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
     played.add(key(c));
     const t = tl[c];
     if (t) { t.progress(1).kill(); settle(c); }
+    up.add(c);
   };
 
   if (reduced) {
     show(groups.intro);
     show(groups.skills);
+    up.add("intro"); up.add("skills");
   } else {
     // Already played on this load (the board was wired again): at rest.
-    (["intro", "skills"] as Cue[]).forEach((c) => { if (played.has(key(c))) show(groups[c]); });
+    (["intro", "skills"] as Cue[]).forEach((c) => { if (played.has(key(c))) { show(groups[c]); up.add(c); } });
     fontsReady().then(() => {
       if (dead) return;
       (["intro", "skills"] as Cue[]).forEach((c) => {
@@ -139,10 +143,14 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
       if (reduced || played.has(key(c)) || due.has(c)) return;
       if (!ready) {
         if (seen) due.add(c);
-        else { played.add(key(c)); show(groups[c]); }
+        else { played.add(key(c)); show(groups[c]); up.add(c); }
         return;
       }
       if (seen) play(c); else rest(c);
+    },
+    /** Every group is wholly up (or has no part on this board). */
+    finished() {
+      return (["intro", "skills"] as Cue[]).every((c) => !groups[c] || up.has(c));
     },
     dispose() {
       dead = true;

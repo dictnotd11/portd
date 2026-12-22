@@ -13,6 +13,7 @@ import { tokens } from "./tokens";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
+import { aimOf, jumpTo, lock, smoothScrolling, unlock } from "./smoothScroll";
 import { flightCopy } from "./flightCopy";
 
 const TAU = Math.PI * 2;
@@ -174,6 +175,8 @@ export function useFlight(
       Math.max(SPAN.from + gap, (count - 2) * gap + SPAN.half, (count - 1) * gap + SPAN.clear);
     /** How far through the run the scroll is: 0 before it, 1 at its end. */
     let q = 0;
+    /** The scroll at which the layer stops being held. */
+    let holdEnd = Infinity;
     const aim = (count: number, gap: number) => {
       const y = window.scrollY;
       const top = sec.getBoundingClientRect().top + y;
@@ -184,6 +187,7 @@ export function useFlight(
       // reader scrolled a whole window with nothing moving.
       const start = top - window.innerHeight;
       const end = top + sec.offsetHeight - board.offsetHeight - stickTop;
+      holdEnd = end;
       q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
       // The first poster sets off from just past the right edge; at the end
       // the last stands on the line (endOf).
@@ -202,6 +206,35 @@ export function useFlight(
     let onScreen = true;
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { rootMargin: "100px 0px" });
     io.observe(el);
+
+    /**
+     * The layer is held until all of its copy is up (owner, 2026-12-22). The
+     * copy comes up by the clock once the run reaches it, so a reader who
+     * scrolls fast reaches the end of the hold while Skills is still rising.
+     * There the page is held still — at the end of the hold, the layer in
+     * place — until every part has come up, then let go. Only on the way
+     * down, only while the copy is still coming up (once per page load), and
+     * never longer than `LOCK_MAX` in case a cue never finishes.
+     */
+    const LOCK = `flight:${sec.dataset.section ?? "flight"}`;
+    const LOCK_MAX = 4000;
+    let lockedAt = -1;
+    const holdForCopy = (now: number) => {
+      if (lockedAt >= 0) {
+        if (copy.finished() || now - lockedAt > LOCK_MAX) { lockedAt = -1; unlock(LOCK); }
+        // The browser's own momentum can still carry the page: put it back.
+        // (Smooth scroll's glide was turned to end at the hold.)
+        else if (!smoothScrolling() && Math.abs(window.scrollY - holdEnd) > 1) jumpTo(holdEnd);
+        return;
+      }
+      if (reduced || copy.finished() || !Number.isFinite(holdEnd)) return;
+      // Where the scroll is headed, not only where it is: a smooth glide that
+      // will end past the hold is caught before it gets there.
+      if (Math.max(window.scrollY, aimOf()) > holdEnd && window.scrollY <= holdEnd + 400) {
+        lock(LOCK, holdEnd);
+        lockedAt = now;
+      }
+    };
 
     const frame = () => {
       const now = performance.now();
@@ -235,6 +268,7 @@ export function useFlight(
       const seen = onScreen && (() => { const b = board.getBoundingClientRect(); return b.bottom > 0 && b.top < window.innerHeight; })();
       if (target >= introAt) copy.reach("intro", seen);
       if (target >= skillsAt) copy.reach("skills", seen);
+      holdForCopy(now);
       if (!onScreen) return;
 
       if (reduced) {
@@ -302,6 +336,7 @@ export function useFlight(
     gsap.ticker.add(frame);
     art.forEach((img) => img.decode().then(frame).catch(() => {}));
     return () => {
+      if (lockedAt >= 0) unlock(LOCK);
       gsap.ticker.remove(frame);
       paint.dispose();
       copy.dispose();
