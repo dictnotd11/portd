@@ -569,7 +569,7 @@ Idle: each sheet floats in its place, out of step with the others, like paper he
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.bob.y` | 8 | How far it rises and falls, in board pixels at the middle slot's size. |
-| `motion.rail.bob.turn` | 0.025 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
+| `motion.rail.bob.turn` | 0 | Radians it rocks as it floats (yaw, pitch and roll, out of step). |
 | `motion.rail.bob.curl` | 0.04 | Radians its curl breathes. |
 | `motion.rail.bob.period` | 8100ms | One rise and fall. |
 
@@ -580,10 +580,10 @@ In flight (owner, 2026-12-21: the posters only hovered, sliding as stiff cards):
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.fly.tip` | 0.22 | Radians the leading edge dips into the air at full speed (pitch). |
-| `motion.rail.fly.bank` | 0.2 | Radians it tilts over into its travel at full speed (roll). |
-| `motion.rail.fly.turn` | 0.16 | Radians it swings round to follow its travel at full speed (yaw). |
-| `motion.rail.fly.air` | 0.3 | Radians the air presses its bow deeper at full speed (never flips the bow). |
-| `motion.rail.fly.flutter` | 0.3 | Radians the paper's bows wave by as it flaps at full speed. |
+| `motion.rail.fly.bank` | 0.08 | Radians it tilts over into its travel at full speed (roll). |
+| `motion.rail.fly.turn` | 0 | Radians it swings round to follow its travel at full speed (yaw). |
+| `motion.rail.fly.air` | 0 | Radians the air presses its bow deeper at full speed (never flips the bow). |
+| `motion.rail.fly.flutter` | 0 | Radians the paper's bows wave by as it flaps at full speed. |
 | `motion.rail.fly.flutterHz` | 2.6 | Flaps per second at full speed (a little over half that when slow). |
 | `motion.rail.fly.rise` | 26 | Board pixels it lifts off the line while it travels, at the middle slot's size. |
 | `motion.rail.fly.speedRef` | 0.9 | Projects per second at which the effects reach about three quarters of full: one step of the push peaks near it. |
@@ -595,7 +595,7 @@ How the deck's sizes are drawn out of the design. Tunable live on /works.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.size.contrast` | 2.85 | How much smaller the two side sheets are than the middle one, as a power of their designed ratio: 1 the design, 0 all the same size, above 1 a stronger contrast. |
+| `motion.rail.size.contrast` | 3 | How much smaller the two side sheets are than the middle one, as a power of their designed ratio: 1 the design, 0 all the same size, above 1 a stronger contrast. |
 | `motion.rail.size.falloff` | 4 | How fast a sheet keeps shrinking past a side slot on its way off the screen, against the rate it shrank from the middle: 0 not at all, above 1 it recedes faster. |
 
 ### motion.rail

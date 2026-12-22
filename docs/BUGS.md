@@ -29,6 +29,7 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | G. MoreWorks and Footer | sections MoreWorks (`lively`) / Footer (`contact`), both boards | settled screenshots, `jitter_probe.py` in WebKit, gap under the Footer is 0 |
 | I. ExtraPoster | `components/sections/Flight.tsx`, `lib/useFlight.ts`, `lib/flightCopy.ts`, `lib/flight.ts` | scroll through the hold on desktop 1440×900 and phone 390×664, Chromium/Firefox/WebKit: Intro comes up as the 4th poster comes in, Skills when 2 are left, rows 0.05 s apart with their rules; scroll back up: copy stays, posters run back; reload mid-hold plays, reload below shows at rest; reduced motion shows it; no peek under the masks (text:audit) |
 | J. Detail | `/works/<slug>` (09 · Detail): `components/sections/Detail.tsx`, `mobile/DetailMobile.tsx`, `app/(site)/works/[slug]` | desktop 1440×800 and 1366×650: only the pictures move, they go out of sight at the top of the name (not over the headline), the last one ends 48 px above the window's bottom; PREV./NEXT open the neighbours (the first's PREV. is the last); phone 390×664 reads top to bottom with PREV./NEXT under the pictures; 3 engines, no page errors |
+| K. Collect | `/collect` (10 · Collect): `components/sections/Collect.tsx`, `mobile/CollectMobile.tsx`, `lib/useStrip.ts` | desktop 1440×800 at rest matches Figma 63:150; scroll through: date slower, picture faster, photo pans, pictures over the headline, each panel's type comes up as it comes in; the last panel ends on the right edge; reload mid-strip keeps its place; ← / → step a project; phone 390×664 and 375×553: copy, picture and date fit, nothing over the headline; reduced motion: strip runs, no depth; 3 engines, no page errors, no sideways overflow |
 | H. Page as a whole | page transition, scroll, reload, sizes | the sweep: 6 window sizes × 3 engines, `/` and `/works`: page errors, sideways overflow, gap under the Footer, broken pictures, reload keeps its place |
 
 ## A. Preloader
@@ -124,3 +125,8 @@ Status: **Mở** (open) · **Chờ quyết định** (needs the owner's call) ·
 | # | Reported | What | Board | Status |
 |---|---|---|---|---|
 
+## K. Collect
+
+| # | Reported | What | Board | Status |
+|---|---|---|---|---|
+| — | 2026-12-22 first build | Sweep 6 sizes × 3 engines, motion on and off: no page errors, no sideways overflow, last panel on the right edge, reload keeps its place, no broken pictures, no hidden type | both | Sạch |

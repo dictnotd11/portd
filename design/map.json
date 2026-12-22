@@ -1,8 +1,8 @@
 {
  "$description": "Written by scripts/map_shots.py for the /map canvas. Do not edit by hand.",
- "taken": "2026-12-22T05:40+00:00",
- "commit": "26e1f56",
- "sectionsHash": "cb9c98ef4a",
+ "taken": "2026-12-22T07:12+00:00",
+ "commit": "ea5282a",
+ "sectionsHash": "3d0c7d819d",
  "boards": {
   "desktop": [
    {
@@ -590,6 +590,31 @@
      "skills": "ok",
      "info": "ok"
     }
+   },
+   {
+    "id": "collect",
+    "width": 1440,
+    "height": 1000,
+    "image": "/map/desktop-collect.webp",
+    "blocks": {
+     "headline": [
+      [
+       64,
+       141,
+       677,
+       99
+      ]
+     ],
+     "panels": [
+      [
+       0,
+       100,
+       1440,
+       800
+      ]
+     ]
+    },
+    "check": {}
    }
   ],
   "phone": [
@@ -1124,6 +1149,31 @@
      "skills": "ok",
      "info": "ok"
     }
+   },
+   {
+    "id": "collect",
+    "width": 390,
+    "height": 860,
+    "image": "/map/phone-collect.webp",
+    "blocks": {
+     "headline": [
+      [
+       20,
+       27,
+       253,
+       97
+      ]
+     ],
+     "panels": [
+      [
+       0,
+       0,
+       390,
+       860
+      ]
+     ]
+    },
+    "check": {}
    }
   ]
  }

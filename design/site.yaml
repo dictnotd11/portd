@@ -479,3 +479,37 @@ sections:
         what: "PREV. và NEXT: Thumbnail của project trước và sau, góc dưới trái và phải; project cuối nối về project đầu"
         phone: "Phone: PREV. và NEXT nằm cuối trang, dưới ảnh."
         uses: [ items.image, items.title ]
+  - id: collect
+    no: "10"
+    name: Collect
+    page: /collect
+    onPage: "(collect) Archived · trang /collect, cuộn ngang qua từng project"
+    desktop: components/sections/Collect.tsx
+    phone: components/sections/mobile/CollectMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: null
+        what: "(collect) Archived, đứng yên ở góc trên trong khi các project chạy ngang bên dưới"
+      - id: panels
+        name: Panels
+        cms: works
+        what: "Mỗi project trong 05 · Works › Projects là một trang ngang: DICT / SKILL ACQUIRED và kỹ năng, số (01), tên, giới thiệu, CATEGORY, SCOPE, ảnh dọc bên phải và ngày lớn (tháng . năm) ở dưới. Cuộn dọc để chạy ngang; ảnh và ngày trôi ở độ sâu khác nhau (parallax). Bấm tên hoặc ảnh để mở trang chi tiết."
+        phone: "Phone: mỗi project là một dải rộng hơn màn hình (chữ bên trái, ảnh bên phải), vuốt dọc để chạy ngang."
+        uses: [ items.title, items.year, items.skills, items.intro, items.categories, items.scope, items.image ]
+        fields:
+          items.month:
+            type: text
+            label: Tháng
+            hint: "Số tháng in to màu tím trước năm ở trang Collect, ví dụ 12 thành 12 . 2025. Để trống thì chỉ in năm."
+            required: false
+          items.poster:
+            type: image
+            label: Ảnh Collect
+            hint: "Ảnh dọc ở trang Collect, tỉ lệ 537:737 (khoảng 3:4). Để trống thì trang dùng Thumbnail, cắt giữa."
+            folder: works
+            required: false
+            picture:
+              shape: portrait
+              ratio: 0.7286
+              minWidth: 1000

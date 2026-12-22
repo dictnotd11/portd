@@ -32,6 +32,9 @@ export function setLenis(l: Lenis | null) {
 
 export const smoothScrolling = () => !!lenis;
 
+/** Where the page is headed: the end of the glide in progress, or where it is. */
+export const aimOf = () => (lenis ? lenis.targetScroll : window.scrollY);
+
 /** Move to y now. */
 export function jumpTo(y: number) {
   const top = Math.max(0, y);
@@ -76,6 +79,15 @@ export function glideTo(y: number, instant = false) {
     lenis.resize();
     lenis.scrollTo(top, instant ? { immediate: true, force: true } : { force: true, duration: 1.2 });
   } else window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
+}
+
+/**
+ * A push the reader gave sideways (a trackpad swiped left or right on the
+ * Collect page): added to where the page is headed, eased like the wheel.
+ */
+export function nudge(dy: number) {
+  if (lenis) lenis.scrollTo(Math.max(0, lenis.targetScroll + dy), { force: true });
+  else window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: "instant" as ScrollBehavior });
 }
 
 /** Drop a glide in progress where it is, so code can move the page frame by frame itself. */

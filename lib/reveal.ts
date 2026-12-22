@@ -24,7 +24,15 @@ gsap.registerPlugin(SplitText);
  * `onHeadings` is called the moment the display type has finished rising,
  * `onDone` when the whole entrance has.
  */
-export function intro(board: HTMLElement, hooks: { onHeadings?: () => void; onDone?: () => void } = {}) {
+/**
+ * `when`, if given, holds the whole entrance behind its masks until it
+ * resolves: the Collect page arms every project's type at once and plays
+ * each one as its project comes into the window.
+ */
+export function intro(
+  board: HTMLElement,
+  hooks: { onHeadings?: () => void; onDone?: () => void; when?: Promise<unknown> } = {},
+) {
   // The intro is the hero's. The phone hands over its whole board, and its
   // footer has tabs of its own, which the footer's entrance lifts: picked up
   // here as well, they were masked twice and the second unmask had nothing
@@ -117,9 +125,9 @@ export function intro(board: HTMLElement, hooks: { onHeadings?: () => void; onDo
 
   // Opened by the page transition: everything is behind its mask now, under
   // the pink, and the entrance waits for the pink to come round (lib/arrival.ts).
-  if (waiting()) {
+  if (waiting() || hooks.when) {
     tl.pause();
-    arrived().then(() => tl.play());
+    Promise.all([waiting() ? arrived() : null, hooks.when]).then(() => tl.play());
   }
 
   return () => {

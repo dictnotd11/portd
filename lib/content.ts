@@ -117,6 +117,10 @@ export type Work = {
   skills: string[];
   /** The 16:9 pictures down its page, never empty. */
   gallery: string[];
+  /** The month printed before the year on the Collect page ("12"), or "". */
+  month: string;
+  /** The portrait picture on the Collect page: Ảnh Collect, or the thumbnail. */
+  poster: string;
 };
 
 /** "Mooni Mobile Application" → "mooni-mobile-application" (Vietnamese marks dropped). */
@@ -136,6 +140,7 @@ type RawWork = {
   title: string; year: string; kind: string; image: string;
   intro?: string; categories?: string; scope?: string; skills?: string;
   gallery?: { image?: string }[];
+  month?: string; poster?: string | null;
 };
 
 // Keystatic leaves an optional field out of the file when it is empty.
@@ -161,6 +166,8 @@ export const works: Work[] = (() => {
       scope: (w.scope ?? "").trim(),
       skills: linesOf(w.skills),
       gallery: pictures.length ? pictures : [image],
+      month: (w.month ?? "").trim(),
+      poster: w.poster ? v(w.poster) : image,
     };
   });
 })();

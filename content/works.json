@@ -13,7 +13,8 @@
         {
           "image": "/content/works/items/0/gallery/0/image.webp"
         }
-      ]
+      ],
+      "poster": "/content/works/items/0/poster.webp"
     },
     {
       "title": "Mooni Website",
@@ -28,7 +29,8 @@
         {
           "image": "/content/works/items/1/gallery/0/image.webp"
         }
-      ]
+      ],
+      "poster": "/content/works/items/1/poster.webp"
     },
     {
       "title": "Corelia",

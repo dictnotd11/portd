@@ -22,7 +22,7 @@ found = []
 with sync_playwright() as p:
     for eng in ["chromium", "firefox", "webkit"]:
         b = getattr(p, eng).launch()
-        for url in ["/", "/works"]:
+        for url in ["/", "/works", "/collect"]:
             for vw, vh in [(1440, 900), (390, 664)]:
                 pg = b.new_page(viewport={"width": vw, "height": vh})
                 pg.add_init_script(JS)

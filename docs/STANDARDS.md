@@ -83,6 +83,19 @@ Owner, 2026-12-22; Figma Port 2028 › Project Detail, node 39:69.
 - Ảnh chi tiết empty → the page shows the Thumbnail. Kỹ năng and Thể loại are one entry per line. SCOPE keeps the frame's distance under CATEGORY's last line.
 - Phone: no frame; the page reads top to bottom (headline, number, skills, (01) and the name with intro and CATEGORY/SCOPE, pictures the board's width, PREV./NEXT under them).
 
+### Collect (10, `/collect`)
+
+Owner, 2026-12-22; Figma Port 2028 › Section 2, node 63:150 (one panel); interaction by the owner's words: *trang dùng horizontal scroll*, *cảm giác parallax*, reference kenh14's MCK emagazine (horizontal strip, pictures that pan inside their frames).
+
+- **Sideways by the ordinary scroll.** The section is the window's height plus the strip's run, its layer sticky (`.colStick`, as Services and Works hold), and `lib/useStrip.ts` turns the scroll into the strip's place, one pixel down for one across. No wheel hijacking: Lenis, reload restoration and the phone's own scrolling stay as they are. A trackpad swiped sideways moves the page as far (`nudge` in `lib/smoothScroll.ts`); ← / → glide one project back or on. The CSS height is the script's own sum, so a reload lands before any script runs.
+- **Every project in Works › Projects is one panel**, in list order, the frame's size (1440 × 800 desktop). A panel at rest with its left edge on the window's is the frame exactly. (collect) Archived stands still over the strip and is the deepest layer: the pictures pass over it.
+- **Parallax** (`DEPTH` in `components/sections/Collect.tsx`): `p` is 0 at rest, +1 with the panel's left edge at the window's right, −1 once it is wholly gone left. A piece with `data-px="s"` sits s·p design px off its place: the date −240 (further back, slower), DICT / SKILL ACQUIRED and the skills −60, the picture +90 (nearer, faster); the picture pans inside its frame `data-pan` 7% the other way (the image is 116% of its frame: a slight crop, the cost of the pan). Phone: −110, −24, +40, 6%. Reduced motion: the strip runs, nothing at its own depth.
+- **Entrance**: the house reveal (`intro()` in `lib/reveal.ts`, with its new `when`): every panel's type is put behind its masks at once and plays as the panel's left edge passes 80% of the window (`ENTER_AT`), once per load; the headline on arrival.
+- **Date**: Tháng (works.items.month) in purple, `. ` and Năm faint (`color.faint`), Cilati 160 (phone m90). No month: the year alone, purple.
+- **Picture**: Ảnh Collect (works.items.poster, portrait 537:737), else the Thumbnail cut to the frame. It opens the project's page, with the project's name on the cursor (name lens). Both Mooni projects use the Figma frame's own picture (the poster in the underground station) as their Ảnh Collect.
+- Phone (no frame): a panel is 680 wide, wider than the window: the copy on the left (from y 166), the picture at x 330 (444 tall, or what the window leaves above the 28 margin), the date 28 above the window's bottom; (collect) over Archived at the top.
+- Short desktop window: the board scales to fit 800 (`--k`, floor `motion.hold.smallest`) and the strip fills the wider design width this leaves.
+
 ### Preloader
 
 2026-12-17 desktop; **both boards since 2026-12-19** (owner). Figma Port 2028 › Preloader (section 39:1412).
@@ -138,7 +151,7 @@ Owner, 2026-12-22; Figma Port 2028 › Project Detail, node 39:69.
 - **`design/site.yaml` is the website's spec** (owner, 2026-12-19: "file yaml làm spec cho website, cụ thể đến từng field"): every section and block, and every CMS field — its `type` (text, longText, url, image, select/option, object, list), label, hint, `required`, list `min`/`max`/`itemLabel`/`item`, image `folder` and `picture` rules (shape, ratio, minWidth). Its header explains the format in Vietnamese. `keystatic.config.ts` builds the whole CMS from it (no field written by hand; the built schema was checked identical to the old hand-written one), the CMS notices take their picture rules from it, `/map` and analytics read it.
 - `npm run sections` (also before `dev`/`build`) checks the spec and writes `design/sections.json` (code imports it through `lib/sections.ts`; gitignored, never edit) with each field's `where` (the blocks it shows in, from `fields` and `uses`), and `design/SECTIONS.md` (gitignored). It fails on: an unknown type, a field with no parent or no block showing it, an option outside a select, an image without folder, two fields with one label on one form (the CMS preview tells fields apart by label), a `uses` that names nothing.
 - `uses` on a block names fields of its `cms` entry (a key covers its children: `items`), or of 00 · Chung when that entry has none (a code-fixed Nav printing the email).
-- Sections: 01 Hero, 02 ExtraPoster (id `flight`), 03 About, 04 Services, 05 Works, 06 Lively, 07 Contact; 00 Chung = shared copy (bio, email, zalo, socials). 08 Gallery lives on its own page (`"page": "/works"`); its posters read 05 Works › Projects; no CMS fields of its own.
+- Sections: 01 Hero, 02 ExtraPoster (id `flight`), 03 About, 04 Services, 05 Works, 06 Lively, 07 Contact; 00 Chung = shared copy (bio, email, zalo, socials). 08 Gallery lives on its own page (`"page": "/works"`); its posters read 05 Works › Projects; no CMS fields of its own. 09 Detail is `/works/<slug>`; 10 Collect is `/collect`, one panel per Works › Projects (2026-12-22).
 - Home nav WORKS goes to `/works`; on `/works`, ARCHIVE goes to `/#works` (phone `/#m-works`). Phone `/works` keeps the frame's Passionate Crafter: Workaholic does not fit 390.
 - Refer to a place as **Section › Block** (Hero › Posters, Works › Projects, Lively › Notes). Same id on both boards: phone files are `<Name>Mobile.tsx`, phone `data-section` is `m-<id>`.
 - **Talk by the map's names, never by code ids** (2026-12-16). Before naming a section or block to the owner, read `name` in `design/site.yaml` (pull first). Ids stay old after a rename: today `lively` is **MoreWorks**, `contact` is **Footer**.
@@ -191,6 +204,7 @@ Owner, 2026-12-22; Figma Port 2028 › Project Detail, node 39:69.
 ## Verification before every push (2026-12-15)
 
 - Real window sizes: 390×664 (iPhone with Safari toolbars), 375×553, 1536×730, 1366×650, 820×1180, plus 1440×900.
+- `text:audit` and `layout:probe` read `/`, `/works` and `/collect` (2026-12-22).
 - Three engines: Chromium, Firefox, WebKit (Playwright).
 - Reload mid-page must land where it was; reduced motion must still reach every project and service.
 - **Type audit** (2026-12-17): `npm run text:audit -- http://localhost:3000` against `next start` must report 0 findings before pushing a change to type or its motion.
