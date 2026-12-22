@@ -1,11 +1,11 @@
 "use client";
 
 import gsap from "gsap";
-import { liftOf, maskUp } from "./maskup";
+import { clearOf, liftOf, maskUp } from "./maskup";
 import { lineSplit } from "./lines";
 import { keepPlace } from "./keepPlace";
 import { SplitText } from "gsap/SplitText";
-import { BEAT, CLEAR, DUR, EASE, STAGGER } from "./motion";
+import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { tokens } from "./tokens";
 import { arrived, waiting } from "./arrival";
 
@@ -73,7 +73,7 @@ export function intro(
     if (!els.length) return;
     const split = lineSplit(els);
     undoMasks.push(split.revert);
-    if (split.lines.length) tl.from(split.lines, { yPercent: CLEAR, duration, stagger }, time);
+    if (split.lines.length) tl.from(split.lines, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
   };
 
   const reveal = (
@@ -93,7 +93,7 @@ export function intro(
     }), ".revealWord-mask");
     splits.push(split);
     const pieces = split.words;
-    if (pieces.length) tl.from(pieces, { yPercent: CLEAR, duration, stagger }, time);
+    if (pieces.length) tl.from(pieces, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
   };
 
   reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);

@@ -25,7 +25,7 @@ export function lineTops(root: Element): number[] {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    if (!n.textContent?.trim() || n.parentElement?.closest(".rollNext")) continue;
+    if (!n.textContent?.trim() || n.parentElement?.closest(".rollNext, .sr-only")) continue;
     range.selectNodeContents(n);
     for (const q of range.getClientRects()) if (q.width >= 0.5) tops.push(q.top);
   }

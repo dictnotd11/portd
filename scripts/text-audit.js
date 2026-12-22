@@ -103,3 +103,42 @@ window.__parkedPeek = () => {
   }
   return out;
 };
+
+// A split line or word parked below its mask (waiting to come up) or sent out
+// above it, whose ink still shows a sliver inside the mask's open region
+// (owner, 2026-12-22: "bị trồi 1 xíu chữ trước khi text appear").
+window.__linePeek = () => {
+  const out = [];
+  const cv = document.createElement('canvas').getContext('2d');
+  const len = (v, fs) => v.endsWith('em') ? parseFloat(v) * fs : v.endsWith('%') ? NaN : parseFloat(v);
+  for (const mask of document.querySelectorAll('.revealLine-mask, .revealWord-mask')) {
+    const piece = mask.firstElementChild; if (!piece) continue;
+    const h = piece.offsetHeight; if (!h) continue;
+    const ty = new DOMMatrix(getComputedStyle(piece).transform).m42;
+    const yp = ty / h * 100;
+    // Only a piece standing still since the last call (parked, or sent out and
+    // left there), not one already on its way.
+    const was = piece.__peekTy; piece.__peekTy = ty;
+    if (Math.abs(yp) < 150 || was === undefined || Math.abs(was - ty) > 0.01) continue;
+    const cs = getComputedStyle(mask), fs = parseFloat(cs.fontSize);
+    const cp = cs.clipPath; if (!cp.startsWith('inset(')) continue;
+    const v = cp.slice(6, -1).split(/\s+/);
+    const [t, r = t, b = t] = v;
+    const mb = mask.getBoundingClientRect();
+    const bottom = mb.bottom - len(b, fs);
+    let inkTop = 1e9, inkBot = -1e9;
+    const w = document.createTreeWalker(piece, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim()) continue;
+      const c2 = getComputedStyle(n.parentElement);
+      cv.font = `${c2.fontStyle} ${c2.fontWeight} ${c2.fontSize} ${c2.fontFamily}`;
+      const m = cv.measureText(n.data.trim()); const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      const rr = document.createRange(); rr.selectNodeContents(n);
+      for (const q of rr.getClientRects()) { if (q.width < .5) continue; const base = q.top + (q.height - (fa + fd)) / 2 + fa; inkTop = Math.min(inkTop, base - m.actualBoundingBoxAscent); inkBot = Math.max(inkBot, base + m.actualBoundingBoxDescent); }
+    }
+    if (inkTop > 1e8) continue;
+    const over = yp > 0 ? bottom - inkTop : inkBot - (mb.top + len(t, fs));
+    if (over > 0.5 && getComputedStyle(piece).visibility !== 'hidden') out.push({ text: piece.textContent.trim().slice(0, 24), yp: +yp.toFixed(0), overlap: +over.toFixed(1), sec: mask.closest('[data-section]')?.dataset.section });
+  }
+  return out;
+};

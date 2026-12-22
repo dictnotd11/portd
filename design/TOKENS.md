@@ -476,6 +476,16 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.transition.jagScale` | 0.022 | Grain of the torn edge on the big shape: turbulence cells per px. |
 | `motion.transition.wait` | 2500ms | The longest the new page keeps the pink up waiting for its fonts. |
 
+### motion.collect
+
+10 · Collect (/collect), the page read sideways. Its headline Archived and the first project's DICT / SKILL ACQUIRED and skills leave as the reader starts to scroll, scrubbed by the scroll (owner, 2026-12-22: chạy theo scroll progress, not a timed run): each piece goes up behind its own mask's top edge, in reading order, ease.leave on its own share of the stretch, and comes back down the same way when the reader scrolls back.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
+| `motion.collect.phoneLeave` | 200px | The same on the phone board. |
+| `motion.collect.leaveStagger` | 0.12 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, DICT, /, SKILL ACQUIRED, then the skills line by line. |
+
 ### motion.flight
 
 ExtraPoster, the passage between Hero and About (Port 2028 › Frame 5): every poster in Hero › Posters, starting from the one the hero let go last, comes down past the screen's right edge and runs right to left along the owner's line and out past the left edge, once; the section is held (sticky) until they have. It stays in the page (owner, 2026-12-20): scrolling back up runs the posters back the way they came, while its copy (Intro, Skills) stays where it is. No idle float: without a scroll the posters stand still. Its spring, lean, curl and float are the Works rail's (motion.rail), so both decks fly the same paper.

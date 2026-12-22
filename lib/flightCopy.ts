@@ -1,7 +1,7 @@
 "use client";
 
 import gsap from "gsap";
-import { liftOf, maskUp } from "./maskup";
+import { clearOf, liftOf, maskUp } from "./maskup";
 import { lineSplit } from "./lines";
 import { CLEAR_LIFT, EASE } from "./motion";
 import { fontsReady } from "./fonts";
@@ -79,7 +79,7 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
         // Parked further down than the house line (motion.mask.clear): at
         // 40 px and a 0.9 line height the capitals reach above the line's box,
         // and at 155% their tops showed under the mask's lower edge.
-        if (split.lines.length) t.from(split.lines, { yPercent: CLEAR_LIFT, duration: C.line, stagger: C.lineStagger, immediateRender: true }, C.lift * 0.35);
+        if (split.lines.length) t.from(split.lines, { yPercent: (_: number, el: Element) => clearOf(el, 1, CLEAR_LIFT), duration: C.line, stagger: C.lineStagger, immediateRender: true }, C.lift * 0.35);
       }
     } else {
       const head = g.querySelector<HTMLElement>(":scope > p");

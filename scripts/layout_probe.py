@@ -17,7 +17,7 @@ found = set()
 with sync_playwright() as p:
     for eng in ["chromium", "firefox", "webkit"]:
         b = getattr(p, eng).launch()
-        for url in ["/", "/works", "/collect"]:
+        for url in ["/", "/works", "/collect", "/works/01"]:
             for vw, vh in [(1440, 900), (390, 664)]:
                 ctx = b.new_context(viewport={"width": vw, "height": vh})
                 ctx.add_init_script(JS)

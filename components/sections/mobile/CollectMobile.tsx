@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { numberOf, works } from "@/lib/content";
 import { useStrip } from "@/lib/useStrip";
+import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
 import { DEPTH, ENTER_AT, dateOf, useCollectEntrance } from "../Collect";
 
@@ -24,12 +25,12 @@ export default function CollectMobile() {
   const board = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
-  const onEnter = useCollectEntrance(section, head);
+  const { onEnter, onMove } = useCollectEntrance(section, head, tokens.motion.collect.phoneLeave);
   const D = DEPTH.phone;
 
   useStrip(
     { section, board, strip },
-    { panel: PANEL, count: works.length, height: null, enterAt: ENTER_AT, fit: () => 1, onEnter },
+    { panel: PANEL, count: works.length, height: null, enterAt: ENTER_AT, fit: () => 1, onEnter, onMove },
   );
 
   return (
@@ -38,7 +39,7 @@ export default function CollectMobile() {
         <div ref={board} className="colBoard">
           <div ref={head} className="colHead" data-block="headline">
             <p className="mt mi37" data-reveal="display" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="mt m78" data-reveal="display" style={{ left: r(20), top: r(76) }}>Archived</h1>
+            <h1 className="mt m78" data-reveal="display" data-leave="lift" style={{ left: r(20), top: r(76) }}>Archived</h1>
           </div>
 
           <div ref={strip} className="colStrip" data-block="panels" style={{ width: r(PANEL * works.length) }}>
@@ -47,12 +48,12 @@ export default function CollectMobile() {
               return (
                 <article key={w.slug} className="colPanel" data-panel={i} style={{ left: r(PANEL * i), width: r(PANEL) }}>
                   <div className="pdCrumb" data-px={D.crumb} style={{ left: r(20), top: r(TOP), gap: r(14) }}>
-                    <p className="pdTrim mcap11" data-reveal="micro">Dict</p>
-                    <p className="pdTrim mcap11" data-reveal="micro">/</p>
-                    <p className="pdTrim mcap11" data-reveal="micro">Skill acquired</p>
+                    <p className="pdTrim mcap11" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>Dict</p>
+                    <p className="pdTrim mcap11" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>/</p>
+                    <p className="pdTrim mcap11" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>Skill acquired</p>
                   </div>
                   {w.skills.length > 0 && (
-                    <p className="t mcap11 pdUp" data-px={D.crumb} data-reveal="body" data-field="works.items.skills" data-item={i} style={{ left: r(170), top: r(TOP), lineHeight: 0.95 }}>
+                    <p className="t mcap11 pdUp" data-px={D.crumb} data-reveal="body" data-leave={i === 0 ? "lines" : undefined} data-field="works.items.skills" data-item={i} style={{ left: r(170), top: r(TOP), lineHeight: 0.95 }}>
                       {w.skills.map((s, k) => (
                         <span key={k}>{k > 0 && <br />}{s}</span>
                       ))}

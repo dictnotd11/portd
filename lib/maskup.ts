@@ -1,7 +1,7 @@
 "use client";
 
 import gsap from "gsap";
-import { CLEAR_LIFT } from "./motion";
+import { CLEAR, CLEAR_LIFT } from "./motion";
 import { firstTop, keepPlaceOf } from "./keepPlace";
 
 /**
@@ -89,7 +89,13 @@ export function liftOf(shift: Element): number {
   return CLEAR_LIFT * k;
 }
 
-export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: Unmask } {
+/**
+ * `closeTop` lays the top edge on the first line's own ink instead of 45% of
+ * the box above it: for a piece leaving upward under something that sits
+ * just above it (the phone Collect's Archived under (collect)), which the
+ * open edge let it show over on its way out.
+ */
+export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {}): { shift: HTMLElement; done: Unmask } {
   // An inline element (a red button inside a plain span, as in Footer › Links)
   // cannot hold the block span: the block breaks the inline box into empty
   // fragments, the clip is cut from those, and the word showed as a sliver
@@ -130,7 +136,9 @@ export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: 
   const ink = firstInkTop(shift);
   const above = ink === null ? 0 : Math.max(0, box.top - 0.45 * box.height - ink);
   const bottomEdge = below > 0.5 ? `calc(${-bleed}em - ${below.toFixed(1)}px)` : `${-bleed}em`;
-  const topEdge = above > 0.5 ? `calc(-45% - ${above.toFixed(1)}px)` : "-45%";
+  const topEdge = o.closeTop
+    ? `${-Math.max(0, box.top - (ink ?? box.top) + 1).toFixed(1)}px`
+    : above > 0.5 ? `calc(-45% - ${above.toFixed(1)}px)` : "-45%";
   // How far a piece must travel to be fully out of sight, below the lower
   // edge on the way in and above the upper edge on the way out, measured on
   // its ink. The house distance (clearLift, in the shift's height) is a
@@ -156,4 +164,55 @@ export function maskUp(el: HTMLElement, bleed = 0): { shift: HTMLElement; done: 
       if (wasInline) el.style.display = priorDisplay;
     },
   };
+}
+
+/** The ink of every line of text inside `root`: its highest and lowest glyph, page px. */
+function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
+  let top = Infinity, bottom = -Infinity;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const host = n.parentElement;
+    const text = n.textContent?.trim();
+    if (!text || !host || host.closest(".rollNext")) continue;
+    ruler ??= document.createElement("canvas").getContext("2d");
+    if (!ruler) return null;
+    const cs = getComputedStyle(host);
+    ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ruler.measureText(text);
+    const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    range.selectNodeContents(n);
+    for (const q of range.getClientRects()) {
+      if (q.width < 0.5) continue;
+      const base = q.top + (q.height - (a + d)) / 2 + a;
+      top = Math.min(top, base - m.actualBoundingBoxAscent);
+      bottom = Math.max(bottom, base + m.actualBoundingBoxDescent);
+    }
+  }
+  return Number.isFinite(top) ? { top, bottom } : null;
+}
+
+/**
+ * How far, in yPercent of its own height, a split line or word must be
+ * parked below its mask (dir 1) or sent above it (dir −1) for none of its ink
+ * to show: at least `least` (the house `motion.mask.clear`), further for type
+ * whose glyphs reach past its line box (owner, 2026-12-22: at 155% a sliver
+ * of every parked line's capitals showed under its mask's lower edge before
+ * it came up, 0.7–5.6 px, on every page). Read at rest, before the tween.
+ */
+export function clearOf(piece: Element, dir: 1 | -1 = 1, least: number = CLEAR): number {
+  const el = piece as HTMLElement;
+  const mask = el.parentElement;
+  const h = el.offsetHeight;
+  const ink = h ? inkOf(el) : null;
+  if (!mask || !ink) return dir * least;
+  const cs = getComputedStyle(mask);
+  const fs = parseFloat(cs.fontSize) || 16;
+  const len = (v: string | undefined) => (!v ? 0 : v.endsWith("em") ? parseFloat(v) * fs : parseFloat(v) || 0);
+  const inset = cs.clipPath.startsWith("inset(") ? cs.clipPath.slice(6, -1).split(/\s+/) : [];
+  const [t, , b = t] = inset;
+  const box = mask.getBoundingClientRect();
+  const ty = new DOMMatrix(getComputedStyle(el).transform).m42; // read at rest; taken off if not
+  const need = dir > 0 ? box.bottom - len(b) - (ink.top - ty) + 2 : ink.bottom - ty - (box.top + len(t)) + 2;
+  return dir * Math.max(least, (need / h) * 100);
 }

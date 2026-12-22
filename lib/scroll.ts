@@ -1,14 +1,14 @@
 "use client";
 
 import gsap from "gsap";
-import { liftOf, maskUp, type Unmask } from "./maskup";
+import { clearOf, liftOf, maskUp, type Unmask } from "./maskup";
 import { lineSplit } from "./lines";
 import { keepPlace } from "./keepPlace";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { BEAT, CLEAR, DUR, EASE, STAGGER } from "./motion";
+import { BEAT, DUR, EASE, STAGGER } from "./motion";
 import { holdSection, type HoldState } from "./hold";
 import { tokens } from "./tokens";
 import { arrived } from "./arrival";
@@ -160,7 +160,7 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
     if (!els.length) return;
     const split = lineSplit(els);
     undoMasks.push(split.revert);
-    if (split.lines.length) tl.from(split.lines, { yPercent: CLEAR, duration, stagger }, time);
+    if (split.lines.length) tl.from(split.lines, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
   };
 
   const reveal = (
@@ -180,7 +180,7 @@ function entrance(section: HTMLElement, kills: Kill[]): { finish: () => void } {
     }), ".revealWord-mask");
     splits.push(split);
     const pieces = split.words;
-    if (pieces.length) tl.from(pieces, { yPercent: CLEAR, duration, stagger }, time);
+    if (pieces.length) tl.from(pieces, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
   };
 
   // The mobile board is the same score read at its own size: its display

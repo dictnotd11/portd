@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { numberOf, works, type Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
+import { scrubLeave, type LeavePiece } from "@/lib/scrubLeave";
 import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
 import { useStrip } from "@/lib/useStrip";
@@ -36,44 +37,91 @@ export function dateOf(w: Work): { lead: string; rest: string } {
  * The house entrance for a page of panels: the headline on arrival, and each
  * panel's type armed behind its masks at once and played the first time the
  * panel comes in (`onEnter`, called by the strip).
+ *
+ * And the way out of the first screen (owner, 2026-12-22): the pieces marked
+ * `data-leave` (Archived, the first project's DICT / SKILL ACQUIRED and its
+ * skills) go up behind their masks as the reader starts to scroll, scrubbed
+ * over the first `leave` design px of the strip (lib/scrubLeave.ts), and come
+ * back down when the reader scrolls back. That takes over once both
+ * entrances that bring them in are done (`onMove`, called by the strip).
  */
-export function useCollectEntrance(section: RefObject<HTMLElement | null>, head: RefObject<HTMLElement | null>) {
+export function useCollectEntrance(
+  section: RefObject<HTMLElement | null>,
+  head: RefObject<HTMLElement | null>,
+  leave: number,
+) {
   const gates = useRef<(() => void)[]>([]);
   const early = useRef(new Set<number>());
+  const along = useRef(0);
+  const scrub = useRef<ReturnType<typeof scrubLeave> | null>(null);
 
   useEffect(() => {
     const el = section.current;
     const top = head.current;
     if (!el || !top || el.offsetParent === null) return;
-    if (prefersReducedMotion()) {
-      el.setAttribute("data-armed", "");
-      return;
-    }
+    const still = prefersReducedMotion();
     let cancelled = false;
     const undo: (() => void)[] = [];
-    fontsReady().then(() => {
+
+    const pieces = (): LeavePiece[] =>
+      [...el.querySelectorAll<HTMLElement>("[data-leave]")].map((e) => ({
+        el: e,
+        kind: e.dataset.leave === "lines" ? "lines" : "lift",
+      }));
+    const build = () => {
       if (cancelled) return;
-      undo.push(intro(top));
-      [...el.querySelectorAll<HTMLElement>("[data-panel]")].forEach((p, i) => {
-        const when = new Promise<void>((go) => {
-          gates.current[i] = go;
-        });
-        if (early.current.has(i)) gates.current[i]();
-        undo.push(intro(p, { when }));
-      });
+      scrub.current?.kill();
+      scrub.current = scrubLeave(pieces(), { stagger: tokens.motion.collect.leaveStagger, still });
+      scrub.current.set(along.current / leave);
+    };
+    // A new width re-cuts the lines: the masks are built again over the new layout.
+    let resized = 0;
+    const onResize = () => {
+      if (!scrub.current) return;
+      clearTimeout(resized);
+      resized = window.setTimeout(build, 200);
+    };
+    window.addEventListener("resize", onResize);
+
+    if (still) {
       el.setAttribute("data-armed", "");
-    });
+      build();
+    } else {
+      fontsReady().then(() => {
+        if (cancelled) return;
+        let left = 2;
+        const done = () => { if (--left === 0) build(); };
+        undo.push(intro(top, { onDone: done }));
+        [...el.querySelectorAll<HTMLElement>("[data-panel]")].forEach((p, i) => {
+          const when = new Promise<void>((go) => {
+            gates.current[i] = go;
+          });
+          if (early.current.has(i)) gates.current[i]();
+          undo.push(intro(p, i === 0 ? { when, onDone: done } : { when }));
+        });
+        el.setAttribute("data-armed", "");
+      });
+    }
     return () => {
       cancelled = true;
+      clearTimeout(resized);
+      window.removeEventListener("resize", onResize);
+      scrub.current?.kill();
+      scrub.current = null;
       undo.forEach((u) => u());
       gates.current = [];
     };
-  }, [section, head]);
+  }, [section, head, leave]);
 
-  return useCallback((i: number) => {
+  const onEnter = useCallback((i: number) => {
     early.current.add(i);
     gates.current[i]?.();
   }, []);
+  const onMove = useCallback((x: number) => {
+    along.current = x;
+    scrub.current?.set(x / leave);
+  }, [leave]);
+  return { onEnter, onMove };
 }
 
 /**
@@ -93,7 +141,7 @@ export default function Collect() {
   const board = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
-  const onEnter = useCollectEntrance(section, head);
+  const { onEnter, onMove } = useCollectEntrance(section, head, tokens.motion.collect.leave);
   const D = DEPTH.desk;
 
   useStrip(
@@ -105,6 +153,7 @@ export default function Collect() {
       enterAt: ENTER_AT,
       fit: (u) => Math.max(tokens.motion.hold.smallest, Math.min(1, window.innerHeight / (H * u))),
       onEnter,
+      onMove,
     },
   );
 
@@ -114,7 +163,7 @@ export default function Collect() {
         <div ref={board} className="colBoard" style={{ height: r(H) }}>
           <div ref={head} className="colHead" data-block="headline">
             <p className="t d60 d60i" data-reveal="display" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="t d140" data-reveal="display" style={{ left: r(287), top: r(41) }}>Archived</h1>
+            <h1 className="t d140" data-reveal="display" data-leave="lift" style={{ left: r(287), top: r(41) }}>Archived</h1>
           </div>
 
           <div ref={strip} className="colStrip" data-block="panels" style={{ width: r(W * works.length) }}>
@@ -124,12 +173,12 @@ export default function Collect() {
               return (
                 <article key={w.slug} className="colPanel" data-panel={i} style={{ left: r(W * i), width: r(W) }}>
                   <div className="pdCrumb" data-px={D.crumb} style={{ left: r(64), top: r(167), gap: r(20) }}>
-                    <p className="pdTrim up12" data-reveal="micro">Dict</p>
-                    <p className="pdTrim up12" data-reveal="micro">/</p>
-                    <p className="pdTrim up12" data-reveal="micro">Skill acquired</p>
+                    <p className="pdTrim up12" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>Dict</p>
+                    <p className="pdTrim up12" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>/</p>
+                    <p className="pdTrim up12" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>Skill acquired</p>
                   </div>
                   {w.skills.length > 0 && (
-                    <p className="t up12" data-px={D.crumb} data-reveal="body" data-field="works.items.skills" data-item={i} style={{ left: r(285), top: r(167), lineHeight: 0.95 }}>
+                    <p className="t up12" data-px={D.crumb} data-reveal="body" data-leave={i === 0 ? "lines" : undefined} data-field="works.items.skills" data-item={i} style={{ left: r(285), top: r(167), lineHeight: 0.95 }}>
                       {w.skills.map((s, k) => (
                         <span key={k}>{k > 0 && <br />}{s}</span>
                       ))}

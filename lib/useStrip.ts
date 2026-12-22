@@ -40,6 +40,8 @@ export type StripOptions = {
   enterAt: number;
   /** Called once per panel, the first time it comes in. */
   onEnter: (i: number) => void;
+  /** Called with how far along the strip the page is, design px, whenever it changes. */
+  onMove?: (x: number) => void;
 };
 
 export function useStrip(
@@ -97,6 +99,7 @@ export function useStrip(
       if (x !== shown) {
         shown = x;
         strip.style.transform = `translate3d(${(-x * u).toFixed(2)}px,0,0)`;
+        o.onMove?.(x);
       }
       const vw = section.clientWidth;
       const pw = P * u * k;

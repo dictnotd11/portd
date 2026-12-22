@@ -285,6 +285,11 @@ export const tokens = {
       jagScale: 0.022,
       wait: 2.5,
     },
+    collect: {
+      leave: 360,
+      phoneLeave: 200,
+      leaveStagger: 0.12,
+    },
     flight: {
       scale: 1.25,
       spacing: 1,

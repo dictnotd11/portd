@@ -11,7 +11,7 @@ window.__lp = (() => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
-      if (!n.data.trim() || n.parentElement.closest('.rollNext')) continue;
+      if (!n.data.trim() || n.parentElement.closest('.rollNext, .sr-only')) continue; // text only a screen reader reads has no place to keep
       const r = document.createRange(); r.selectNodeContents(n);
       for (const q of r.getClientRects()) if (q.width > 0.5) out.push([q.left - P.left, q.top - P.top, q.right - P.left]);
     }

@@ -22,12 +22,17 @@ found = []
 with sync_playwright() as p:
     for eng in ["chromium", "firefox", "webkit"]:
         b = getattr(p, eng).launch()
-        for url in ["/", "/works", "/collect"]:
+        for url in ["/", "/works", "/collect", "/works/01"]:
             for vw, vh in [(1440, 900), (390, 664)]:
                 pg = b.new_page(viewport={"width": vw, "height": vh})
                 pg.add_init_script(JS)
                 pg.goto(BASE + url, wait_until="domcontentloaded")
                 pg.wait_for_function(FONTS)
+                # The entrance: a split line parked under its mask shows no sliver (2026-12-22).
+                for _ in range(40):
+                    for it in pg.evaluate("__linePeek()"):
+                        found.append((eng, url, vw, "linepeek", it["text"], it["overlap"]))
+                    pg.wait_for_timeout(50)
                 H = pg.evaluate("document.documentElement.scrollHeight")
                 for y in [0] * 10 + list(range(0, H, vh // 3)):
                     pg.evaluate(f"scrollTo(0,{y})")
@@ -35,6 +40,8 @@ with sync_playwright() as p:
                         found.append((eng, url, vw, "mask", it["key"], it["issues"]))
                     for it in pg.evaluate("__parkedPeek()"):
                         found.append((eng, url, vw, "peek", it["text"], it["overlap"]))
+                    for it in pg.evaluate("__linePeek()"):
+                        found.append((eng, url, vw, "linepeek", it["text"], it["overlap"]))
                     pg.wait_for_timeout(70)
                 if url == "/":
                     for frac in [0, 0.5]:
