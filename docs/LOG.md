@@ -13,6 +13,11 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · Pressing a project: its name leaves by its masks (F7)
+- Changed: pressing a poster on the Works page, the project's name on the cursor used to vanish with the cursor (html.leaving). Now each line is set again in white over the flooding pink, at the same place and in the same mask, and pushed up out of it (pressOut 450 ms, ease.leave, 45 ms apart), as the pressed button's word is.
+- Commits: see this push.
+- Checked (group F: F5, F6, F7): at the press the copies sit on the original lines to 0.1 px (Chromium, Firefox, WebKit); per frame both lines go up to −43 px, line 2 after line 1; the page opens the project's page; poster straight onto HOME still 0 frames with a name over the word; smoke both pages 0 errors.
+- Effect: + the name leaves the way every text does, also when you press. − none seen.
 ## 2026-12-22 · Detail: the pictures scroll over the headline (Figma 72:1293)
 - Changed: on a project's page (desktop) the pictures now pass over Works Details and the Go to row and leave by the window's top edge, instead of being cut at the top of the project's name. Everything else stands still as before. The phone is unchanged: its whole page scrolls, nothing stands still for the pictures to cross.
 - Commits: see this push.

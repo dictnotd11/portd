@@ -45,6 +45,7 @@ import { knownOwner } from "@/lib/owner";
  */
 const T = tokens.motion.transition;
 const C = tokens.motion.cursor;
+const S = tokens.motion.stagger;
 const E = tokens.motion.ease;
 /** Points round the screen-sized shape: the lens's 120 are too coarse at that size. */
 const POINTS = 240;
@@ -239,6 +240,52 @@ function tapOut(link: HTMLAnchorElement, b: { left: number; top: number; width: 
   return mask;
 }
 
+/**
+ * The name on the cursor leaving by its masks (owner, 2026-12-22: pressing a
+ * project, its name went with the cursor in one frame). Each line is set
+ * again in white over the pink, in a mask cut like the cursor's own (top
+ * edge on the line's ink), at its place, and pushed up out of it as the
+ * pressed button's word is (`duration.pressOut`, `ease.leave`), top line
+ * first, `stagger.micro` apart. Nothing waits on it: the pink floods as before.
+ */
+function nameOut(): HTMLElement[] {
+  const label = [...document.querySelectorAll<HTMLElement>(".cursorLabel:not(.cursorLabelOut)")].find((n) => n.getClientRects().length);
+  if (!label) return [];
+  const lines = [...label.querySelectorAll<HTMLElement>(":scope > .cursorLabelLine")];
+  const masks = lines.map((line, i) => {
+    const text = line.firstElementChild as HTMLElement | null;
+    const r = line.getBoundingClientRect();
+    const cs = getComputedStyle(text ?? line);
+    const mask = document.createElement("div");
+    mask.className = "tapWord";
+    mask.setAttribute("aria-hidden", "true");
+    Object.assign(mask.style, {
+      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+      fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
+      letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textAlign: "left",
+      clipPath: line.style.clipPath || "",
+    });
+    const word = document.createElement("span");
+    word.className = "tapWord__word";
+    word.textContent = text?.textContent ?? "";
+    word.style.transitionDelay = `${i * S.micro}s`;
+    mask.appendChild(word);
+    document.body.appendChild(mask);
+    // The cursor's lines are trimmed to cap height and baseline; the copy
+    // is not, so it is put back exactly over the original's glyphs.
+    const first = (el: Node) => { const rg = document.createRange(); rg.selectNodeContents(el); return rg.getClientRects()[0]; };
+    const want = text ? first(text) : null, got = first(word);
+    if (want && got) {
+      word.style.marginTop = `${(want.top - got.top).toFixed(2)}px`;
+      word.style.marginLeft = `${(want.left - got.left).toFixed(2)}px`;
+    }
+    return mask;
+  });
+  masks.forEach((m) => void m.offsetWidth);
+  masks.forEach((m) => m.firstElementChild?.classList.add("tapWord__word--out"));
+  return masks;
+}
+
 export default function PageTransition() {
   const ref = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLDivElement>(null);
@@ -252,6 +299,7 @@ export default function PageTransition() {
     let tween: gsap.core.Timeline | null = null;
     let leaving = false;
     let tapped: { mask: HTMLElement; link: HTMLAnchorElement } | null = null;
+    let named: HTMLElement[] = [];
 
     /** The radius of a circle round (x, y) that covers the whole window, torn edge included. */
     const coverRadius = (x: number, y: number) => {
@@ -468,6 +516,9 @@ export default function PageTransition() {
       let from: Shape;
       if (lensNow.w >= 1 && lensNow.h >= 1) {
         from = { x: lensNow.x, y: lensNow.y, w: lensNow.w, h: lensNow.h };
+        // A project's name on the lens leaves up by its masks, as a button's
+        // word does (it used to go with the cursor in one frame).
+        named = nameOut();
         // The lens's word goes with the cursor in this frame; set it again in
         // white where it stood and push it up out of its mask over the pink,
         // as the phone's tap does (owner, 2026-12-22: on the desktop the
@@ -515,6 +566,8 @@ export default function PageTransition() {
       nameHost.style.clipPath = "";
       document.documentElement.classList.remove("leaving");
       if (tapped) { tapped.mask.remove(); tapped.link.removeAttribute("data-tapped"); tapped = null; }
+      named.forEach((m) => m.remove());
+      named = [];
     };
 
     // The owner's panel asks for one run on this page, nowhere to go: the
