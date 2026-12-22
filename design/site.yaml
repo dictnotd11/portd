@@ -97,7 +97,7 @@ sections:
       - id: nav
         name: Nav
         cms: null
-        what: Hàng Go to, link mạng xã hội và (say hola!). Link lấy từ 00 · Chung
+        what: Hàng Go to (ARCHIVE mở trang 10 · Collect, WORKS mở trang Works), link mạng xã hội và (say hola!). Link lấy từ 00 · Chung
         uses: [ email, socials ]
       - id: intro
         name: Intro
@@ -391,7 +391,7 @@ sections:
       - id: nav
         name: Nav
         cms: null
-        what: Hàng Go to (HOME, ARCHIVE, WORKS đang xám), hàng (Others) trên phone, (say hola!). Link lấy từ 00 · Chung
+        what: Hàng Go to (HOME, ARCHIVE mở trang 10 · Collect, WORKS đang xám), hàng (Others) trên phone, (say hola!). Link lấy từ 00 · Chung
         uses: [ email, socials ]
       - id: photo
         name: Photo

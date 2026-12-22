@@ -22,7 +22,7 @@ export const GALLERY_RUN = runOf(RUN, works.length);
 /** The Works page's nav: you are on WORKS, so it is the grey one. */
 export const WORKS_NAV: { label: string; href: string; state: "active" | "inactive" }[] = [
   { label: "Home", href: "/", state: "inactive" },
-  { label: "archive", href: "/#works", state: "inactive" },
+  { label: "archive", href: "/collect", state: "inactive" },
   { label: "Works", href: "/works", state: "active" },
 ];
 

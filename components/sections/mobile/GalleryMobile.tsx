@@ -73,7 +73,7 @@ export default function GalleryMobile() {
           <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
             {WORKS_NAV.map((n) => (
               // On the phone the home page's sections are the m- ones.
-              <Tab key={n.label} label={n.label.toUpperCase()} href={n.href === "/#works" ? "/#m-works" : n.href} state={n.state} />
+              <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} />
             ))}
           </nav>
 

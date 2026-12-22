@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · ARCHIVE opens the Collect page
+- Changed: every ARCHIVE button (home page Hero › Nav, phone ARCHIVES, and the Works page's Go to row on both boards) now opens `/collect` with the page transition (the pink comes up with Archive on it). Before, it jumped to the Works section on the home page. Rule changed in STANDARDS › Section map (owner: *trang archive đó chính là collect*).
+- Commits: see this push.
+- Checked (groups H, F, K): from `/` and `/works`, 1440×900 and 390×664 (touch), Chromium/Firefox/WebKit: the button's link is `/collect`, the press lands on `/collect`, the pink draws back, the headline and the first project come up; no page errors.
+- Effect: + the archive has its own page and the nav reaches it. − the Works section is now reached only by scrolling the home page (WORKS still opens the Works page).
+
 ## 2026-12-22 · The Collect page (10 · Collect), sideways with parallax, from Figma 63:150
 - Changed: new page `/collect`. Every project in Works › Projects is a panel the frame's size, laid side by side; scrolling the page down runs them sideways (one pixel across for one down; a trackpad swiped sideways and ← / → work too) while (collect) Archived stands still. A panel at rest is the frame: DICT / SKILL ACQUIRED and the skills, (01), the name, intro, CATEGORY, SCOPE, the portrait picture on the right and the date (12 . 2025) at the bottom. Parallax as in the kenh14 reference: as a panel comes in and goes out, its date lags behind (further back), the crumb and skills a little, the picture runs ahead (nearer) and the photo pans inside its frame; the pictures pass over the headline. Each panel's type comes up by the house masks as it comes in, once per load. The picture opens the project's page, with the name on the cursor. Phone: the same page, each panel wider than the window (copy left, picture right), date at the foot. Two new CMS fields on each project: Tháng (the purple number before the year; empty prints the year alone) and Ảnh Collect (portrait 537:737; empty uses the Thumbnail cut to the frame). Both Mooni projects' Ảnh Collect is the frame's own picture. 10 · Collect in `design/site.yaml`; /map has its pictures. `intro()` takes a `when` (play later); `lib/smoothScroll.ts` has `aimOf` and `nudge`.
 - Commits: see this push.
