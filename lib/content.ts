@@ -121,6 +121,12 @@ export type Work = {
   month: string;
   /** The portrait picture on the Collect page: Ảnh Collect, or the thumbnail. */
   poster: string;
+  /** The Collect page's second portrait (Ảnh Collect 2), or the first Ảnh chi tiết. */
+  portrait: string;
+  /** The line beside the Collect page's first small picture, or "". */
+  note: string;
+  /** The live site's address, or "". */
+  live: string;
   /**
    * The name in its two lines (Dòng 2 của tên): `head` stays in Moraic,
    * `tail` goes down a line and into Swear on the page transition to the
@@ -156,6 +162,7 @@ type RawWork = {
   intro?: string; categories?: string; scope?: string; skills?: string;
   gallery?: { image?: string }[];
   month?: string; poster?: string | null; tail?: string;
+  portrait?: string | null; note?: string; live?: string;
 };
 
 // Keystatic leaves an optional field out of the file when it is empty.
@@ -183,6 +190,9 @@ export const works: Work[] = (() => {
       gallery: pictures.length ? pictures : [image],
       month: (w.month ?? "").trim(),
       poster: w.poster ? v(w.poster) : image,
+      portrait: w.portrait ? v(w.portrait) : pictures[0] ?? image,
+      note: (w.note ?? "").trim(),
+      live: (w.live ?? "").trim(),
       ...splitName(w.title, w.tail),
     };
   });

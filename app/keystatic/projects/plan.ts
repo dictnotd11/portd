@@ -46,6 +46,9 @@ export async function plan(rows: Row[], before: Project[], head: string | null) 
     const poster = await place("poster", p.poster ?? null, "poster");
     if (poster) p.poster = poster;
     else delete p.poster;
+    const portrait = await place("portrait", p.portrait ?? null, "portrait");
+    if (portrait) p.portrait = portrait;
+    else delete p.portrait;
     const gallery = [];
     for (const [k, g] of (p.gallery ?? []).entries()) {
       const at = await place(`gallery.${k}`, g.image || null, `gallery/${k}/image`);

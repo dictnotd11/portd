@@ -1028,20 +1028,20 @@ a.railHit { cursor: pointer; }
 .pdmStrip { display: flex; flex-direction: column; }
 
 /* ---------- the Collect page (app/(site)/collect, 10 · Collect) ----------
-   The page reads sideways: the section is the window's height plus the
-   strip's run, its layer is held to the window (sticky), and lib/useStrip.ts
-   turns the scroll into the strip's place and each piece's depth. The height
-   below is the script's own sum, so a reload lands where it was before any
-   script has run: a panel is 90rem × the board's scale (min(90rem, 180svh),
-   floored at motion.hold.smallest) on the desktop, 42.5rem on the phone.
-   The layer clips the strip; nothing above it may (overflow: clip). */
+   The page reads sideways and never ends: the section is the window's height
+   plus --loops decks of panels, its layer is held to the window (sticky), and
+   lib/useStrip.ts turns the scroll into the strip's place and each piece's
+   depth. The height below is the script's own sum, so a reload lands where it
+   was before any script has run: a panel is 90rem × the board's scale
+   (min(90rem, 180svh), floored at motion.hold.smallest), a bleeding one the
+   window's width. The layer clips the strip; nothing above it may. */
 .col {
   --k: 1;
   position: relative;
-  height: calc(100vh + var(--n) * max(calc(var(--small) * 90rem), min(90rem, 180vh)) - 100vw);
-  height: calc(100svh + var(--n) * max(calc(var(--small) * 90rem), min(90rem, 180svh)) - 100vw);
+  height: calc(100vh + var(--loops) * (var(--n) * max(calc(var(--small) * 90rem), min(90rem, 180vh)) + var(--bleeds) * 100vw));
+  height: calc(100svh + var(--loops) * (var(--n) * max(calc(var(--small) * 90rem), min(90rem, 180svh)) + var(--bleeds) * 100vw));
 }
-.colm { height: calc(100vh + var(--n) * 42.5rem - 100vw); height: calc(100svh + var(--n) * 42.5rem - 100vw); }
+.colm { height: calc(100vh + var(--loops) * (var(--wide) + var(--bleeds) * 100vw)); height: calc(100svh + var(--loops) * (var(--wide) + var(--bleeds) * 100vw)); }
 .colStick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 .colBoard {
   position: absolute;
@@ -1054,7 +1054,14 @@ a.railHit { cursor: pointer; }
 .colm .colBoard { inset: 0; width: 100%; height: 100%; transform: none; }
 .colHead { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
 .colHead :is(p, h1) { margin: 0; }
-.colStrip { position: absolute; left: 0; top: 0; z-index: 1; height: 100%; will-change: transform; }
+.colHead a { pointer-events: auto; }
+/* Over the headline, but only its links and pictures take the pointer, so the Go to row under it can be pressed. */
+.colStrip { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.colStrip a { pointer-events: auto; }
+.colPanel.colBleed { z-index: 5; top: var(--bleed-t, 0px); width: var(--bleed-w, 100vw); height: var(--bleed-h, 100svh); }
+.colBleedPic { inset: 0; }
+.colRow { position: absolute; left: 0; width: 100%; }
+.colLive { position: absolute; z-index: var(--layer-type); }
 .colPanel { position: absolute; top: 0; height: 100%; }
 .colPic { position: absolute; display: block; overflow: hidden; background: var(--color-line); z-index: 1; }
 .colPic img {
@@ -1067,7 +1074,6 @@ a.railHit { cursor: pointer; }
   object-fit: cover;
   will-change: translate;
 }
-.colmPic { height: min(27.75rem, calc(100% - 12.125rem)); aspect-ratio: 537 / 737; }
 .colDate { position: absolute; display: flex; align-items: center; z-index: 0; }
 /* A project's Go to row: the tabs at their own width, 64 px apart (Figma 39:69). */
 .pdNav .tab { flex: none; }

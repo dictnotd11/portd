@@ -481,13 +481,13 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 
 ### motion.collect
 
-10 · Collect (/collect), the page read sideways. Its headline Archived and the first project's DICT / SKILL ACQUIRED and skills leave as the reader starts to scroll, scrubbed by the scroll (owner, 2026-12-22: chạy theo scroll progress, not a timed run): each piece goes up behind its own mask's top edge, in reading order, ease.leave on its own share of the stretch, and comes back down the same way when the reader scrolls back.
+10 · Collect (/collect), the page read sideways. Its headline (Archived, (collect), DICT / NGAN NGUYEN and the Go to row) leaves as the reader starts to scroll, scrubbed by the scroll (owner, 2026-12-22: chạy theo scroll progress, not a timed run): each piece goes up behind its own mask's top edge, in reading order, ease.leave on its own share of the stretch, and comes back down the same way when the reader scrolls back.
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
-| `motion.collect.leaveStagger` | 0.12 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, DICT, /, SKILL ACQUIRED, then the skills line by line. |
+| `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
 
 ### motion.flight
 
@@ -570,7 +570,7 @@ A push is a spring: the deck eases toward the next place and settles there. Damp
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.rail.push.frequency` | 0.45 | How quick the spring is, in swings per second. |
+| `motion.rail.push.frequency` | 3 | How quick the spring is, in swings per second. |
 | `motion.rail.push.damping` | 1.5 | 1 settles with no carry-past; lower carries further past and swings back. |
 | `motion.rail.push.lean` | 0 | Radians a sheet tips into the air per project-per-second of speed. |
 | `motion.rail.push.curl` | 0 | Radians the air curls a sheet further per project-per-second of speed. |
@@ -598,10 +598,10 @@ In flight (owner, 2026-12-21: the posters only hovered, sliding as stiff cards):
 | `motion.rail.fly.tip` | 0.22 | Radians the leading edge dips into the air at full speed (pitch). |
 | `motion.rail.fly.bank` | 0.08 | Radians it tilts over into its travel at full speed (roll). |
 | `motion.rail.fly.turn` | 0 | Radians it swings round to follow its travel at full speed (yaw). |
-| `motion.rail.fly.air` | 0 | Radians the air presses its bow deeper at full speed (never flips the bow). |
+| `motion.rail.fly.air` | 0.39 | Radians the air presses its bow deeper at full speed (never flips the bow). |
 | `motion.rail.fly.flutter` | 0 | Radians the paper's bows wave by as it flaps at full speed. |
-| `motion.rail.fly.flutterHz` | 2.6 | Flaps per second at full speed (a little over half that when slow). |
-| `motion.rail.fly.rise` | 26 | Board pixels it lifts off the line while it travels, at the middle slot's size. |
+| `motion.rail.fly.flutterHz` | 1 | Flaps per second at full speed (a little over half that when slow). |
+| `motion.rail.fly.rise` | 45 | Board pixels it lifts off the line while it travels, at the middle slot's size. |
 | `motion.rail.fly.speedRef` | 0.9 | Projects per second at which the effects reach about three quarters of full: one step of the push peaks near it. |
 | `motion.rail.fly.lag` | 220ms | Time the shape takes to follow the speed, so setting off and settling never step the sheet. |
 

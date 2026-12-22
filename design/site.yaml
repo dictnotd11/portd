@@ -499,13 +499,17 @@ sections:
       - id: headline
         name: Headline
         cms: null
-        what: "(collect) Archived, đứng yên ở góc trên trong khi các project chạy ngang bên dưới"
+        what: "(collect) Archived, DICT / NGAN NGUYEN; chỉ có ở đầu trang, rút lên theo cuộn"
+      - id: nav
+        name: Nav
+        cms: null
+        what: "Go to: HOME (xám, vẫn bấm được), COLLECT, WORKS; rút lên cùng headline"
       - id: panels
         name: Panels
         cms: works
-        what: "Mỗi project trong 05 · Works › Projects là một trang ngang: DICT / SKILL ACQUIRED và kỹ năng, số (01), tên, giới thiệu, CATEGORY, SCOPE, ảnh dọc bên phải và ngày lớn (tháng . năm) ở dưới. Cuộn dọc để chạy ngang; ảnh và ngày trôi ở độ sâu khác nhau (parallax). Bấm tên hoặc ảnh để mở trang chi tiết."
-        phone: "Phone: mỗi project là một dải rộng hơn màn hình (chữ bên trái, ảnh bên phải), vuốt dọc để chạy ngang."
-        uses: [ items.title, items.year, items.skills, items.intro, items.categories, items.scope, items.image ]
+        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Bấm ảnh để mở trang chi tiết."
+        phone: "Phone: cùng các khung đó, xếp lại theo chiều cao màn hình; vuốt dọc để chạy ngang."
+        uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery ]
         fields:
           items.month:
             type: text
@@ -522,3 +526,23 @@ sections:
               shape: portrait
               ratio: 0.7286
               minWidth: 1000
+          items.portrait:
+            type: image
+            label: Ảnh Collect 2
+            hint: "Ảnh dọc thứ hai ở trang Collect, tỉ lệ 574:732. Để trống thì trang dùng Ảnh chi tiết đầu tiên, cắt giữa."
+            folder: works
+            required: false
+            picture:
+              shape: portrait
+              ratio: 0.784
+              minWidth: 1000
+          items.note:
+            type: longText
+            label: Chú thích
+            hint: "Câu ngắn cạnh ảnh nhỏ (01) ở trang Collect, khoảng 3 dòng. Chỉ hiện ở project lẻ (1, 3, 5…)."
+            required: false
+          items.live:
+            type: url
+            label: Link live
+            hint: "Địa chỉ bản đang chạy: hiện Available now, LIVE VERSION ở trang Collect, bấm được. Chỉ hiện ở project chẵn (2, 4, 6…). Để trống thì ẩn."
+            required: false

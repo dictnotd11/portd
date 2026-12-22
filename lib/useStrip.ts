@@ -2,36 +2,39 @@
 
 import { useEffect, type RefObject } from "react";
 import { prefersReducedMotion } from "./motion";
-import { aimOf, glideTo, nudge } from "./smoothScroll";
+import { aimOf, glideTo, nudge, shiftBy } from "./smoothScroll";
 
 /**
- * A page that reads sideways (10 · Collect), driven by the ordinary scroll.
+ * A page that reads sideways and never ends (10 · Collect), driven by the
+ * ordinary scroll.
  *
- * The section is as tall as the window plus the strip's run, and its layer is
- * `position: sticky` (as Services and Works hold the page, lib/hold.ts), so
- * the page keeps its real height: the browser puts a reload back where it
- * was, Lenis eases the wheel, a phone scrolls on its own thread. All that is
- * left for script is to turn how far down the section the page is into how
- * far along the strip, one pixel down for one pixel across.
+ * The section is as tall as the window plus LOOPS times the deck of panels,
+ * and its layer is `position: sticky` (as Services and Works hold the page),
+ * so the page keeps a real height: a reload lands where it was, Lenis eases
+ * the wheel, a phone scrolls on its own thread. Script only turns how far
+ * down the page is into how far along the strip, one pixel for one.
  *
- * Parallax, as in the reference magazine (kenh14's MCK emagazine): each
- * project is a panel, and `p` says where the panel is: 0 with its left edge
- * on the window's (the frame's own place), +1 with it at the window's right
- * edge on its way in, −1 once it has gone wholly past the left edge. At 0
- * everything is exactly where the frame draws it. On the way
- * in and out, a piece marked `data-px="s"` sits s·p design px from its place
- * (s < 0: further back, slower than the page; s > 0: nearer, faster), and the
- * picture inside a frame marked `data-pan="a"` pans a·p per cent the other
- * way, so the frame reads as a window onto something further off.
+ * ENDLESS. After the last panel comes the first again: a panel gone past the
+ * left edge is set down one deck further on, so there is one copy of each.
+ * When the scroll rests in the last loops the page moves back by whole decks
+ * (`shiftBy`), which changes nothing on screen. It never moves back into the
+ * first loop: that one opens with the page's headline.
  *
- * Reduced motion: the strip still runs (it is how the reader gets from one
- * project to the next), with nothing moving at its own depth.
+ * WIDTHS. A panel is `widths[i]` design px wide, or null for a picture that
+ * bleeds: exactly the window's width and height, whatever the board's scale.
+ *
+ * Parallax, as in the reference magazine (kenh14's MCK emagazine): `p` is 0
+ * with the panel's left edge on the window's (the frame's own place), +1 with
+ * it at the window's right edge on its way in, −1 once it is wholly gone
+ * left. A piece marked `data-px="s"` sits s·p design px from its place, and
+ * the picture in a frame marked `data-pan="a"` pans a·p per cent the other
+ * way. Reduced motion: the strip runs, nothing at its own depth.
  */
+export const LOOPS = 5;
+
 export type StripOptions = {
-  /** A panel's width, design px. */
-  panel: number;
-  /** How many panels. */
-  count: number;
+  /** Each panel's width, design px; null bleeds to the window's edges. */
+  widths: (number | null)[];
   /** The board's scale for this design unit (CSS px per design px). */
   fit: (unit: number) => number;
   /** The board's height in design px (centred in the window), or null to fill it. */
@@ -52,7 +55,8 @@ export function useStrip(
   },
   o: StripOptions,
 ) {
-  const { panel: P, count: N, enterAt } = o;
+  const { enterAt } = o;
+  const key = o.widths.join();
   useEffect(() => {
     const section = refs.section.current;
     const board = refs.board.current;
@@ -61,6 +65,7 @@ export function useStrip(
     if (!section || !board || !strip || section.offsetParent === null) return;
     const still = prefersReducedMotion();
     const panels = [...strip.querySelectorAll<HTMLElement>("[data-panel]")];
+    const N = panels.length;
     const layers = panels.map((p) => ({
       px: [...p.querySelectorAll<HTMLElement>("[data-px]")].map((el) => ({ el, s: Number(el.dataset.px) || 0, at: NaN })),
       pan: [...p.querySelectorAll<HTMLElement>("[data-pan]")].map((el) => ({
@@ -71,49 +76,61 @@ export function useStrip(
     }));
     const entered = new Set<number>();
 
+    let s = 1; // CSS px on screen per board px (unit × the board's scale)
     let u = 1; // CSS px per design px, before the board's own scale
-    let k = 1; // the board's scale
-    let run = 0; // design px of strip beyond the window
-    let runPx = 0; // the same in page scroll
+    let start: number[] = []; // each panel's left edge in the deck, design px
+    let wide: number[] = []; // and its width
+    let deck = 0; // the whole deck, design px
+    const placed: number[] = panels.map(() => NaN);
     let shown = NaN;
 
     const measure = () => {
       u = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
-      k = o.fit(u);
+      const k = o.fit(u);
+      s = u * k;
       const vw = section.clientWidth;
       const vh = window.innerHeight;
-      const span = vw / (u * k);
-      run = Math.max(0, N * P - span);
-      runPx = run * u * k;
-      section.style.height = `${Math.round(vh + runPx)}px`;
+      const top = o.height === null ? 0 : Math.max(0, (vh - o.height * s) / 2);
+      wide = o.widths.map((w) => w ?? vw / s);
+      deck = 0;
+      start = wide.map((w) => (deck += w) - w);
+      section.style.height = `${Math.round(vh + deck * s * LOOPS)}px`;
       section.style.setProperty("--k", k.toFixed(4));
-      const top = o.height === null ? 0 : Math.max(0, (vh - o.height * u * k) / 2);
+      section.style.setProperty("--bleed-w", `${(vw / k).toFixed(2)}px`);
+      section.style.setProperty("--bleed-h", `${(vh / k).toFixed(2)}px`);
+      section.style.setProperty("--bleed-t", `${(-top / k).toFixed(2)}px`);
       board.style.top = `${top}px`;
+      placed.fill(NaN);
       shown = NaN;
     };
 
+    /** How far along the whole run the page is, design px. */
+    const along = () => Math.max(0, Math.min(deck * LOOPS, -section.getBoundingClientRect().top / s));
+
     const update = () => {
-      const top = section.getBoundingClientRect().top;
-      const prog = runPx > 0 ? Math.min(1, Math.max(0, -top / runPx)) : 0;
-      const x = prog * run;
-      if (x !== shown) {
-        shown = x;
-        strip.style.transform = `translate3d(${(-x * u).toFixed(2)}px,0,0)`;
-        o.onMove?.(x);
-      }
+      const raw = along();
+      if (raw === shown) return;
+      shown = raw;
+      const x = raw % deck;
+      strip.style.transform = `translate3d(${(-x * u).toFixed(2)}px,0,0)`;
+      o.onMove?.(raw);
       const vw = section.clientWidth;
-      const pw = P * u * k;
       for (let i = 0; i < N; i++) {
-        const left = (i * P - x) * u * k;
-        if (!entered.has(i) && left < vw * enterAt && left + pw > 0) {
+        const w = wide[i];
+        const at = start[i] + (start[i] + w <= x ? deck : 0);
+        if (at !== placed[i]) {
+          placed[i] = at;
+          panels[i].style.left = `${(at * u).toFixed(2)}px`;
+        }
+        const left = (at - x) * s;
+        const pw = w * s;
+        if (!entered.has(i) && left < vw * enterAt) {
           entered.add(i);
           o.onEnter(i);
         }
-        // Off screen by more than a panel: leave it where it was.
-        if (left > vw + pw || left + pw < -pw) continue;
-        // 0 with the panel's left edge on the window's (its place in the
-        // frame), 1 at the right edge on its way in, −1 once wholly gone left.
-        const p = still ? 0 : Math.max(-1.2, Math.min(1.2, left > 0 ? left / vw : left / pw));
+        // Not in the window, nor about to be: leave it where it was.
+        if (left > vw * 1.3) continue;
+        const p = still ? 0 : Math.min(1.2, left > 0 ? left / vw : left / pw);
         for (const l of layers[i].px) {
           const v = Math.round(l.s * p * u * 100) / 100;
           if (v !== l.at) {
@@ -131,8 +148,19 @@ export function useStrip(
       }
     };
 
+    // Back towards the start of the run once the scroll rests, or at once at
+    // its very end. Always into the second loop, never the first (headline).
+    let rest = 0;
+    const rewind = () => {
+      const loop = Math.floor(along() / deck);
+      if (loop >= LOOPS - 2) shiftBy(-(loop - 1) * deck * s);
+    };
+
     let raf = 0;
     const soon = () => {
+      clearTimeout(rest);
+      if (along() >= deck * LOOPS - 2) rewind();
+      else rest = window.setTimeout(rewind, 200);
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); });
     };
     const refit = () => { measure(); update(); };
@@ -145,18 +173,18 @@ export function useStrip(
       e.preventDefault();
       nudge(e.deltaX * (e.deltaMode === 1 ? 40 : 1));
     };
-    // ← and →: one project back or on, landing with the project at the frame's place.
+    // ← and →: one panel back or on, landing with it at the frame's place.
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
       const t = e.target as HTMLElement | null;
       if (t?.closest?.("input, textarea, select, [contenteditable]")) return;
-      const step = P * u * k;
-      const start = window.scrollY + section.getBoundingClientRect().top;
-      const at = (aimOf() - start) / step;
-      const to = e.key === "ArrowRight" ? Math.floor(at + 0.001) + 1 : Math.ceil(at - 0.001) - 1;
-      const y = start + Math.max(0, Math.min(runPx, to * step));
+      const from = window.scrollY + section.getBoundingClientRect().top;
+      const at = (aimOf() - from) / s;
+      const loop = Math.floor((at + 1) / deck);
+      const stops = [-1, 0, 1].flatMap((d) => start.map((v) => v + (loop + d) * deck)).filter((v) => v >= 0);
+      const to = e.key === "ArrowRight" ? stops.find((v) => v > at + 1) : stops.reverse().find((v) => v < at - 1);
       e.preventDefault();
-      glideTo(y);
+      if (to !== undefined) glideTo(from + to * s);
     };
 
     refit();
@@ -168,6 +196,7 @@ export function useStrip(
     ro.observe(document.documentElement);
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(rest);
       window.removeEventListener("scroll", soon);
       window.removeEventListener("resize", refit);
       window.removeEventListener("wheel", onWheel);
@@ -175,5 +204,5 @@ export function useStrip(
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [P, N, enterAt]);
+  }, [key, enterAt]);
 }

@@ -291,7 +291,7 @@ export const tokens = {
     collect: {
       leave: 360,
       phoneLeave: 200,
-      leaveStagger: 0.12,
+      leaveStagger: 0.06,
     },
     flight: {
       scale: 1.25,
@@ -344,7 +344,7 @@ export const tokens = {
         tail: 140,
       },
       push: {
-        frequency: 0.45,
+        frequency: 3,
         damping: 1.5,
         lean: 0,
         curl: 0,
@@ -362,10 +362,10 @@ export const tokens = {
         tip: 0.22,
         bank: 0.08,
         turn: 0,
-        air: 0,
+        air: 0.39,
         flutter: 0,
-        flutterHz: 2.6,
-        rise: 26,
+        flutterHz: 1,
+        rise: 45,
         speedRef: 0.9,
         lag: 0.22,
       },

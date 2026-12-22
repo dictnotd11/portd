@@ -24,7 +24,9 @@
           "image": "/content/works/items/0/gallery/3/image.webp"
         }
       ],
-      "poster": "/content/works/items/0/poster.webp"
+      "poster": "/content/works/items/0/poster.webp",
+      "note": "(note)",
+      "portrait": "/content/works/items/0/portrait.webp"
     },
     {
       "title": "Mooni Website Promotional",
@@ -50,7 +52,9 @@
           "image": "/content/works/items/1/gallery/3/image.webp"
         }
       ],
-      "poster": "/content/works/items/1/poster.webp"
+      "poster": "/content/works/items/1/poster.webp",
+      "note": "(note)",
+      "portrait": "/content/works/items/1/portrait.webp"
     },
     {
       "title": "Corelia Website Revamp",
@@ -75,7 +79,8 @@
         {
           "image": "/content/works/items/2/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     },
     {
       "title": "Phe La Website Redesign",
@@ -100,7 +105,8 @@
         {
           "image": "/content/works/items/3/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     },
     {
       "title": "OneApp Web3 Application",
@@ -125,7 +131,8 @@
         {
           "image": "/content/works/items/4/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     },
     {
       "title": "UpYouth Website Revamp",
@@ -150,7 +157,8 @@
         {
           "image": "/content/works/items/5/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     },
     {
       "title": "Vietnam Dental Care and Travel",
@@ -175,7 +183,8 @@
         {
           "image": "/content/works/items/6/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     },
     {
       "title": "HaAnHuy’ Birthday Landing Page",
@@ -200,7 +209,8 @@
         {
           "image": "/content/works/items/7/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     },
     {
       "title": "Corelia Academy Application",
@@ -225,7 +235,8 @@
         {
           "image": "/content/works/items/8/gallery/3/image.webp"
         }
-      ]
+      ],
+      "note": "(note)"
     }
   ]
 }

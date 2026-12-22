@@ -2,22 +2,93 @@
 
 import { useRef } from "react";
 import { numberOf, works } from "@/lib/content";
-import { useStrip } from "@/lib/useStrip";
+import { LOOPS, useStrip } from "@/lib/useStrip";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
-import { DEPTH, ENTER_AT, dateOf, useCollectEntrance } from "../Collect";
+import Tab from "../../Tab";
+import { DETAIL_NAV } from "../Detail";
+import { DEPTH, ENTER_AT, Lines, PANELS, Pic, dateOf, picturesOf, useCollectEntrance, type Panel } from "../Collect";
 
 /**
- * A panel on the phone board, design px. There is no phone frame: this is the
- * desktop's panel told in the 390 column. The window is too narrow for the
- * copy and the picture side by side, so a panel is wider than the window —
- * copy on the left, the portrait picture on the right — and the strip runs
- * through both. (collect) Archived stays at the top; the copy hangs from 166,
- * the date stands 28 above the window's bottom, the picture is 444 tall or as
- * tall as the window leaves.
+ * The panels on the phone board, design px wide. There is no phone frame:
+ * these are the desktop's panels told in the window's height, wider than the
+ * window, so the strip runs through each. A bleeding picture is the window.
  */
-const PANEL = 680;
-const TOP = 166;
+const WIDE = { info: 680, pair: 760, story: 780 } as const;
+/** Where the first panel's copy hangs from, under the headline and the Go to row. */
+const TOP = 250;
+const HEADING = { color: "var(--color-heading)" } as const;
+
+function PhonePanel({ kind, i }: Panel) {
+  const w = works[i];
+  const pics = picturesOf(w);
+  const D = DEPTH.phone;
+  if (kind === "bleed") return <Pic i={i} src={pics.bleed} field="works.items.gallery.image" pan={D.pan} className="colBleedPic" />;
+
+  if (kind === "info") {
+    const date = dateOf(w);
+    return (
+      <>
+        <p className="t mh26" data-reveal="eyebrow" style={{ left: r(20), top: r(TOP), ...HEADING }}>({numberOf(i)})</p>
+        <div className="pdInfo" style={{ left: r(90), top: r(TOP), width: r(220), gap: r(28) }}>
+          <div className="pdInfoText" style={{ gap: r(20) }}>
+            <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title" data-item={i}>{w.title}</h2>
+            {w.intro && <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i}>{w.intro}</p>}
+          </div>
+          <div className="pdmMeta" style={{ gridTemplateColumns: `${r(80)} 1fr`, rowGap: r(20) }}>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro">category</p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ lineHeight: 1 }}><Lines of={w.categories} /></p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro">scope</p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
+          </div>
+        </div>
+        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} style={{ left: r(340), top: r(28), bottom: r(28), width: r(320) }} />
+        <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(20), bottom: r(28), gap: r(8) }}>
+          <p className="pdTrim m90" data-reveal="display">{date.lead}</p>
+          {date.rest && <p className="pdTrim m90" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
+        </div>
+      </>
+    );
+  }
+
+  if (kind === "pair") {
+    const row = (n: number, top: number, src: string, note: string, px: number) => (
+      <div className="colRow" data-px={px} style={{ top: r(top), height: r(160) }}>
+        <p className="t mh26" data-reveal="eyebrow" style={{ left: r(24), top: 0, ...HEADING }}>({numberOf(n)})</p>
+        <Pic i={i} src={src} field="works.items.gallery.image" pan={D.pan} style={{ left: r(84), top: 0, width: r(160), height: r(160) }} />
+        {note && <p className="t mbody14 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(258), top: 0, width: r(140), ...HEADING }}>{note}</p>}
+        <p className="t mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(258), bottom: 0, lineHeight: 1 }}><Lines of={w.categories} /></p>
+      </div>
+    );
+    return (
+      <>
+        {row(0, 28, pics.one, w.note, D.row)}
+        {row(1, 248, pics.two, "", D.row2)}
+        <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" px={D.second} pan={D.pan} style={{ left: r(420), top: r(28), bottom: r(28), width: r(320) }} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h2 className="sr-only">{w.title}</h2>
+      <p className="t mh26" data-reveal="eyebrow" style={{ left: r(24), top: r(28), ...HEADING }}>({numberOf(i)})</p>
+      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} style={{ left: r(84), top: r(28), width: r(150), height: r(195) }} />
+      <p className="t mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(84), top: r(276), lineHeight: 1 }}><Lines of={w.categories} /></p>
+      <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} style={{ left: r(246), top: r(28), width: r(224), height: r(280) }} />
+      {w.live && (
+        <a className="colLive" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(530), top: r(28) }}>
+          <span className="pdTrim mbody16" data-reveal="micro" style={{ display: "block", ...HEADING }}>Available now</span>
+          <span className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ display: "block", marginTop: r(8) }}>Live version</span>
+        </a>
+      )}
+      <Pic i={i} src={pics.two} field="works.items.gallery.image" px={D.picture} pan={D.pan} style={{ left: r(530), top: r(144), width: r(224), height: r(164) }} />
+      {w.intro && (
+        <p className="t mh26 wrapText" data-px={D.text} data-reveal="body" data-field="works.items.intro" data-item={i} style={{ left: r(246), top: r(352), width: r(500), textIndent: r(110) }}>{w.intro}</p>
+      )}
+    </>
+  );
+}
 
 /** The Collect page on the phone board (10 · Collect). */
 export default function CollectMobile() {
@@ -26,85 +97,33 @@ export default function CollectMobile() {
   const strip = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const { onEnter, onMove } = useCollectEntrance(section, head, tokens.motion.collect.phoneLeave);
-  const D = DEPTH.phone;
 
-  useStrip(
-    { section, board, strip },
-    { panel: PANEL, count: works.length, height: null, enterAt: ENTER_AT, fit: () => 1, onEnter, onMove },
-  );
+  const widths = PANELS.map((p) => (p.kind === "bleed" ? null : WIDE[p.kind]));
+  useStrip({ section, board, strip }, { widths, height: null, enterAt: ENTER_AT, fit: () => 1, onEnter, onMove });
 
+  const vars = { "--loops": LOOPS, "--wide": r(widths.reduce<number>((a, b) => a + (b ?? 0), 0)), "--bleeds": works.length } as React.CSSProperties;
   return (
-    <section ref={section} id="m-collect" data-section="m-collect" className="col colm" style={{ ["--n" as string]: works.length }}>
+    <section ref={section} id="m-collect" data-section="m-collect" className="col colm" style={vars}>
       <div className="colStick">
         <div ref={board} className="colBoard">
-          <div ref={head} className="colHead" data-block="headline">
-            <p className="mt mi37" data-reveal="display" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="mt m78" data-reveal="display" data-leave="lift" style={{ left: r(20), top: r(76) }}>Archived</h1>
+          <div ref={head} className="colHead">
+            <p className="mt mi37" data-reveal="display" data-block="headline" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }}>(collect)</p>
+            <h1 className="mt m78" data-reveal="display" data-block="headline" style={{ left: r(20), top: r(76) }}>Archived</h1>
+            <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(20), top: r(158) }}>Dict</p>
+            <p className="t mcap11" data-reveal="micro" data-block="headline" style={{ left: r(72), top: r(158) }}>/</p>
+            <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(90), top: r(158) }}>Ngan<br />Nguyen</p>
+            <p className="t mcap11" data-reveal="micro" data-block="nav" style={{ left: r(20), top: r(203) }}>Go to</p>
+            <nav className="navRow pdmNav mnav" data-block="nav" style={{ position: "absolute", left: r(90), top: r(196), gap: r(24) }}>
+              {DETAIL_NAV.map((n) => <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} muted={n.muted} />)}
+            </nav>
           </div>
 
-          <div ref={strip} className="colStrip" data-block="panels" style={{ width: r(PANEL * works.length) }}>
-            {works.map((w, i) => {
-              const date = dateOf(w);
-              return (
-                <article key={w.slug} className="colPanel" data-panel={i} style={{ left: r(PANEL * i), width: r(PANEL) }}>
-                  <div className="pdCrumb" data-px={D.crumb} style={{ left: r(20), top: r(TOP), gap: r(14) }}>
-                    <p className="pdTrim mcap11" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>Dict</p>
-                    <p className="pdTrim mcap11" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>/</p>
-                    <p className="pdTrim mcap11" data-reveal="micro" data-leave={i === 0 ? "lift" : undefined}>Skill acquired</p>
-                  </div>
-                  {w.skills.length > 0 && (
-                    <p className="t mcap11 pdUp" data-px={D.crumb} data-reveal="body" data-leave={i === 0 ? "lines" : undefined} data-field="works.items.skills" data-item={i} style={{ left: r(170), top: r(TOP), lineHeight: 0.95 }}>
-                      {w.skills.map((s, k) => (
-                        <span key={k}>{k > 0 && <br />}{s}</span>
-                      ))}
-                    </p>
-                  )}
-
-                  <p className="t mh26" data-reveal="eyebrow" style={{ left: r(20), top: r(TOP + 64), color: "var(--color-heading)" }}>
-                    ({numberOf(i)})
-                  </p>
-                  <div className="pdInfo" style={{ left: r(90), top: r(TOP + 64), width: r(220), gap: r(28) }}>
-                    <div className="pdInfoText" style={{ gap: r(20) }}>
-                      <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title" data-item={i}>{w.title}</h2>
-                      {w.intro && (
-                        <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i}>{w.intro}</p>
-                      )}
-                    </div>
-                    <div className="pdmMeta" style={{ gridTemplateColumns: `${r(80)} 1fr`, rowGap: r(20) }}>
-                      <p className="pdTrim mcap11 pdUp" data-reveal="micro">category</p>
-                      <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ lineHeight: 1 }}>
-                        {w.categories.map((c, k) => (
-                          <span key={k}>{k > 0 && <br />}{c}</span>
-                        ))}
-                      </p>
-                      <p className="pdTrim mcap11 pdUp" data-reveal="micro">scope</p>
-                      <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
-                    </div>
-                  </div>
-
-                  <a
-                    className="colPic colmPic"
-                    href={w.href}
-                    data-fig
-                    data-px={D.picture}
-                    data-pan={D.pan}
-                    data-page-name={w.head}
-                    data-page-tail={w.tail}
-                    data-click={`VIEW · ${w.title}`}
-                    aria-label={w.title}
-                    style={{ left: r(330), top: r(TOP) }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={w.poster} alt="" decoding="async" data-field="works.items.poster works.items.image" data-item={i} />
-                  </a>
-
-                  <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(20), bottom: r(28), gap: r(8) }}>
-                    <p className="pdTrim m90" data-reveal="display">{date.lead}</p>
-                    {date.rest && <p className="pdTrim m90" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
-                  </div>
-                </article>
-              );
-            })}
+          <div ref={strip} className="colStrip" data-block="panels">
+            {PANELS.map((p, n) => (
+              <article key={n} className={`colPanel${p.kind === "bleed" ? " colBleed" : ""}`} data-panel={n} style={{ left: `calc(${n} * 47.5rem)`, width: p.kind === "bleed" ? undefined : r(WIDE[p.kind]) }}>
+                <PhonePanel {...p} />
+              </article>
+            ))}
           </div>
         </div>
       </div>

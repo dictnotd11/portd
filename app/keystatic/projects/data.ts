@@ -32,6 +32,9 @@ export type Project = {
   skills?: string;
   gallery?: Gallery;
   poster?: string | null;
+  portrait?: string | null;
+  note?: string;
+  live?: string;
   [k: string]: unknown;
 };
 
@@ -155,6 +158,7 @@ export function picturesOf(items: Project[]): Set<string> {
   for (const p of items) {
     if (p.image) out.add(p.image);
     if (p.poster) out.add(p.poster);
+    if (p.portrait) out.add(p.portrait);
     for (const g of p.gallery ?? []) if (g.image) out.add(g.image);
   }
   return out;
