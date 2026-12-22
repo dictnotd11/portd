@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-22 · "Appear / disappear" of text means the house motion
+- Changed: `docs/STANDARDS.md` › Text in and out writes down, with the tokens, what the owner means when a text should appear or disappear: rise from behind its own mask (display word by word, copy line by line, captions whole, `ease.out`), and leave upward behind its own mask's top edge (`ease.leave`, ~420–450 ms, 70 ms apart; `ease.settle` when it answers the reader at once), never a fade. Any session applies it without asking.
+- Commits: see this push.
+- Checked: every number is read from `design/tokens.json` and the reference code it names (`intro()`, `swap()`, PageTransition, cursor label); no code changed.
+- Effect: + the owner can say "cho text này disappear" and get the house motion every time, in every session. − a case the rule does not cover still needs the owner's word, written here when given.
+
 ## 2026-12-22 · ExtraPoster stays held until its copy is all up
 - Changed: on the way down, if the reader reaches the end of ExtraPoster's hold while Intro or Skills is still coming up, the page waits there, the layer in place, until every line and rule is up, then scrolls on. With smooth scroll the page eases into that stop instead of overshooting and being pulled back. Only once per load (the copy plays once); scrolling back up is not held. Rule in STANDARDS › ExtraPoster.
 - Commits: 6de5a17 and this push.

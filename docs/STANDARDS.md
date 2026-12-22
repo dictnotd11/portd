@@ -16,7 +16,30 @@ Repo: github.com/dictnotd11/portd · deployed: portd-nu.vercel.app · work log: 
 
 ## House motion language
 
-- Text appears and disappears by mask reveal; paragraphs line by line.
+- Text appears and disappears by mask reveal; paragraphs line by line. **What that means exactly is in "Text in and out" below: apply it without asking.**
+
+### Text in and out — what the owner means by appear / disappear
+
+(owner, 2026-12-22: "khi tôi mention appear hoặc disappear của text … bạn phải tự nắm được motion … theo quy chuẩn hiện tại".) When the owner says a text should **appear** (hiện, xuất hiện, vào, come in) or **disappear** (mất, biến mất, ra, leave, go), build exactly this, on both boards, without asking how. Only what the owner says in the same message overrides it (a direction, a speed, letter by letter…); write any such exception here, dated.
+
+**Appear**
+- Every piece sits behind **its own mask** and **rises from below its mask's lower edge** to its resting place. Never opacity, never scale, never a slide sideways or down. The design is the resting state: tween *from* the hidden place (`gsap.from`), nothing left displaced at the end.
+- How it is cut, by what the text is (pieces in reading order, left to right, top to bottom):
+  - display type (headlines, `data-reveal="display"`): **word by word** — `duration.display` 1100 ms, `stagger.word` 55 ms, from `mask.clear` 155 %;
+  - copy, a paragraph: **line by line** (`lineSplit`) — `duration.text` 720 ms, `stagger.line` 90 ms, from `mask.clear`;
+  - a caption, label, number, button word or any one-line block: **lifted whole** (`maskUp` + `liftOf`) — `duration.micro` 500 ms, `stagger.micro` 45 ms between pieces;
+  - letter by letter only where the owner asked for it (the page transition's name).
+- Ease `ease.out` (power3.out). Several kinds together: louder first — display, then copy, then captions (the order of `intro()` in `lib/reveal.ts`).
+- Masks through `lib/keepPlace.ts` (the words never move when the mask comes off), let down `mask.bleed` 0.5 em for descenders and swashes; `liftOf(el)`, never a bare `CLEAR_LIFT`. Text inside a card does not move on its own: the card appears whole.
+- On page open it waits for `arrived()` (`lib/arrival.ts`). Reduced motion: shown in place at once.
+
+**Disappear**
+- Every piece goes **up, behind its own mask's top edge** (`yPercent` −`liftOf(el)`, or −155 for a split word or line), cut the same way it came in and in the same order (left to right, top to bottom), then parked out of sight (`visibility: hidden`). Never opacity, never down, never sideways.
+- Ease `ease.leave` (slow start, gathering pace, so it is seen going) and shorter than its entrance: about 420–450 ms a piece (`reel.rowLeave`, `duration.pressOut`), pieces 70 ms apart (`reel.rowStagger`). Where it must answer the reader at once (a hover or the cursor leaving): `ease.settle`, as short as `motion.cursor.labelOut` (160 ms), so it moves on the first frame.
+- A piece that had not finished rising goes back **down** the way it came, never up across the spot (Works › Projects' `swap()` in `lib/scroll.ts`).
+- When something takes its place, the newcomer rises from below only after the old piece has started leaving, `reel.rowGap` (340 ms) later, so the two never share the spot.
+- Reduced motion: hidden at once.
+- Reference implementations: Works › Projects' row change (`swap()` in `lib/scroll.ts`), the pressed button's word (`components/PageTransition.tsx`), the cursor's name lens (`lib/cursorLabel.ts`, `motion.cursor.labelOut`), Services' copy sinking as the section is taken (`data-exit`, `ease.leave`). A new case reuses these tokens; a new number goes in `design/tokens.json`, never inline.
 - No opacity fades on posters; a sheet leaves by going off the board.
 - Hero posters rise from under the screen's own bottom edge: the canvas reaches below the hero (`motion.posters.desktopReach`/`phoneReach`), the hero clips its sides only (`.heroOpen`), each lap starts under the canvas (`leadOf`), and a sheet that would lap while the canvas edge shows is parked. The depth-from-Pinky entrance was tried and rejected by the owner. (2026-12-15)
 - **The Hero deck never opens on the design frame** (owner, 2026-12-19; 1599e10): on every arrival (after the preloader, a page transition, a reload, a visit without the preloader, both boards) its posters burst out from under the bottom edge along their own arc and slow evenly to the deck's pace (`motion.posters.burst` 1.6 s, `heldBack` in `components/Posters.tsx`). Before, they popped in at their places.
