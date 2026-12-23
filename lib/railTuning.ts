@@ -49,6 +49,8 @@ export type RailTuning = {
   enterAfter: number;
   flightSpacing: number;
   flightContrast: number;
+  flightFlutter: number;
+  flightFlutterHz: number;
 };
 
 export const railDefaults = (): RailTuning => ({
@@ -86,6 +88,8 @@ export const railDefaults = (): RailTuning => ({
   enterAfter: R.enter.after,
   flightSpacing: tokens.motion.flight.spacing,
   flightContrast: tokens.motion.flight.contrast,
+  flightFlutter: tokens.motion.flight.idle.amount,
+  flightFlutterHz: tokens.motion.flight.idle.hz,
 });
 
 /** The values in force. Replaced by the panel; read every frame. */
@@ -187,4 +191,8 @@ export const KNOBS: Knob[] = [
     path: ["motion", "flight", "spacing"], min: 0.5, max: 2.5, step: 0.05 },
   { key: "flightContrast", label: "Chênh tỉ lệ khi xa tâm", hint: "0: như thiết kế. Lớn hơn: poster càng xa giữa màn hình càng nhỏ. 1: tới mép màn hình còn một nửa.", group: "ExtraPoster",
     path: ["motion", "flight", "contrast"], min: 0, max: 3, step: 0.05 },
+  { key: "flightFlutter", label: "Độ phấp phới khi dừng", hint: "Sóng chữ S uốn tờ giấy sâu cỡ nào khi bạn ngừng cuộn. 0: đứng im.", group: "ExtraPoster",
+    path: ["motion", "flight", "idle", "amount"], min: 0, max: 1.5, step: 0.05 },
+  { key: "flightFlutterHz", label: "Nhịp phấp phới khi dừng", hint: "Số lượt sóng chạy qua tờ giấy mỗi giây. Nhỏ hơn: chậm, êm hơn.", group: "ExtraPoster",
+    path: ["motion", "flight", "idle", "hz"], min: 0.04, max: 1.2, step: 0.02 },
 ];

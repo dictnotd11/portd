@@ -13,11 +13,9 @@ import { tokens } from "./tokens";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
-import { fly, type Fly } from "./paperFly";
+import { flutter } from "./paperFly";
 import { aimOf, isGuided, jumpTo, lock, smoothScrolling, unlock } from "./smoothScroll";
 import { flightCopy } from "./flightCopy";
-
-const TAU = Math.PI * 2;
 
 /**
  * Runs ExtraPoster: the passage between Hero and About.
@@ -56,12 +54,12 @@ const TAU = Math.PI * 2;
  * spring, so nothing drifts once the reader stops, either way. In flight a
  * sheet tips into the air and the air curls it a little further, both
  * levelling off (tanh). Once the reader stops, every poster on screen goes
- * on flying where it is (owner, 2026-12-22; motion.flight.idle): the Works
- * flight's tip, bank, turn, wind curl and lift (lib/paperFly.ts), driven by a
- * slow wind swinging back and forth instead of by the scroll, the paper
- * flapping. It comes up as the scroll settles and gives way to the scroll's
- * own lean and curl when the reader scrolls again. Lean, curl and the flight
- * read the Works rail's live values (lib/railTuning.ts). Nothing
+ * on flying where it is (owner, 2026-12-22 and 23; motion.flight.idle): a
+ * slow wave runs through the paper and bends it in an S (flutter in
+ * lib/paperFly.ts), its centre staying put. It comes up as the scroll
+ * settles and gives way to the scroll's own lean and curl when the reader
+ * scrolls again. Lean and curl read the Works rail's live values, the
+ * flutter its own (lib/railTuning.ts). Nothing
  * fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
  */
@@ -209,8 +207,9 @@ export function useFlight(
     let lean = 0, curlAir = 0;
     /** 0 while the scroll moves the deck, 1 once it has settled (eased). */
     let still = 0;
-    const born = performance.now();
-    let last = born;
+    /** The flutter's clock, in waves: a change of its pace never jumps it. */
+    let turns = 0;
+    let last = performance.now();
     let onScreen = true;
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { rootMargin: "100px 0px" });
     io.observe(el);
@@ -297,23 +296,14 @@ export function useFlight(
         curlAir += (wind - curlAir) * follow;
       }
 
-      // Under the page transition it holds the drawn frame; the float comes
-      // up gently once the page is there (lib/arrival.ts).
-      const from = arrivedAt();
-      const time = from < 0 ? 0 : (now - Math.max(born, from)) / 1000;
-      // The flutter (owner, 2026-12-21): the posters left standing at the end
-      // of the run flutter in place, by the clock. It comes up over the run's
-      // last stretch and goes as the reader scrolls back into it; through the
-      // run a poster moves only when the scroll moves it (2026-12-18).
+      // Under the page transition it holds the drawn frame; the flutter
+      // comes up gently once the page is there (lib/arrival.ts).
       // Flight in place (owner, 2026-12-22): how still the scroll is, eased.
       const I = tokens.motion.flight.idle;
       const stillNow = 1 - Math.tanh(Math.abs(speed) / 0.25);
-      still += (stillNow - still) * (1 - Math.exp(-dt / Math.max(0.05, I.settle / 1000)));
-      const alive = arrivedAt() < 0 ? 0 : still;
-      const FLY: Fly = {
-        tip: railTuning.flyTip, bank: railTuning.flyBank, turn: railTuning.flyTurn, air: railTuning.flyAir,
-        flutter: I.flap, flutterHz: I.flapHz, rise: railTuning.flyRise, speedRef: 1,
-      };
+      if (arrivedAt() < 0) still = 0;
+      else still += (stillNow - still) * (1 - Math.exp(-dt / Math.max(0.05, I.settle / 1000)));
+      turns += railTuning.flightFlutterHz * dt;
 
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
       const mid = path.slots[1].s;
@@ -327,14 +317,7 @@ export function useFlight(
         const pose = poseOf(u);
         if (!reduced) {
           const ph = m * 2.399;
-          if (alive > 0.001) {
-            // A slow wind, its own phase for each poster, swinging back and
-            // forth: the poster tips, banks and turns one way and back, its
-            // bows deepen with the gusts and it lifts a little, all where it is.
-            const w = TAU * I.sway * time + ph;
-            const gust = 0.6 + 0.4 * Math.sin(w * 0.73 + ph * 1.7);
-            fly(pose, { v: alive * I.amount * Math.sin(w), a: alive * I.amount * gust, phase: TAU * I.flapHz * time }, ph, pose.s / mid, FLY);
-          }
+          if (still > 0.001) flutter(pose, turns, ph, pose.s / mid, still, railTuning.flightFlutter, I);
           pose.pitch += lean;
           pose.roll += lean * 0.5;
           pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;

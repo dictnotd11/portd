@@ -78,3 +78,51 @@ export function fly(pose: Pose, s: { v: number; a: number; phase: number }, ph: 
   pose.y -= k.rise * size * a;
   return pose;
 }
+
+/** The flutter in place: motion.flight.idle in design/tokens.json. */
+export type Flap = {
+  bend: number;
+  waves: number;
+  bow: number;
+  lean: number;
+  sway: number;
+  roll: number;
+  yaw: number;
+  lift: number;
+};
+
+/** How wide a bowed sheet stands, against the same sheet flat. */
+const across = (cu: number) => (Math.abs(cu) > 1e-5 ? Math.sin(cu) / cu : 1);
+
+/**
+ * A sheet fluttering where it is (owner, 2026-12-23).
+ *
+ * The paper bends in an S: a slow wave runs through it from its leading edge
+ * to its loose one, so one half rises as the other falls (`bend`, `waves`).
+ * Bowing the whole sheet one way and then the other was tried first and read
+ * as a V flapping, coarse and too quick. The sheet's own bow eases to `bow`
+ * so the wave shows, and it keeps leaning the way it was, about `lean`: a
+ * wave is only seen on a sheet that is not flat on to the reader. Around
+ * that it sways, rocks and swings a little, slower than the wave.
+ *
+ * `turns` is the clock in waves, `ph` the sheet's own phase, `size` its size
+ * against the middle slot, `on` 0…1 how far the flutter has come up and
+ * `amount` its strength (1 the design).
+ */
+export function flutter(pose: Pose, turns: number, ph: number, size: number, on: number, amount: number, k: Flap) {
+  const w = TAU * turns + ph;
+  const g = on * amount;
+  const ease = on * Math.min(1, amount);
+  pose.pitch += (k.lean * Math.tanh(pose.pitch / 0.06) - pose.pitch) * ease + k.sway * g * Math.sin(w * 0.61);
+  // Bowed less, a sheet reaches wider: drawn that much smaller it keeps the
+  // room it had between its neighbours.
+  const was = across(pose.cu);
+  pose.cu += (k.bow * Math.tanh(pose.cu / 0.25) - pose.cu) * ease;
+  pose.s *= was / across(pose.cu);
+  pose.roll += k.roll * g * Math.sin(w * 0.61 - 0.9);
+  pose.yaw += k.yaw * g * Math.sin(w * 0.43 + 1.3);
+  pose.y -= k.lift * size * g * Math.sin(w * 0.61 - 1.5);
+  // Gusts: no two waves quite as deep.
+  pose.wave = { bend: k.bend * g * (0.88 + 0.12 * Math.sin(w * 0.37 + ph)), count: k.waves, phase: w };
+  return pose;
+}

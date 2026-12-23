@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
+- Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: a slow wave runs through it, one in 5 s, bending it in an S, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. A first cut that flipped the whole sheet from arch to hollow every 2.4 s was turned down (coarse, a V and not an S, too quick). New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 5 px further left, so the flutter never reaches Skills.
+- Commits: see this push.
+- Checked (group I: I1–I8), production build, Chromium, filmed at 50 ms steps against the first cut. 1440 × 900, 1366 × 650, 2560 × 1080, 390 × 664, 820 × 1180, 844 × 390: at rest, part-way back up, no page errors, no sideways overflow; a fast wheel still stops at the end of the hold until Skills is up (1440 × 900); reduced motion stands still; text masks on Home 0 findings, both boards. The Works page's sheets are drawn from the same numbers as before (500 random poses, 0 differences). Not run: Firefox, WebKit, a real iPhone, text:audit on the other pages, layout:probe (no type or layout changed).
+- Effect: + the posters read as paper in the wind when the reader stops, and tuning the Works page no longer changes them. − stopped part-way through the run on the desktop, the two posters nearest the right edge can brush by up to 12 px (they stand 3 px apart in the design).
+
 ## 2026-12-23 · Pinky: the hole's own mask on the Works page, no shadow in the air (F11, A19)
 - Changed: on the Works page Pinky comes out of the hole cut by its front rim, a curve, as in the preloader; before, a straight line through the hole's middle cut her, and cut her feet again as she landed. Her shadow shows only from the moment she touches the ground, on the Works page and in the preloader, both boards. The change from the drawing to the live Pinky no longer shows (the eye used to jump about 2 px and the shadow change colour). One drawing now serves both (`components/PinkyDrawing.tsx`). Token `motion.preloader.shadow` 220 ms.
 - Commits: see this push.
