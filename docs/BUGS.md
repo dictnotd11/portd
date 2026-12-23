@@ -39,7 +39,7 @@ Open or waiting (2026-12-23):
 | Side | Open |
 |---|---|
 | Kỹ thuật | none |
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page) |
 
 ## Which group a task belongs to
 
@@ -163,6 +163,7 @@ Open or waiting (2026-12-23):
 | H5 | Thiết kế · Element: cursor | 2026-12-22 (owner) | "Tôi không thích nó bị snap": after H4 the lens still jolted whenever its goal changed mid-way (sliding to the next button, leaving and coming back): each change started a new run from a standstill, and between two buttons it shrank into the pointer and swelled again | both (desktop cursor) | Rút lại (owner, 2026-12-22: "quá tệ"): reverted, see H6 |
 | H7 | Thiết kế · Element: cursor | 2026-12-22 (owner) | "animation của nó chưa mượt và vẫn giật, đã vậy còn bị chậm lại cursor khi hover": changing shape the cursor stutters, and over a button it slows down | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the ease no longer restarts on every pointer move (lens at most 231 → about 30 px from the pointer on leaving a button), the head stays on the pointer throughout, the goo filter covers the trail instead of the window (median frame 50 → 16.7 ms on the test machine). Checked in Chromium, Firefox and WebKit. |
 | H8 | Thiết kế · Element: cursor | 2026-12-23 (owner) | Over a button the cursor snaps to it and feels stuck to the lump, instead of just moving there and changing shape | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the lens stays centred on the pointer, only its size changes; the pull to the button (`magnet`) is gone |
+| H12 | Thiết kế · Element: cursor | 2026-12-23 (owner) | Hovering the grey tab of the Go to row (the page you are on), the cursor still opened its lens round the word; it should have no effect there | desktop (the phone has no cursor) | Đã sửa, chờ chủ xem (see this push): the cursor passes over a grey tab as over bare page; the pink tabs keep the lens |
 | H9 | Kỹ thuật · Cuộn | 2026-12-22 (found) | Jumping to the foot of Home (End key, scrollbar) stopped one Services run short of it (1440: 7309 instead of 9656) | both | Đã sửa (see this push): the fold reads the scroll before it shortens the page |
 | H10 | Kỹ thuật · Cuộn | 2026-12-22 (found) | Phone: Go to › ABOUT stopped at the end of ExtraPoster, 664 px before About: the hold that waits for the copy caught the glide | phone | Đã sửa (see this push): a glide the site itself makes is let through (`isGuided`) |
 | H11 | Kỹ thuật · SEO, bảo mật | 2026-12-22 (found) | An address with no page showed Next's bare 404; no robots.txt, no sitemap, no picture when a link to Home, Works or Archive is shared; no security headers; Archive's tab title said Collect | both | Đã sửa (see this push) |

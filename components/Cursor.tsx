@@ -39,6 +39,9 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * A click on it glides the page back to the top. Over a button or a name the
  * usual lens wins.
  *
+ * Over the grey tab of the Go to row (`data-cursor="plain"`, the page you are
+ * on) it does none of this: it passes as over bare page.
+ *
  * Only for a mouse or trackpad — a finger has no cursor — and with motion
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
@@ -50,6 +53,9 @@ const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='h
 // Every red label is wrapped, the ones with no case study yet included: they
 // look and roll like every other button, so the cursor treats them the same.
 const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
+// Places the cursor does not answer: the owner's tools (off), and the grey tab
+// of the Go to row (plain; owner, 2026-12-23), where it passes as over bare page.
+const DEAF = "[data-cursor='off'], [data-cursor='plain']";
 
 /* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
    chỉ cần smooth việc đổi shape"). One number — the lens's width or height,
@@ -138,6 +144,8 @@ export default function Cursor() {
       const aim = { x: -999, y: -999 };
       let inside = false;
       let hot = false;
+      // On the grey tab: no scroll-to-top cursor either.
+      let plain = false;
       // The lens: centre (the pointer) and size, eased to the size of the word
       // it is for, or to nothing when there is none.
       let wrapEl: Element | null = null;
@@ -311,7 +319,7 @@ export default function Cursor() {
         labelText = "";
       };
       const pickLabel = (t: Element | null) =>
-        t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.("[data-cursor-label]") ?? null);
+        t?.closest?.(DEAF) ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
       // Its place is the pointer's, always: nothing draws it to the button
       // (owner, 2026-12-23: a cursor that feels stuck to the button is a
@@ -333,7 +341,7 @@ export default function Cursor() {
       // Read to the end: the foot of the page is in the window.
       const atEnd = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       const wantsTop = (now: number) =>
-        inside && !gliding && !hot && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
+        inside && !gliding && !hot && !plain && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
         !document.documentElement.classList.contains("leaving");
       const showArrow = (e: number) => {
         if (e <= 0.001) { if (arrow) arrow.style.visibility = "hidden"; return; }
@@ -386,8 +394,7 @@ export default function Cursor() {
         window.addEventListener("keydown", stopGlide);
       };
       const pickWrap = (t: Element | null) => {
-        // Owner tools (the tuning panels) opt out: a lens over a slider is in the way.
-        const el = t?.closest?.("[data-cursor='off']") ? null : (t?.closest?.(WRAP) ?? null);
+        const el = t?.closest?.(DEAF) ? null : (t?.closest?.(WRAP) ?? null);
         if (!el) return null;
         // Over the same button the loop's own measure serves: the page is
         // not measured again for every move.
@@ -561,7 +568,8 @@ export default function Cursor() {
           host.style.opacity = "1";
         }
         const t = e.target as Element | null;
-        hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
+        hot = !!t?.closest?.(HOT) && !t?.closest?.(DEAF);
+        plain = !!t?.closest?.("[data-cursor='plain']");
         const named = pickLabel(t);
         const next = named ? null : pickWrap(t);
         if (named) {
@@ -577,7 +585,8 @@ export default function Cursor() {
       const rescan = () => {
         if (!inside) return;
         const t = document.elementFromPoint(aim.x, aim.y);
-        hot = !!t?.closest?.(HOT) && !t?.closest?.("[data-cursor='off']");
+        hot = !!t?.closest?.(HOT) && !t?.closest?.(DEAF);
+        plain = !!t?.closest?.("[data-cursor='plain']");
         const was = labelEl;
         labelEl = pickLabel(t);
         wrapEl = labelEl ? null : pickWrap(t);
@@ -590,7 +599,7 @@ export default function Cursor() {
       };
       // A click on the scroll-to-top cursor takes the page back to the top.
       const click = (e: MouseEvent) => {
-        if (topP < 0.5 || wrapEl || labelEl || hot || e.button !== 0) return;
+        if (topP < 0.5 || wrapEl || labelEl || hot || plain || e.button !== 0) return;
         e.preventDefault();
         e.stopPropagation();
         topP = 0;

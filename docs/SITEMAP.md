@@ -38,8 +38,8 @@ là ARCHIVE.
 
 | Trạng thái | Khi nào | Trông thế nào |
 |---|---|---|
-| active | tab là trang đang mở | xám, không cuộn chữ, `aria-current="page"` |
-| parent | đang ở trang chi tiết, tab là trang danh sách chứa nó | xám, vẫn bấm được để về danh sách |
+| active | tab là trang đang mở | xám, không cuộn chữ, cursor không đổi khi hover, `aria-current="page"` |
+| parent | đang ở trang chi tiết, tab là trang danh sách chứa nó | xám, cursor không đổi khi hover, vẫn bấm được để về danh sách |
 | inactive | mọi tab còn lại | hồng, cuộn chữ khi hover |
 
 Xám là chỗ bạn đang đứng (thiết kế cố ý ngược với nav thông thường).

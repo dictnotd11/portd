@@ -5,7 +5,8 @@ import Roll from "./Roll";
  *
  * Active is the page you are already on, so it steps back to grey; inactive
  * tabs are the pink ones you can still go to. That reads backwards against
- * most navs, and it is deliberate in the design.
+ * most navs, and it is deliberate in the design. The cursor does not answer
+ * the grey tab (owner, 2026-12-23): `data-cursor="plain"`, components/Cursor.tsx.
  */
 export default function Tab({
   label,
@@ -21,7 +22,7 @@ export default function Tab({
   if (state === "parent") {
     return (
       <span className="tab">
-        <a className="label tabLink" href={href} data-state="active">{label}</a>
+        <a className="label tabLink" href={href} data-state="active" data-cursor="plain">{label}</a>
       </span>
     );
   }
@@ -32,6 +33,7 @@ export default function Tab({
         href={href}
         aria-current={current ? "page" : undefined}
         data-state={state}
+        data-cursor={current ? "plain" : undefined}
       >
         {current ? label : <Roll>{label}</Roll>}
       </a>

@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · No cursor effect on the grey tab of the Go to row (H12)
+- Changed: over the grey tab (HOME on Home, ARCHIVE on Archive, WORKS on Works and on a project's page) the cursor keeps its shape: no pink lens, no white word, no scroll-to-top arrow. The pink tabs are as they were. WORKS on a project's page still opens the list when pressed.
+- Commits: see this push.
+- Checked (cursor entries of H: H3, H7, H8; F5–F7; K6; H9), production build, Chromium: every tab hovered both ways on Home, Archive, Works and Detail at 1440 × 800, plus 1366 × 650, 1440 × 900 and 1100 × 800: grey never opens the lens, pink always does; from a pink tab or a project's name onto a grey one the lens closes; clicking grey WORKS on Detail opens `/works`; smooth scroll still runs over a grey tab; name lens, name to button, both presses, scroll to top, End to the foot of Home, reduced motion, a tap at 390 × 664. No page errors, build and types clean. Not run: Firefox and WebKit (not on this machine), text:audit, layout:probe (no type or layout changed), the rest of group H (scroll code untouched).
+- Effect: + the cursor only answers tabs that lead to another page. − on a project's page grey WORKS can be pressed, but the cursor no longer hints at it.
+
 ## 2026-12-23 · Archive: the pictures are not links, no hover on them (K6)
 - Changed: on the Archive, both boards, the pictures no longer open their project and the cursor no longer grows into the project's name over them. HOME, WORKS and Live version still answer the cursor. The section map says so too.
 - Commits: see this push.
