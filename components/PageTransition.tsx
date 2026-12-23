@@ -8,7 +8,7 @@ import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { fontsReady } from "@/lib/fonts";
-import { clearOf } from "@/lib/maskup";
+import { clearOf, hugMasks } from "@/lib/maskup";
 import { PREVIEW_EVENT, type PreviewDetail, applyDraft, transitionTuning as P } from "@/lib/transitionTuning";
 import { knownOwner } from "@/lib/owner";
 
@@ -167,6 +167,9 @@ function maskWords(line: HTMLElement, text: string): HTMLElement[] {
   });
 }
 
+/** The masks of one line of the name end right under its words (lib/maskup.ts). */
+const hugLine = (line: HTMLElement) => hugMasks([...line.querySelectorAll<HTMLElement>(".coverName__mask")], line);
+
 /** A project's name is up (words), not a page's (letters). */
 const isProject = (host: HTMLElement) => host.classList.contains("coverName--proj");
 
@@ -218,12 +221,20 @@ function setName(host: HTMLElement, name: string, tail?: string): HTMLElement[] 
     if (!head || !tl) return [];
     const moving = [...maskWords(head, name), ...maskWords(tl, tail!)];
     projectScale(host);
+    hugLine(head);
+    hugLine(tl);
     // The credit rises with them, word by word, after the name.
-    moving.push(...host.querySelectorAll<HTMLElement>(".coverProj__by .coverName__glyph"));
+    const by = [...host.querySelectorAll<HTMLElement>(".coverProj__by .coverName__glyph")];
+    gsap.set(by, { clearProps: "transform" });
+    hugLine(host.querySelector<HTMLElement>(".coverProj__by")!);
+    moving.push(...by);
     return moving;
   }
   const line = host.querySelector<HTMLElement>(phone ? ".coverName__phone" : ".coverName__desk");
-  return line ? maskLetters(line, name) : [];
+  if (!line) return [];
+  const letters = maskLetters(line, name);
+  hugLine(line);
+  return letters;
 }
 
 /**

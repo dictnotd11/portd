@@ -38,15 +38,15 @@ export type Pose = {
   /** Bow across the width, and down the height, in radians. */
   cu: number;
   cv: number;
-  /** A ripple running through the paper from its left edge to its right (none if absent). */
-  ripple?: Ripple;
+  /** A wave running through the paper from its left edge to its right (none if absent). */
+  wave?: Wave;
 };
 
-export type Ripple = {
-  /** Its height at the right edge, in the sheet's own pixels (357 wide); a third of it at the left. */
-  size: number;
-  /** Waves across the width. */
-  waves: number;
+export type Wave = {
+  /** How far it turns the paper at its steepest, in radians, at the middle of the sheet; a little less at the left edge and more at the right. */
+  bend: number;
+  /** Waves across the width: 1 is one whole S. */
+  count: number;
   /** Where the wave is, in radians: growing, it runs to the right. */
   phase: number;
 };
@@ -90,6 +90,33 @@ export function shiftMesh(m: Mesh, dx: number, dy: number) {
 export type Eye = { x: number; y: number };
 const FACING: Eye = { x: 0, y: 0 };
 
+/**
+ * One row of a sheet with a wave in it, seen from its edge: how far the paper
+ * is turned at each column and where that puts it. The turn is walked along
+ * the paper, so it bends without stretching. The wave runs a little aslant,
+ * the lower edge behind the upper, and leaves the row's middle where it was.
+ */
+function waved(ku: number, w: Wave, fv: number) {
+  const turn = new Float64Array(COLS + 1), x = new Float64Array(COLS + 1), z = new Float64Array(COLS + 1);
+  const step = PAPER.w / COLS;
+  const bent = (fu: number) => (fu - 0.5) * PAPER.w * ku
+    + w.bend * (0.75 + 0.5 * fu) * Math.cos(2 * Math.PI * w.count * (fu + 0.12 * fv) - w.phase);
+  let mx = 0, mz = 0;
+  for (let c = 0; c <= COLS; c++) {
+    turn[c] = bent(c / COLS);
+    if (c) {
+      const mid = bent((c - 0.5) / COLS);
+      x[c] = x[c - 1] + Math.cos(mid) * step;
+      z[c] = z[c - 1] + Math.sin(mid) * step;
+    }
+    mx += x[c]; mz += z[c];
+  }
+  mx /= COLS + 1; mz /= COLS + 1;
+  const flat = ku ? (1 - Math.sin((ku * PAPER.w) / 2) / ((ku * PAPER.w) / 2)) / ku : 0;
+  for (let c = 0; c <= COLS; c++) { x[c] -= mx; z[c] += flat - mz; }
+  return { turn, x, z };
+}
+
 export function paperMesh(p: Pose, focal: number, eye: Eye = FACING): Mesh {
   const n = (COLS + 1) * (ROWS + 1);
   const px = new Float32Array(n), py = new Float32Array(n), w = new Float32Array(n);
@@ -112,7 +139,7 @@ export function paperMesh(p: Pose, focal: number, eye: Eye = FACING): Mesh {
     // roll
     return [cr * x1 - sr * y2, sr * x1 + cr * y2, z2];
   };
-  const rip = p.ripple && Math.abs(p.ripple.size) > 1e-3 ? p.ripple : null;
+  const wave = p.wave && Math.abs(p.wave.bend) > 1e-4 ? p.wave : null;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   let i = 0;
   for (let r = 0; r <= ROWS; r++) {
@@ -121,21 +148,13 @@ export function paperMesh(p: Pose, focal: number, eye: Eye = FACING): Mesh {
     const tv = b * kv;
     const Y = kv ? Math.sin(tv) / kv : b;
     const Zv = kv ? (1 - Math.cos(tv)) / kv : 0;
+    const row = wave ? waved(ku, wave, fv) : null;
     for (let c = 0; c <= COLS; c++, i++) {
       const fu = c / COLS;
       const a = (fu - 0.5) * W;
-      let tu = a * ku;
-      const X = ku ? Math.sin(tu) / ku : a;
-      let Z = (ku ? (1 - Math.cos(tu)) / ku : 0) + Zv - zMid;
-      if (rip) {
-        // Aslant (the lower edge a little behind the upper), loosest at the right.
-        const k = 2 * Math.PI * rip.waves;
-        const q = k * (fu + 0.3 * fv) - rip.phase;
-        const h = rip.size * (0.35 + 0.65 * fu);
-        Z += h * Math.sin(q);
-        // The slope it adds, for the light on the paper.
-        tu += Math.atan((h * k * Math.cos(q) + rip.size * 0.65 * Math.sin(q)) / W);
-      }
+      const tu = wave ? row!.turn[c] : a * ku;
+      const X = wave ? row!.x[c] : ku ? Math.sin(tu) / ku : a;
+      const Z = (wave ? row!.z[c] : ku ? (1 - Math.cos(tu)) / ku : 0) + Zv - zMid;
       const [qx, qy, qz] = rot(X * p.s, Y * p.s, Z * p.s);
       const ww = (focal + qz) / focal;
       px[i] = p.x + eye.x + (qx - eye.x) / ww;

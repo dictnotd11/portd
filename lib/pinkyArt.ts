@@ -28,3 +28,32 @@ export const PUPIL = { cx: 78.129, cy: 53.9206, r: 31.0625 } as const;
 export const GLINT = { cx: 67.8887, cy: 35.4252, rx: 11.0938, ry: 4.4375, turn: -27.6664 } as const;
 /** The shadow the asset carries under her. */
 export const SHADOW = { cx: 105.457, cy: 133.745, rx: 56.2503, ry: 14.6297, turn: -6.48448 } as const;
+
+/** Her feet: squash and stretch happen about them, so she flattens onto the
+ *  ground and grows up from it instead of shrinking into her middle. */
+export const FOOT = { x: 79, y: 144 } as const;
+
+/** The hole under her feet, open: its middle against ART_MID, its radii, and
+ *  the radii it narrows to as she leaves it (204 × 34 for a 163-wide Pinky). */
+export const HOLE_ART = { dx: -0.5, dy: 56.7, rx: 102, ry: 17, rxOut: 67, ryOut: 11 } as const;
+
+/**
+ * What shows of a Pinky in the hole: everything above its middle, and down to
+ * its front rim. She stands over its dark, not under the floor, and is cut by
+ * the rim's curve, never by a straight line.
+ */
+export const holeClip = (h: { cx: number; cy: number; rx: number; ry: number }, right: number) =>
+  `M-2000 -2000H${right}V${h.cy}H${h.cx + h.rx}A${h.rx} ${h.ry} 0 0 1 ${h.cx - h.rx} ${h.cy}H-2000Z`;
+
+/** Her shadow, grown from its own middle: 0 is none, 1 is the design's. */
+export const shadowAttr = (k: number) =>
+  `translate(${SHADOW.cx} ${SHADOW.cy}) scale(${k}) translate(${-SHADOW.cx} ${-SHADOW.cy})`;
+
+/**
+ * From the drawing's eye to the file's: the file sets it a little lower and
+ * larger (measured on the artboard at rest, 2026-12-23), which showed as a
+ * jump when the file took over. 0 is the drawing's, 1 the file's; the settle
+ * after a landing runs it, so the two match at the swap.
+ */
+export const eyeToFile = (k: number) =>
+  `translate(${EYE.cx - 0.65 * k} ${EYE.cy + 5 * k}) scale(${1 + 0.068 * k} ${1 + 0.02 * k}) translate(${-EYE.cx} ${-EYE.cy})`;

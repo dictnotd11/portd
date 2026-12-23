@@ -79,6 +79,14 @@ export function dateOf(w: Work): { lead: string; rest: string } {
 }
 
 /**
+ * One panel's entrance: its words first, its pictures once the words are on
+ * their way (`motion.collect.picAfter`; owner, 2026-12-23). A panel that is
+ * only a picture (the one that bleeds) has no words to wait for.
+ */
+const panelIntro = (p: HTMLElement, when: Promise<unknown>) =>
+  intro(p, { when, figureAt: p.querySelector("[data-reveal]") ? tokens.motion.collect.picAfter : undefined });
+
+/**
  * The house entrance for a page of panels: the headline on arrival, and each
  * panel's type armed behind its masks at once and played the first time the
  * panel comes in (`onEnter`, called by the strip).
@@ -98,9 +106,8 @@ export function useCollectEntrance(
   { told, setTold }: ReturnType<typeof useOpening>,
 ) {
   const next = useRef<CornerNextHandle>(null);
-  // From a press until the page stands on its new opening: 1 holds the
-  // headline away, however near the next project was, and lets it down as
-  // the page glides.
+  // From a press until the page is nearly on its new opening: 1 holds the
+  // headline away, however near the next project was.
   const hold = useRef({ v: 0 });
   const landing = useRef<{ byKey: boolean; panel: number } | null>(null);
   const gates = useRef<(() => void)[]>([]);
@@ -110,6 +117,10 @@ export function useCollectEntrance(
   const along = useRef(0);
   const scrub = useRef<ReturnType<typeof scrubLeave> | null>(null);
   const move = useRef<() => void>(() => {});
+  // The headline's entrance, played again on a new opening; `cut` ends one still running.
+  const replay = useRef<() => void>(() => {});
+  const cut = useRef<() => void>(() => {});
+  const due = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     const el = section.current;
@@ -123,7 +134,7 @@ export function useCollectEntrance(
     const pieces = (): LeavePiece[] =>
       [...top.querySelectorAll<HTMLElement>("h1, p, .tab > a")]
         .sort((a, b) => Number(b.matches("h1")) - Number(a.matches("h1")))
-        .map((e) => ({ el: e, kind: "lift" }));
+        .map((e) => ({ el: e, kind: e.dataset.cut === "letters" ? "letters" : "lift" }));
     let ready = false;
     const drop = () => {
       scrub.current?.kill();
@@ -136,10 +147,23 @@ export function useCollectEntrance(
       scrub.current ??= scrubLeave(pieces(), { stagger: tokens.motion.collect.leaveStagger, still });
       scrub.current.set(t);
     };
+    let playing: (() => void) | undefined;
     const build = () => {
       if (cancelled) return;
+      playing = undefined;
       ready = true;
       move.current();
+    };
+    const play = () => {
+      drop();
+      ready = false;
+      playing = intro(top, { onDone: build });
+    };
+    replay.current = play;
+    cut.current = () => {
+      if (!playing) return;
+      playing();
+      build();
     };
     // A new width: the masks are built again over the new layout.
     let resized = 0;
@@ -155,13 +179,13 @@ export function useCollectEntrance(
     } else {
       fontsReady().then(() => {
         if (cancelled) return;
-        undo.push(intro(top, { onDone: build }));
+        play();
         [...el.querySelectorAll<HTMLElement>("[data-panel]")].forEach((p, i) => {
           const when = new Promise<void>((go) => {
             gates.current[i] = go;
           });
           if (early.current.has(i)) gates.current[i]();
-          ends.current[i] = intro(p, { when });
+          ends.current[i] = panelIntro(p, when);
         });
         el.setAttribute("data-armed", "");
       });
@@ -170,8 +194,10 @@ export function useCollectEntrance(
       cancelled = true;
       clearTimeout(resized);
       window.removeEventListener("resize", onResize);
-      move.current = () => {};
+      move.current = replay.current = cut.current = () => {};
+      due.current?.kill();
       drop();
+      playing?.();
       undo.forEach((u) => u());
       ends.current.forEach((u) => u?.());
       ends.current = [];
@@ -206,6 +232,7 @@ export function useCollectEntrance(
     const el = section.current;
     if (!s || !el || (landing.current && isGuided())) return;
     const still = prefersReducedMotion();
+    cut.current();
     hold.current.v = 1;
     const { panel, inView, passed, seconds } = s.open(STARTS);
     // What the glide sweeps by goes too fast for an entrance: it stands there
@@ -217,8 +244,17 @@ export function useCollectEntrance(
       ends.current[n] = undefined;
     }
     landing.current = { byKey, panel };
-    gsap.killTweensOf(hold.current);
-    gsap.to(hold.current, { v: 0, duration: seconds, ease: "none", onUpdate: () => move.current(), onComplete: () => move.current() });
+    // The headline comes in as it does when the page opens, by the clock and
+    // at its own pace, once the glide is slowing down (owner, 2026-12-23: run
+    // by the glide it came down in a rush). A reader who has taken the page
+    // elsewhere in the meantime gets it where the scroll has it.
+    move.current();
+    due.current?.kill();
+    due.current = gsap.delayedCall(seconds * tokens.motion.collect.nextHeadAt, () => {
+      hold.current.v = 0;
+      if (still || along.current > window.innerWidth / 2) move.current();
+      else replay.current();
+    });
     if (PANELS[panel].kind !== "story") return;
     // Told in another layout: what already shows of the old one is wiped up first.
     const old = el.querySelector<HTMLElement>(`[data-panel="${panel}"] > .colLayout`);
@@ -240,7 +276,7 @@ export function useCollectEntrance(
       if (!p) continue;
       early.current.delete(n);
       ends.current[n]?.();
-      ends.current[n] = intro(p, { when: new Promise<void>((go) => { gates.current[n] = go; }) });
+      ends.current[n] = panelIntro(p, new Promise<void>((go) => { gates.current[n] = go; }));
     }
   }, [told, section]);
 
@@ -398,7 +434,7 @@ export default function Collect() {
         <div ref={board} className="colBoard" style={{ height: r(H) }}>
           <div ref={head} className="colHead">
             <p className="t d60 d60i" data-reveal="display" data-block="headline" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="t d140" data-reveal="display" data-block="headline" style={{ left: r(287), top: r(41) }}>Archived</h1>
+            <h1 className="t d140" data-reveal="display" data-cut="letters" data-block="headline" style={{ left: r(287), top: r(41) }}>Archived</h1>
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }}>Dict</p>
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>

@@ -732,17 +732,11 @@ img { display: block; }
 /* ---------- Pinky ---------- */
 /* She sits under the posters. */
 .pinkyRive { position: absolute; display: block; }
-/* Pinky's entrance on /works (components/Pinky.tsx): not drawn until she comes
-   up out of her hole. */
+/* Pinky's entrance on /works (components/Pinky.tsx): the drawing comes up out
+   of the hole and lands; the file is not drawn until it takes over. */
 .pinkyRive[data-enter]:not([data-entered]) { visibility: hidden; }
-.pinkyHole {
-  position: absolute;
-  z-index: var(--layer-character);
-  border-radius: 50%;
-  background: var(--color-hole);
-  scale: 0 0.2;
-  pointer-events: none;
-}
+.pinkyStage { position: absolute; z-index: var(--layer-character); overflow: visible; pointer-events: none; }
+.pinkyHole { fill: var(--color-hole); }
 
 /* ---------- reveal ---------- */
 /* Until a section's entrance has taken hold of its type, the type is not

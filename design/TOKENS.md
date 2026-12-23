@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-347 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+352 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -487,6 +487,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
 | `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
+| `motion.collect.picAfter` | 1000ms | A panel's pictures start to open this long after its entrance does (owner, 2026-12-23: later, while the project's copy is running). The number starts at about 430 ms, the name and intro at 680. A panel that is only a picture opens at the house cue (heroCue.figure). |
 | `motion.collect.nextAfter` | 0.5 | The corner button (Figma 82:1623) scales in once the page is this share of the window past the slide it opened on (owner, 2026-12-23: hơn 50vw). |
 | `motion.collect.nextSize` | 84px | The corner button at rest, desktop (Figma 82:1623). |
 | `motion.collect.nextSpread` | 212px | The same with the cursor on it: the pink runs out round the same centre into the corner (Figma 82:1527). |
@@ -495,6 +496,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.nextPace` | 1100ms | The corner button's glide to the next project: this long for each window's width of way (owner, 2026-12-23: từ từ thôi). |
 | `motion.collect.nextGlideMin` | 1800ms | That glide's shortest, however near the project. |
 | `motion.collect.nextGlideMax` | 3400ms | And its longest. |
+| `motion.collect.nextHeadAt` | 0.8 | How far into that glide (share of its time) the headline starts its entrance over the new opening, the same one as when the page opens (owner, 2026-12-23). |
 | `motion.collect.nextIn` | 500ms | The corner button scaling in and out. |
 | `motion.collect.nextSpreadIn` | 420ms | The pink running out into the corner, and back. |
 
@@ -542,19 +544,21 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 
 ### motion.flight.idle
 
-Once the reader stops scrolling, ExtraPoster's posters flutter where they are (owner, 2026-12-22 and 23): the turn from arch to hollow a sheet makes from slot to slot while scrolling, by the clock, its centre staying put, and a ripple through the paper (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It comes up as the scroll settles and gives way to the scroll's lean and curl.
+Once the reader stops scrolling, ExtraPoster's posters flutter where they are (owner, 2026-12-22 and 23): a slow wave runs through the paper, bending it in an S, its centre staying put (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It comes up as the scroll settles and gives way to the scroll's lean and curl.
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.flight.idle.amount` | 1 | How strong the flutter in place is (0 none, 1 the design). Tunable live on the home page (owner panel). |
-| `motion.flight.idle.hz` | 0.42 | Swings per second: an arch over into a hollow and back. Tunable live on the home page (owner panel). |
-| `motion.flight.idle.pitch` | 0.46 | Radians a sheet leans away and toward the reader: with its bow, this is what turns its edges from an arch into a hollow. The slots of Frame 5 lean from 0.39 to -0.56. |
-| `motion.flight.idle.roll` | 0.06 | Radians it rocks in the picture plane, a little behind the lean. |
-| `motion.flight.idle.yaw` | 0.12 | Radians it swings round, on its own slower beat. |
-| `motion.flight.idle.bow` | 0.16 | Radians its bow across the width deepens and eases by (0.6 of it down the height). |
-| `motion.flight.idle.ripple` | 7 | Height of the ripple that runs through the paper, at its loose edge, in the sheet's own pixels (357 wide). |
-| `motion.flight.idle.lift` | 8 | Board pixels it rises and falls, at the middle slot's size. |
-| `motion.flight.idle.settle` | 600ms | Time the flight in place takes to come up once the scroll stops (and to give way when it starts). |
+| `motion.flight.idle.hz` | 0.2 | Waves through the paper per second. Tunable live on the home page (owner panel). |
+| `motion.flight.idle.bend` | 0.5 | Radians the wave turns the paper at its steepest. |
+| `motion.flight.idle.waves` | 1 | Waves across the width: 1 is one whole S. |
+| `motion.flight.idle.bow` | 0.25 | Radians the sheet's own bow across the width eases to, so the S shows (Frame 5's slots bow by 0.78 to 1.01). |
+| `motion.flight.idle.lean` | 0.46 | Radians a sheet leans, the way it was leaning, while it flutters: flat on to the reader the wave would not be seen. |
+| `motion.flight.idle.sway` | 0.08 | Radians the lean sways by. |
+| `motion.flight.idle.roll` | 0.035 | Radians it rocks in the picture plane, a little behind the sway. |
+| `motion.flight.idle.yaw` | 0.06 | Radians it swings round, on its own slower beat. |
+| `motion.flight.idle.lift` | 7 | Board pixels it rises and falls, at the middle slot's size. |
+| `motion.flight.idle.settle` | 900ms | Time the flight in place takes to come up once the scroll stops (and to give way when it starts). |
 
 ### motion.preloader
 
@@ -566,6 +570,7 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.peek` | 2000ms | Scene 5 (owner, 2026-12-18): out of the hole a little (her whole eye over its mouth), a look left, a look right, back at the reader, then the jump. The whole of it, 2 s (owner, 2026-12-18): up in the first 12%, left from 17.5%, right from 52.5%, front from 86%. |
 | `motion.preloader.jump` | 600ms | Scene 6: the jump, 140 px above her landing, on a light stretch (0.97 × 1.05; owner, 2026-12-18). She turns round once on the way up (spin). The hole stays open until the trains are out of it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
+| `motion.preloader.shadow` | 220ms | Scene 7, and her entrance on /works: her shadow spreading from under her, from the moment she touches the ground. None before that (owner, 2026-12-23: no shadow while she has not landed). |
 | `motion.preloader.wait` | 6000ms | The longest any one thing the home page needs (the Rive Pinky, a picture, the page's load) is waited for before it counts as done. Nothing holds her jump (owner, 2026-12-18: no delay before the preloader runs). |
 | `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
 | `motion.preloader.trainLag` | 150ms | Between the sheets of one train, nose to tail on the same path. |

@@ -81,42 +81,48 @@ export function fly(pose: Pose, s: { v: number; a: number; phase: number }, ph: 
 
 /** The flutter in place: motion.flight.idle in design/tokens.json. */
 export type Flap = {
-  pitch: number;
+  bend: number;
+  waves: number;
+  bow: number;
+  lean: number;
+  sway: number;
   roll: number;
   yaw: number;
-  bow: number;
-  ripple: number;
   lift: number;
 };
 
-/** The pitch a sheet swings about: halfway between Frame 5's two ways of leaning (0.38 and -0.55). */
-const LEVEL = -0.07;
+/** How wide a bowed sheet stands, against the same sheet flat. */
+const across = (cu: number) => (Math.abs(cu) > 1e-5 ? Math.sin(cu) / cu : 1);
 
 /**
- * A sheet fluttering where it is (owner, 2026-12-23: with only the lift and a
- * slight tip it hung in the air like a stiff card).
+ * A sheet fluttering where it is (owner, 2026-12-23).
  *
- * Seen while scrolling, the paper comes alive because a bowed sheet leans
- * toward the reader and then away on its way from slot to slot, and its edges
- * turn from an arch into a hollow. This is that same turn by the clock, the
- * centre staying put: `pitch` carries the arch over into the hollow and back,
- * `roll` and `yaw` follow a little late, the bow breathes, and a ripple runs
- * through the paper from its leading edge to its loose one.
+ * The paper bends in an S: a slow wave runs through it from its leading edge
+ * to its loose one, so one half rises as the other falls (`bend`, `waves`).
+ * Bowing the whole sheet one way and then the other was tried first and read
+ * as a V flapping, coarse and too quick. The sheet's own bow eases to `bow`
+ * so the wave shows, and it keeps leaning the way it was, about `lean`: a
+ * wave is only seen on a sheet that is not flat on to the reader. Around
+ * that it sways, rocks and swings a little, slower than the wave.
  *
- * `turns` is the clock in swings, `ph` the sheet's own phase, `size` its size
+ * `turns` is the clock in waves, `ph` the sheet's own phase, `size` its size
  * against the middle slot, `on` 0…1 how far the flutter has come up and
  * `amount` its strength (1 the design).
  */
 export function flutter(pose: Pose, turns: number, ph: number, size: number, on: number, amount: number, k: Flap) {
   const w = TAU * turns + ph;
-  // Gusts: no two swings quite alike.
-  const g = on * amount * (0.86 + 0.14 * Math.sin(w * 0.37 + ph));
-  pose.pitch += (LEVEL - pose.pitch) * on * Math.min(1, amount) + k.pitch * g * Math.sin(w + 0.35 * Math.sin(w * 0.53 + ph));
-  pose.roll += k.roll * g * Math.sin(w - 0.9);
-  pose.yaw += k.yaw * g * Math.sin(w * 0.71 + 1.3);
-  pose.cu += k.bow * g * Math.sin(w * 1.31 - 0.6);
-  pose.cv += k.bow * 0.6 * g * Math.sin(w * 0.89 + 2.1);
-  pose.y -= k.lift * size * g * Math.sin(w - 1.5);
-  pose.ripple = { size: k.ripple * g, waves: 1.1, phase: w * 2 };
+  const g = on * amount;
+  const ease = on * Math.min(1, amount);
+  pose.pitch += (k.lean * Math.tanh(pose.pitch / 0.06) - pose.pitch) * ease + k.sway * g * Math.sin(w * 0.61);
+  // Bowed less, a sheet reaches wider: drawn that much smaller it keeps the
+  // room it had between its neighbours.
+  const was = across(pose.cu);
+  pose.cu += (k.bow * Math.tanh(pose.cu / 0.25) - pose.cu) * ease;
+  pose.s *= was / across(pose.cu);
+  pose.roll += k.roll * g * Math.sin(w * 0.61 - 0.9);
+  pose.yaw += k.yaw * g * Math.sin(w * 0.43 + 1.3);
+  pose.y -= k.lift * size * g * Math.sin(w * 0.61 - 1.5);
+  // Gusts: no two waves quite as deep.
+  pose.wave = { bend: k.bend * g * (0.88 + 0.12 * Math.sin(w * 0.37 + ph)), count: k.waves, phase: w };
   return pose;
 }

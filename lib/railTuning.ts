@@ -191,8 +191,8 @@ export const KNOBS: Knob[] = [
     path: ["motion", "flight", "spacing"], min: 0.5, max: 2.5, step: 0.05 },
   { key: "flightContrast", label: "Chênh tỉ lệ khi xa tâm", hint: "0: như thiết kế. Lớn hơn: poster càng xa giữa màn hình càng nhỏ. 1: tới mép màn hình còn một nửa.", group: "ExtraPoster",
     path: ["motion", "flight", "contrast"], min: 0, max: 3, step: 0.05 },
-  { key: "flightFlutter", label: "Độ phấp phới khi dừng", hint: "Tờ giấy lật cong lên rồi võng xuống mạnh cỡ nào khi bạn ngừng cuộn. 0: đứng im.", group: "ExtraPoster",
+  { key: "flightFlutter", label: "Độ phấp phới khi dừng", hint: "Sóng chữ S uốn tờ giấy sâu cỡ nào khi bạn ngừng cuộn. 0: đứng im.", group: "ExtraPoster",
     path: ["motion", "flight", "idle", "amount"], min: 0, max: 1.5, step: 0.05 },
-  { key: "flightFlutterHz", label: "Nhịp phấp phới khi dừng", hint: "Số lần lật qua lại mỗi giây. Lớn hơn: gió mạnh hơn.", group: "ExtraPoster",
-    path: ["motion", "flight", "idle", "hz"], min: 0.1, max: 1.2, step: 0.02 },
+  { key: "flightFlutterHz", label: "Nhịp phấp phới khi dừng", hint: "Số lượt sóng chạy qua tờ giấy mỗi giây. Nhỏ hơn: chậm, êm hơn.", group: "ExtraPoster",
+    path: ["motion", "flight", "idle", "hz"], min: 0.04, max: 1.2, step: 0.02 },
 ];

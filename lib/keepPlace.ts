@@ -1,4 +1,5 @@
 import { drawnScale } from "./drawnScale";
+import { hugMasks } from "./maskup";
 
 /**
  * Masks never move the words they hold.
@@ -125,6 +126,8 @@ export function keepPlace<T>(els: HTMLElement[], build: () => T, masks = ".revea
     });
   };
   els.forEach((el, i) => place(el, before[i], scales[i]));
+  // Every mask's lower edge right under the words it uncovers.
+  els.forEach((el) => hugMasks([...el.querySelectorAll<HTMLElement>(masks)], el));
   // Read again once the page has settled: a font that has just arrived can
   // change the layout the masks come down to (Firefox closed the Hero's bio
   // up 2.5 px after the split was built). Until the entrance plays the words

@@ -54,9 +54,8 @@ import { flightCopy } from "./flightCopy";
  * spring, so nothing drifts once the reader stops, either way. In flight a
  * sheet tips into the air and the air curls it a little further, both
  * levelling off (tanh). Once the reader stops, every poster on screen goes
- * on flying where it is (owner, 2026-12-22 and 23; motion.flight.idle): its
- * edges turn from an arch into a hollow and back as they do on the way from
- * slot to slot, and a ripple runs through the paper (flutter in
+ * on flying where it is (owner, 2026-12-22 and 23; motion.flight.idle): a
+ * slow wave runs through the paper and bends it in an S (flutter in
  * lib/paperFly.ts), its centre staying put. It comes up as the scroll
  * settles and gives way to the scroll's own lean and curl when the reader
  * scrolls again. Lean and curl read the Works rail's live values, the
@@ -208,7 +207,7 @@ export function useFlight(
     let lean = 0, curlAir = 0;
     /** 0 while the scroll moves the deck, 1 once it has settled (eased). */
     let still = 0;
-    /** The flutter's clock, in swings: a change of its pace never jumps it. */
+    /** The flutter's clock, in waves: a change of its pace never jumps it. */
     let turns = 0;
     let last = performance.now();
     let onScreen = true;
