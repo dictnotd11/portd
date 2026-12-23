@@ -15,7 +15,9 @@
  *   · it is turned by yaw (about the vertical), pitch (about the horizontal)
  *     and roll (in the picture plane), in that order;
  *   · it is seen through a lens of focal length `focal` board pixels, centred
- *     on the sheet, so its near side grows and its far side shrinks.
+ *     on the sheet, so its near side grows and its far side shrinks. The eye
+ *     can be moved off the sheet's centre (`eye`), and then what is nearer or
+ *     farther also slides, as when a sheet is looked at from the side.
  *
  * The three sheets the owner drew for the Works page (Figma 44:2707–2709,
  * with a cross on each showing which way the picture swells) are poses of
@@ -66,7 +68,18 @@ export type Mesh = {
   y1: number;
 };
 
-export function paperMesh(p: Pose, focal: number): Mesh {
+/** Moves a sheet across the board as it is, in place. */
+export function shiftMesh(m: Mesh, dx: number, dy: number) {
+  if (!dx && !dy) return;
+  for (let i = 0; i < m.px.length; i++) { m.px[i] += dx; m.py[i] += dy; }
+  m.x0 += dx; m.x1 += dx; m.y0 += dy; m.y1 += dy;
+}
+
+/** Where the eye stands, in board pixels from the sheet's own centre. */
+export type Eye = { x: number; y: number };
+const FACING: Eye = { x: 0, y: 0 };
+
+export function paperMesh(p: Pose, focal: number, eye: Eye = FACING): Mesh {
   const n = (COLS + 1) * (ROWS + 1);
   const px = new Float32Array(n), py = new Float32Array(n), w = new Float32Array(n);
   const u = new Float32Array(n), v = new Float32Array(n), face = new Float32Array(n);
@@ -104,8 +117,8 @@ export function paperMesh(p: Pose, focal: number): Mesh {
       const Z = (ku ? (1 - Math.cos(tu)) / ku : 0) + Zv - zMid;
       const [qx, qy, qz] = rot(X * p.s, Y * p.s, Z * p.s);
       const ww = (focal + qz) / focal;
-      px[i] = p.x + qx / ww;
-      py[i] = p.y + qy / ww;
+      px[i] = p.x + eye.x + (qx - eye.x) / ww;
+      py[i] = p.y + eye.y + (qy - eye.y) / ww;
       w[i] = ww;
       u[i] = fu;
       v[i] = fv;
