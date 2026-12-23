@@ -195,6 +195,16 @@ export const works: Work[] = (() => {
   });
 })();
 
+/**
+ * Where GRADUATION PROJECT in About goes (owner, 2026-12-23): the Mooni Mobile
+ * Application's own page, whatever its place in the list. Renamed in the CMS,
+ * its address changes too: the button then opens the Works page, never nothing.
+ */
+const graduationWork = works.find((w) => w.slug === "mooni-mobile-application");
+export const graduation: { href: string; pageName?: string; pageTail?: string } = graduationWork
+  ? { href: graduationWork.href, pageName: graduationWork.head, pageTail: graduationWork.tail }
+  : { href: "/works" };
+
 /** A project's number as the detail page prints it: 1 → "01". */
 export const numberOf = (i: number) => String(i + 1).padStart(2, "0");
 

@@ -1,6 +1,6 @@
 import RedButton from "@/components/RedButton";
 import { Picture } from "@/components/Picture";
-import { about, bio } from "@/lib/content";
+import { about, bio, graduation } from "@/lib/content";
 import { r } from "@/lib/px";
 import { capTopAt } from "@/lib/capline";
 
@@ -75,7 +75,7 @@ export default function AboutMobile({ top }: { top: number }) {
       </p>
 
       <p className="mt mcap11" data-block="button" style={{ left: r(24), top: yb(1445.46) }}>View detail</p>
-      <RedButton className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>GRADUATION PROJECT</RedButton>
+      <RedButton {...graduation} track="GRADUATION PROJECT" className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>GRADUATION PROJECT</RedButton>
       <p className="mt mcap11" data-block="button" style={{ left: r(304.77), top: yb(1445.46) }}>(Grade 3.48/4)</p>
     </section>
   );

@@ -38,7 +38,7 @@ Open or waiting (2026-12-23):
 
 | Side | Open |
 |---|---|
-| Kỹ thuật | D2 (link of GRADUATION PROJECT) |
+| Kỹ thuật | none |
 | Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page) |
 
 ## Which group a task belongs to
@@ -105,7 +105,7 @@ Open or waiting (2026-12-23):
 | # | Side | Reported | What | Board | Status |
 |---|---|---|---|---|---|
 | D1 | Thiết kế · Responsive | 2026-12-19 (found) | The graduation photo covers "Me" and "just" in "This is Me just graduated" | phone | Đã sửa (see this push): owner 2026-12-22 — open the section up so about 80% of "Me" and 70% of "just" show |
-| D2 | Kỹ thuật · Link, bàn phím | 2026-12-22 (found) | The GRADUATION PROJECT button has no link: `RedButton` gets no `href`, so pressing it does nothing | both | Mở (needs the address from the owner) |
+| D2 | Kỹ thuật · Link, bàn phím | 2026-12-22 (found) | The GRADUATION PROJECT button has no link: `RedButton` gets no `href`, so pressing it does nothing | both | Đã sửa (see this push): owner, 2026-12-23, *graduation project sẽ chuyển sang mooni mobile application project detail*; `graduation` in `lib/content.ts`, both boards |
 | D3 | Thiết kế · Hình ảnh | 2026-12-22 (found) | The About photo is 510 px wide and shown 539 px wide at 1440: soft on a sharp screen. Its Figma original (39:23, 960 px) is there, but figma.com could not be reached to fetch it | both | Mở (needs the picture, in Keystatic) |
 
 ## E. Services
