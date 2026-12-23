@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-343 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+347 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -542,14 +542,18 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 
 ### motion.flight.idle
 
-Once the reader stops scrolling, ExtraPoster's posters go on flying where they are (owner, 2026-12-22: *sau khi user lướt xong vẫn bay theo kiểu như lúc scroll nhưng là tại chỗ*): the Works flight's tip, bank, turn, wind curl and lift (motion.rail.fly), driven by a slow wind that swings back and forth instead of by the scroll, and the paper flapping. It comes up as the scroll settles and gives way to the scroll's own flight when the reader scrolls again. Replaces the end-of-run flutter (2026-12-21) and the no-float rule (2026-12-18).
+Once the reader stops scrolling, ExtraPoster's posters flutter where they are (owner, 2026-12-22 and 23): the turn from arch to hollow a sheet makes from slot to slot while scrolling, by the clock, its centre staying put, and a ripple through the paper (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It comes up as the scroll settles and gives way to the scroll's lean and curl.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.flight.idle.amount` | 0.55 | How strong the flight in place is, against a full-speed scroll's (0 none, 1 as strong). |
-| `motion.flight.idle.sway` | 0.32 | Swings of the wind per second: how often a poster tips one way and back. |
-| `motion.flight.idle.flap` | 0.07 | Radians the paper's bows wave by as it flaps in place. |
-| `motion.flight.idle.flapHz` | 1.1 | Flaps per second in place. |
+| `motion.flight.idle.amount` | 1 | How strong the flutter in place is (0 none, 1 the design). Tunable live on the home page (owner panel). |
+| `motion.flight.idle.hz` | 0.42 | Swings per second: an arch over into a hollow and back. Tunable live on the home page (owner panel). |
+| `motion.flight.idle.pitch` | 0.46 | Radians a sheet leans away and toward the reader: with its bow, this is what turns its edges from an arch into a hollow. The slots of Frame 5 lean from 0.39 to -0.56. |
+| `motion.flight.idle.roll` | 0.06 | Radians it rocks in the picture plane, a little behind the lean. |
+| `motion.flight.idle.yaw` | 0.12 | Radians it swings round, on its own slower beat. |
+| `motion.flight.idle.bow` | 0.16 | Radians its bow across the width deepens and eases by (0.6 of it down the height). |
+| `motion.flight.idle.ripple` | 7 | Height of the ripple that runs through the paper, at its loose edge, in the sheet's own pixels (357 wide). |
+| `motion.flight.idle.lift` | 8 | Board pixels it rises and falls, at the middle slot's size. |
 | `motion.flight.idle.settle` | 600ms | Time the flight in place takes to come up once the scroll stops (and to give way when it starts). |
 
 ### motion.preloader

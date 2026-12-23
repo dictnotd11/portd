@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
+- Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: its edges turn from an arch into a hollow and back about every 2.4 s, with a ripple running through it, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 15 px further left, so the flutter never reaches Skills.
+- Commits: see this push.
+- Checked (group I: I1–I8), production build, Chromium, against the owner's recording and against main: the top edge's bow at the end of the run goes from 48 px one way to 36 px the other on the desktop. 1440 × 900, 1366 × 650, 2560 × 1080, 390 × 664, 820 × 1180, 844 × 390: at rest, part-way back up, no page errors, no sideways overflow; a fast wheel still stops at the end of the hold until Skills is up (1440 × 900); reduced motion stands still; text masks on Home 0 findings, both boards. The Works page's sheets are drawn from the same numbers as before (500 random poses, 0 differences). Not run: Firefox, WebKit, a real iPhone, text:audit on the other pages, layout:probe (no type or layout changed).
+- Effect: + the posters read as paper in the wind when the reader stops, and tuning the Works page no longer changes them. − stopped part-way through the run on the desktop, the two posters nearest the right edge can brush by up to 16 px (they stand 3 px apart in the design).
+
 ## 2026-12-23 · Project page: the headline leaves and comes back sooner (J13)
 - Changed: on a project's page (desktop), once Works starts leaving, the row DICT … WORKS glides up 0.2 s later (was 0.34 s). Scrolled back to the top, the row goes down fast and Works Details come down 0.1 s after it; before, the whole run played backwards and the headline came back about 1.4 s after the wheel turned up. With the smooth scroll the return starts 24 px from the top instead of at the glide's last pixel. Tokens `motion.detail.gap`, `back`, `fall`, `home`.
 - Commits: see this push.

@@ -98,7 +98,8 @@ export const PHONE_FLIGHT: FlightPath = {
   slots: SIZED.map(toPhone),
   focal: 1400 * PK,
   line: DESK_LINE.map(([x, y]) => [(x - PX0) * PK, y * PK]),
-  copyLeft: 150,
+  // Skills starts at 160; a fluttering sheet reaches 15 past where it stands.
+  copyLeft: 135,
   spacing: tokens.motion.flight.phoneSpacing,
 };
 

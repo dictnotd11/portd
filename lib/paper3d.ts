@@ -38,6 +38,17 @@ export type Pose = {
   /** Bow across the width, and down the height, in radians. */
   cu: number;
   cv: number;
+  /** A ripple running through the paper from its left edge to its right (none if absent). */
+  ripple?: Ripple;
+};
+
+export type Ripple = {
+  /** Its height at the right edge, in the sheet's own pixels (357 wide); a third of it at the left. */
+  size: number;
+  /** Waves across the width. */
+  waves: number;
+  /** Where the wave is, in radians: growing, it runs to the right. */
+  phase: number;
 };
 
 /**
@@ -101,6 +112,7 @@ export function paperMesh(p: Pose, focal: number, eye: Eye = FACING): Mesh {
     // roll
     return [cr * x1 - sr * y2, sr * x1 + cr * y2, z2];
   };
+  const rip = p.ripple && Math.abs(p.ripple.size) > 1e-3 ? p.ripple : null;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   let i = 0;
   for (let r = 0; r <= ROWS; r++) {
@@ -112,9 +124,18 @@ export function paperMesh(p: Pose, focal: number, eye: Eye = FACING): Mesh {
     for (let c = 0; c <= COLS; c++, i++) {
       const fu = c / COLS;
       const a = (fu - 0.5) * W;
-      const tu = a * ku;
+      let tu = a * ku;
       const X = ku ? Math.sin(tu) / ku : a;
-      const Z = (ku ? (1 - Math.cos(tu)) / ku : 0) + Zv - zMid;
+      let Z = (ku ? (1 - Math.cos(tu)) / ku : 0) + Zv - zMid;
+      if (rip) {
+        // Aslant (the lower edge a little behind the upper), loosest at the right.
+        const k = 2 * Math.PI * rip.waves;
+        const q = k * (fu + 0.3 * fv) - rip.phase;
+        const h = rip.size * (0.35 + 0.65 * fu);
+        Z += h * Math.sin(q);
+        // The slope it adds, for the light on the paper.
+        tu += Math.atan((h * k * Math.cos(q) + rip.size * 0.65 * Math.sin(q)) / W);
+      }
       const [qx, qy, qz] = rot(X * p.s, Y * p.s, Z * p.s);
       const ww = (focal + qz) / focal;
       px[i] = p.x + eye.x + (qx - eye.x) / ww;
