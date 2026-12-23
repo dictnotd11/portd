@@ -70,6 +70,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "window.matchMedia=function(q){if(/prefers-reduced-motion/.test(q)){var n=function(){};" +
               "return{matches:/:\\s*reduce/.test(q),media:q,onchange:null,addListener:n,removeListener:n,addEventListener:n,removeEventListener:n,dispatchEvent:function(){return false}}}return mm(q)}}" +
               "if(w)e.style.fontSize=(" + ROOT_SIZE_JS + ")+'px';" +
+              // The Archive, reloaded, opens on project (01) (owner,
+              // 2026-12-23), not part-way along its strip. The browser
+              // settles where a reload lands from what the page left behind,
+              // before this runs, so here it never restores the scroll; the
+              // page itself goes back to its place on back and forward.
+              "try{if(/^\\/collect\\/?$/.test(location.pathname)){history.scrollRestoration='manual';" +
+              "var q=performance.getEntriesByType('navigation')[0];" +
+              "var b=function(){var y=+sessionStorage.getItem('portd:collectAt');if(y>0)window.scrollTo({top:y,behavior:'instant'})};" +
+              "if(q&&q.type==='back_forward')addEventListener('DOMContentLoaded',b);" +
+              // Taken whole from the browser's memory, nothing here runs again
+              // and WebKit shows it from its start.
+              "addEventListener('pageshow',function(ev){if(ev.persisted)b()});" +
+              "addEventListener('pagehide',function(){try{sessionStorage.setItem('portd:collectAt',String(Math.round(window.scrollY)))}catch(_){}});}}catch(_){}" +
               // The type that is going to arrive is kept off the first paint.
               // Painted, it was on screen in its final place for the half a
               // second the fonts take, and then the entrance hid it and

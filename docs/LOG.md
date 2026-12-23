@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Archive: a reload opens on project (01), the corner button glides slower (K9, K10)
+- Changed: on the Archive, both boards, a reload opens on project (01) with the headline and Go to; before, it landed part-way along the strip. Back and forward still return to the place. The corner button's glide takes 1.8 to 3.4 s by the way to go (it was 1.2 s, most of it in the first 0.3 s), eased in and out, and the button leaves as it is pressed. On the phone the glide is now the site's own, not the browser's. Tokens `motion.collect.nextPace`, `nextGlideMin`, `nextGlideMax`.
+- Commits: see this push.
+- Checked (group K; H1, H9, H10), production build. Chromium: 9 presses, once round the projects, at 1366 × 768, 390 × 844, 320 × 568; reload twice and back at 1440 × 800, 390 × 844, 820 × 1180 and with reduced motion; Home still keeps its place on reload; the endless rewind, Tab and Enter, a double press, a wheel turn during the glide, resize, phone turned; the glide filmed on both boards. Firefox and WebKitGTK: reload and back, 3 presses at 1440 × 800 and 390 × 844. Text audit 0 in the three. Not checked: a real iPhone.
+- Effect: + the Archive always opens the same way, and the pictures on the way can be seen. − a reader who reloads deep in the strip starts again from (01), as the owner asked.
+
 ## 2026-12-23 · Works page: posters no longer spin into each other; the lens on the panel (F10)
 - Changed: on the Works page, both boards, a poster keeps its turn on its way from slot to slot (before: up to 93°), changes its bow less, and neighbours always keep about 32 px between them (`lib/railApart.ts`). The middle poster at rest is unchanged; the ones above and below stand turned as it is, no longer as Figma draws them. Panel Chỉnh poster: new group Phối cảnh (Tiêu cự, now up to 8; Chung một điểm nhìn; Điểm nhìn ngang; Điểm nhìn dọc), and in Lúc bay: Độ xoay giữa các chỗ, Độ đổi dáng cong, Khoảng hở tối thiểu. The owner's saved values are untouched.
 - Commits: see this push.

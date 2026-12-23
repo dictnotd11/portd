@@ -9,6 +9,7 @@ import { intro } from "@/lib/reveal";
 import { scrubLeave, type LeavePiece } from "@/lib/scrubLeave";
 import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
+import { isGuided } from "@/lib/smoothScroll";
 import { LOOPS, useStrip, type Strip, type StripPlace } from "@/lib/useStrip";
 import { r } from "@/lib/px";
 import { CornerNext, type CornerNextHandle } from "../CornerNext";
@@ -188,7 +189,8 @@ export function useCollectEntrance(
     // Half a window past the opening, and the opening slide itself mostly out
     // of the window (on the phone it is wider than the window).
     const half = tokens.motion.collect.nextAfter * at.window;
-    next.current?.show(along.current > Math.max(half, leave, at.past > 0 ? at.first - half : 0));
+    // Pressed, it has done its work and leaves while the page glides.
+    next.current?.show(!(landing.current && isGuided()) && along.current > Math.max(half, leave, at.past > 0 ? at.first - half : 0));
     if (at.landed && landing.current) {
       // The button is gone: a reader on the keyboard goes on from the Go to row.
       if (landing.current.byKey) requestAnimationFrame(() => head.current?.querySelector<HTMLElement>(".tab a")?.focus({ preventScroll: true }));
@@ -202,10 +204,10 @@ export function useCollectEntrance(
   const onPress = useCallback((byKey: boolean) => {
     const s = strip.current?.current;
     const el = section.current;
-    if (!s || !el) return;
+    if (!s || !el || (landing.current && isGuided())) return;
     const still = prefersReducedMotion();
     hold.current.v = 1;
-    const { panel, inView, passed } = s.open(STARTS);
+    const { panel, inView, passed, seconds } = s.open(STARTS);
     // What the glide sweeps by goes too fast for an entrance: it stands there
     // whole, or the window would pass by empty.
     for (const n of passed) {
@@ -216,7 +218,7 @@ export function useCollectEntrance(
     }
     landing.current = { byKey, panel };
     gsap.killTweensOf(hold.current);
-    gsap.to(hold.current, { v: 0, duration: still ? 0 : tokens.motion.duration.display, ease: "none", onUpdate: () => move.current(), onComplete: () => move.current() });
+    gsap.to(hold.current, { v: 0, duration: seconds, ease: "none", onUpdate: () => move.current(), onComplete: () => move.current() });
     if (PANELS[panel].kind !== "story") return;
     // Told in another layout: what already shows of the old one is wiped up first.
     const old = el.querySelector<HTMLElement>(`[data-panel="${panel}"] > .colLayout`);
