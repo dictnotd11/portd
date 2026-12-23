@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Cursor: one smooth shape between a pink tab and the grey one (H13)
+- Changed: leaving a word, the pink closes in one run onto the round head; before, it shrank and swelled again. Going onto a word, the trail is drawn in while the lens opens; before, it was cut off in one frame. Same at every button, not only the Go to row. The grey tab's word no longer dims under the pointer. Times and sizes (420 / 340 ms) as they were.
+- Commits: see this push.
+- Checked (cursor entries of H: H3, H6–H8, H12; F5–F7; K6, K7; H9), production build. The owner's video measured frame by frame, then the same move filmed at 60 steps a second, before and after (Chromium, `/works`): pink to grey 114 → 54 → 90 → 33 px wide before, 114 → 33 px with no swelling after; grey to pink the biggest drop in one frame 36 → 9 px. Tabs on the four pages, name lens, name to button, presses, scroll to top, reduced motion, phone tap in Chromium; name lens, press, scroll to top and the Archive's corner button in Firefox and WebKit too. No page errors, build and types clean. Found: in WebKit the End key can still stop short of the foot of Home, on the live site too, so not from this change (H9 open again). Not run: a real Mac Safari, text:audit, layout:probe (no type or layout changed).
+- Effect: + no jolt on the way to the grey tab. − going onto a word after a quick move, the shape still draws in a little (97 → 62 px) before it opens, because the trail stretches with the hand.
+
 ## 2026-12-23 · No cursor effect on the grey tab of the Go to row (H12)
 - Changed: over the grey tab (HOME on Home, ARCHIVE on Archive, WORKS on Works and on a project's page) the cursor keeps its shape: no pink lens, no white word, no scroll-to-top arrow. The pink tabs are as they were. WORKS on a project's page still opens the list when pressed.
 - Commits: see this push.
