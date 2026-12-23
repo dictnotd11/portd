@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · GRADUATION PROJECT opens Mooni Mobile Application (D2)
+- Changed: the button in About, on both boards, opens the project's Detail page, with the project's name on the pink. If that project is renamed in the CMS so that its address changes, the button opens the Works page instead.
+- Commits: see this push.
+- Checked (group D): Chromium, production build: click at 1440 × 800 and 1366 × 650, tap at 390 × 664 and 820 × 1180, Tab key and Enter; text audit 0 on Home, both boards. Not checked: a real iPhone.
+- Effect: + no button on the site is dead. − renaming the project means a new address here (`graduation`, `lib/content.ts`).
+
 ## 2026-12-22 · Review of the whole site, and what was wrong put right
 - Changed: Scroll: End and the scrollbar reach the foot of Home; the phone's ABOUT reaches About. Tablet: posters and notes run to the window's edge. Phone on its side: ExtraPoster and Archive are drawn smaller instead of one text over the other. Very wide window: ExtraPoster's captions stay in sight. Services: sharper pictures on cards 1–3, titles go behind an edge at the caption, the phone counts its 4 cards. Archive: pictures sized and loaded as they near, the Tab key brings the project in, tab title Archive. Type: right line breaks while rising in low windows, no sliver in WebKit. New: 404 page, robots, sitemap, share picture (`public/og.jpg`, the Hero), canonical links, security headers. Next 15.5.31 and sharp for known holes. Pictures: AVIF copies checked against the upload (STANDARDS › Engineering). Type in Safari: user-centric no longer puts its c on the line above while rising (C7). `docs/BUGS.md` is classified by Kỹ thuật and Thiết kế, with the kind of each bug.
 - Commits: see this push.
