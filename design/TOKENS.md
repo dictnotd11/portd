@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-337 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+339 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -457,7 +457,7 @@ Smooth scroll (owner, 2026-12-22): on a mouse or trackpad the page eases toward 
 
 ### motion.transition
 
-Moving to another page. The cursor's lens round the pressed button floods out from where it is until the screen is pink, and the name of the page it goes to rises letter by letter from behind its mask in the middle. The next page opens under that pink with the name still up; as the pink starts to draw back, the letters leave upward letter by letter, and the pink shrinks in one run to nothing at the middle of the screen. Only then does the page's own motion start. Screen px; components/PageTransition.tsx.
+Moving to another page. The cursor's lens round the pressed button floods out from where it is until the screen is pink, and the name of the page it goes to rises letter by letter from behind its mask in the middle. The next page opens under that pink with the name still up; as the pink starts to draw back, the letters leave upward letter by letter (a project's name comes and goes word by word: wordInStagger, wordOutStagger), and the pink shrinks in one run to nothing at the middle of the screen. Only then does the page's own motion start. Screen px; components/PageTransition.tsx.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -466,10 +466,12 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.transition.nameHold` | 1400ms | The name held whole on the full pink before the page goes. |
 | `motion.transition.nameIn` | 1600ms | Each letter of the page's name rising from behind its mask, the house entrance: motion.ease.out, as long as a display word (motion.duration.display). |
 | `motion.transition.nameInStagger` | 35ms | Between letters rising: the house word stagger (motion.stagger.word). |
+| `motion.transition.wordInStagger` | 80ms | Between words of a project's name rising, on the way into its page (word by word: owner, 2026-12-23): the house word stagger, 55 ms over a rise of 1100 ms, stretched to this rise of 1600 ms. |
 | `motion.transition.hold` | 0ms | The new page held under full pink, name up, after its type is ready. |
 | `motion.transition.nameOut` | 600ms | Each letter pushed up behind the top of its mask. Ease: motion.ease.settle, so the letters move the moment the pink is down to nameOutAt (the house exit, power2.in, stood still for its first fifth and read as leaving far later). |
 | `motion.transition.nameOutAt` | 1 | How much of the screen the pink still covers when the letters start to leave, as it draws back (owner, 2026-12-17: 1, the moment the pink starts to draw back). Sooner if its edge would reach the name first, so no letter is cut before it leaves. |
 | `motion.transition.nameOutStagger` | 45ms | Between letters leaving. |
+| `motion.transition.wordOutStagger` | 70ms | Between words of a project's name leaving, both lines in reading order: the house exit's (motion.reel.rowStagger). |
 | `motion.transition.shrink` | 1000ms | The pink drawing back, in one run, to nothing at the middle of the screen. Ease: motion.ease.spread. The page's motion starts when it is gone. |
 | `motion.transition.travel` | 110 | How far a letter of the name travels behind its mask, as a percentage of its own height: the house clear (motion.mask.clear). The mask reaches 0.15 em above and 0.2 em below the line. |
 | `motion.transition.jag` | 20 | How far the torn edge wanders while the shape is screen-sized, in px. A small shape falls back to the cursor's jag. |
