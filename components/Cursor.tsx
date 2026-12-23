@@ -53,9 +53,13 @@ const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='h
 // Every red label is wrapped, the ones with no case study yet included: they
 // look and roll like every other button, so the cursor treats them the same.
 const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']";
-// Places the cursor does not answer: the owner's tools (off), and the grey tab
-// of the Go to row (plain; owner, 2026-12-23), where it passes as over bare page.
-const DEAF = "[data-cursor='off'], [data-cursor='plain']";
+// Pink already, and it answers the pointer itself (the Archive's corner
+// button): the whole trail melts into it, so nothing covers its sign.
+const MELT = "[data-cursor='melt']";
+// The grey tab of the Go to row (owner, 2026-12-23): the cursor passes over it
+// as over bare page.
+const PLAIN = "[data-cursor='plain']";
+const OFF = `[data-cursor='off'], ${MELT}, ${PLAIN}`;
 
 /* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
    chỉ cần smooth việc đổi shape"). One number — the lens's width or height,
@@ -144,6 +148,7 @@ export default function Cursor() {
       const aim = { x: -999, y: -999 };
       let inside = false;
       let hot = false;
+      let melted = false;
       // On the grey tab: no scroll-to-top cursor either.
       let plain = false;
       // The lens: centre (the pointer) and size, eased to the size of the word
@@ -319,7 +324,7 @@ export default function Cursor() {
         labelText = "";
       };
       const pickLabel = (t: Element | null) =>
-        t?.closest?.(DEAF) ? null : (t?.closest?.("[data-cursor-label]") ?? null);
+        t?.closest?.(OFF) ? null : (t?.closest?.("[data-cursor-label]") ?? null);
       const lens = { x: -999, y: -999, w: 0, h: 0 };
       // Its place is the pointer's, always: nothing draws it to the button
       // (owner, 2026-12-23: a cursor that feels stuck to the button is a
@@ -341,7 +346,7 @@ export default function Cursor() {
       // Read to the end: the foot of the page is in the window.
       const atEnd = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       const wantsTop = (now: number) =>
-        inside && !gliding && !hot && !plain && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
+        inside && !gliding && !hot && !melted && !plain && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
         !document.documentElement.classList.contains("leaving");
       const showArrow = (e: number) => {
         if (e <= 0.001) { if (arrow) arrow.style.visibility = "hidden"; return; }
@@ -394,7 +399,8 @@ export default function Cursor() {
         window.addEventListener("keydown", stopGlide);
       };
       const pickWrap = (t: Element | null) => {
-        const el = t?.closest?.(DEAF) ? null : (t?.closest?.(WRAP) ?? null);
+        // Owner tools (the tuning panels) opt out: a lens over a slider is in the way.
+        const el = t?.closest?.(OFF) ? null : (t?.closest?.(WRAP) ?? null);
         if (!el) return null;
         // Over the same button the loop's own measure serves: the page is
         // not measured again for every move.
@@ -475,7 +481,7 @@ export default function Cursor() {
           // covered by the lens, and the moment the pointer is out of it the
           // cursor is there, at the pointer, at full speed.
           const covered = !!(wrapEl || labelEl || holding);
-          const want = i === 0 ? (covered ? 1 : hot ? C.hotScale : 1 - topE) : covered ? 0 : 1 - topE;
+          const want = melted && !covered ? 0 : i === 0 ? (covered ? 1 : hot ? C.hotScale : 1 - topE) : covered ? 0 : 1 - topE;
           // The scroll-to-top turn is eased already, by topE.
           if (still || (topP > 0 && !covered && !hot)) b.glide.set(want);
           else {
@@ -568,8 +574,9 @@ export default function Cursor() {
           host.style.opacity = "1";
         }
         const t = e.target as Element | null;
-        hot = !!t?.closest?.(HOT) && !t?.closest?.(DEAF);
-        plain = !!t?.closest?.("[data-cursor='plain']");
+        hot = !!t?.closest?.(HOT) && !t?.closest?.(OFF);
+        plain = !!t?.closest?.(PLAIN);
+        melted = !!t?.closest?.(MELT);
         const named = pickLabel(t);
         const next = named ? null : pickWrap(t);
         if (named) {
@@ -585,8 +592,9 @@ export default function Cursor() {
       const rescan = () => {
         if (!inside) return;
         const t = document.elementFromPoint(aim.x, aim.y);
-        hot = !!t?.closest?.(HOT) && !t?.closest?.(DEAF);
-        plain = !!t?.closest?.("[data-cursor='plain']");
+        hot = !!t?.closest?.(HOT) && !t?.closest?.(OFF);
+        plain = !!t?.closest?.(PLAIN);
+        melted = !!t?.closest?.(MELT);
         const was = labelEl;
         labelEl = pickLabel(t);
         wrapEl = labelEl ? null : pickWrap(t);

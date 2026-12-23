@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-321 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+328 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -485,6 +485,13 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
 | `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
+| `motion.collect.nextAfter` | 0.5 | The corner button (Figma 82:1623) scales in once the page is this share of the window past the slide it opened on (owner, 2026-12-23: hơn 50vw). |
+| `motion.collect.nextSize` | 84px | The corner button at rest, desktop (Figma 82:1623). |
+| `motion.collect.nextSpread` | 212px | The same with the cursor on it: the pink runs out round the same centre into the corner (Figma 82:1527). |
+| `motion.collect.phoneNextSize` | 64px | The corner button on the phone board (no frame). |
+| `motion.collect.phoneNextSpread` | 132px | And under a finger. |
+| `motion.collect.nextIn` | 500ms | The corner button scaling in and out. |
+| `motion.collect.nextSpreadIn` | 420ms | The pink running out into the corner, and back. |
 
 ### motion.detail
 
@@ -579,8 +586,8 @@ A push is a spring: the deck eases toward the next place and settles there. Damp
 | --- | --- | --- |
 | `motion.rail.push.frequency` | 3 | How quick the spring is, in swings per second. |
 | `motion.rail.push.damping` | 1.5 | 1 settles with no carry-past; lower carries further past and swings back. |
-| `motion.rail.push.lean` | 0 | Radians a sheet tips into the air per project-per-second of speed. |
-| `motion.rail.push.curl` | 0 | Radians the air curls a sheet further per project-per-second of speed. |
+| `motion.rail.push.lean` | 0.05 | Radians a sheet tips into the air per project-per-second of speed. |
+| `motion.rail.push.curl` | 0.5 | Radians the air curls a sheet further per project-per-second of speed. |
 | `motion.rail.push.maxSpeed` | 14 | The fastest the strip runs, in projects per second, when a fast scroll leaves it behind. |
 | `motion.rail.push.chase` | 6 | Left behind, the strip runs at least this many projects per second for every project it is behind (up to maxSpeed), so a fast scroll races the strip past instead of swapping pictures. 0: the spring alone. |
 | `motion.rail.push.leanLag` | 160ms | Time the lean and the curl take to follow the speed. |
@@ -603,12 +610,12 @@ In flight (owner, 2026-12-21: the posters only hovered, sliding as stiff cards):
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.fly.tip` | 0.22 | Radians the leading edge dips into the air at full speed (pitch). |
-| `motion.rail.fly.bank` | 0.08 | Radians it tilts over into its travel at full speed (roll). |
+| `motion.rail.fly.bank` | 0 | Radians it tilts over into its travel at full speed (roll). |
 | `motion.rail.fly.turn` | 0 | Radians it swings round to follow its travel at full speed (yaw). |
-| `motion.rail.fly.air` | 0.39 | Radians the air presses its bow deeper at full speed (never flips the bow). |
+| `motion.rail.fly.air` | 0 | Radians the air presses its bow deeper at full speed (never flips the bow). |
 | `motion.rail.fly.flutter` | 0 | Radians the paper's bows wave by as it flaps at full speed. |
-| `motion.rail.fly.flutterHz` | 1 | Flaps per second at full speed (a little over half that when slow). |
-| `motion.rail.fly.rise` | 45 | Board pixels it lifts off the line while it travels, at the middle slot's size. |
+| `motion.rail.fly.flutterHz` | 0.3 | Flaps per second at full speed (a little over half that when slow). |
+| `motion.rail.fly.rise` | 34 | Board pixels it lifts off the line while it travels, at the middle slot's size. |
 | `motion.rail.fly.speedRef` | 0.9 | Projects per second at which the effects reach about three quarters of full: one step of the push peaks near it. |
 | `motion.rail.fly.lag` | 220ms | Time the shape takes to follow the speed, so setting off and settling never step the sheet. |
 
@@ -637,8 +644,8 @@ How the strip comes on: once the page has arrived and the headings have risen (p
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.enter.distance` | 6 | Projects the strip runs through as it comes on (at least 4, so the screen starts empty). |
-| `motion.rail.enter.duration` | 2400ms | From setting off to standing still; it slows evenly the whole way. |
-| `motion.rail.enter.after` | 500ms | How long after the type starts rising the strip sets off (owner, 2026-12-21: about half a second after the words, not after they have finished). |
+| `motion.rail.enter.duration` | 3500ms | From setting off to standing still; it slows evenly the whole way. |
+| `motion.rail.enter.after` | 200ms | How long after the type starts rising the strip sets off (owner, 2026-12-21: about half a second after the words, not after they have finished). |
 | `motion.rail.enter.wait` | 5000ms | Longest the strip waits for the board's entrance after the page has arrived, should the entrance never report. |
 
 ### motion.rail

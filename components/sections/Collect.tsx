@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import gsap from "gsap";
 import { Picture } from "@/components/Picture";
 import { numberOf, works, type Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -8,8 +9,9 @@ import { intro } from "@/lib/reveal";
 import { scrubLeave, type LeavePiece } from "@/lib/scrubLeave";
 import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
-import { LOOPS, useStrip } from "@/lib/useStrip";
+import { LOOPS, useStrip, type Strip, type StripPlace } from "@/lib/useStrip";
 import { r } from "@/lib/px";
+import { CornerNext, type CornerNextHandle } from "../CornerNext";
 import Tab from "../Tab";
 import { goTo } from "@/lib/sitemap";
 
@@ -43,6 +45,24 @@ export const PANELS: Panel[] = works.flatMap((_, i): Panel[] =>
     : [{ kind: "story", i }, { kind: "bleed", i }],
 );
 
+/** The panels a project starts on: where the corner button goes. */
+const STARTS = PANELS.flatMap((p, n) => (p.kind === "info" || p.kind === "story" ? [n] : []));
+
+/**
+ * The corner button's part of the page (owner, 2026-12-23): *item index tiếp
+ * theo sẽ thế chỗ thành slide đầu tiên, và cứ như vậy*. Pressed, the page
+ * glides on to the next project, which becomes the slide the page opens on:
+ * the headline and the Go to row come back down over it, and leave again as
+ * the reader scrolls on. A project whose own layout (`story`) has its pictures
+ * where the headline stands is told in the opening layout (`info`) for as long
+ * as it is the opening, and has its own back once out of sight.
+ */
+export function useOpening() {
+  const [told, setTold] = useState<number[]>([]);
+  const kindOf = (n: number) => (told.includes(n) ? "info" : PANELS[n].kind);
+  return { told, setTold, kindOf };
+}
+
 /** A project's pictures for the strip: the last one bleeds, the ones after the first fill the small frames. */
 export function picturesOf(w: Work) {
   const g = w.gallery;
@@ -73,8 +93,18 @@ export function useCollectEntrance(
   section: RefObject<HTMLElement | null>,
   head: RefObject<HTMLElement | null>,
   leave: number,
+  strip: RefObject<RefObject<Strip | null> | null>,
+  { told, setTold }: ReturnType<typeof useOpening>,
 ) {
+  const next = useRef<CornerNextHandle>(null);
+  // From a press until the page stands on its new opening: 1 holds the
+  // headline away, however near the next project was, and lets it down as
+  // the page glides.
+  const hold = useRef({ v: 0 });
+  const landing = useRef<{ byKey: boolean; panel: number } | null>(null);
   const gates = useRef<(() => void)[]>([]);
+  // Takes a panel's entrance down, wherever it has got to: its type and pictures stand as they are.
+  const ends = useRef<((() => void) | undefined)[]>([]);
   const early = useRef(new Set<number>());
   const along = useRef(0);
   const scrub = useRef<ReturnType<typeof scrubLeave> | null>(null);
@@ -100,9 +130,10 @@ export function useCollectEntrance(
     };
     move.current = () => {
       if (!ready) return;
-      if (along.current <= 0) return drop();
+      const t = Math.max(hold.current.v, along.current < 1.5 ? 0 : along.current / leave);
+      if (t <= 0) return drop();
       scrub.current ??= scrubLeave(pieces(), { stagger: tokens.motion.collect.leaveStagger, still });
-      scrub.current.set(along.current / leave);
+      scrub.current.set(t);
     };
     const build = () => {
       if (cancelled) return;
@@ -129,7 +160,7 @@ export function useCollectEntrance(
             gates.current[i] = go;
           });
           if (early.current.has(i)) gates.current[i]();
-          undo.push(intro(p, { when }));
+          ends.current[i] = intro(p, { when });
         });
         el.setAttribute("data-armed", "");
       });
@@ -141,6 +172,8 @@ export function useCollectEntrance(
       move.current = () => {};
       drop();
       undo.forEach((u) => u());
+      ends.current.forEach((u) => u?.());
+      ends.current = [];
       gates.current = [];
     };
   }, [section, head, leave]);
@@ -149,11 +182,67 @@ export function useCollectEntrance(
     early.current.add(i);
     gates.current[i]?.();
   }, []);
-  const onMove = useCallback((x: number) => {
-    along.current = x;
+  const onMove = useCallback((at: StripPlace) => {
+    along.current = Math.abs(at.past);
     move.current();
-  }, []);
-  return { onEnter, onMove };
+    // Half a window past the opening, and the opening slide itself mostly out
+    // of the window (on the phone it is wider than the window).
+    const half = tokens.motion.collect.nextAfter * at.window;
+    next.current?.show(along.current > Math.max(half, leave, at.past > 0 ? at.first - half : 0));
+    if (at.landed && landing.current) {
+      // The button is gone: a reader on the keyboard goes on from the Go to row.
+      if (landing.current.byKey) requestAnimationFrame(() => head.current?.querySelector<HTMLElement>(".tab a")?.focus({ preventScroll: true }));
+      // What the page opened on before is out of sight now: its own layout again.
+      const { panel } = landing.current;
+      landing.current = null;
+      setTold((t) => (t.some((n) => n !== panel) ? t.filter((n) => n === panel) : t));
+    }
+  }, [head, leave, setTold]);
+
+  const onPress = useCallback((byKey: boolean) => {
+    const s = strip.current?.current;
+    const el = section.current;
+    if (!s || !el) return;
+    const still = prefersReducedMotion();
+    hold.current.v = 1;
+    const { panel, inView, passed } = s.open(STARTS);
+    // What the glide sweeps by goes too fast for an entrance: it stands there
+    // whole, or the window would pass by empty.
+    for (const n of passed) {
+      if (early.current.has(n)) continue;
+      early.current.add(n);
+      ends.current[n]?.();
+      ends.current[n] = undefined;
+    }
+    landing.current = { byKey, panel };
+    gsap.killTweensOf(hold.current);
+    gsap.to(hold.current, { v: 0, duration: still ? 0 : tokens.motion.duration.display, ease: "none", onUpdate: () => move.current(), onComplete: () => move.current() });
+    if (PANELS[panel].kind !== "story") return;
+    // Told in another layout: what already shows of the old one is wiped up first.
+    const old = el.querySelector<HTMLElement>(`[data-panel="${panel}"] > .colLayout`);
+    const swap = () => { setTold((t) => (t.includes(panel) ? t : [...t, panel])); };
+    if (!old || !inView || still) return swap();
+    gsap.fromTo(old, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: tokens.motion.duration.react, ease: "power2.in", onComplete: swap });
+  }, [section, setTold, strip]);
+
+  // A panel told in another layout: its type and pictures are armed again and played like
+  // any other's, as it comes in.
+  const was = useRef<number[]>([]);
+  useLayoutEffect(() => {
+    const changed = [...was.current, ...told].filter((n) => was.current.includes(n) !== told.includes(n));
+    was.current = told;
+    const el = section.current;
+    if (!el || el.offsetParent === null || prefersReducedMotion()) return;
+    for (const n of changed) {
+      const p = el.querySelector<HTMLElement>(`[data-panel="${n}"]`);
+      if (!p) continue;
+      early.current.delete(n);
+      ends.current[n]?.();
+      ends.current[n] = intro(p, { when: new Promise<void>((go) => { gates.current[n] = go; }) });
+    }
+  }, [told, section]);
+
+  return { onEnter, onMove, onPress, next };
 }
 
 /**
@@ -282,9 +371,11 @@ export default function Collect() {
   const board = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
-  const { onEnter, onMove } = useCollectEntrance(section, head, tokens.motion.collect.leave);
+  const run = useRef<RefObject<Strip | null> | null>(null);
+  const opening = useOpening();
+  const { onEnter, onMove, onPress, next } = useCollectEntrance(section, head, tokens.motion.collect.leave, run, opening);
 
-  useStrip(
+  run.current = useStrip(
     { section, board, strip },
     {
       widths: PANELS.map((p) => (p.kind === "bleed" ? null : W)),
@@ -293,6 +384,7 @@ export default function Collect() {
       fit: (u) => Math.max(tokens.motion.hold.smallest, Math.min(1, window.innerHeight / (H * u))),
       onEnter,
       onMove,
+      version: opening.told.join(),
     },
   );
 
@@ -317,11 +409,12 @@ export default function Collect() {
           <div ref={strip} className="colStrip" data-block="panels">
             {PANELS.map((p, n) => (
               <article key={n} className={`colPanel${p.kind === "bleed" ? " colBleed" : ""}`} data-panel={n} style={{ left: `calc(${n} * 90rem)`, width: p.kind === "bleed" ? undefined : r(W) }}>
-                <DeskPanel {...p} />
+                <div key={opening.kindOf(n)} className="colLayout"><DeskPanel kind={opening.kindOf(n)} i={p.i} /></div>
               </article>
             ))}
           </div>
         </div>
+        <CornerNext handle={next} size={tokens.motion.collect.nextSize} spread={tokens.motion.collect.nextSpread} cross={28} x={70} y={63} onPress={onPress} />
       </div>
     </section>
   );
