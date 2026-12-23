@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Home: End and Home always arrive, Safari included (H9)
+- Changed: on Home the End key reaches the foot and the Home key the top, in WebKit too. The Services fold waits for the browser's own scroll to rest before it moves the page (at once when the site itself glides, and at once when Services comes in again); End, Home, ⌘↓ and ⌘↑ are the site's own glide (1.2 s, like the menu), so neither ExtraPoster's hold nor a layout measured again while the page loads can stop them. The one miss in the review of 2026-12-22 that had no explanation was one of these two.
+- Commits: see this push.
+- Checked (group H: H1, H9, H10; group D/E Services; I ExtraPoster), production build. WebKitGTK before: End short in 12 of 18; after: End and Home right in 16 of 16 each, at 1440 and 1366 wide. Chromium at 1440 × 900, 1366 × 700, 390 × 664, 820 × 1180: End, Home, the fold without a jump on screen, turning back into Services, reload at the foot, wheel or swipe round trip, no gap under the Footer. 28 End presses at 0 to 3.8 s after opening, phone and tablet: 28 at the foot. Firefox: End and Home 5 of 5. ExtraPoster still holds a fast scroll by hand. Text audit 0. Not checked: a real Mac Safari or iPhone.
+- Effect: + the keyboard and the scrollbar can be trusted on Home. − scrolled by the browser itself (phone, Safari's keys) the fold comes 0.12 s after the scroll rests; a reader who turns back up without resting passes the Services row again.
+
 ## 2026-12-23 · Archive: a reload opens on project (01), the corner button glides slower (K9, K10)
 - Changed: on the Archive, both boards, a reload opens on project (01) with the headline and Go to; before, it landed part-way along the strip. Back and forward still return to the place. The corner button's glide takes 1.8 to 3.4 s by the way to go (it was 1.2 s, most of it in the first 0.3 s), eased in and out, and the button leaves as it is pressed. On the phone the glide is now the site's own, not the browser's. Tokens `motion.collect.nextPace`, `nextGlideMin`, `nextGlideMax`.
 - Commits: see this push.

@@ -5,7 +5,7 @@ import type Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "@/lib/motion";
-import { setLenis } from "@/lib/smoothScroll";
+import { ownKeys, setLenis } from "@/lib/smoothScroll";
 import { onTransitionTuning, transitionTuning } from "@/lib/transitionTuning";
 
 /**
@@ -20,6 +20,7 @@ import { onTransitionTuning, transitionTuning } from "@/lib/transitionTuning";
  * page still, as the preloader does.
  */
 export default function SmoothScroll() {
+  useEffect(() => ownKeys(prefersReducedMotion), []);
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     if (!fine.matches || prefersReducedMotion()) return;
