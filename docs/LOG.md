@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Pinky: the hole's own mask on the Works page, no shadow in the air (F11, A19)
+- Changed: on the Works page Pinky comes out of the hole cut by its front rim, a curve, as in the preloader; before, a straight line through the hole's middle cut her, and cut her feet again as she landed. Her shadow shows only from the moment she touches the ground, on the Works page and in the preloader, both boards. The change from the drawing to the live Pinky no longer shows (the eye used to jump about 2 px and the shadow change colour). One drawing now serves both (`components/PinkyDrawing.tsx`). Token `motion.preloader.shadow` 220 ms.
+- Commits: see this push.
+- Checked (groups A and F, what concerns Pinky), production build, Chromium only: Works filmed in 50 ms and 16 ms steps before and after at 1440 × 800; end state, idle and blink at 1366 × 650, 1440 × 900, 1100 × 800, a phone window widened to desktop, Home to Works and back, reduced motion. Preloader filmed at 1440 × 800 and 390 × 664, its shadow read frame by frame (0 until touchdown), end state at 375 × 553 and 820 × 1180. No page errors, no sideways overflow. Not run: Firefox, WebKit, a real iPhone or Mac Safari; the posters, cursor and count (code untouched); text:audit, layout:probe (no type or layout changed).
+- Effect: + Pinky comes up and lands the same way on both pages, from one drawing. − she does not answer the pointer on the Works page until she has landed (about 2 s).
+
 ## 2026-12-23 · Project page: the headline leaves and comes back sooner (J13)
 - Changed: on a project's page (desktop), once Works starts leaving, the row DICT … WORKS glides up 0.2 s later (was 0.34 s). Scrolled back to the top, the row goes down fast and Works Details come down 0.1 s after it; before, the whole run played backwards and the headline came back about 1.4 s after the wheel turned up. With the smooth scroll the return starts 24 px from the top instead of at the glide's last pixel. Tokens `motion.detail.gap`, `back`, `fall`, `home`.
 - Commits: see this push.

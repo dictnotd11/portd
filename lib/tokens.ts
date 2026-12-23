@@ -341,6 +341,7 @@ export const tokens = {
       peek: 2,
       jump: 0.6,
       holeClose: 0.3,
+      shadow: 0.22,
       wait: 6,
       trainDelay: 0.08,
       trainLag: 0.15,

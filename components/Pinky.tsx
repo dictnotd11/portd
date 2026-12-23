@@ -3,12 +3,13 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ART, BODY, DESIGN_W, RIVE_BODY, markPinkyReady, pinkyReady } from "@/lib/pinky";
-import { ART_MID } from "@/lib/pinkyArt";
+import { ART_BOX, ART_MID, FOOT, HOLE_ART, eyeToFile, holeClip, shadowAttr } from "@/lib/pinkyArt";
 import { r } from "@/lib/px";
 import { useShown } from "@/lib/useShown";
 import { arrived } from "@/lib/arrival";
 import { BEAT, EASE, prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
+import PinkyDrawing from "./PinkyDrawing";
 
 type RiveLike = {
   cleanup?: () => void;
@@ -17,6 +18,9 @@ type RiveLike = {
   pause?: () => void;
 };
 
+/** The hole of her own entrance, in her asset's units. */
+const HOLE = { ...HOLE_ART, cx: ART_MID.x + HOLE_ART.dx, cy: ART_MID.y + HOLE_ART.dy };
+
 /**
  * Pinky — the mascot, as the Rive file draws her.
  *
@@ -24,8 +28,10 @@ type RiveLike = {
  * file is simply on screen. With `enter` (the /works page, owner 2026-12-21:
  * she popped in) she makes the preloader's entrance herself once the page
  * has arrived and the file has drawn: a hole opens under her feet, she comes
- * up out of it, jumps on a stretch as it widens and closes, and lands on a
- * squash. Otherwise this component only puts the file's artboard where the
+ * up out of it, jumps on a stretch as it narrows and closes, and lands on a
+ * squash. That move is the preloader's drawing of her, not the file: the file
+ * carries her shadow in its picture, and she has none until she has landed.
+ * The file takes over in place once she is down. Otherwise this component only puts the file's artboard where the
  * design puts the character and keeps its drawing surface in step.
  */
 export default function Pinky({
@@ -40,7 +46,15 @@ export default function Pinky({
   enter?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const holeEl = useRef<HTMLDivElement>(null);
+  const stage = useRef<SVGSVGElement>(null);
+  const hole = useRef<SVGEllipseElement>(null);
+  const inHole = useRef<SVGGElement>(null);
+  const body = useRef<SVGGElement>(null);
+  const shadow = useRef<SVGGElement>(null);
+  const eye = useRef<SVGGElement>(null);
+  // While her entrance runs the file waits on its first pose, so it cannot
+  // take over in the middle of a blink.
+  const held = useRef(enter);
   const rive = useRef<RiveLike | null>(null);
 
   const s = width / DESIGN_W;
@@ -82,7 +96,10 @@ export default function Pinky({
         onLoad: () => {
           rive.current?.resizeDrawingSurfaceToCanvas?.();
           // Two frames: the first draw lands on the one after the load.
-          requestAnimationFrame(() => requestAnimationFrame(markPinkyReady));
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            markPinkyReady();
+            if (held.current) rive.current?.pause?.();
+          }));
         },
       }) as unknown as RiveLike;
     });
@@ -93,56 +110,66 @@ export default function Pinky({
     };
   }, [shown]);
 
-  // The entrance (enter): the preloader's hole and jump, scaled to her size.
-  // K is her width against the preloader's 163; the hole sits under her feet
-  // (204 × 34 at 163 wide), she starts inside it and shows only above its
-  // middle line until she is out.
-  const K = width / DESIGN_W;
-  const REST = { x: left + ART_MID.x * K, y: top + ART_MID.y * K };
-  const HOLE = { cx: REST.x - 0.5 * K, cy: REST.y + 56.7 * K, rx: 102 * K, ry: 17 * K, rxOut: 67 * K };
-  const boxTop = top - RIVE_BODY.y * ky;
-  const boxH = ART.h * ky;
+  // The entrance (enter): the preloader's hole and jump, in her asset's units
+  // (the SVG below is her 163-wide box, laid where the design puts her).
   useEffect(() => {
-    const el = canvas.current, hole = holeEl.current;
-    if (!enter || !el || !hole) return;
-    if (prefersReducedMotion()) { el.setAttribute("data-entered", ""); hole.style.display = "none"; return; }
+    const el = canvas.current, svg = stage.current;
+    if (!enter || !el || !svg) return;
+    // The file stands in for the drawing, in place.
+    const handOver = () => {
+      el.setAttribute("data-entered", "");
+      svg.style.display = "none";
+      held.current = false;
+      rive.current?.play?.();
+    };
+    if (prefersReducedMotion()) return handOver();
     const P = tokens.motion.preloader;
     let killed = false;
-    const st = { y: 230 * K, sx: 1, sy: 1 };
-    const px = (v: number) => parseFloat(r(v)) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    const st = { y: 230, sx: 1, sy: 1, shadow: 0, file: 0 };
     const paint = () => {
-      // Her feet are the origin of the stretch; above the hole's middle only
-      // while she is still coming out of it.
-      const shown = HOLE.cy - (boxTop + st.y);
-      const cut = Math.max(0, boxH - shown);
-      el.style.transform = `translateY(${px(st.y)}px) scale(${st.sx}, ${st.sy})`;
-      el.style.clipPath = cut > 0 ? `inset(0 0 ${(cut / boxH) * 100}% 0)` : "";
+      // Her feet are the origin of the stretch.
+      body.current?.setAttribute(
+        "transform",
+        `translate(${FOOT.x} ${FOOT.y + st.y}) scale(${st.sx} ${st.sy}) translate(${-FOOT.x} ${-FOOT.y})`,
+      );
+      shadow.current?.setAttribute("transform", shadowAttr(st.shadow));
+      eye.current?.setAttribute("transform", eyeToFile(st.file));
     };
-    el.style.transformOrigin = `50% ${((RIVE_BODY.y + RIVE_BODY.h) / ART.h) * 100}%`;
+    inHole.current?.setAttribute("clip-path", "url(#plHoleClip-works)");
     paint();
-    const tl = gsap.timeline({ paused: true, onUpdate: paint, onComplete: () => { el.style.transform = ""; el.style.clipPath = ""; hole.style.display = "none"; } });
-    tl.to(hole, { keyframes: [
-      { scale: "1.12 1.2", duration: P.hole * 0.6, ease: EASE.out },
-      { scale: "1 1", duration: P.hole * 0.4, ease: "sine.inOut" },
+    const tl = gsap.timeline({
+      paused: true,
+      onUpdate: paint,
+      // The drawing stays until the file has drawn, however late.
+      onComplete: () => void pinkyReady().then(() => { if (!killed) handOver(); }),
+    });
+    tl.to(hole.current, { keyframes: [
+      { attr: { rx: HOLE.rx * 1.12, ry: HOLE.ry * 1.2 }, duration: P.hole * 0.6, ease: EASE.out },
+      { attr: { rx: HOLE.rx, ry: HOLE.ry }, duration: P.hole * 0.4, ease: "sine.inOut" },
     ] }, 0);
     tl.addLabel("peek", P.hole);
     tl.to(st, { keyframes: [
-      { y: 55 * K, sx: 0.97, sy: 1.04, duration: 0.24, ease: EASE.out },
+      { y: 55, sx: 0.97, sy: 1.04, duration: 0.24, ease: EASE.out },
       { sx: 1, sy: 1, duration: 0.12, ease: "sine.out" },
     ] }, "peek");
     tl.addLabel("up", `peek+=${0.24 + 0.12 + 0.35}`);
     tl.to(st, { keyframes: [
-      { y: -140 * K, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
+      { y: -140, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
       { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },
     ] }, "up");
-    tl.to(hole, { width: px(2 * HOLE.rxOut), left: px(HOLE.cx - HOLE.rxOut), duration: P.jump * 0.6, ease: EASE.settle }, "up");
-    tl.to(hole, { scale: "0 0", duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
+    tl.to(hole.current, { attr: { rx: HOLE.rxOut, ry: HOLE.ryOut }, duration: P.jump * 0.6, ease: EASE.settle }, "up");
+    tl.to(hole.current, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
+    // Out of the hole: nothing cuts her on the way down.
+    tl.add(() => inHole.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
     tl.addLabel("down", `up+=${P.jump + 0.08}`);
     tl.to(st, { keyframes: [
       { y: 0, sx: 0.97, sy: 1.04, duration: 0.42, ease: "power2.in" },
       { sx: 1.12, sy: 0.88, duration: 0.07, ease: "power2.out" },
       { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
     ] }, "down");
+    // No shadow in the air: it spreads from under her as she touches down.
+    tl.to(st, { shadow: 1, duration: P.shadow, ease: EASE.out }, "down+=0.42");
+    tl.to(st, { file: 1, duration: 0.2, ease: "sine.inOut" }, "down+=0.49");
     // After the page has arrived, a beat into the headings, and once the
     // file has drawn (at most motion.preloader.wait).
     arrived()
@@ -152,18 +179,12 @@ export default function Pinky({
       ]))
       .then(() => {
         if (killed) return;
-        el.setAttribute("data-entered", "");
         tl.play();
       });
     return () => {
       killed = true;
       tl.kill();
-      el.style.transform = "";
-      el.style.clipPath = "";
-      el.setAttribute("data-entered", "");
-      hole.style.display = "none";
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enter]);
 
   // The board is laid out in rem, so a resize changes the canvas box without
@@ -183,7 +204,7 @@ export default function Pinky({
     const el = canvas.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => (e.isIntersecting ? rive.current?.play?.() : rive.current?.pause?.()),
+      ([e]) => (e.isIntersecting && !held.current ? rive.current?.play?.() : rive.current?.pause?.()),
       { rootMargin: "200px 0px" },
     );
     io.observe(el);
@@ -193,12 +214,25 @@ export default function Pinky({
   return (
     <>
     {enter && (
-      <div
-        ref={holeEl}
-        className="pinkyHole"
+      <svg
+        ref={stage}
+        className="pinkyStage"
         aria-hidden
-        style={{ left: r(HOLE.cx - HOLE.rx), top: r(HOLE.cy - HOLE.ry), width: r(2 * HOLE.rx), height: r(2 * HOLE.ry) }}
-      />
+        viewBox={`0 0 ${ART_BOX.w} ${ART_BOX.h}`}
+        style={{ left: r(left), top: r(top), width: r(ART_BOX.w * s), height: r(ART_BOX.h * s) }}
+      >
+        <defs>
+          <clipPath id="plHoleClip-works" clipPathUnits="userSpaceOnUse">
+            <path d={holeClip(HOLE, 2000)} />
+          </clipPath>
+        </defs>
+        <ellipse ref={hole} className="pinkyHole" cx={HOLE.cx} cy={HOLE.cy} rx={0} ry={0} />
+        <g ref={inHole} clipPath="url(#plHoleClip-works)">
+          <g ref={body} transform="translate(0 230)">
+            <PinkyDrawing id="works" shadow={shadow} eye={eye} />
+          </g>
+        </g>
+      </svg>
     )}
     <canvas
       ref={canvas}
