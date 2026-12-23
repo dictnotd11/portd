@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Project page: the first picture starts on the same line as the texts (J11)
+- Changed: on a project's page the first picture's top is level with the project's name and the skills again (desktop), and the pictures are 80 px apart again, 40 on the phone. Since the whole-site review (#5) the picture began one gap too low and the pictures stood two gaps apart: the hidden half of `Picture` (its `<source>`) took a place of its own in the column. Fixed in `components/Picture.tsx`, for every column that will hold a picture.
+- Commits: see this push.
+- Checked (group J: J1–J11, but J1 and J6, the pink, not replayed: untouched; J9 is content), production build. Chromium: picture, name and skills at the same height on all 9 projects at 1440 × 800, and on the first at 1366 × 650, 1920 × 1080, 2000 × 1140; phone board at 390 × 664, 820 × 1180, 844 × 390; scroll down, to the foot and back; PREV. / NEXT; no page errors, no sideways overflow; text audit 0 on this page, both boards. Every picture of Home and Archive is where it was, 7 sizes. Firefox and WebKitGTK, windows 1440, 1366 and 500 wide: the same line, the same gaps. Not run: layout:probe (no type changed). Not checked: a real iPhone.
+- Effect: + the top line of the page is straight and a project's pictures read closer together. − none known.
+
 ## 2026-12-23 · Archive: a reload opens on project (01), the corner button glides slower (K9, K10)
 - Changed: on the Archive, both boards, a reload opens on project (01) with the headline and Go to; before, it landed part-way along the strip. Back and forward still return to the place. The corner button's glide takes 1.8 to 3.4 s by the way to go (it was 1.2 s, most of it in the first 0.3 s), eased in and out, and the button leaves as it is pressed. On the phone the glide is now the site's own, not the browser's. Tokens `motion.collect.nextPace`, `nextGlideMin`, `nextGlideMax`.
 - Commits: see this push.
