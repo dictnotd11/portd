@@ -41,6 +41,7 @@ export function intro(
     (board.matches("[data-section]") ? board : board.querySelector<HTMLElement>('[data-section="hero"]')) ?? board;
   const splits: SplitText[] = [];
   const undoMasks: (() => void)[] = [];
+  let down = false;
   const tl = gsap.timeline({
     defaults: { ease: EASE.out },
     // The split is scaffolding. Taking it down afterwards puts the hero's own
@@ -127,10 +128,12 @@ export function intro(
   // the pink, and the entrance waits for the pink to come round (lib/arrival.ts).
   if (waiting() || hooks.when) {
     tl.pause();
-    Promise.all([waiting() ? arrived() : null, hooks.when]).then(() => tl.play());
+    Promise.all([waiting() ? arrived() : null, hooks.when]).then(() => { if (!down) tl.play(); });
   }
 
   return () => {
+    // Taken down while still waiting: the wait must not start it afterwards.
+    down = true;
     tl.kill();
     splits.forEach((s) => s.revert());
     undoMasks.forEach((u) => u());

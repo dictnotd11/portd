@@ -1089,6 +1089,15 @@ a.railHit { cursor: pointer; }
 .colStrip a, .colPic { pointer-events: auto; }
 .colPanel.colBleed { z-index: 5; top: var(--bleed-t, 0px); width: var(--bleed-w, 100vw); height: var(--bleed-h, 100svh); }
 .colBleedPic { inset: 0; }
+.colLayout { position: absolute; inset: 0; }
+/* The corner button (components/CornerNext.tsx): x and y are its centre. The shape is its clip. */
+.cornerNext {
+  position: absolute; z-index: 3; transform: translate(50%, 50%); visibility: hidden;
+  margin: 0; padding: 0; border: 0; background: var(--color-pink); color: var(--color-white);
+  will-change: clip-path; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.cornerNext:focus-visible { outline: none; }
+.cornerNext svg { position: absolute; left: 50%; top: 50%; display: block; }
 .colRow { position: absolute; left: 0; width: 100%; }
 .colLive { position: absolute; z-index: var(--layer-type); }
 .colPanel { position: absolute; top: 0; height: 100%; }
