@@ -8,6 +8,7 @@ import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { fontsReady } from "@/lib/fonts";
+import { clearOf } from "@/lib/maskup";
 import { PREVIEW_EVENT, type PreviewDetail, applyDraft, transitionTuning as P } from "@/lib/transitionTuning";
 import { knownOwner } from "@/lib/owner";
 
@@ -34,7 +35,8 @@ import { knownOwner } from "@/lib/owner";
  * `data-page-name` where its word is not the page's name. A link into a
  * project's page also has `data-page-tail`: the name's second line, and the
  * name is set the project's way (Moraic, then Swear a line down, with the
- * credit; Figma 70:594, .coverProj).
+ * credit; Figma 70:594, .coverProj) and comes and goes word by word instead
+ * of letter by letter (owner, 2026-12-23).
  *
  * On a phone there is no cursor, so the shape floods out of the tapped
  * button's own box, the size the lens would have been.
@@ -140,21 +142,41 @@ function pageName(link: HTMLAnchorElement): CoverName {
   return { name: words.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) };
 }
 
-/** Letters, each in its own mask, appended to `line`. */
-function maskLetters(line: HTMLElement, text: string): HTMLElement[] {
-  const out: HTMLElement[] = [];
-  for (const ch of Array.from(text)) {
-    const mask = document.createElement("span");
-    mask.className = "coverName__mask";
-    const glyph = document.createElement("span");
-    glyph.className = "coverName__glyph";
-    glyph.textContent = ch === " " ? "\u00a0" : ch;
-    mask.appendChild(glyph);
-    line.appendChild(mask);
-    out.push(glyph);
-  }
-  return out;
+/** `text` in a mask of its own, appended to `line`; returns the piece that moves. */
+function maskPiece(line: HTMLElement, text: string): HTMLElement {
+  const mask = document.createElement("span");
+  mask.className = "coverName__mask";
+  const glyph = document.createElement("span");
+  glyph.className = "coverName__glyph";
+  glyph.textContent = text;
+  mask.appendChild(glyph);
+  line.appendChild(mask);
+  return glyph;
 }
+
+/** Letters, each in its own mask: a page's name. */
+function maskLetters(line: HTMLElement, text: string): HTMLElement[] {
+  return Array.from(text).map((ch) => maskPiece(line, ch === " " ? "\u00a0" : ch));
+}
+
+/** Words, each in its own mask, the spaces between them left standing: a project's name. */
+function maskWords(line: HTMLElement, text: string): HTMLElement[] {
+  return text.split(/\s+/).filter(Boolean).map((word, i) => {
+    if (i) line.append(" ");
+    return maskPiece(line, word);
+  });
+}
+
+/** A project's name is up (words), not a page's (letters). */
+const isProject = (host: HTMLElement) => host.classList.contains("coverName--proj");
+
+/**
+ * How far each piece is parked below its mask (dir 1) or sent above it
+ * (−1), in yPercent. A letter goes `travel`; a word goes at least that, and
+ * as far as its own ink needs to be out of sight (`clearOf`).
+ */
+const awayOf = (host: HTMLElement, pieces: HTMLElement[], dir: 1 | -1): number[] =>
+  pieces.map((el) => (isProject(host) ? clearOf(el, dir, P.travel) : dir * P.travel));
 
 /**
  * The scale a project's name is drawn at (.coverProj, --cover-k): on the
@@ -180,9 +202,9 @@ function projectScale(host: HTMLElement): number {
 }
 
 /**
- * The name, set letter by letter, each letter in a mask of its own. Written
- * into the board's own name line (desktop or phone, whichever is showing),
- * in place of the head's stand-in. Returns the letters that move.
+ * The name, set letter by letter (a project's word by word), each piece in
+ * a mask of its own. Written into the board's own name line (desktop or phone, whichever is showing),
+ * in place of the head's stand-in. Returns the pieces that move.
  */
 function setName(host: HTMLElement, name: string, tail?: string): HTMLElement[] {
   const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
@@ -194,7 +216,7 @@ function setName(host: HTMLElement, name: string, tail?: string): HTMLElement[] 
     const head = host.querySelector<HTMLElement>(".coverProj__head");
     const tl = host.querySelector<HTMLElement>(".coverProj__tail");
     if (!head || !tl) return [];
-    const moving = [...maskLetters(head, name), ...maskLetters(tl, tail!)];
+    const moving = [...maskWords(head, name), ...maskWords(tl, tail!)];
     projectScale(host);
     // The credit rises with them, word by word, after the name.
     moving.push(...host.querySelectorAll<HTMLElement>(".coverProj__by .coverName__glyph"));
@@ -348,8 +370,8 @@ export default function PageTransition() {
 
     /**
      * The pink floods out of `from` until it covers the window; when it
-     * covers nameAt of the screen the name rises letter by letter (seen only
-     * where the pink has reached), and once it has stood whole for nameHold
+     * covers nameAt of the screen the name rises letter by letter, a project's
+     * word by word (seen only where the pink has reached), and once it has stood whole for nameHold
      * `then` runs.
      */
     const flood = (from: Shape, said: CoverName, then: () => void) => {
@@ -357,7 +379,8 @@ export default function PageTransition() {
       shape = { ...from };
       const R = coverRadius(from.x, from.y);
       const letters = setName(nameHost, said.name, said.tail);
-      gsap.set(letters, { yPercent: P.travel });
+      const below = awayOf(nameHost, letters, 1);
+      gsap.set(letters, { yPercent: (i: number) => below[i] });
       gsap.ticker.remove(tick);
       gsap.ticker.add(tick);
       tween = gsap.timeline({ onComplete: then });
@@ -370,7 +393,7 @@ export default function PageTransition() {
       }, 0);
       if (letters.length) {
         const share = Math.max(0, (P.nameAt - run.from) / Math.max(1e-6, 1 - run.from));
-        tween.to(letters, { yPercent: 0, duration: P.nameIn, ease: P.nameInEase, stagger: P.nameInStagger }, timeAt(Math.min(1, share), P.expand, P.spreadEase));
+        tween.to(letters, { yPercent: 0, duration: P.nameIn, ease: P.nameInEase, stagger: isProject(nameHost) ? P.wordInStagger : P.nameInStagger }, timeAt(Math.min(1, share), P.expand, P.spreadEase));
       }
       tween.to({}, { duration: P.nameHold });
     };
@@ -415,20 +438,23 @@ export default function PageTransition() {
         const R0 = shape.w / 2;
         const clear = run.coverOf(Math.max(0, 1 - (reach + 2 * P.jag) / R0));
         const leaveAt = Math.min(1, Math.max(P.nameOutAt, clear));
-        // Every line of the name leaves at the same moment, each letter by
-        // letter within its own line (owner, 2026-12-22): a project's name
-        // has three lines (Moraic, Swear, the credit), and one stagger run
-        // through all of them held the Swear line still until the pink had
-        // already cut it.
+        // A page's name leaves letter by letter. A project's leaves word by
+        // word through both its lines, in reading order (owner, 2026-12-23),
+        // and the credit goes at the same moment as the first word: one
+        // letter-by-letter run through everything once held the Swear line
+        // still until the pink had already cut it (owner, 2026-12-22).
         const at = timeAt(1 - leaveAt, P.shrink, P.spreadEase);
-        const lines = new Map<Element, HTMLElement[]>();
-        for (const g of letters) {
-          const line = g.closest(".coverProj__head, .coverProj__tail, .coverProj__by, .coverName__line") ?? g.parentElement!;
-          if (!lines.has(line)) lines.set(line, []);
-          lines.get(line)!.push(g);
-        }
-        for (const group of lines.values()) {
-          tween.to(group, { yPercent: -P.travel, duration: P.nameOut, ease: P.nameOutEase, stagger: P.nameOutStagger }, at);
+        const words = isProject(nameHost);
+        const above = awayOf(nameHost, letters, -1);
+        const up = new Map(letters.map((g, i) => [g, above[i]]));
+        const credit = letters.filter((g) => g.closest(".coverProj__by"));
+        const name = letters.filter((g) => !credit.includes(g));
+        for (const group of [name, credit]) {
+          if (!group.length) continue;
+          tween.to(group, {
+            yPercent: (_: number, g: HTMLElement) => up.get(g)!, duration: P.nameOut, ease: P.nameOutEase,
+            stagger: words ? P.wordOutStagger : P.nameOutStagger,
+          }, at);
         }
       }
     };
@@ -592,8 +618,8 @@ export default function PageTransition() {
       leaving = true;
       tween?.kill();
       document.documentElement.classList.add("leaving");
-      flood({ x: d.x, y: d.y, w: d.w, h: d.h }, { name: d.name }, () => {
-        const letters = Array.from(nameHost.querySelectorAll<HTMLElement>(".coverName__glyph"));
+      flood({ x: d.x, y: d.y, w: d.w, h: d.h }, { name: d.name, tail: d.tail }, () => {
+        const letters = Array.from(nameHost.querySelectorAll<HTMLElement>(".coverName__glyph")).filter((g) => g.getClientRects().length);
         drawBack(letters, () => {
           leaving = false;
           document.documentElement.classList.remove("leaving");

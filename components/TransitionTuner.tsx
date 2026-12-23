@@ -90,11 +90,14 @@ export default function TransitionTuner() {
     try { localStorage.removeItem(DRAFT_KEY); } catch {}
   };
 
-  const run = () => {
+  /** Plays it with this page's name, or as into the first project linked here (word by word). */
+  const run = (project = false) => {
+    const link = project ? document.querySelector<HTMLElement>("a[data-page-tail]") : null;
+    const said = link ? { name: link.dataset.pageName ?? "", tail: link.dataset.pageTail } : { name: hereName() };
     const b = runRef.current?.getBoundingClientRect();
     const detail: PreviewDetail = b
-      ? { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width + 20, h: b.height + 14, name: hereName() }
-      : { x: innerWidth / 2, y: innerHeight / 2, w: 60, h: 60, name: hereName() };
+      ? { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width + 20, h: b.height + 14, ...said }
+      : { x: innerWidth / 2, y: innerHeight / 2, w: 60, h: 60, ...said };
     window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail }));
   };
 
@@ -130,7 +133,8 @@ export default function TransitionTuner() {
   return (
     <div className="transitionTuner" data-no-track data-cursor="off">
       <div className="transitionTunerBar">
-        <button ref={runRef} className="transitionTunerRun" onClick={run}>Chạy thử</button>
+        <button ref={runRef} className="transitionTunerRun" onClick={() => run()}>Chạy thử</button>
+        <button className="transitionTunerRun" onClick={() => run(true)}>Chạy thử vào project</button>
         <button className="railTunerToggle" onClick={toggle}>
           {open ? "Đóng" : "Chỉnh chuyển trang"}{changed.length ? ` · ${changed.length}` : ""}
         </button>
