@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-328 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+334 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -635,6 +635,26 @@ The Works page: the hero's poster deck run as a picker. One project at a time st
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.rail.perspective` | 3 | How strong the perspective is, against the lens the design was fitted with (1400 px on desktop): above 1 flatter, below 1 deeper. Tunable live on /works. |
+
+### motion.rail.lens
+
+Where the strip is looked at from (owner, 2026-12-23). All 0 is the design: the eye straight in front of every sheet. Stronger the deeper the perspective. Tunable live on /works (Phối cảnh).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.lens.shared` | 0 | 0: every sheet is seen from straight in front of it. 1: one eye for the whole strip, in front of the middle slot, so the side sheets are seen from the side. |
+| `motion.rail.lens.x` | 0 | How far the eye steps aside, in pixels of the desktop board: right is above 0. |
+| `motion.rail.lens.y` | 0 | How far the eye steps down, in pixels of the desktop board: up is below 0. |
+
+### motion.rail
+
+The Works page: the hero's poster deck run as a picker. One project at a time stands in the big middle slot; scrolling pushes the deck on by one.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.rail.swing` | 0 | How far the side sheets are turned away from the middle one: 1 the design (up to 93 degrees, so a sheet spins on its way), 0 every sheet keeps the middle one's turn. Tunable live on /works. |
+| `motion.rail.flex` | 0.6 | How differently the side sheets bow from the middle one: 1 the design, 0 the same bow all the way. Tunable live on /works. |
+| `motion.rail.apart` | 32 | Board pixels two sheets keep between them, whatever the speed: nearer than that the air pushes them apart (lib/railApart.ts). 0 lets them touch. Tunable live on /works. |
 | `motion.rail.shade` | 0 | How much the paper darkens where it turns away from the viewer, so the curl reads. 0 is flat colour. Tunable live on /works. |
 
 ### motion.rail.enter

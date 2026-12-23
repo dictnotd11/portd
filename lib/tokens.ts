@@ -383,6 +383,14 @@ export const tokens = {
         falloff: 4,
       },
       perspective: 3,
+      lens: {
+        shared: 0,
+        x: 0,
+        y: 0,
+      },
+      swing: 0,
+      flex: 0.6,
+      apart: 32,
       shade: 0,
       enter: {
         distance: 6,

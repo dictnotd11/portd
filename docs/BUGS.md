@@ -132,6 +132,7 @@ Open or waiting (2026-12-23):
 | F8 | Thiết kế · Responsive | 2026-12-22 | Works › Projects on the phone: the posters should be 4:3 across | phone | Đã sửa (see this push) |
 | F3 | Thiết kế · Element: Preloader, Pinky | 2026-12-21 | Works page: on load the portrait just stands there (no mask entrance) and Pinky pops in; she should come up out of a hole and jump, as in the preloader | desktop (the phone /works has neither) | Đã sửa (see this push) |
 | F9 | Thiết kế · Nội dung | 2026-12-22 (found) | Works › Projects: all 9 projects carry the design's sample copy (Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng, Chú thích, Tháng 12), and projects 5–9 its year, 2025: not facts about the projects | both | Mở (CMS content) |
+| F10 | Thiết kế · Element: poster | 2026-12-23 | Works page: "poster cứ bị xoay khi lướt chuyển làm chạm mép poster ngay trên": between two slots a poster turned up to 93° and its corner ran 40–81 px into the one above | desktop; on the phone they came within 2–12 px | Đã sửa, chờ chủ xem (see this push): the turn between slots is gone and neighbours keep 32 px apart (`motion.rail.swing`, `flex`, `apart`, `lib/railApart.ts`) |
 
 ## G. MoreWorks and Footer
 

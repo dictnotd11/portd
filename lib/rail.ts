@@ -24,7 +24,7 @@
  * pass smoothly through the three designed poses. Standing in a slot, the
  * sheet is exactly the designed one.
  */
-import { type Pose, paperMesh } from "./paper3d";
+import { type Eye, type Pose, paperMesh } from "./paper3d";
 import { tokens } from "./tokens";
 
 /** One cubic Bézier: from, control, control, to. */
@@ -186,14 +186,34 @@ type Knots = {
   pose: Pose[];
 };
 
+/**
+ * How the strip is looked at. `perspective` stretches the lens the design was
+ * fitted with (above 1 flatter, below 1 deeper). By design each sheet has the
+ * eye straight in front of it; `shared` moves the eye towards one point for
+ * the whole strip (0 each its own, 1 one eye for all, over the middle slot),
+ * and `x`, `y` step it aside, in board pixels of the desktop board.
+ */
+export type Lens = { perspective: number; shared: number; x: number; y: number };
+const FITTED: Lens = { perspective: 1, shared: 0, x: 0, y: 0 };
+
+/** Where the eye stands for this sheet, from the sheet's own centre. */
+export function eyeOn(p: Pose, path: RailPath, lens: Lens): Eye {
+  const k = path.focal / DESK_RAIL.focal;
+  const { current } = path.slots;
+  return {
+    x: lens.shared * (current.x - p.x) + lens.x * k,
+    y: lens.shared * (current.y - p.y) + lens.y * k,
+  };
+}
+
 /** The sheet's outline on the board, for telling whether it is on stage. */
-function boundsOf(p: Pose, focal: number) {
-  const m = paperMesh(p, focal);
+function boundsOf(p: Pose, path: RailPath, lens: Lens) {
+  const m = paperMesh(p, path.focal * lens.perspective, eyeOn(p, path, lens));
   return { x0: m.x0, y0: m.y0, x1: m.x1, y1: m.y1 };
 }
 
-function offStage(p: Pose, path: RailPath) {
-  const b = boundsOf(p, path.focal);
+function offStage(p: Pose, path: RailPath, lens: Lens) {
+  const b = boundsOf(p, path, lens);
   const { w, h } = path.board;
   const { x: mx, y: my } = path.margin;
   return b.x0 > w + mx || b.x1 < -mx || b.y0 > h + my || b.y1 < -my;
@@ -205,13 +225,20 @@ function offStage(p: Pose, path: RailPath) {
  * a power of their designed ratio: 0 all the same size, 2 twice the
  * contrast), `falloff` how fast a sheet keeps shrinking once it is past a
  * side slot on its way off the screen (0 not at all).
+ *
+ * And how much a sheet changes on its way from slot to slot, both 1 by
+ * design: `swing` how far the side sheets are turned away from the middle one
+ * (yaw, pitch, roll), `flex` how differently they bow. The designed side
+ * sheets are turned up to 93 degrees from the middle one, so a sheet passing
+ * between them spun like a card. At 0 it keeps the middle sheet's turn all
+ * the way. The middle slot is the designed sheet whatever they say.
  */
-export type Sizing = { contrast: number; falloff: number };
-const DESIGNED: Sizing = { contrast: 1, falloff: 1 };
+export type Sizing = { contrast: number; falloff: number; swing: number; flex: number };
+const DESIGNED: Sizing = { contrast: 1, falloff: 1, swing: 1, flex: 1 };
 
 const KNOTS = new WeakMap<RailPath, Map<string, Knots>>();
-function knotsOf(path: RailPath, sizing: Sizing = DESIGNED): Knots {
-  const key = `${sizing.contrast.toFixed(3)}|${sizing.falloff.toFixed(3)}`;
+function knotsOf(path: RailPath, sizing: Sizing, lens: Lens): Knots {
+  const key = [sizing.contrast, sizing.falloff, sizing.swing, sizing.flex, lens.perspective, lens.shared, lens.x, lens.y].map((v) => v.toFixed(3)).join("|");
   let cache = KNOTS.get(path);
   if (!cache) { cache = new Map(); KNOTS.set(path, cache); }
   // A slider being dragged asks for many sizings; keep only the recent ones.
@@ -220,7 +247,17 @@ function knotsOf(path: RailPath, sizing: Sizing = DESIGNED): Knots {
   if (hit) return hit;
   const T = tableOf(path);
   const mid = path.slots.current.s;
-  const sized = (p: Pose): Pose => ({ ...p, s: mid * Math.pow(p.s / mid, sizing.contrast) });
+  const c = path.slots.current;
+  const part = (side: number, middle: number, k: number) => middle + (side - middle) * k;
+  const sized = (p: Pose): Pose => ({
+    ...p,
+    s: mid * Math.pow(p.s / mid, sizing.contrast),
+    yaw: part(p.yaw, c.yaw, sizing.swing),
+    pitch: part(p.pitch, c.pitch, sizing.swing),
+    roll: part(p.roll, c.roll, sizing.swing),
+    cu: part(p.cu, c.cu, sizing.flex),
+    cv: part(p.cv, c.cv, sizing.flex),
+  });
   const prev = sized(path.slots.prev), current = path.slots.current, next = sized(path.slots.next);
   const rel = (p: Pose) => {
     const s = nearestOn(T, p.x, p.y);
@@ -239,7 +276,7 @@ function knotsOf(path: RailPath, sizing: Sizing = DESIGNED): Knots {
       const s = end.s + dir * d;
       const [ax, ay] = pointOn(T, s);
       const at = { ...end.pose, x: ax + end.pose.x, y: ay + end.pose.y, s: shrink(end, d, pitch) };
-      if (offStage(at, path)) {
+      if (offStage(at, path, lens)) {
         const d2 = d + 60;
         return { s: end.s + dir * d2, pose: { ...end.pose, s: shrink(end, d2, pitch) } };
       }
@@ -279,8 +316,8 @@ function monotone(v: number[], x: number) {
 }
 
 /** The sheet's pose at rail position u (clamped to -2 … +2). */
-export function poseAt(u: number, path: RailPath, sizing: Sizing = DESIGNED): Pose {
-  const K = knotsOf(path, sizing);
+export function poseAt(u: number, path: RailPath, sizing: Sizing = DESIGNED, lens: Lens = FITTED): Pose {
+  const K = knotsOf(path, sizing, lens);
   const x = Math.max(-2, Math.min(2, u)) + 2;
   const s = monotone(K.s, x);
   const [ax, ay] = pointOn(K.table, s);

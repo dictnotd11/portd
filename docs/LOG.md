@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Works page: posters no longer spin into each other; the lens on the panel (F10)
+- Changed: on the Works page, both boards, a poster keeps its turn on its way from slot to slot (before: up to 93°), changes its bow less, and neighbours always keep about 32 px between them (`lib/railApart.ts`). The middle poster at rest is unchanged; the ones above and below stand turned as it is, no longer as Figma draws them. Panel Chỉnh poster: new group Phối cảnh (Tiêu cự, now up to 8; Chung một điểm nhìn; Điểm nhìn ngang; Điểm nhìn dọc), and in Lúc bay: Độ xoay giữa các chỗ, Độ đổi dáng cong, Khoảng hở tối thiểu. The owner's saved values are untouched.
+- Commits: see this push.
+- Checked (group F: F2, F4–F7, F10; the section Works on Home is not touched): a script running the rail's own code at 60 fps, one step and five steps, both ways: least room between neighbours −46 / −81 px before, 29 px or more after on the desktop, 2 → 25 px on the phone; no added jerk. Production build, Chromium: filmed at 33 ms steps before and after at 1440 × 800; stills at 1440 × 900, 1366 × 650, 2560 × 1200, 820 × 1180, 375 × 553, 844 × 390, no page errors, no sideways overflow; hover, leaving to ARCHIVE, press into a project, reduced motion; every knob of the panel saves to its own number (34 of 34). Not run: Firefox, WebKit, a real iPhone, text:audit, layout:probe (no type or layout changed).
+- Effect: + the strip reads as sheets flying in line, and they no longer touch. − with the lens at its extremes two posters can still brush, mostly off the board; the side posters differ from Figma; measuring the room costs under 1 ms a frame here.
+
 ## 2026-12-23 · Archive: the corner button brings the menu back (K7)
 - Changed: on the Archive, both boards, a pink button with a white cross scales in at the bottom right once the page is half a window past its first slide; the pink runs out into the corner under the cursor. Pressed, the page glides to the next project, which becomes the first slide: (collect) Archived and Go to come down again, and so on round the strip. 2nd, 4th… projects are laid out like the 1st while they are the first slide. The strip also keeps its panel when the window changes size (K8). Tokens `motion.collect.next*`, `phoneNext*`.
 - Commits: see this push.
