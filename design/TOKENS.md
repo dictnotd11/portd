@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-345 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+346 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -564,6 +564,7 @@ The home page's first open in a visit, desktop board (Figma Port 2028 › Preloa
 | `motion.preloader.peek` | 2000ms | Scene 5 (owner, 2026-12-18): out of the hole a little (her whole eye over its mouth), a look left, a look right, back at the reader, then the jump. The whole of it, 2 s (owner, 2026-12-18): up in the first 12%, left from 17.5%, right from 52.5%, front from 86%. |
 | `motion.preloader.jump` | 600ms | Scene 6: the jump, 140 px above her landing, on a light stretch (0.97 × 1.05; owner, 2026-12-18). She turns round once on the way up (spin). The hole stays open until the trains are out of it. |
 | `motion.preloader.holeClose` | 300ms | Scene 6: the hole drawing in to nothing. |
+| `motion.preloader.shadow` | 220ms | Scene 7, and her entrance on /works: her shadow spreading from under her, from the moment she touches the ground. None before that (owner, 2026-12-23: no shadow while she has not landed). |
 | `motion.preloader.wait` | 6000ms | The longest any one thing the home page needs (the Rive Pinky, a picture, the page's load) is waited for before it counts as done. Nothing holds her jump (owner, 2026-12-18: no delay before the preloader runs). |
 | `motion.preloader.trainDelay` | 80ms | Scenes 6–7 (owner, 2026-12-18): after she leaves the hole, the first sheet of each train follows her out this much later. |
 | `motion.preloader.trainLag` | 150ms | Between the sheets of one train, nose to tail on the same path. |

@@ -14,7 +14,8 @@ import { r } from "@/lib/px";
 import { BREAKPOINT } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { DUR, EASE } from "@/lib/motion";
-import { ART_MID, BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
+import { ART_MID, EYE, FOOT, HOLE_ART, eyeToFile, holeClip, shadowAttr } from "@/lib/pinkyArt";
+import PinkyDrawing from "./PinkyDrawing";
 import { jumpTo } from "@/lib/smoothScroll";
 
 const M = tokens.motion;
@@ -71,7 +72,8 @@ const geoOf = (pinky: { left: number; top: number; width: number }, rest: Omit<G
   const K = pinky.width / 163;
   const REST = { x: pinky.left + ART_MID.x * K, y: pinky.top + ART_MID.y * K };
   // The hole sits under her feet: 204 × 34 for the desktop's 163-wide Pinky.
-  const HOLE = { cx: REST.x - 0.5 * K, cy: REST.y + 56.7 * K, rx: 102 * K, ry: 17 * K, rxOut: 67 * K, ryOut: 11 * K };
+  const H = HOLE_ART;
+  const HOLE = { cx: REST.x + H.dx * K, cy: REST.y + H.dy * K, rx: H.rx * K, ry: H.ry * K, rxOut: H.rxOut * K, ryOut: H.ryOut * K };
   return {
     ...rest,
     K,
@@ -85,9 +87,7 @@ const geoOf = (pinky: { left: number; top: number; width: number }, rest: Omit<G
       rest: at(REST.x, REST.y, K),
     },
     HOLE,
-    // Everything above the hole's middle, and the hole's lower half: a Pinky in
-    // the hole shows above its mouth and over its dark, not under the floor.
-    HOLE_CLIP: `M-2000 -2000H${rest.board.w + 2000}V${HOLE.cy}H${HOLE.cx + HOLE.rx}A${HOLE.rx} ${HOLE.ry} 0 0 1 ${HOLE.cx - HOLE.rx} ${HOLE.cy}H-2000Z`,
+    HOLE_CLIP: holeClip(HOLE, rest.board.w + 2000),
   };
 };
 /** Where a deck's laps start under the board: its arc at 6% (Posters.tsx, the burst). */
@@ -134,12 +134,6 @@ const PHONE: Geo = (() => {
   g.RIGHT = [[cx, cy], [cx + 115, cy - 425], [cx + 285, cy + 110], G];
   return g;
 })();
-/**
- * Her feet, in asset units: squash and stretch happen about them, so she
- * flattens onto the ground and grows up from it instead of shrinking into her
- * middle. Volume is kept roughly: wider means shorter.
- */
-const FOOT = { x: 79, y: 144 };
 const EYE_MID = { x: EYE.cx, y: EYE.cy };
 
 /**
@@ -339,7 +333,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
 
 
     // One state the tweens move; the SVG is written from it every frame.
-    const st = { ...START, lx: 0, ly: 0, shadow: 0, blink: 1, spin: 0, streak: 0 };
+    const st = { ...START, lx: 0, ly: 0, shadow: 0, blink: 1, spin: 0, streak: 0, file: 0 };
     const draw = () => {
       body.current?.setAttribute("transform", poseAttr(st));
       pupil.current?.setAttribute("transform", `translate(${st.lx} ${st.ly})`);
@@ -350,7 +344,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
       eye.current?.setAttribute("visibility", face > 0.03 ? "visible" : "hidden");
       eye.current?.setAttribute(
         "transform",
-        `translate(${EYE_MID.x + SPIN_R * Math.sin(a)} ${EYE_MID.y}) scale(${Math.max(0.03, face)} ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y})`,
+        `translate(${EYE_MID.x + SPIN_R * Math.sin(a)} ${EYE_MID.y}) scale(${Math.max(0.03, face)} ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y}) ${eyeToFile(st.file)}`,
       );
       swoosh.current?.querySelectorAll("path").forEach((el, i) => {
         const { len } = SWOOSH[i];
@@ -359,10 +353,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
         // The streak runs along her front with the turn, left to right.
         el.setAttribute("stroke-dashoffset", String(len * (0.35 - 1.35 * t)));
       });
-      shadow.current?.setAttribute(
-        "transform",
-        `translate(${SHADOW.cx} ${SHADOW.cy}) scale(${st.shadow}) translate(${-SHADOW.cx} ${-SHADOW.cy})`,
-      );
+      shadow.current?.setAttribute("transform", shadowAttr(st.shadow));
     };
     /** A tween of the state that redraws as it goes. */
     const v = (vars: gsap.TweenVars): gsap.TweenVars => ({ onUpdate: draw, ...vars });
@@ -516,14 +507,16 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
       const LAND = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
       const fall = LAND - P.jump;
       // Scene 7: a hang at the top, down on a light stretch, a squash as she
-      // lands, a rebound, rest. Her shadow grows as she comes down.
+      // lands, a rebound, rest. No shadow while she is in the air: it spreads
+      // from under her as she touches the ground (owner, 2026-12-23).
       tl2.addLabel("down", `up+=${P.jump}`);
       tl2.to(st, v({ keyframes: [
         { y: POSE.rest.y, sx: 0.97, sy: 1.04, duration: fall, ease: "power2.in" },
         { sx: 1.12, sy: 0.88, duration: 0.07, ease: "power2.out" },
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
-      tl2.to(st, v({ shadow: 1, duration: fall, ease: "power2.in" }), "down");
+      tl2.to(st, v({ shadow: 1, duration: P.shadow, ease: EASE.out }), `down+=${fall}`);
+      tl2.to(st, v({ file: 1, duration: 0.2, ease: "sine.inOut" }), `down+=${fall + 0.07}`);
       let touched!: () => void;
       const down = new Promise<void>((r) => (touched = r));
       tl2.add(() => { touchdown(); touched(); }, `up+=${LAND}`);
@@ -574,12 +567,6 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
             <clipPath id={`plHoleClip-${board}`} clipPathUnits="userSpaceOnUse">
               <path d={G.HOLE_CLIP} />
             </clipPath>
-            <clipPath id={`plBody-${board}`} clipPathUnits="userSpaceOnUse">
-              <path d={BODY_D} />
-            </clipPath>
-            <mask id={`plEye-${board}`} style={{ maskType: "luminance" }} maskUnits="userSpaceOnUse" x="43" y="10" width="72" height="71">
-              <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
-            </mask>
           </defs>
           <rect ref={occluder} x={HOLE.cx - 160 * G.K} y={HOLE.cy} width={320 * G.K} height={300 * G.K} style={{ fill: "var(--color-bg)" }} visibility="hidden" />
           <g ref={holeOpen} className="preloader__holeOpen">
@@ -587,33 +574,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
           </g>
           <g ref={holeGroup} clipPath={`url(#plHoleClip-${board})`}>
             <g ref={body} transform={poseAttr(START)}>
-              <g ref={shadow} transform="scale(0)">
-                <ellipse
-                  cx={SHADOW.cx}
-                  cy={SHADOW.cy}
-                  rx={SHADOW.rx}
-                  ry={SHADOW.ry}
-                  transform={`rotate(${SHADOW.turn} ${SHADOW.cx} ${SHADOW.cy})`}
-                  fill="#C6B7BD"
-                />
-              </g>
-              <path d={BODY_D} fill="#E11768" />
-              <g clipPath={`url(#plBody-${board})`}>
-              <g ref={eye} mask={`url(#plEye-${board})`}>
-                <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="#FFFFFF" />
-                <g ref={pupil}>
-                  <circle cx={PUPIL.cx} cy={PUPIL.cy} r={PUPIL.r} fill="#000000" />
-                  <ellipse
-                    cx={GLINT.cx}
-                    cy={GLINT.cy}
-                    rx={GLINT.rx}
-                    ry={GLINT.ry}
-                    transform={`rotate(${GLINT.turn} ${GLINT.cx} ${GLINT.cy})`}
-                    fill="#FFFFFF"
-                  />
-                </g>
-              </g>
-              </g>
+              <PinkyDrawing id={board} shadow={shadow} eye={eye} pupil={pupil} />
               <g ref={swoosh} fill="none" stroke="var(--color-purple)" strokeWidth="9" strokeLinecap="round">
                 {SWOOSH.map(({ d, len }, k) => (
                   <path key={k} d={d} strokeDasharray={`${len * 0.35} ${len * 3}`} strokeDashoffset={len * 0.35} opacity="0" />

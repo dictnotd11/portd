@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Pinky: the hole's own mask on the Works page, no shadow in the air (F11, A19)
+- Changed: on the Works page Pinky comes out of the hole cut by its front rim, a curve, as in the preloader; before, a straight line through the hole's middle cut her, and cut her feet again as she landed. Her shadow shows only from the moment she touches the ground, on the Works page and in the preloader, both boards. The change from the drawing to the live Pinky no longer shows (the eye used to jump about 2 px and the shadow change colour). One drawing now serves both (`components/PinkyDrawing.tsx`). Token `motion.preloader.shadow` 220 ms.
+- Commits: see this push.
+- Checked (groups A and F, what concerns Pinky), production build, Chromium only: Works filmed in 50 ms and 16 ms steps before and after at 1440 × 800; end state, idle and blink at 1366 × 650, 1440 × 900, 1100 × 800, a phone window widened to desktop, Home to Works and back, reduced motion. Preloader filmed at 1440 × 800 and 390 × 664, its shadow read frame by frame (0 until touchdown), end state at 375 × 553 and 820 × 1180. No page errors, no sideways overflow. Not run: Firefox, WebKit, a real iPhone or Mac Safari; the posters, cursor and count (code untouched); text:audit, layout:probe (no type or layout changed).
+- Effect: + Pinky comes up and lands the same way on both pages, from one drawing. − she does not answer the pointer on the Works page until she has landed (about 2 s).
+
 ## 2026-12-23 · Archive: Archived by letters, pictures later, corner button; every mask's edge right under its text (K11, K12, C8, C9, H14)
 - Changed: on the Archive, Archived comes in and leaves letter by letter (55 ms apart), and a slide's pictures open 1 s after its first word, while the project's texts are running. After the corner button the headline plays the same entrance as when the page opens, from 80% of the glide (before, the glide itself ran it, in a rush). On every page, text now comes up from right under its own place: before, Archived started 91 px below, a project's headline 107 px. Found on the way and fixed: in Safari's engine PREV., NEXT and GRADUATION PROJECT rose with part of the words missing; the page for a wrong address stayed blank for 3 s. New: `lib/letters.ts`, tokens `motion.collect.picAfter`, `nextHeadAt`, and `maskfar` in text:audit.
 - Commits: see this push.
