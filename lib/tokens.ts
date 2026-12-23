@@ -306,6 +306,10 @@ export const tokens = {
       rise: 0.8,
       riseStagger: 0.04,
       wake: 6,
+      gap: 0.2,
+      back: 0.1,
+      fall: 0.5,
+      home: 24,
     },
     flight: {
       scale: 1.25,

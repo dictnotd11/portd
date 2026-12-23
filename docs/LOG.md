@@ -13,6 +13,18 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Project page: the headline leaves and comes back sooner (J13)
+- Changed: on a project's page (desktop), once Works starts leaving, the row DICT … WORKS glides up 0.2 s later (was 0.34 s). Scrolled back to the top, the row goes down fast and Works Details come down 0.1 s after it; before, the whole run played backwards and the headline came back about 1.4 s after the wheel turned up. With the smooth scroll the return starts 24 px from the top instead of at the glide's last pixel. Tokens `motion.detail.gap`, `back`, `fall`, `home`.
+- Commits: see this push.
+- Checked (group J, all entries), production build, Chromium 1440 × 800 with the smooth scroll, measured frame by frame against main: wheel up → Works Details visible 1.81 s before, 0.55 s after (0.10 s after the page is 24 px from the top); the row starts up 0.2 s after Works. Filmed the return: the row is mostly out of the way when the headline comes in. Turning round mid-run both ways, reduced motion (the two states, no run), no page errors; text audit 0 on this page, both boards; the 9 projects still start on one top line. Not checked: Firefox and WebKit for this timing, a real Mac trackpad.
+- Effect: + the headline answers the scroll at once. − on the way back the last tabs (ARCHIVE, WORKS) are still going down for a moment as Works Details come in.
+
+## 2026-12-23 · Project page: the first picture starts on the same line as the texts (J12)
+- Changed: on a project's page the first picture's top is level with the project's name and the skills again (desktop), and the pictures are 80 px apart again, 40 on the phone. Since the whole-site review (#5) the picture began one gap too low and the pictures stood two gaps apart: the hidden half of `Picture` (its `<source>`) took a place of its own in the column. Fixed in `components/Picture.tsx`, for every column that will hold a picture.
+- Commits: see this push.
+- Checked (group J: J1–J12, but J1, J6 and J11, the pink, not replayed: untouched; J9 is content), production build. Chromium: picture, name and skills at the same height on all 9 projects at 1440 × 800, and on the first at 1366 × 650, 1920 × 1080, 2000 × 1140; phone board at 390 × 664, 820 × 1180, 844 × 390; scroll down, to the foot and back; PREV. / NEXT; no page errors, no sideways overflow; text audit 0 on this page, both boards. Every picture of Home and Archive is where it was, 7 sizes. Firefox and WebKitGTK, windows 1440, 1366 and 500 wide: the same line, the same gaps. Not run: layout:probe (no type changed). Not checked: a real iPhone.
+- Effect: + the top line of the page is straight and a project's pictures read closer together. − none known.
+
 ## 2026-12-23 · Home: End and Home always arrive, Safari included (H9)
 - Changed: on Home the End key reaches the foot and the Home key the top, in WebKit too. The Services fold waits for the browser's own scroll to rest before it moves the page (at once when the site itself glides, and at once when Services comes in again); End, Home, ⌘↓ and ⌘↑ are the site's own glide (1.2 s, like the menu), so neither ExtraPoster's hold nor a layout measured again while the page loads can stop them. The one miss in the review of 2026-12-22 that had no explanation was one of these two.
 - Commits: see this push.
