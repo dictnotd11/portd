@@ -157,33 +157,25 @@ export function useCollectEntrance(
 }
 
 /**
- * A picture in a frame that opens its project, the project's name on the cursor.
+ * A picture in a frame. It is not a link and the cursor keeps its shape over
+ * it (owner, 2026-12-23): the Archive is for looking.
  * `sizes`: how wide the picture is drawn, for the browser to pick its copy by
- * (a frame shows it by cover, so that is more than the frame). Every picture of
- * a project opens the same page: only the `first` is a stop for the Tab key and
- * read out. Off the window they load as the strip nears them (lib/useStrip.ts).
+ * (a frame shows it by cover, so that is more than the frame). Off the window
+ * they load as the strip nears them (lib/useStrip.ts).
  */
-export function Pic({ i, src, field, pan, px, sizes, first, className = "", style }: {
-  i: number; src: string; field: string; pan: number; px?: number; sizes: string; first?: boolean; className?: string; style?: React.CSSProperties;
+export function Pic({ i, src, field, pan, px, sizes, className = "", style }: {
+  i: number; src: string; field: string; pan: number; px?: number; sizes: string; className?: string; style?: React.CSSProperties;
 }) {
-  const w = works[i];
   return (
-    <a
+    <div
       className={`colPic ${className}`}
-      href={w.href}
       data-fig
       data-px={px}
       data-pan={pan}
-      data-cursor-label={w.title}
-      data-page-name={w.head}
-      data-page-tail={w.tail}
-      data-click={`VIEW · ${w.title}`}
-      aria-label={w.title}
-      {...(first ? {} : { tabIndex: -1, "aria-hidden": true })}
       style={style}
     >
       <Picture src={src} sizes={sizes} alt="" loading="lazy" data-field={field} data-item={i} />
-    </a>
+    </div>
   );
 }
 
@@ -223,7 +215,7 @@ function DeskPanel({ kind, i }: Panel) {
             <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
           </div>
         </div>
-        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} first style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
+        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(64), bottom: r(34), gap: r(13) }}>
           <p className="pdTrim d160" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim d160" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
@@ -254,7 +246,7 @@ function DeskPanel({ kind, i }: Panel) {
     <>
       <h2 className="sr-only">{w.title}</h2>
       <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({numberOf(i)})</p>
-      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} sizes={wide(475)} first style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
+      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} sizes={wide(475)} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
       <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440), lineHeight: 1 }}><Lines of={w.categories} /></p>
       <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (

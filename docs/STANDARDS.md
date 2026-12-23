@@ -128,7 +128,7 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - **Parallax** (`DEPTH`): `p` is 0 at rest, +1 with the panel's left edge at the window's right, −1 once wholly gone left; `data-px="s"` sits s·p off its place (date −240, small-picture rows −30 / −70, big text −60, Ảnh Collect +90, Ảnh Collect 2 +60), every picture pans 7% in its frame (116% wide: a slight crop). The bleeding picture lies over its neighbours, so a drifting date comes out from behind it. Reduced motion: the strip runs, nothing at its own depth.
 - **Entrance**: `intro()` with `when`: each panel's type plays once per load as its left edge passes 80% of the window (`ENTER_AT`).
 - **Date**: Tháng in purple, `. ` and Năm faint; no month: the year alone, purple.
-- Every picture opens its project, the name on the cursor.
+- **The pictures are not links** (owner, 2026-12-23: *khi hover vào các hình ảnh không có bấm sang đâu cả nên không dùng hover chuột*, both boards): nothing to press, no name on the cursor, the cursor keeps its shape over them. Projects are opened from WORKS. (Until then every picture opened its project.)
 - Phone (no frame): the same panels in the window's height, wider than the window (`info` 680, `pair` 760, `story` 780), the bleeding picture exactly the window; copy hangs from y 250, under the headline and the Go to row.
 - Short desktop window: the board scales to fit 800 (`--k`), the bleeding picture still fills the window.
 
