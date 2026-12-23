@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { liftOf, maskUp } from "./maskup";
 import { tokens } from "./tokens";
+import { aimOf } from "./smoothScroll";
 
 const M = tokens.motion;
 const D = M.detail;
@@ -12,17 +13,22 @@ const D = M.detail;
  * 2026-12-22; Figma 72:1293).
  *
  * The moment the reader scrolls, Works then Details go up behind their masks
- * (the house's disappear) and, once they are on their way, the row under them
- * (DICT / NGAN NGUYEN, Go to, HOME, COLLECT, WORKS) glides up into their
+ * (the house's disappear) and `detail.gap` (0.2 s) later the row under them
+ * (DICT / NGAN NGUYEN, Go to, HOME, ARCHIVE, WORKS) glides up into their
  * place, piece after piece. It runs by the clock, not by the scroll, so it is
- * the same smooth move however hard the wheel is spun; and it runs back, the
- * row first and the headline after it, only when the pictures are back where
- * they start (the top of the page), not while the reader is on the way.
+ * the same smooth move however hard the wheel is spun.
  *
- * One timeline played forwards and back, so turning round half-way carries on
- * from where every piece is. The masks are up only while it is away from
- * rest. A piece of the row moves by `--up` (0 to 1, .pdRise in globals.css),
- * in the board's own units, so a resize keeps it in place.
+ * Back only when the pictures are back where they start (the top of the
+ * page): the row goes down, fast first (`detail.fall`), and, `detail.back` (0.1 s) after it starts, Works
+ * and Details come down from behind their top edge (owner, 2026-12-23; before,
+ * the whole run played backwards and the headline waited about 0.9 s).
+ * With the smooth scroll on, "at the top" is the glide heading for 0 and
+ * within `detail.home` of it, so the glide's slow last pixels add no wait.
+ *
+ * Each way is its own run from wherever every piece is, so turning round
+ * half-way carries on from there. The masks are up only while it is away
+ * from rest. A piece of the row moves by `--up` (0 to 1, .pdRise in
+ * globals.css), in the board's own units, so a resize keeps it in place.
  *
  * Reduced motion: the same two states, without the run.
  */
@@ -35,38 +41,49 @@ export function headAway(heads: HTMLElement[], row: HTMLElement[], still: boolea
     tl?.kill();
     tl = null;
     masks.forEach((m) => {
-      m.shift.style.visibility = "";
+      gsap.set(m.shift, { clearProps: "transform,visibility" });
       m.done();
     });
     masks = [];
     row.forEach((el) => el.style.removeProperty("--up"));
   };
 
-  const build = () => {
-    masks = heads.map((el) => maskUp(el, M.mask.bleed, { closeTop: true }));
-    const t = gsap.timeline({ paused: true, onReverseComplete: rest });
+  const leave = () => {
+    tl?.kill();
+    if (!masks.length) masks = heads.map((el) => maskUp(el, M.mask.bleed, { closeTop: true }));
+    const t = gsap.timeline();
     masks.forEach((m, i) => {
-      const at = i * M.reel.rowStagger;
-      t.fromTo(m.shift, { yPercent: 0 }, { yPercent: -liftOf(m.shift), duration: M.reel.rowLeave, ease: M.ease.leave }, at);
-      t.set(m.shift, { visibility: "hidden" }, at + M.reel.rowLeave);
+      t.to(m.shift, { yPercent: -liftOf(m.shift), duration: M.reel.rowLeave, ease: M.ease.leave }, i * M.reel.rowStagger);
+      t.set(m.shift, { visibility: "hidden" });
     });
-    t.fromTo(row, { "--up": 0 }, { "--up": 1, duration: D.rise, ease: M.ease.inOut, stagger: D.riseStagger }, M.reel.rowGap);
-    return t;
+    t.to(row, { "--up": 1, duration: D.rise, ease: M.ease.inOut, stagger: D.riseStagger }, D.gap);
+    tl = t;
+    if (still) t.progress(1);
+  };
+
+  const come = () => {
+    tl?.kill();
+    if (still || !masks.length) return rest();
+    const t = gsap.timeline({ onComplete: rest });
+    t.to(row, { "--up": 0, duration: D.fall, ease: M.ease.out, stagger: D.riseStagger }, 0);
+    masks.forEach((m, i) => {
+      t.set(m.shift, { visibility: "visible" }, D.back);
+      t.to(m.shift, { yPercent: 0, duration: M.duration.text, ease: M.ease.out }, D.back + i * M.reel.rowStagger);
+    });
+    tl = t;
   };
 
   const read = () => {
     const y = window.scrollY;
     // A little slack on both sides: a trackpad's tremble is not a scroll, and
-    // a glide's last fraction of a pixel is already home.
-    const want = away ? y > 1 : y > D.wake;
+    // a glide's last pixels are already home.
+    const home = y <= 1 || (aimOf() <= 1 && y <= D.home);
+    // Not away again while the glide is still on its way home.
+    const want = away ? !home : y > D.wake && aimOf() > D.wake;
     if (want === away) return;
     away = want;
-    if (away) {
-      tl ??= build();
-      if (still) tl.progress(1);
-      else tl.play();
-    } else if (still) rest();
-    else tl?.reverse();
+    if (away) leave();
+    else come();
   };
 
   read();

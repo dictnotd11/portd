@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Project page: the headline leaves and comes back sooner (J13)
+- Changed: on a project's page (desktop), once Works starts leaving, the row DICT … WORKS glides up 0.2 s later (was 0.34 s). Scrolled back to the top, the row goes down fast and Works Details come down 0.1 s after it; before, the whole run played backwards and the headline came back about 1.4 s after the wheel turned up. With the smooth scroll the return starts 24 px from the top instead of at the glide's last pixel. Tokens `motion.detail.gap`, `back`, `fall`, `home`.
+- Commits: see this push.
+- Checked (group J, all entries), production build, Chromium 1440 × 800 with the smooth scroll, measured frame by frame against main: wheel up → Works Details visible 1.81 s before, 0.55 s after (0.10 s after the page is 24 px from the top); the row starts up 0.2 s after Works. Filmed the return: the row is mostly out of the way when the headline comes in. Turning round mid-run both ways, reduced motion (the two states, no run), no page errors; text audit 0 on this page, both boards; the 9 projects still start on one top line. Not checked: Firefox and WebKit for this timing, a real Mac trackpad.
+- Effect: + the headline answers the scroll at once. − on the way back the last tabs (ARCHIVE, WORKS) are still going down for a moment as Works Details come in.
+
 ## 2026-12-23 · Project page: the first picture starts on the same line as the texts (J12)
 - Changed: on a project's page the first picture's top is level with the project's name and the skills again (desktop), and the pictures are 80 px apart again, 40 on the phone. Since the whole-site review (#5) the picture began one gap too low and the pictures stood two gaps apart: the hidden half of `Picture` (its `<source>`) took a place of its own in the column. Fixed in `components/Picture.tsx`, for every column that will hold a picture.
 - Commits: see this push.
