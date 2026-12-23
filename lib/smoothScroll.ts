@@ -61,6 +61,7 @@ type Glide = { isRunning: boolean; from: number; value: number; to: number };
 export function shiftBy(dy: number, from = window.scrollY) {
   const y = Math.max(0, from + dy);
   if (!lenis) {
+    if (own) { own.from += dy; own.to += dy; }
     window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
     return;
   }
@@ -114,6 +115,46 @@ export function glideTo(y: number, instant = false) {
     lenis.resize();
     lenis.scrollTo(top, instant ? { immediate: true, force: true } : { force: true, duration: 1.2 });
   } else window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
+}
+
+/** Eased in and out, its top speed only half as much again as its mean. */
+const calm = (p: number) => p * p * (3 - 2 * p);
+/** The unhurried glide where the browser scrolls on its own. */
+let own: { from: number; to: number } | null = null;
+let stopOwn = () => {};
+
+/**
+ * An unhurried glide over `seconds`, for a long way the reader is meant to see
+ * go by (the Archive's corner button). The reader's own hand ends it.
+ */
+export function strollTo(y: number, seconds: number) {
+  const top = Math.max(0, Math.round(y));
+  guide(top);
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(top, { force: true, duration: seconds, easing: calm });
+    return;
+  }
+  stopOwn();
+  const way = { from: window.scrollY, to: top };
+  own = way;
+  const t0 = performance.now();
+  let raf = 0;
+  const stop = () => {
+    own = null;
+    cancelAnimationFrame(raf);
+    for (const e of ["wheel", "touchstart", "keydown"]) window.removeEventListener(e, stop);
+    stopOwn = () => {};
+  };
+  const step = () => {
+    const p = Math.min(1, (performance.now() - t0) / 1000 / seconds);
+    window.scrollTo({ top: way.from + (way.to - way.from) * calm(p), behavior: "instant" as ScrollBehavior });
+    if (p < 1) raf = requestAnimationFrame(step);
+    else stopOwn();
+  };
+  raf = requestAnimationFrame(step);
+  stopOwn = stop;
+  for (const e of ["wheel", "touchstart", "keydown"]) window.addEventListener(e, stop, { passive: true });
 }
 
 /**

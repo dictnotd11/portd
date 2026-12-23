@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "./motion";
-import { aimOf, glideTo, nudge, shiftBy } from "./smoothScroll";
+import { aimOf, glideTo, strollTo, nudge, shiftBy } from "./smoothScroll";
+import { tokens } from "./tokens";
 
 /**
  * A page that reads sideways and never ends (10 · Collect), driven by the
@@ -68,8 +69,8 @@ export type StripPlace = {
   landed: boolean;
 };
 export type Strip = {
-  /** Glides on to the next of these panels, which the run then opens on: its number, whether it shows already, and the panels the glide sweeps by that do not show yet. */
-  open: (among: number[]) => { panel: number; inView: boolean; passed: number[] };
+  /** Glides on to the next of these panels, which the run then opens on: its number, whether it shows already, the panels the glide sweeps by that do not show yet, and how long it takes. */
+  open: (among: number[]) => { panel: number; inView: boolean; passed: number[]; seconds: number };
 };
 
 export function useStrip(
@@ -271,13 +272,17 @@ export function useStrip(
         const next = stops.find((v) => v.x > at + 2) ?? stops[stops.length - 1];
         opening.current = { panel: next.panel, loop: next.loop };
         shown = NaN;
-        glideTo(window.scrollY + section.getBoundingClientRect().top + next.x * s, still);
+        const to = window.scrollY + section.getBoundingClientRect().top + next.x * s;
+        const { nextPace, nextGlideMin, nextGlideMax } = tokens.motion.collect;
+        const seconds = still ? 0 : Math.min(nextGlideMax, Math.max(nextGlideMin, ((next.x - at) / vw) * nextPace));
+        if (still) glideTo(to, true);
+        else strollTo(to, seconds);
         soon();
         const passed = wide.flatMap((_, n) => {
           const from = [0, 1].map((d) => (loop + d) * deck + start[n]);
           return n !== next.panel && from.some((x) => x >= at + vw && x < next.x) ? [n] : [];
         });
-        return { panel: next.panel, inView: next.x < at + vw, passed };
+        return { panel: next.panel, inView: next.x < at + vw, passed, seconds };
       },
     };
 
