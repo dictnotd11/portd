@@ -39,6 +39,9 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * A click on it glides the page back to the top. Over a button or a name the
  * usual lens wins.
  *
+ * Over the grey tab of the Go to row (`data-cursor="plain"`, the page you are
+ * on) it does none of this: it passes as over bare page.
+ *
  * Only for a mouse or trackpad — a finger has no cursor — and with motion
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
@@ -53,7 +56,10 @@ const WRAP = "a, button, [role='button'], summary, .label, [data-cursor='wrap']"
 // Pink already, and it answers the pointer itself (the Archive's corner
 // button): the whole trail melts into it, so nothing covers its sign.
 const MELT = "[data-cursor='melt']";
-const OFF = `[data-cursor='off'], ${MELT}`;
+// The grey tab of the Go to row (owner, 2026-12-23): the cursor passes over it
+// as over bare page.
+const PLAIN = "[data-cursor='plain']";
+const OFF = `[data-cursor='off'], ${MELT}, ${PLAIN}`;
 
 /* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
    chỉ cần smooth việc đổi shape"). One number — the lens's width or height,
@@ -113,7 +119,7 @@ export default function Cursor() {
         host.appendChild(el);
         // Head fastest, tail slowest: the time constants run evenly between.
         const lag = count < 2 ? C.lead : C.lead + ((C.trail - C.lead) * i) / (count - 1);
-        return { el, x: -999, y: -999, lag, size, want: 1, glide: new Glide() };
+        return { el, x: -999, y: -999, lag, size, want: 1, loose: 1, glide: new Glide() };
       });
       blobs.forEach((b) => b.glide.set(1));
       // The goo filter is paid for by area, every frame: the layer is kept to
@@ -143,6 +149,8 @@ export default function Cursor() {
       let inside = false;
       let hot = false;
       let melted = false;
+      // On the grey tab: no scroll-to-top cursor either.
+      let plain = false;
       // The lens: centre (the pointer) and size, eased to the size of the word
       // it is for, or to nothing when there is none.
       let wrapEl: Element | null = null;
@@ -338,7 +346,7 @@ export default function Cursor() {
       // Read to the end: the foot of the page is in the window.
       const atEnd = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       const wantsTop = (now: number) =>
-        inside && !gliding && !hot && !melted && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
+        inside && !gliding && !hot && !melted && !plain && !wrapEl && !labelEl && now - movedAt >= C.topIdle * 1000 && atEnd() &&
         !document.documentElement.classList.contains("leaving");
       const showArrow = (e: number) => {
         if (e <= 0.001) { if (arrow) arrow.style.visibility = "hidden"; return; }
@@ -419,8 +427,9 @@ export default function Cursor() {
         const j = still ? 0 : C.jag;
         const w = lens.w, h = lens.h;
         const ox = w / 2 + j, oy = h / 2 + j;
-        // Small lenses keep a smaller tear, so the pointer-sized lens is round.
-        const amp = j * Math.min(1, Math.min(w, h) / 40);
+        // The tear fades out towards the head's size, so the lens that opens
+        // from the head, and closes onto it, is as round as the head.
+        const amp = j * Math.min(1, Math.max(0, Math.min(w, h) - C.size) / 24);
         setLens("visibility", "visible");
         setLens("width", `${w + 2 * j}px`);
         setLens("height", `${h + 2 * j}px`);
@@ -465,19 +474,26 @@ export default function Cursor() {
         const topE = topP * topP * (3 - 2 * topP);
         if (topP !== goal) moving = true;
         blobs.forEach((b, i) => {
-          const k = still ? 1 : 1 - Math.exp(-dt / b.lag);
-          b.x += (aim.x - b.x) * k;
-          b.y += (aim.y - b.y) * k;
           const holding = !wrapEl && !labelEl && now < holdUntil;
           // Under a lens the trail melts away, but the head stays: it is
           // covered by the lens, and the moment the pointer is out of it the
           // cursor is there, at the pointer, at full speed.
           const covered = !!(wrapEl || labelEl || holding);
+          // The trail comes out of a closing lens tight on the head and is let
+          // go little by little; a lens opening, it is drawn in to the head as
+          // it melts. Left to its own pace it stretched the shape out again
+          // while the lens drew it in, and was cut off in one frame on the way
+          // onto a word (BUGS H13).
+          b.loose = covered ? Math.max(0, b.loose - dt / C.shapeIn) : Math.min(1, b.loose + dt / C.shapeOut);
+          const lag = blobs[0].lag + (b.lag - blobs[0].lag) * b.loose * b.loose;
+          const k = still ? 1 : 1 - Math.exp(-dt / lag);
+          b.x += (aim.x - b.x) * k;
+          b.y += (aim.y - b.y) * k;
           const want = melted && !covered ? 0 : i === 0 ? (covered ? 1 : hot ? C.hotScale : 1 - topE) : covered ? 0 : 1 - topE;
           // The scroll-to-top turn is eased already, by topE.
           if (still || (topP > 0 && !covered && !hot)) b.glide.set(want);
           else {
-            if (Math.abs(want - b.want) > 0.001) b.glide.start(C.hotLag);
+            if (Math.abs(want - b.want) > 0.001) b.glide.start(covered ? C.shapeIn : C.hotLag);
             if (b.glide.step(want, dt)) moving = true;
           }
           b.want = want;
@@ -513,13 +529,25 @@ export default function Cursor() {
           const dur = tw > 0 ? C.shapeIn : C.shapeOut;
           // Taking over from the scroll-to-top lens, from the size it has.
           if (topP > 0 && glides.w.v < lens.w) { glides.w.set(lens.w); glides.h.set(lens.h); }
+          // It opens from the head's own size: from nothing, it came out from
+          // under the head already at speed.
+          if (tw > 0 && glides.w.v < C.size) { glides.w.set(C.size); glides.h.set(C.size); }
           glides.w.start(dur); glides.h.start(dur);
         }
-        const goals = { w: tw, h: th };
+        // Closing, it comes to rest at the head's size and is gone there, under
+        // it. Eased to nothing, it went in under the head at full speed and the
+        // shape stopped dead (BUGS H13). With no head to end on (the corner
+        // button, outside the window) it does close to nothing.
+        const closing = !job && glides.w.v > 0;
+        const rest = closing && !still && inside && !melted ? C.size : 0;
+        const goals = { w: job ? tw : rest, h: job ? th : rest };
+        let easing = false;
         for (const k of ["w", "h"] as const) {
           if (still) glides[k].set(goals[k]);
-          else if (glides[k].step(goals[k], dt)) moving = true;
+          else if (glides[k].step(goals[k], dt)) easing = true;
         }
+        if (easing) moving = true;
+        else if (closing) { glides.w.set(0); glides.h.set(0); }
         lens.x = head.x;
         lens.y = head.y;
         lens.w = Math.max(0, glides.w.v);
@@ -530,7 +558,8 @@ export default function Cursor() {
           if (glides.w.v < 1) dropCopy();
           lens.x = aim.x;
           lens.y = aim.y;
-          lens.w = lens.h = C.topSize * topE;
+          lens.w = Math.max(lens.w, C.topSize * topE);
+          lens.h = Math.max(lens.h, C.topSize * topE);
         }
         boil += dt * C.jagSpeed;
         drawLens(copyBox);
@@ -567,6 +596,7 @@ export default function Cursor() {
         }
         const t = e.target as Element | null;
         hot = !!t?.closest?.(HOT) && !t?.closest?.(OFF);
+        plain = !!t?.closest?.(PLAIN);
         melted = !!t?.closest?.(MELT);
         const named = pickLabel(t);
         const next = named ? null : pickWrap(t);
@@ -584,6 +614,7 @@ export default function Cursor() {
         if (!inside) return;
         const t = document.elementFromPoint(aim.x, aim.y);
         hot = !!t?.closest?.(HOT) && !t?.closest?.(OFF);
+        plain = !!t?.closest?.(PLAIN);
         melted = !!t?.closest?.(MELT);
         const was = labelEl;
         labelEl = pickLabel(t);
@@ -597,7 +628,7 @@ export default function Cursor() {
       };
       // A click on the scroll-to-top cursor takes the page back to the top.
       const click = (e: MouseEvent) => {
-        if (topP < 0.5 || wrapEl || labelEl || hot || e.button !== 0) return;
+        if (topP < 0.5 || wrapEl || labelEl || hot || plain || e.button !== 0) return;
         e.preventDefault();
         e.stopPropagation();
         topP = 0;

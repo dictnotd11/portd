@@ -85,7 +85,7 @@ a { color: inherit; text-decoration: none; }
 a.label { transition: opacity var(--motion-duration-react) ease; }
 /* A label that rolls says what it has to say by moving, so it does not also
    dim; one that has no roll in it still does. */
-a.label:hover:not(:has(.roll)) { opacity: .55; }
+a.label:hover:not(:has(.roll)):not([data-cursor="plain"]) { opacity: .55; }
 
 /* ---------- the roll ----------
    The word twice over in a box one word tall. Hovering slides the pair up by
