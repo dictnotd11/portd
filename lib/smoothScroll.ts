@@ -25,6 +25,25 @@ import type Lenis from "lenis";
 
 let lenis: Lenis | null = null;
 
+/**
+ * Run fn at the next frame it may move the page: at once when the scroll is
+ * this module's own glide (`shiftBy` carries that along), else once the
+ * browser's own scroll has come to rest. WebKit runs every scroll key as a
+ * glide of its own, and any scroll set from code ends it where it is
+ * (2026-12-23, bug H9). `now`: what cannot wait for that.
+ */
+const REST = 120; // ms without a move
+export function whenMovable(fn: () => void, now: () => boolean = () => false) {
+  let y = NaN;
+  let since = 0;
+  const look = (t: number) => {
+    if (window.scrollY !== y) { y = window.scrollY; since = t; }
+    if (own || lenis?.isScrolling === "smooth" || t - since >= REST || now()) fn();
+    else requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
+
 /** Set by components/SmoothScroll.tsx; null wherever the browser scrolls on its own. */
 export function setLenis(l: Lenis | null) {
   lenis = l;
@@ -106,6 +125,29 @@ const guide = (top: number) => {
   for (const e of ["wheel", "touchmove", "keydown"]) window.addEventListener(e, letGo, { passive: true });
 };
 export const isGuided = () => guided;
+
+/**
+ * End and Home (on a Mac also ⌘↓ and ⌘↑) on the home page are the site's own
+ * glide, as the nav is. Left to the browser they are a glide too, but one that
+ * ends wherever anything else sets the scroll: a layout measured again as the
+ * page loads, the Services fold, ExtraPoster's hold (2026-12-23, bug H9).
+ * The other pages keep the browser's.
+ */
+export function ownKeys(still: () => boolean) {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.shiftKey || e.altKey || e.ctrlKey || window.location.pathname !== "/") return;
+    if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable], [data-lenis-prevent], [data-cursor='off']")) return;
+    const end = e.key === "End" || (e.metaKey && e.key === "ArrowDown");
+    if (!end && e.key !== "Home" && !(e.metaKey && e.key === "ArrowUp")) return;
+    e.preventDefault();
+    const to = end ? document.documentElement.scrollHeight - window.innerHeight : 0;
+    if (still()) { guide(to); jumpTo(to); }
+    else if (lenis) glideTo(to);
+    else strollTo(to, 1.2);
+  };
+  window.addEventListener("keydown", onKey);
+  return () => window.removeEventListener("keydown", onKey);
+}
 
 /** A jump the reader asked for (the nav): glides with smooth scroll, else the browser's smooth. */
 export function glideTo(y: number, instant = false) {

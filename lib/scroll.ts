@@ -28,7 +28,7 @@ import {
   travel as travelOf,
   setOff,
 } from "./track";
-import { shiftBy } from "./smoothScroll";
+import { shiftBy, whenMovable } from "./smoothScroll";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 // A phone's toolbars slide away as the page scrolls and the window grows by
@@ -1485,9 +1485,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     // Never from inside a ScrollTrigger callback: the refresh below re-reads
     // every trigger, this one included.
     queued = true;
-    requestAnimationFrame(() => {
+    whenMovable(() => {
       queued = false;
       if (dead || folded === to) return;
+      // Waited for the scroll to rest: the reader may have turned back meanwhile.
+      if (to ? drawn().bottom > 0 : drawn().bottom <= 0) return;
       const px = SVC_RUN * unit();
       const y = window.scrollY; // read before the page gets shorter (shiftBy)
       folded = to;
@@ -1503,8 +1505,9 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       }
       reach = mapped();
       moved = true;
+      // This sets the scroll too (GSAP measures from 0 and puts it back).
       ScrollTrigger.refresh();
-    });
+    }, () => !to && drawn().top < window.innerHeight); // coming in again: the hold must be there
   };
 
   /**
@@ -1516,9 +1519,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const unfoldInPlace = () => {
     if (!folded) return;
     const px = SVC_RUN * unit();
+    const above = drawn().bottom <= 0; // not when the reader is already back over it
     folded = false;
     restore();
-    shiftBy(px);
+    if (above) shiftBy(px);
   };
   window.addEventListener("pagehide", unfoldInPlace);
   window.addEventListener("beforeunload", unfoldInPlace);
@@ -1581,14 +1585,17 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     fold(above);
     goHome();
   };
-  const gone = () => {
+  /** Where the services' drawn area stands in the window. */
+  const drawn = () => {
     const r = stick.getBoundingClientRect();
-    // A board that is not shown has no boxes to measure.
-    if (!r.height || !stick.offsetHeight) return;
-    const k = r.height / stick.offsetHeight;
+    const k = r.height / (stick.offsetHeight || 1);
     const u = unit();
-    const top = focus.length === 2 ? r.top + focus[0] * u * k : r.top;
-    const bottom = focus.length === 2 ? r.top + focus[1] * u * k : r.bottom;
+    return focus.length === 2 ? { top: r.top + focus[0] * u * k, bottom: r.top + focus[1] * u * k } : { top: r.top, bottom: r.bottom };
+  };
+  const gone = () => {
+    // A board that is not shown has no boxes to measure.
+    if (!stick.getBoundingClientRect().height || !stick.offsetHeight) return;
+    const { top, bottom } = drawn();
     const ih = window.innerHeight;
     const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
     if (seen > 0) return;
