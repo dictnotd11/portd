@@ -3,7 +3,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { fontsReady } from "@/lib/fonts";
 import { prefersReducedMotion } from "@/lib/motion";
-import { onScreen } from "@/lib/onscreen";
 import { r } from "@/lib/px";
 import { intro } from "@/lib/reveal";
 import { goTo } from "@/lib/sitemap";
@@ -18,7 +17,8 @@ function useEntrance() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || !onScreen(el)) return;
+    // The section itself is what the breakpoint hides here: there is no stage inside it to ask (lib/onscreen.ts).
+    if (!el || !el.getClientRects().length) return;
     if (prefersReducedMotion()) {
       el.setAttribute("data-armed", "");
       return;
