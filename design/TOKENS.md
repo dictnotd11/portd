@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-334 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+337 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -490,6 +490,9 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.nextSpread` | 212px | The same with the cursor on it: the pink runs out round the same centre into the corner (Figma 82:1527). |
 | `motion.collect.phoneNextSize` | 64px | The corner button on the phone board (no frame). |
 | `motion.collect.phoneNextSpread` | 132px | And under a finger. |
+| `motion.collect.nextPace` | 1100ms | The corner button's glide to the next project: this long for each window's width of way (owner, 2026-12-23: từ từ thôi). |
+| `motion.collect.nextGlideMin` | 1800ms | That glide's shortest, however near the project. |
+| `motion.collect.nextGlideMax` | 3400ms | And its longest. |
 | `motion.collect.nextIn` | 500ms | The corner button scaling in and out. |
 | `motion.collect.nextSpreadIn` | 420ms | The pink running out into the corner, and back. |
 
