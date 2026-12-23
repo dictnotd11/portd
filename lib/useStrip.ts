@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "./motion";
 import { aimOf, glideTo, nudge, shiftBy } from "./smoothScroll";
 
@@ -19,6 +19,10 @@ import { aimOf, glideTo, nudge, shiftBy } from "./smoothScroll";
  * When the scroll rests in the last loops the page moves back by whole decks
  * (`shiftBy`), which changes nothing on screen. It never moves back into the
  * first loop: that one opens with the page's headline.
+ *
+ * OPENINGS. The run opens on its first panel; `open` glides on to another and
+ * makes it the opening from then on (the corner button). `onMove` says how far
+ * the page is from the nearest one.
  *
  * WIDTHS. A panel is `widths[i]` design px wide, or null for a picture that
  * bleeds: exactly the window's width and height, whatever the board's scale.
@@ -43,8 +47,29 @@ export type StripOptions = {
   enterAt: number;
   /** Called once per panel, the first time it comes in. */
   onEnter: (i: number) => void;
-  /** Called with how far along the strip the page is, design px, whenever it changes. */
-  onMove?: (x: number) => void;
+  /** Called whenever the strip has moved. */
+  onMove?: (at: StripPlace) => void;
+  /** Something about the panels' contents: a new value reads them again. */
+  version?: string;
+};
+
+/**
+ * Where the page is against the slide it opens on: the first panel at the
+ * very start of the run, and wherever `open` has been since.
+ */
+export type StripPlace = {
+  /** design px past the nearest opening (negative: before it). */
+  past: number;
+  /** the window's width, design px. */
+  window: number;
+  /** the opening panel's width, design px. */
+  first: number;
+  /** the opening `open` made is the nearest one and the page stands on it. */
+  landed: boolean;
+};
+export type Strip = {
+  /** Glides on to the next of these panels, which the run then opens on: its number, whether it shows already, and the panels the glide sweeps by that do not show yet. */
+  open: (among: number[]) => { panel: number; inView: boolean; passed: number[] };
 };
 
 export function useStrip(
@@ -56,7 +81,10 @@ export function useStrip(
   o: StripOptions,
 ) {
   const { enterAt } = o;
-  const key = o.widths.join();
+  const key = `${o.widths.join()}|${o.version ?? ""}`;
+  // The slide the run opens on besides its start: a panel, and which time round.
+  const opening = useRef<{ panel: number; loop: number } | null>(null);
+  const handle = useRef<Strip | null>(null);
   useEffect(() => {
     const section = refs.section.current;
     const board = refs.board.current;
@@ -119,8 +147,11 @@ export function useStrip(
       shown = raw;
       const x = raw % deck;
       strip.style.transform = `translate3d(${(-x * u).toFixed(2)}px,0,0)`;
-      o.onMove?.(raw);
       const vw = section.clientWidth;
+      const own = opening.current;
+      const from = own ? raw - (own.loop * deck + start[own.panel]) : Infinity;
+      const mine = !!own && Math.abs(from) < raw;
+      o.onMove?.({ past: mine ? from : raw, window: vw / s, first: mine ? wide[own.panel] : wide[0], landed: mine && Math.abs(from) < 1.5 });
       for (let i = 0; i < N; i++) {
         const w = wide[i];
         const at = start[i] + (start[i] + w <= x ? deck : 0);
@@ -163,7 +194,9 @@ export function useStrip(
     let rest = 0;
     const rewind = () => {
       const loop = Math.floor(along() / deck);
-      if (loop >= LOOPS - 2) shiftBy(-(loop - 1) * deck * s);
+      if (loop < LOOPS - 2) return;
+      if (opening.current) opening.current.loop -= loop - 1;
+      shiftBy(-(loop - 1) * deck * s);
     };
 
     let raf = 0;
@@ -173,7 +206,19 @@ export function useStrip(
       else rest = window.setTimeout(rewind, 200);
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); });
     };
-    const refit = () => { measure(); update(); };
+    // A new size: the page stays on the panel it was at, as far into it.
+    const refit = () => {
+      const old = s;
+      const at = old ? along() : 0;
+      const loop = Math.floor(at / (deck || 1));
+      const x = at - loop * deck;
+      // Standing on a panel's edge is standing on it: rounding must not add up.
+      const n = start.filter((from) => from <= x + 2).length - 1;
+      const into = n < 0 || Math.abs(x - start[n]) < 2 ? 0 : (x - start[n]) / wide[n];
+      measure();
+      if (n >= 0 && at > 1 && s > 0 && s !== old) shiftBy((loop * deck + start[n] + into * wide[n] - along()) * s);
+      update();
+    };
 
     // A trackpad swiped sideways moves the page down (or back up) as far.
     const onWheel = (e: WheelEvent) => {
@@ -215,6 +260,27 @@ export function useStrip(
       glideTo(from + (loop * deck + start[i] + inset) * s, still);
     };
 
+    handle.current = {
+      open: (among) => {
+        const at = along();
+        const vw = section.clientWidth / s;
+        const loop = Math.floor(at / deck);
+        const stops = [0, 1]
+          .flatMap((d) => among.map((panel) => ({ panel, loop: loop + d, x: (loop + d) * deck + start[panel] })))
+          .sort((a, b) => a.x - b.x);
+        const next = stops.find((v) => v.x > at + 2) ?? stops[stops.length - 1];
+        opening.current = { panel: next.panel, loop: next.loop };
+        shown = NaN;
+        glideTo(window.scrollY + section.getBoundingClientRect().top + next.x * s, still);
+        soon();
+        const passed = wide.flatMap((_, n) => {
+          const from = [0, 1].map((d) => (loop + d) * deck + start[n]);
+          return n !== next.panel && from.some((x) => x >= at + vw && x < next.x) ? [n] : [];
+        });
+        return { panel: next.panel, inView: next.x < at + vw, passed };
+      },
+    };
+
     refit();
     strip.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", soon, { passive: true });
@@ -224,6 +290,7 @@ export function useStrip(
     const ro = new ResizeObserver(refit);
     ro.observe(document.documentElement);
     return () => {
+      handle.current = null;
       cancelAnimationFrame(raf);
       clearTimeout(rest);
       strip.removeEventListener("focusin", onFocus);
@@ -235,4 +302,5 @@ export function useStrip(
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enterAt]);
+  return handle;
 }
