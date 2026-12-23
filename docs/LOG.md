@@ -13,6 +13,18 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Cursor: one smooth shape between a pink tab and the grey one (H13)
+- Changed: leaving a word, the pink closes in one run onto the round head; before, it shrank and swelled again. Going onto a word, the trail is drawn in while the lens opens; before, it was cut off in one frame. Same at every button, not only the Go to row. The grey tab's word no longer dims under the pointer. Times and sizes (420 / 340 ms) as they were.
+- Commits: see this push.
+- Checked (cursor entries of H: H3, H6–H8, H12; F5–F7; K6, K7; H9), production build. The owner's video measured frame by frame, then the same move filmed at 60 steps a second, before and after (Chromium, `/works`): pink to grey 114 → 54 → 90 → 33 px wide before, 114 → 33 px with no swelling after; grey to pink the biggest drop in one frame 36 → 9 px. Tabs on the four pages, name lens, name to button, presses, scroll to top, reduced motion, phone tap in Chromium; name lens, press, scroll to top and the Archive's corner button in Firefox and WebKit too. No page errors, build and types clean. Found: in WebKit the End key can still stop short of the foot of Home, on the live site too, so not from this change (H9 open again). Not run: a real Mac Safari, text:audit, layout:probe (no type or layout changed).
+- Effect: + no jolt on the way to the grey tab. − going onto a word after a quick move, the shape still draws in a little (97 → 62 px) before it opens, because the trail stretches with the hand.
+
+## 2026-12-23 · No cursor effect on the grey tab of the Go to row (H12)
+- Changed: over the grey tab (HOME on Home, ARCHIVE on Archive, WORKS on Works and on a project's page) the cursor keeps its shape: no pink lens, no white word, no scroll-to-top arrow. The pink tabs are as they were. WORKS on a project's page still opens the list when pressed.
+- Commits: see this push.
+- Checked (cursor entries of H: H3, H7, H8; F5–F7; K6; H9), production build. Chromium, Firefox and WebKit: every tab hovered both ways on Home, Archive, Works and Detail at 1440 × 800 (Chromium also 1366 × 650, 1440 × 900, 1100 × 800): grey never opens the lens, pink always does; from a pink tab or a project's name onto a grey one the lens closes; clicking grey WORKS on Detail opens `/works`; smooth scroll still runs over a grey tab; name lens, name to button, a project pressed, scroll to top, End to the foot of Home. Chromium only: a button pressed, reduced motion, a tap at 390 × 664. No page errors, build and types clean. Not run: a real Mac Safari, text:audit, layout:probe (no type or layout changed), the rest of group H (scroll code untouched).
+- Effect: + the cursor only answers tabs that lead to another page. − on a project's page grey WORKS can be pressed, but the cursor no longer hints at it.
+
 ## 2026-12-23 · Archive: a reload opens on project (01), the corner button glides slower (K9, K10)
 - Changed: on the Archive, both boards, a reload opens on project (01) with the headline and Go to; before, it landed part-way along the strip. Back and forward still return to the place. The corner button's glide takes 1.8 to 3.4 s by the way to go (it was 1.2 s, most of it in the first 0.3 s), eased in and out, and the button leaves as it is pressed. On the phone the glide is now the site's own, not the browser's. Tokens `motion.collect.nextPace`, `nextGlideMin`, `nextGlideMax`.
 - Commits: see this push.
