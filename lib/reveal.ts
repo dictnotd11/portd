@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { clearOf, liftOf, maskUp } from "./maskup";
 import { lineSplit } from "./lines";
+import { letterSplit } from "./letters";
 import { keepPlace } from "./keepPlace";
 import { SplitText } from "gsap/SplitText";
 import { BEAT, DUR, EASE, STAGGER } from "./motion";
@@ -29,9 +30,10 @@ gsap.registerPlugin(SplitText);
  * resolves: the Collect page arms every project's type at once and plays
  * each one as its project comes into the window.
  */
+/** `figureAt`: when the pictures start to open, seconds into the entrance (the house cue if not given). */
 export function intro(
   board: HTMLElement,
-  hooks: { onHeadings?: () => void; onDone?: () => void; when?: Promise<unknown> } = {},
+  hooks: { onHeadings?: () => void; onDone?: () => void; when?: Promise<unknown>; figureAt?: number } = {},
 ) {
   // The intro is the hero's. The phone hands over its whole board, and its
   // footer has tabs of its own, which the footer's entrance lifts: picked up
@@ -58,11 +60,12 @@ export function intro(
   /** A reveal: cut the text up, mask each piece, bring it up from behind. */
   /** Type that is one box per line's worth: lifted behind its own edge. */
   const lift = (sel: string, time: number, stagger: number, duration: number) => {
-    const els = [...root.querySelectorAll<HTMLElement>(sel)];
+    // A line that is only a red button is lifted by the button: the line's box
+    // is trimmed to the capitals, and WebKit paints nothing of a masked box
+    // past its trim, so PREV. and NEXT rose with their lower half missing.
+    const els = [...root.querySelectorAll<HTMLElement>(sel)].map((el) =>
+      el.childNodes.length === 1 ? el.querySelector<HTMLElement>(":scope > .label") ?? el : el);
     if (!els.length) return;
-    // The lower edge is let down half an em, for the brackets and descenders
-    // that hang below a trimmed baseline: clipped at the box, they were cut
-    // off for the whole lift and appeared at the end of it.
     const masks = els.map((el) => maskUp(el, M.mask.bleed));
     undoMasks.push(() => masks.forEach((m) => m.done()));
     tl.from(masks.map((m) => m.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration, stagger }, time);
@@ -97,7 +100,13 @@ export function intro(
     if (pieces.length) tl.from(pieces, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
   };
 
-  reveal('[data-reveal="display"]', "words", 0, STAGGER.word, DUR.display);
+  reveal('[data-reveal="display"]:not([data-cut="letters"])', "words", 0, STAGGER.word, DUR.display);
+  // A title the owner asked for letter by letter (Archived, 2026-12-23).
+  root.querySelectorAll<HTMLElement>('[data-reveal="display"][data-cut="letters"]').forEach((el) => {
+    const split = letterSplit(el);
+    undoMasks.push(split.revert);
+    tl.from(split.letters, { yPercent: (_: number, l: Element) => clearOf(l), duration: DUR.display, stagger: STAGGER.word }, 0);
+  });
   if (hooks.onHeadings) tl.call(hooks.onHeadings, undefined, tl.duration());
   // After the preloader the hero's (dict) is already up: the preloader put
   // its own in the same place and leaves it there (data-handed).
@@ -110,7 +119,7 @@ export function intro(
   // stand there from the first frame (owner, 2026-12-21).
   const figs = [...root.querySelectorAll<HTMLElement>("[data-fig]:not([data-still])")];
   if (figs.length) {
-    tl.from(figs, { clipPath: "inset(0% 0% 100% 0%)", duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, BEAT * M.heroCue.figure);
+    tl.from(figs, { clipPath: "inset(0% 0% 100% 0%)", duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, hooks.figureAt ?? BEAT * M.heroCue.figure);
     undoMasks.push(() => gsap.set(figs, { clearProps: "clipPath" }));
   }
   lift('[data-reveal="micro"]', BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);

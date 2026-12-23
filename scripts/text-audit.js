@@ -21,7 +21,7 @@ window.__maskAudit = () => {
       const r = document.createRange(); r.selectNodeContents(n);
       const rects = [...r.getClientRects()];
       // one rect per line fragment; text of that fragment is unknown, use the whole node's ink (conservative)
-      const m = __fit(cv.measureText(n.data.trim()), __drawn(host));
+      const m = __fit(cv.measureText(cs.textTransform === 'uppercase' ? n.data.trim().toUpperCase() : n.data.trim()), __drawn(host));
       const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
       for (const q of rects) {
         if (q.width < 0.5) continue;
@@ -148,6 +148,47 @@ window.__linePeek = () => {
     if (inkTop > 1e8) continue;
     const over = yp > 0 ? bottom - inkTop : inkBot - (mb.top + len(t, fs, z));
     if (over > 0.5 && getComputedStyle(piece).visibility !== 'hidden') out.push({ text: piece.textContent.trim().slice(0, 24), yp: +yp.toFixed(0), overlap: +over.toFixed(1), sec: mask.closest('[data-section]')?.dataset.section });
+  }
+  return out;
+};
+
+// A mask whose lower edge hangs away from the words it uncovers: they come out
+// of nowhere, well under their place (owner, 2026-12-23: "lỗi mask từ vị trí
+// quá xa"). The edge belongs right under the deepest letter of the element.
+window.__maskFar = () => {
+  const out = [];
+  const cv = document.createElement('canvas').getContext('2d');
+  const read = (root) => {
+    let base = -1e9, depth = 0;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const host = n.parentElement;
+      if (!n.data.trim() || host.closest('.rollNext, .sr-only')) continue;
+      const cs = getComputedStyle(host);
+      cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const s = cs.textTransform === 'uppercase' ? n.data.trim().toUpperCase() : n.data.trim();
+      const m = __fit(cv.measureText(s), __drawn(host)); const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      depth = Math.max(depth, m.actualBoundingBoxDescent);
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) if (q.width >= 0.5) base = Math.max(base, q.top + (q.height - (fa + fd)) / 2 + fa);
+    }
+    return { base, depth };
+  };
+  for (const piece of document.querySelectorAll('.revealShift, .revealWord, .revealLine, .coverName__glyph')) {
+    const mask = piece.parentElement;
+    if (!mask.getClientRects().length || piece.querySelector('img, picture, svg, canvas, video')) continue;
+    const cs = getComputedStyle(mask); if (!cs.clipPath.startsWith('inset(')) continue;
+    const moved = [piece, ...piece.querySelectorAll('*')].filter(d => d.style && d.style.transform); const saved = moved.map(d => d.style.transform);
+    moved.forEach(d => d.style.setProperty('transform', 'none'));
+    const own = read(piece);
+    moved.forEach((d, i) => { d.style.transform = saved[i]; });
+    if (own.base < -1e8) continue;
+    const whole = mask.closest('p, h1, h2, h3, a, .coverProj__line, .coverProj__by, .coverName__line') || mask;
+    const z = __drawn(mask), fs = parseFloat(cs.fontSize) * z;
+    const v = cs.clipPath.slice(6, -1).split(/\s+(?![^(]*\))/), b = mask.getBoundingClientRect();
+    const low = v[2] ?? v[0], inset = low.endsWith('%') ? parseFloat(low) / 100 * b.height : parseFloat(low) * z;
+    const gap = b.bottom - inset - own.base - Math.max(own.depth, read(whole).depth);
+    if (gap > Math.max(3, 0.08 * fs)) out.push({ text: piece.textContent.trim().slice(0, 24), overlap: +gap.toFixed(1), sec: mask.closest('[data-section]')?.dataset.section });
   }
   return out;
 };
