@@ -197,7 +197,7 @@ export function useStrip(
       if (to !== undefined) glideTo(from + to * s);
     };
 
-    // The Tab key on a picture out of the window: bring its panel in (the clip
+    // The Tab key on a link (Live version) out of the window: bring its panel in (the clip
     // keeps the browser from doing it, and the focus was out of sight).
     const onFocus = (e: FocusEvent) => {
       const t = e.target as HTMLElement;
@@ -210,7 +210,7 @@ export function useStrip(
       const at = along();
       // The panel's place in the loop nearest to where the page is, on the run.
       const loop = Math.max(0, Math.min(LOOPS - 1, Math.round((at - start[i]) / deck)));
-      // So that the picture itself, not only the panel's edge, is in the window.
+      // So that the link itself, not only the panel's edge, is in the window.
       const inset = Math.max(0, (box.right - panels[i].getBoundingClientRect().left) - section.clientWidth) / s;
       glideTo(from + (loop * deck + start[i] + inset) * s, still);
     };

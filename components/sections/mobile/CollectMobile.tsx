@@ -45,7 +45,7 @@ function PhonePanel({ kind, i }: Panel) {
             <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
           </div>
         </div>
-        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1000)} first style={{ left: r(340), top: r(28), bottom: r(28), width: r(320) }} />
+        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1000)} style={{ left: r(340), top: r(28), bottom: r(28), width: r(320) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(20), bottom: r(28), gap: r(8) }}>
           <p className="pdTrim m90" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim m90" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
@@ -76,7 +76,7 @@ function PhonePanel({ kind, i }: Panel) {
     <>
       <h2 className="sr-only">{w.title}</h2>
       <p className="t mh26" data-reveal="eyebrow" style={{ left: r(24), top: r(28), ...HEADING }}>({numberOf(i)})</p>
-      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} sizes={wide(347)} first style={{ left: r(84), top: r(28), width: r(150), height: r(195) }} />
+      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} sizes={wide(347)} style={{ left: r(84), top: r(28), width: r(150), height: r(195) }} />
       <p className="t mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(84), top: r(276), lineHeight: 1 }}><Lines of={w.categories} /></p>
       <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} sizes={wide(498)} style={{ left: r(246), top: r(28), width: r(224), height: r(280) }} />
       {w.live && (

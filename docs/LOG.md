@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Archive: the pictures are not links, no hover on them (K6)
+- Changed: on the Archive, both boards, the pictures no longer open their project and the cursor no longer grows into the project's name over them. HOME, WORKS and Live version still answer the cursor. The section map says so too.
+- Commits: see this push.
+- Checked (group K; H7, H8), production build, Chromium, Firefox, WebKit: 21 pictures along the strip hovered and clicked at 1440 × 800: the cursor keeps its shape, the page stays; a tap on a picture at 390 × 664 stays; HOME still wraps in the lens; HOME and WORKS open their pages (Chromium). A still part-way down is pixel-identical to the live site on both boards. No page errors, no sideways overflow on the phone, build and types clean. Not run: the full size sweep, text:audit, layout:probe (no type or layout changed).
+- Effect: + the cursor only changes where there is something to press. − the Archive no longer leads into a project: that is done from WORKS.
+
 ## 2026-12-23 · GRADUATION PROJECT opens Mooni Mobile Application (D2)
 - Changed: the button in About, on both boards, opens the project's Detail page, with the project's name on the pink. If that project is renamed in the CMS so that its address changes, the button opens the Works page instead.
 - Commits: see this push.

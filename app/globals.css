@@ -1086,7 +1086,7 @@ a.railHit { cursor: pointer; }
 .colHead a { pointer-events: auto; }
 /* Over the headline, but only its links and pictures take the pointer, so the Go to row under it can be pressed. */
 .colStrip { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
-.colStrip a { pointer-events: auto; }
+.colStrip a, .colPic { pointer-events: auto; }
 .colPanel.colBleed { z-index: 5; top: var(--bleed-t, 0px); width: var(--bleed-w, 100vw); height: var(--bleed-h, 100svh); }
 .colBleedPic { inset: 0; }
 .colRow { position: absolute; left: 0; width: 100%; }

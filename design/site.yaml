@@ -507,7 +507,7 @@ sections:
       - id: panels
         name: Panels
         cms: works
-        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Bấm ảnh để mở trang chi tiết."
+        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
         phone: "Phone: cùng các khung đó, xếp lại theo chiều cao màn hình; vuốt dọc để chạy ngang."
         uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery ]
         fields:
