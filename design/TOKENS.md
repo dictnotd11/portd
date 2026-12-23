@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-327 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+334 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -485,6 +485,13 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
 | `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
+| `motion.collect.nextAfter` | 0.5 | The corner button (Figma 82:1623) scales in once the page is this share of the window past the slide it opened on (owner, 2026-12-23: hơn 50vw). |
+| `motion.collect.nextSize` | 84px | The corner button at rest, desktop (Figma 82:1623). |
+| `motion.collect.nextSpread` | 212px | The same with the cursor on it: the pink runs out round the same centre into the corner (Figma 82:1527). |
+| `motion.collect.phoneNextSize` | 64px | The corner button on the phone board (no frame). |
+| `motion.collect.phoneNextSpread` | 132px | And under a finger. |
+| `motion.collect.nextIn` | 500ms | The corner button scaling in and out. |
+| `motion.collect.nextSpreadIn` | 420ms | The pink running out into the corner, and back. |
 
 ### motion.detail
 

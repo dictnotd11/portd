@@ -289,6 +289,13 @@ export const tokens = {
       leave: 360,
       phoneLeave: 200,
       leaveStagger: 0.06,
+      nextAfter: 0.5,
+      nextSize: 84,
+      nextSpread: 212,
+      phoneNextSize: 64,
+      phoneNextSpread: 132,
+      nextIn: 0.5,
+      nextSpreadIn: 0.42,
     },
     detail: {
       rise: 0.8,

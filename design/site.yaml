@@ -503,7 +503,11 @@ sections:
       - id: nav
         name: Nav
         cms: null
-        what: "Go to: HOME, ARCHIVE (xám, trang đang mở), WORKS; rút lên cùng headline"
+        what: "Go to: HOME, ARCHIVE (xám, trang đang mở), WORKS; rút lên cùng headline, trở lại khi bấm Nút góc"
+      - id: next
+        name: Nút góc
+        cms: null
+        what: "Dấu × trên mảng hồng ở góc phải dưới; hiện khi đã cuộn hơn nửa màn hình khỏi slide đầu. Bấm thì cuộn mượt tới project kế tiếp, project đó thành slide đầu: headline và Go to hiện lại"
       - id: panels
         name: Panels
         cms: works

@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { numberOf, works } from "@/lib/content";
-import { LOOPS, useStrip } from "@/lib/useStrip";
+import { LOOPS, useStrip, type Strip } from "@/lib/useStrip";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
+import { CornerNext } from "../../CornerNext";
 import Tab from "../../Tab";
-import { ARCHIVE_NAV, BLEED_SIZES, DEPTH, ENTER_AT, Lines, PANELS, Pic, dateOf, picturesOf, useCollectEntrance, type Panel } from "../Collect";
+import { ARCHIVE_NAV, BLEED_SIZES, DEPTH, ENTER_AT, Lines, PANELS, Pic, dateOf, picturesOf, useCollectEntrance, useOpening, type Panel } from "../Collect";
 
 /**
  * The panels on the phone board, design px wide. There is no phone frame:
@@ -45,7 +46,7 @@ function PhonePanel({ kind, i }: Panel) {
             <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
           </div>
         </div>
-        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1000)} style={{ left: r(340), top: r(28), bottom: r(28), width: r(320) }} />
+        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1000)} style={{ left: r(340), top: r(28), bottom: r(28), width: r(WIDE[PANELS.find((p) => p.i === i)!.kind as "info" | "story"] - 360) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(20), bottom: r(28), gap: r(8) }}>
           <p className="pdTrim m90" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim m90" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
@@ -99,10 +100,12 @@ export default function CollectMobile() {
   const board = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
-  const { onEnter, onMove } = useCollectEntrance(section, head, tokens.motion.collect.phoneLeave);
+  const run = useRef<RefObject<Strip | null> | null>(null);
+  const opening = useOpening();
+  const { onEnter, onMove, onPress, next } = useCollectEntrance(section, head, tokens.motion.collect.phoneLeave, run, opening);
 
   const widths = PANELS.map((p) => (p.kind === "bleed" ? null : WIDE[p.kind]));
-  useStrip({ section, board, strip }, { widths, height: null, enterAt: ENTER_AT, fit: (u) => Math.min(1, window.innerHeight / (SHORTEST * u)), onEnter, onMove });
+  run.current = useStrip({ section, board, strip }, { widths, height: null, enterAt: ENTER_AT, fit: (u) => Math.min(1, window.innerHeight / (SHORTEST * u)), onEnter, onMove, version: opening.told.join() });
 
   const vars = { "--loops": LOOPS, "--wide": r(widths.reduce<number>((a, b) => a + (b ?? 0), 0)), "--bleeds": works.length } as React.CSSProperties;
   return (
@@ -124,11 +127,12 @@ export default function CollectMobile() {
           <div ref={strip} className="colStrip" data-block="panels">
             {PANELS.map((p, n) => (
               <article key={n} className={`colPanel${p.kind === "bleed" ? " colBleed" : ""}`} data-panel={n} style={{ left: `calc(${n} * 47.5rem)`, width: p.kind === "bleed" ? undefined : r(WIDE[p.kind]) }}>
-                <PhonePanel {...p} />
+                <div key={opening.kindOf(n)} className="colLayout"><PhonePanel kind={opening.kindOf(n)} i={p.i} /></div>
               </article>
             ))}
           </div>
         </div>
+        <CornerNext handle={next} size={tokens.motion.collect.phoneNextSize} spread={tokens.motion.collect.phoneNextSpread} cross={21} x={48} y={48} onPress={onPress} />
       </div>
     </section>
   );
