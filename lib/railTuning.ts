@@ -8,7 +8,7 @@
  *
  * Only judgement calls are here. The slots (each sheet's place, size, turn
  * and curl) and the axis are measured off the Figma file and are not
- * adjustable.
+ * adjustable; what is, is how much of the side slots' turn and curl is used.
  */
 import { tokens } from "./tokens";
 
@@ -18,11 +18,17 @@ export type RailTuning = {
   sizeContrast: number;
   sizeFalloff: number;
   perspective: number;
+  lensShared: number;
+  lensX: number;
+  lensY: number;
   shade: number;
   bobY: number;
   bobTurn: number;
   bobCurl: number;
   bobPeriod: number;
+  flySwing: number;
+  flyFlex: number;
+  flyApart: number;
   flyTip: number;
   flyBank: number;
   flyTurn: number;
@@ -49,11 +55,17 @@ export const railDefaults = (): RailTuning => ({
   sizeContrast: R.size.contrast,
   sizeFalloff: R.size.falloff,
   perspective: R.perspective,
+  lensShared: R.lens.shared,
+  lensX: R.lens.x,
+  lensY: R.lens.y,
   shade: R.shade,
   bobY: R.bob.y,
   bobTurn: R.bob.turn,
   bobCurl: R.bob.curl,
   bobPeriod: R.bob.period,
+  flySwing: R.swing,
+  flyFlex: R.flex,
+  flyApart: R.apart,
   flyTip: R.fly.tip,
   flyBank: R.fly.bank,
   flyTurn: R.fly.turn,
@@ -98,7 +110,7 @@ export type Knob = {
   key: keyof RailTuning;
   label: string;
   hint: string;
-  group: "Kích thước" | "Tờ giấy" | "Lúc đứng yên" | "Lúc bay" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn" | "ExtraPoster";
+  group: "Kích thước" | "Phối cảnh" | "Tờ giấy" | "Lúc đứng yên" | "Lúc bay" | "Cú đẩy" | "Lúc xuất hiện" | "Cuộn" | "ExtraPoster";
   path: string[];
   min: number;
   max: number;
@@ -111,8 +123,14 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "size", "contrast"], min: 0, max: 3, step: 0.05 },
   { key: "sizeFalloff", label: "Độ nhỏ dần khi bay xa", hint: "Poster teo nhanh cỡ nào khi rời slot bên để bay ra khỏi màn hình. 0: giữ nguyên cỡ. 1: như nhịp từ giữa ra bên. Lớn hơn: lùi xa nhanh hơn.", group: "Kích thước",
     path: ["motion", "rail", "size", "falloff"], min: 0, max: 4, step: 0.05 },
-  { key: "perspective", label: "Phối cảnh", hint: "1: như thiết kế. Nhỏ hơn: sâu hơn, gần mắt hơn. Lớn hơn: phẳng hơn.", group: "Tờ giấy",
-    path: ["motion", "rail", "perspective"], min: 0.4, max: 3, step: 0.05 },
+  { key: "perspective", label: "Tiêu cự", hint: "1: như thiết kế. Nhỏ hơn: mắt lại gần, mép gần phình to, mép xa thu nhỏ. Lớn hơn: phẳng dần. Dùng chung với ExtraPoster ở trang chủ.", group: "Phối cảnh",
+    path: ["motion", "rail", "perspective"], min: 0.4, max: 8, step: 0.05 },
+  { key: "lensShared", label: "Chung một điểm nhìn", hint: "0: mắt nhìn thẳng từng poster, như thiết kế. 1: cả dải được nhìn từ một chỗ trước poster giữa, nên poster trên và dưới bị nhìn chếch. Tiêu cự càng nhỏ càng rõ.", group: "Phối cảnh",
+    path: ["motion", "rail", "lens", "shared"], min: 0, max: 1, step: 0.05 },
+  { key: "lensX", label: "Điểm nhìn ngang", hint: "Mắt đứng lệch trái (âm) hoặc phải (dương) bao nhiêu px so với poster. 0: chính giữa.", group: "Phối cảnh",
+    path: ["motion", "rail", "lens", "x"], min: -800, max: 800, step: 10 },
+  { key: "lensY", label: "Điểm nhìn dọc", hint: "Mắt đứng cao hơn (âm) hoặc thấp hơn (dương) bao nhiêu px so với poster. 0: ngang tầm.", group: "Phối cảnh",
+    path: ["motion", "rail", "lens", "y"], min: -800, max: 800, step: 10 },
   { key: "shade", label: "Đổ sáng", hint: "Phần giấy quay đi tối lại bao nhiêu, để thấy rõ độ cuộn. 0: không đổ sáng.", group: "Tờ giấy",
     path: ["motion", "rail", "shade"], min: 0, max: 0.5, step: 0.01 },
   { key: "bobY", label: "Độ lơ lửng", hint: "Tờ giấy nổi lên rồi hạ xuống bao xa (px).", group: "Lúc đứng yên",
@@ -123,6 +141,12 @@ export const KNOBS: Knob[] = [
     path: ["motion", "rail", "bob", "curl"], min: 0, max: 0.4, step: 0.01 },
   { key: "bobPeriod", label: "Nhịp lơ lửng (giây)", hint: "Một lần lên xuống mất bao lâu.", group: "Lúc đứng yên",
     path: ["motion", "rail", "bob", "period"], min: 1, max: 12, step: 0.1, ms: true },
+  { key: "flySwing", label: "Độ xoay giữa các chỗ", hint: "Poster xoay bao nhiêu khi đi từ dưới lên giữa rồi ra trên. 1: như thiết kế, xoay tới 93 độ. 0: giữ nguyên hướng của poster giữa.", group: "Lúc bay",
+    path: ["motion", "rail", "swing"], min: 0, max: 1, step: 0.05 },
+  { key: "flyFlex", label: "Độ đổi dáng cong", hint: "Tờ giấy đổi độ cong bao nhiêu giữa các chỗ. 1: như thiết kế. 0: giữ nguyên dáng cong của poster giữa.", group: "Lúc bay",
+    path: ["motion", "rail", "flex"], min: 0, max: 1, step: 0.05 },
+  { key: "flyApart", label: "Khoảng hở tối thiểu", hint: "Hai poster luôn cách nhau ít nhất bấy nhiêu px, bay nhanh cỡ nào cũng vậy. 0: cho phép chạm nhau.", group: "Lúc bay",
+    path: ["motion", "rail", "apart"], min: 0, max: 160, step: 2 },
   { key: "flyTip", label: "Độ chúi khi bay", hint: "Mép trước chúi vào luồng gió khi poster bay (radian, lúc bay nhanh). 0: không chúi.", group: "Lúc bay",
     path: ["motion", "rail", "fly", "tip"], min: 0, max: 0.6, step: 0.01 },
   { key: "flyBank", label: "Độ nghiêng khi bay", hint: "Tờ giấy nghiêng sang theo hướng bay (radian).", group: "Lúc bay",

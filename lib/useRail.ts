@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { works } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { LOOPS, poseAt, runOf, type RailPath } from "./rail";
-import { paperMesh } from "./paper3d";
+import { LOOPS, eyeOn, poseAt, runOf, type Lens, type RailPath } from "./rail";
+import { paperMesh, shiftMesh, type Mesh } from "./paper3d";
+import { apart, outlineOf } from "./railApart";
 import { makePainter } from "./railGL";
 import { onRailTuning, railTuning } from "./railTuning";
 import { r as rem } from "./px";
@@ -66,7 +67,8 @@ type Refs = {
  * rises and falls, rocks a little and its curl breathes, each on its own slow
  * beat and out of step with the others. In flight it tips into the air and
  * the air curls it a little further, both levelling off however fast the
- * reader scrolls. Nothing fades: a sheet comes on and goes off by crossing the
+ * reader scrolls. However they turn, two sheets never touch: the air between
+ * them keeps them apart (lib/railApart.ts). Nothing fades: a sheet comes on and goes off by crossing the
  * screen's edge.
  *
  * DRAWING
@@ -344,6 +346,8 @@ export function useRail(
       const vx0 = (cr.left - br.left) / s, vy0 = (cr.top - br.top) / s;
       const vx1 = vx0 + cr.width / s, vy1 = vy0 + cr.height / s;
       const focal = path.focal * railTuning.perspective;
+      const lens: Lens = { perspective: railTuning.perspective, shared: railTuning.lensShared, x: railTuning.lensX, y: railTuning.lensY };
+      const sizing = { contrast: railTuning.sizeContrast, falloff: railTuning.sizeFalloff, swing: railTuning.flySwing, flex: railTuning.flyFlex };
       const mid = path.slots.current.s;
 
       if (enterAt < 0) return;
@@ -351,12 +355,13 @@ export function useRail(
       const f = shownAt - base;
       // The one leaving is drawn first, the one arriving last: the deck
       // overlaps the way it travels.
+      const strip: { m: number; u: number; x: number; y: number; mesh: Mesh }[] = [];
       for (let o = -1; o <= 2; o++) {
         const m = base + o;              // which project, unwrapped
         const u = o - f;                 // where on the rail
         if (u <= -2 || u > 2) continue;
         if (gate && m > head && m < tail) continue;
-        const pose = poseAt(u, path, { contrast: railTuning.sizeContrast, falloff: railTuning.sizeFalloff });
+        const pose = poseAt(u, path, sizing, lens);
         if (!reduced) {
           // Idle: each sheet floats on its own slow cycle, out of step with
           // the others (the golden angle apart), and every part of the float
@@ -382,7 +387,12 @@ export function useRail(
           // travel, flaps and lifts off the line (lib/paperFly.ts).
           fly(pose, flown, ph, pose.s / mid, FLY);
         }
-        const mesh = paperMesh(pose, focal);
+        strip.push({ m, u, x: pose.x, y: pose.y, mesh: paperMesh(pose, focal, eyeOn(pose, path, lens)) });
+      }
+      const moves = apart(strip.map((k) => ({ u: k.u, x: k.x, y: k.y, edge: outlineOf(k.mesh) })), railTuning.flyApart);
+      for (let i = 0; i < strip.length; i++) {
+        const { m, mesh } = strip[i];
+        shiftMesh(mesh, moves[i][0], moves[i][1]);
         // The smoothness check (docs/STANDARDS.md: corner travel per frame and
         // its second difference) reads two corners of every sheet, every
         // frame, when a probe asks for them. Nothing is kept otherwise.
