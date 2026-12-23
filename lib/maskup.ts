@@ -28,6 +28,9 @@ export type Unmask = () => void;
  * paragraph it moves — cannot: it would sit on the resting page as a row of
  * clipped tails. Dropping the edge a quarter of an em clears them, and the
  * line simply goes behind it a few pixels lower down.
+ *
+ * Since 2026-12-23 `bleed` is only for what has no words of its own to
+ * measure (a picture): words get their edge from their ink (`edgeUnder`).
  */
 /**
  * The baseline of the last line of text inside `root`, from its line boxes
@@ -60,6 +63,59 @@ function lastBaseline(root: HTMLElement): number | null {
   return best ? best.base : null;
 }
 
+/** How far the deepest glyph of `root`'s text hangs below its baseline, px on screen. */
+function depthOf(root: Element): number {
+  let depth = 0;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const z = drawnScale(root);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const host = n.parentElement;
+    const said = n.textContent?.trim();
+    if (!said || !host || host.closest(".rollNext, .sr-only")) continue;
+    ruler ??= document.createElement("canvas").getContext("2d");
+    if (!ruler) return 0;
+    const cs = getComputedStyle(host);
+    ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    // Set in capitals, a word has no tails, whatever it is written with.
+    const text = cs.textTransform === "uppercase" ? said.toUpperCase() : said;
+    depth = Math.max(depth, ruler.measureText(text).actualBoundingBoxDescent * z);
+  }
+  return depth;
+}
+
+/**
+ * Where a mask's lower edge belongs (page px): right under the words' own ink.
+ *
+ * Owner, 2026-12-23: *lỗi mask từ vị trí quá xa*. The edge used to be let down
+ * a flat half em for any tail there might be, below a box that often hangs
+ * under the words already, so a headline came out of nowhere 91 px under its
+ * place and floated up. Now it is the last baseline in `piece`, plus how far
+ * the deepest letter of the whole element (`all`) hangs below it, so every
+ * word of one title still comes up from one line, plus a hair of air.
+ */
+export function edgeUnder(piece: HTMLElement, all: Element = piece): number | null {
+  const base = lastBaseline(piece);
+  if (base === null) return null;
+  const z = drawnScale(piece);
+  const fs = (parseFloat(getComputedStyle(piece).fontSize) || 16) * z;
+  return base + depthOf(all) + Math.max(1.5 * z, 0.03 * fs);
+}
+
+/** Lays the lower edge of ready-made masks (words, lines, letters) under their ink. Read at rest. */
+export function hugMasks(masks: HTMLElement[], all: Element) {
+  const edges = masks.map((m) => {
+    const cs = getComputedStyle(m);
+    const inset = cs.clipPath.startsWith("inset(") ? cs.clipPath.slice(6, -1).split(/\s+/) : null;
+    const edge = inset ? edgeUnder(m, all) : null;
+    if (!inset || edge === null) return null;
+    const fs = parseFloat(cs.fontSize) || 16;
+    const [t, right = t, , left = right] = inset;
+    const b = (m.getBoundingClientRect().bottom - edge) / drawnScale(m) / fs;
+    return `inset(${t} ${right} ${b.toFixed(4)}em ${left})`;
+  });
+  masks.forEach((m, i) => { if (edges[i]) m.style.clipPath = edges[i]!; });
+}
+
 /**
  * How far, in yPercent of the shift, a masked piece is parked or sent out:
  * the house distance (motion.mask.clearLift), stretched for words taller than
@@ -90,6 +146,45 @@ function firstInkTop(root: HTMLElement): number | null {
 export function liftOf(shift: Element): number {
   const k = Number((shift as HTMLElement).dataset?.reach) || 1;
   return CLEAR_LIFT * k;
+}
+
+/**
+ * WebKit paints nothing of a clipped box past its own `text-box` trim, so a
+ * trimmed line (PREV., NEXT, GRADUATION PROJECT) rose with its tails, or its
+ * whole second line, missing and got them back when the mask came down. For
+ * the length of the mask such a box is given room on every side, past
+ * whatever hangs out of it, paid back by its margins. Only there: Firefox
+ * trims a padded box differently. Room that would move the words or their
+ * neighbours is not taken: first the sides are given up, then all of it.
+ */
+const isWebKit = () => /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
+type Room = { v: number; h: number; undo: Unmask };
+function giveRoom(el: HTMLElement, shift: HTMLElement, hang: number): Room | null {
+  const cs = getComputedStyle(el);
+  if (!isWebKit() || (cs.getPropertyValue("text-box-trim") || "none") === "none") return null;
+  const px = (v: string) => parseFloat(v) || 0;
+  const em = px(cs.fontSize) || 16;
+  const sides = ["Top", "Right", "Bottom", "Left"] as const;
+  const old = sides.map((s) => [el.style[`padding${s}`], el.style[`margin${s}`]]);
+  const at = sides.map((s) => [px(cs[`padding${s}`]), px(cs[`margin${s}`])]);
+  const undo = () => sides.forEach((s, i) => { [el.style[`padding${s}`], el.style[`margin${s}`]] = old[i]; });
+  const around = () => [shift, el.parentElement, el.nextElementSibling].flatMap((n) => {
+    const q = n?.getBoundingClientRect();
+    return q ? [q.top, q.bottom, q.left, q.right] : [0, 0, 0, 0];
+  });
+  const was = around();
+  const v = em + hang;
+  for (const h of [em / 2, 0]) {
+    sides.forEach((s, i) => {
+      const room = i % 2 ? h : v;
+      if (!room) return;
+      el.style[`padding${s}`] = `${at[i][0] + room}px`;
+      el.style[`margin${s}`] = `${at[i][1] - room}px`;
+    });
+    if (around().every((n, i) => Math.abs(n - was[i]) <= 0.25)) return { v, h, undo };
+    undo();
+  }
+  return null;
 }
 
 /**
@@ -139,7 +234,10 @@ export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {
   // to its own ink, or the last pixels of every capital popped in at the end.
   const ink = firstInkTop(shift);
   const above = ink === null ? 0 : Math.max(0, box.top - 0.45 * box.height - ink);
-  const bottomEdge = below > 0.5 ? `calc(${-bleed}em - ${(below / z).toFixed(1)}px)` : `${-bleed}em`;
+  // The lower edge: right under the words, or the bleed for a piece that also holds a picture.
+  const em = parseFloat(getComputedStyle(el).fontSize) || 16;
+  const under = shift.querySelector("img, picture, svg, canvas, video") ? null : edgeUnder(shift);
+  const bottomEdge = under !== null ? `${((box.bottom - under) / z / em).toFixed(4)}em` : below > 0.5 ? `calc(${-bleed}em - ${(below / z).toFixed(1)}px)` : `${-bleed}em`;
   const topEdge = o.closeTop
     ? `${-(Math.max(0, box.top - (ink ?? box.top) + 1) / z).toFixed(1)}px`
     : above > 0.5 ? `calc(-45% - ${(above / z).toFixed(1)}px)` : "-45%";
@@ -149,7 +247,7 @@ export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {
   // minimum; a piece that would still show a sliver there goes further.
   if (h > 0) {
     const fs = (parseFloat(getComputedStyle(el).fontSize) || 16) * z;
-    const lowEdge = box.bottom + bleed * fs + below;
+    const lowEdge = under ?? box.bottom + bleed * fs + below;
     const highEdge = box.top - 0.45 * box.height - above;
     const inkTop = ink ?? box.top;
     const inkBottom = (base ?? box.bottom) + 0.35 * fs;
@@ -157,11 +255,17 @@ export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {
     const k = Math.max(1, need / ((CLEAR_LIFT / 100) * h));
     if (k > 1.001) shift.dataset.reach = k.toFixed(3);
   }
-  gsap.set(el, { clipPath: `inset(${topEdge} -0.45em ${bottomEdge} -0.45em)` });
+  // With room round it the box is taller: the same two edges, read from the new box.
+  const room = giveRoom(el, shift, below / z);
+  const top = room ? `calc(${topEdge.replace(/-45%/, `${(-0.45 * box.height / z).toFixed(2)}px`)} + ${room.v.toFixed(2)}px)` : topEdge;
+  const bottom = room ? `calc(${bottomEdge} + ${room.v.toFixed(2)}px)` : bottomEdge;
+  const side = room ? `calc(-0.45em + ${room.h.toFixed(2)}px)` : "-0.45em";
+  gsap.set(el, { clipPath: `inset(${top} ${side} ${bottom} ${side})` });
   return {
     shift,
     done: () => {
       gsap.set(el, { clearProps: "clipPath" });
+      room?.undo();
       gsap.set(shift, { clearProps: "transform" });
       while (shift.firstChild) el.insertBefore(shift.firstChild, shift);
       shift.remove();
@@ -171,7 +275,7 @@ export function maskUp(el: HTMLElement, bleed = 0, o: { closeTop?: boolean } = {
 }
 
 /** The ink of every line of text inside `root`: its highest and lowest glyph, page px. */
-function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
+export function inkOf(root: HTMLElement): { top: number; bottom: number } | null {
   let top = Infinity, bottom = -Infinity;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();

@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-343 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+345 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -487,6 +487,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
 | `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
+| `motion.collect.picAfter` | 1000ms | A panel's pictures start to open this long after its entrance does (owner, 2026-12-23: later, while the project's copy is running). The number starts at about 430 ms, the name and intro at 680. A panel that is only a picture opens at the house cue (heroCue.figure). |
 | `motion.collect.nextAfter` | 0.5 | The corner button (Figma 82:1623) scales in once the page is this share of the window past the slide it opened on (owner, 2026-12-23: hơn 50vw). |
 | `motion.collect.nextSize` | 84px | The corner button at rest, desktop (Figma 82:1623). |
 | `motion.collect.nextSpread` | 212px | The same with the cursor on it: the pink runs out round the same centre into the corner (Figma 82:1527). |
@@ -495,6 +496,7 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.nextPace` | 1100ms | The corner button's glide to the next project: this long for each window's width of way (owner, 2026-12-23: từ từ thôi). |
 | `motion.collect.nextGlideMin` | 1800ms | That glide's shortest, however near the project. |
 | `motion.collect.nextGlideMax` | 3400ms | And its longest. |
+| `motion.collect.nextHeadAt` | 0.8 | How far into that glide (share of its time) the headline starts its entrance over the new opening, the same one as when the page opens (owner, 2026-12-23). |
 | `motion.collect.nextIn` | 500ms | The corner button scaling in and out. |
 | `motion.collect.nextSpreadIn` | 420ms | The pink running out into the corner, and back. |
 

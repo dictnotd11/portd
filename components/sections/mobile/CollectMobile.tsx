@@ -114,7 +114,7 @@ export default function CollectMobile() {
         <div ref={board} className="colBoard">
           <div ref={head} className="colHead">
             <p className="mt mi37" data-reveal="display" data-block="headline" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="mt m78" data-reveal="display" data-block="headline" style={{ left: r(20), top: r(76) }}>Archived</h1>
+            <h1 className="mt m78" data-reveal="display" data-cut="letters" data-block="headline" style={{ left: r(20), top: r(76) }}>Archived</h1>
             <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(20), top: r(158) }}>Dict</p>
             <p className="t mcap11" data-reveal="micro" data-block="headline" style={{ left: r(72), top: r(158) }}>/</p>
             <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(90), top: r(158) }}>Ngan<br />Nguyen</p>

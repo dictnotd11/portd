@@ -6,6 +6,8 @@ Run against a running `next start`:  python3 scripts/text_audit.py http://localh
            (a sliver of a letter, then a pop when the mask comes down, was
            Footer › Links and About › Button).
 2. peek  - a parked piece shows no ink inside its mask before it rises.
+   far   - a mask's lower edge lies right under its words, not half an em
+           below them (owner, 2026-12-23).
 3. drift - after long jumps up and down the page, every drifting line ends
            where a calm scroll puts it (the hero's lines stuck 16 px off).
 Chromium, Firefox and WebKit; both boards. Exits 1 on any finding.
@@ -32,6 +34,8 @@ with sync_playwright() as p:
                 for _ in range(40):
                     for it in pg.evaluate("__linePeek()"):
                         found.append((eng, url, vw, "linepeek", it["text"], it["overlap"]))
+                    for it in pg.evaluate("__maskFar()"):
+                        found.append((eng, url, vw, "maskfar", it["text"], it["overlap"]))
                     pg.wait_for_timeout(50)
                 H = pg.evaluate("document.documentElement.scrollHeight")
                 for y in [0] * 10 + list(range(0, H, vh // 3)):
@@ -42,6 +46,8 @@ with sync_playwright() as p:
                         found.append((eng, url, vw, "peek", it["text"], it["overlap"]))
                     for it in pg.evaluate("__linePeek()"):
                         found.append((eng, url, vw, "linepeek", it["text"], it["overlap"]))
+                    for it in pg.evaluate("__maskFar()"):
+                        found.append((eng, url, vw, "maskfar", it["text"], it["overlap"]))
                     pg.wait_for_timeout(70)
                 if url == "/":
                     for frac in [0, 0.5]:

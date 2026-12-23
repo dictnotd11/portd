@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-23 · Archive: Archived by letters, pictures later, corner button; every mask's edge right under its text (K11, K12, C8, C9, H14)
+- Changed: on the Archive, Archived comes in and leaves letter by letter (55 ms apart), and a slide's pictures open 1 s after its first word, while the project's texts are running. After the corner button the headline plays the same entrance as when the page opens, from 80% of the glide (before, the glide itself ran it, in a rush). On every page, text now comes up from right under its own place: before, Archived started 91 px below, a project's headline 107 px. Found on the way and fixed: in Safari's engine PREV., NEXT and GRADUATION PROJECT rose with part of the words missing; the page for a wrong address stayed blank for 3 s. New: `lib/letters.ts`, tokens `motion.collect.picAfter`, `nextHeadAt`, and `maskfar` in text:audit.
+- Commits: see this push.
+- Checked (group C all; K1, K6, K7, K9, K10; H2, H3, H11), production build. Chromium, five pages, both boards: 0 masks far, 0 pixels cut with the masks up and the words at rest; text audit 0 on Home, Works, Archive, a project; no text moves when its mask comes down. After the corner button the letters take the same time and spacing as on opening; a wheel during the glide takes over; no page errors. Firefox: 0 pixels cut on Works, Archive, a project. WebKitGTK: the same pages and Home section by section, clean but for the 1 px row in C9. Not checked: a real iPhone or Mac Safari; K2–K5 and K8 (pictures, sizes) not replayed: their code is untouched.
+- Effect: + text rises from where it stands, one way on every page, and the audit catches it if it comes back. − a slide's pictures are seen later, so a reader scrolling very fast passes them just opening.
+
 ## 2026-12-23 · Project page: the headline leaves and comes back sooner (J13)
 - Changed: on a project's page (desktop), once Works starts leaving, the row DICT … WORKS glides up 0.2 s later (was 0.34 s). Scrolled back to the top, the row goes down fast and Works Details come down 0.1 s after it; before, the whole run played backwards and the headline came back about 1.4 s after the wheel turned up. With the smooth scroll the return starts 24 px from the top instead of at the glide's last pixel. Tokens `motion.detail.gap`, `back`, `fall`, `home`.
 - Commits: see this push.

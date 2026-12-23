@@ -228,9 +228,11 @@ export default function Cursor() {
             inkBottom = base + m.actualBoundingBoxDescent - box.top;
           }
           const top = Math.min(0, inkTop - 0.5);
-          line.style.clipPath = `inset(${top.toFixed(1)}px -0.3em -0.45em -0.3em)`;
+          // The lower edge right under the line's own ink (lib/maskup.ts, edgeUnder).
+          const under = inkBottom + 1.5;
+          line.style.clipPath = `inset(${top.toFixed(1)}px -0.3em ${(box.height - under).toFixed(1)}px -0.3em)`;
           line.style.setProperty("--out", `${(-(inkBottom - top + 1)).toFixed(1)}px`);
-          line.style.setProperty("--in", `${(box.height + 0.45 * C.labelSize - inkTop + 1).toFixed(1)}px`);
+          line.style.setProperty("--in", `${(under - inkTop + 1).toFixed(1)}px`);
           line.style.setProperty("--i", String(i));
         });
         return lines.length;
