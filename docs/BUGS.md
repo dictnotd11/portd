@@ -185,6 +185,7 @@ Open or waiting (2026-12-23):
 | J8 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-22 (found) | Scrolled further down a project's page, the pictures pass over the row HOME / ARCHIVE / WORKS, so it cannot be pressed until the reader scrolls back up | desktop | Giữ nguyên (2026-12-22): it follows J2 (the owner: pictures run over the headline to the top) and 72:1293; PREV. / NEXT stay in reach, and the Tab key brings the row back |
 | J9 | Thiết kế · Hình ảnh | 2026-12-22 (found) | Mooni Mobile Application and Mooni Website Promotional show the same pictures: the 4 Ảnh chi tiết, Ảnh Collect and Ảnh Collect 2 are identical files | both | Mở (CMS content) |
 | J10 | Kỹ thuật · SEO, bảo mật | 2026-12-22 (found) | A screen reader and a search engine read the name as Mooni MobileApplication, without the space | both | Đã sửa (see this push) |
+| J11 | Thiết kế · Typo | 2026-12-23 (owner) | Going to a project's page, the name on the pink must come and go word by word, not letter by letter: *sẽ anim word by word thay vì by character, ở cả appear & disappear* | both | Đã sửa, chờ chủ xem (see this push): each word its own mask, in reading order through both lines; other pages' names unchanged |
 
 ## K. Collect
 

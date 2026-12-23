@@ -22,8 +22,10 @@ export type TransitionTuning = {
   nameOutAt: number;
   nameIn: number;
   nameInStagger: number;
+  wordInStagger: number;
   nameOut: number;
   nameOutStagger: number;
+  wordOutStagger: number;
   nameHold: number;
   hold: number;
   travel: number;
@@ -43,8 +45,10 @@ export const transitionDefaults = (): TransitionTuning => ({
   nameOutAt: T.nameOutAt,
   nameIn: T.nameIn,
   nameInStagger: T.nameInStagger,
+  wordInStagger: T.wordInStagger,
   nameOut: T.nameOut,
   nameOutStagger: T.nameOutStagger,
+  wordOutStagger: T.wordOutStagger,
   nameHold: T.nameHold,
   hold: T.hold,
   travel: T.travel,
@@ -145,6 +149,8 @@ export const KNOBS: Knob[] = [
     path: [...P, "nameIn"], min: 0.2, max: 2.5, step: 0.05, unit: "s" },
   { kind: "number", key: "nameInStagger", label: "Cách nhau khi hiện", hint: "Ký tự sau bắt đầu trễ hơn ký tự trước bao lâu.", group: "Tên trang hiện",
     path: [...P, "nameInStagger"], min: 0, max: 0.3, step: 0.005, unit: "s" },
+  { kind: "number", key: "wordInStagger", label: "Cách nhau từng từ khi hiện", hint: "Chỉ khi vào trang project: từ sau bắt đầu trễ hơn từ trước bao lâu.", group: "Tên trang hiện",
+    path: [...P, "wordInStagger"], min: 0, max: 0.5, step: 0.01, unit: "s" },
   { kind: "ease", key: "nameInEase", label: "Ease chữ hiện", hint: "out: lao lên nhanh rồi chậm dần vào chỗ (kiểu chữ lớn ở Hero). inOut: êm hai đầu. back.out: vượt quá một chút rồi lùi về.", group: "Tên trang hiện",
     path: ["motion", "ease", "nameIn"], choices: OUT },
   { kind: "number", key: "travel", label: "Quãng chữ đi", hint: "Chữ nằm dưới mask bao xa trước khi hiện (và bị đẩy lên bao xa khi mất), tính theo % chiều cao chữ. Tối thiểu khoảng 140 để chữ khuất hẳn.", group: "Tên trang hiện",
@@ -161,6 +167,8 @@ export const KNOBS: Knob[] = [
     path: [...P, "nameOut"], min: 0.15, max: 2, step: 0.05, unit: "s" },
   { kind: "number", key: "nameOutStagger", label: "Cách nhau khi mất", hint: "Ký tự sau bị đẩy đi trễ hơn ký tự trước bao lâu.", group: "Tên trang mất",
     path: [...P, "nameOutStagger"], min: 0, max: 0.3, step: 0.005, unit: "s" },
+  { kind: "number", key: "wordOutStagger", label: "Cách nhau từng từ khi mất", hint: "Chỉ khi vào trang project: từ sau bị đẩy đi trễ hơn từ trước bao lâu.", group: "Tên trang mất",
+    path: [...P, "wordOutStagger"], min: 0, max: 0.5, step: 0.01, unit: "s" },
   { kind: "ease", key: "nameOutEase", label: "Ease chữ mất", hint: "out: chữ bắn lên ngay. in: chữ khởi động chậm rồi vụt đi (trông như mất trễ hơn mốc).", group: "Tên trang mất",
     path: ["motion", "ease", "nameOut"], choices: LEAVE },
   // Cuộn mượt — takes effect at once, on this page
@@ -204,4 +212,4 @@ export function applyDraft() {
 
 /** Event that asks the transition to play once on this page, without going anywhere. */
 export const PREVIEW_EVENT = "portd:transition-preview";
-export type PreviewDetail = { x: number; y: number; w: number; h: number; name: string };
+export type PreviewDetail = { x: number; y: number; w: number; h: number; name: string; tail?: string };
