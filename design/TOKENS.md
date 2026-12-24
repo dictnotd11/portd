@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-376 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+378 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -613,7 +613,9 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 | --- | --- | --- |
 | `motion.flight.copy.introAt` | 4 | Intro comes up as this poster of the run (1 = the first) comes in past the right edge. |
 | `motion.flight.copy.skillsLeft` | 2 | Skills comes up once only this many posters of the run are left on screen (the ones before have gone past the left edge). |
-| `motion.flight.copy.rowStagger` | 50ms | Between one row of Skills and the next (owner: 0.05 s); each row's rule draws out to the row's width as its words come up. |
+| `motion.flight.copy.rowsAt` | 400ms | From the start of MOST FAVORITE PROJECTS to the first row of Skills (was 315 ms). |
+| `motion.flight.copy.rowStagger` | 180ms | Between one row of Skills and the next (was 50 ms; owner, 2026-12-24: the rows came up almost at once). |
+| `motion.flight.copy.rowStep` | 80ms | Inside a row of Skills: the number, then the title, then the rule drawing out to the row's width, each this much after the one before. |
 | `motion.flight.copy.rule` | 1400ms | A rule drawing out from the left to the row's full width (was 700 ms; owner, 2026-12-21: too fast). |
 | `motion.flight.copy.lift` | 900ms | A caption (DICT / SKILL ACQUIRED, MOST FAVORITE PROJECTS) lifted from behind its edge. Slower than the house micro (500 ms): owner, 2026-12-21, the copy came up too fast. |
 | `motion.flight.copy.line` | 1300ms | Each line of the Intro sentence rising (house text is 720 ms). |
