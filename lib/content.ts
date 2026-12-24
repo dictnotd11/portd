@@ -10,6 +10,12 @@ import servicesData from "@/content/services.json";
 import worksData from "@/content/works.json";
 import notesData from "@/content/lively.json";
 import flightData from "@/content/flight.json";
+import contactData from "@/content/contact.json";
+import galleryData from "@/content/gallery.json";
+import detailData from "@/content/detail.json";
+import collectData from "@/content/collect.json";
+import notFoundData from "@/content/notFound.json";
+import worksTextData from "@/content/worksText.json";
 import versions from "./contentVersions.json";
 
 /**
@@ -22,6 +28,35 @@ const v = (path: string): string => {
   return h ? `${path}?v=${h}` : path;
 };
 
+/** The same, for the pages' metadata (lib/site.ts). */
+export const pictureUrl = v;
+
+/** Every string with the spaces round it taken off: a stray one typed in the CMS moves nothing. */
+const trimmed = <T,>(x: T): T =>
+  (typeof x === "string" ? x.trim() : Array.isArray(x) ? x.map(trimmed) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, trimmed(y)])) : x) as T;
+
+/**
+ * The words set by hand on the pages: headlines, labels, buttons, tabs and
+ * page titles. One key per CMS entry, the entry's own keys under it, so
+ * `words.hero.headline.big1` is the field hero.headline.big1 of
+ * design/site.yaml. `npm run cms:check` (before every build) stops a word
+ * written in a component instead.
+ */
+export const words = trimmed({
+  site: { name: siteData.name, nav: siteData.nav, hola: siteData.hola, captions: siteData.captions, seo: siteData.seo },
+  hero: { headline: heroData.headline },
+  flight: { introCap: flightData.introCap, skillsCap: flightData.skillsCap },
+  about: { headline: aboutData.headline, button: aboutData.button },
+  services: { headline: servicesData.headline, eyebrow: servicesData.eyebrow, phone: servicesData.phone },
+  worksText: worksTextData,
+  lively: { headline: notesData.headline, phoneLabel: notesData.phoneLabel },
+  contact: contactData,
+  gallery: { headline: galleryData.headline, phone: galleryData.phone, seo: galleryData.seo },
+  detail: detailData,
+  collect: collectData,
+  notFound: notFoundData,
+});
+
 /** The hero's own line. The About section's longer bio is `bio`. */
 export const intro = {
   lead: `${heroData.intro.lead.trim()} `,
@@ -32,7 +67,10 @@ export const intro = {
 export const bio: string = siteData.bio;
 
 /** The picture in About, on both boards. */
-export const about: { photo: string; photoAlt: string } = { ...aboutData, photo: v(aboutData.photo) };
+export const about: { photo: string; photoAlt: string } = { photo: v(aboutData.photo), photoAlt: aboutData.photoAlt };
+
+/** The small portrait on the Works page (desktop only). */
+export const worksPhoto = { photo: v(galleryData.photo), photoAlt: galleryData.photoAlt };
 
 export const nav = goTo("home");
 
@@ -56,6 +94,18 @@ export const posters: { title: string; image: string }[] = heroData.items.map((p
 export const socials: { label: string; href: string }[] = siteData.socials;
 
 export const email: string = siteData.email;
+/**
+ * The address as the cards set it, in two lines cut at the name's last dot:
+ * ngannguyen11 / .design@ on the desktop, ngannguyen11. / design@ on the
+ * phone. A name with no dot is one line.
+ */
+export const emailLines: { desk: string[]; phone: string[] } = (() => {
+  const name = `${email.split("@")[0]}@`;
+  const dot = name.lastIndexOf(".");
+  return dot > 0
+    ? { desk: [name.slice(0, dot), name.slice(dot)], phone: [name.slice(0, dot + 1), name.slice(dot + 1)] }
+    : { desk: [name], phone: [name] };
+})();
 export const zalo: string = siteData.zalo;
 
 /**
@@ -196,11 +246,12 @@ export const works: Work[] = (() => {
 })();
 
 /**
- * Where GRADUATION PROJECT in About goes (owner, 2026-12-23): the Mooni Mobile
- * Application's own page, whatever its place in the list. Renamed in the CMS,
- * its address changes too: the button then opens the Works page, never nothing.
+ * Where About's button goes (owner, 2026-12-23: GRADUATION PROJECT opens the
+ * Mooni Mobile Application's own page): the project the CMS names in About ›
+ * Button, whatever its place in the list. No project of that name: the button
+ * opens the Works page, never nothing.
  */
-const graduationWork = works.find((w) => w.slug === "mooni-mobile-application");
+const graduationWork = works.find((w) => w.slug === slugOf(words.about.button.project));
 export const graduation: { href: string; pageName?: string; pageTail?: string } = graduationWork
   ? { href: graduationWork.href, pageName: graduationWork.head, pageTail: graduationWork.tail }
   : { href: "/works" };

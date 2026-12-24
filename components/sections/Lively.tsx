@@ -1,4 +1,4 @@
-import { notes } from "@/lib/content";
+import { notes, words } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
@@ -91,11 +91,11 @@ function Note({
 export default function Lively({ top }: { top: number }) {
   return (
     <section data-section="lively" className="sec" style={{ top: r(top), height: r(HEIGHT) }}>
-      <h2 className="t d140" style={{ left: r(325), top: r(117) }}>Make</h2>
-      <p className="t d140" style={{ left: r(632), top: r(117) }}>It</p>
-      <p className="t d160" style={{ left: r(541), top: r(237), width: r(323) }}>Lively</p>
-      <p className="t cap20" style={{ left: r(64), top: r(657) }}>
-        (creative builder)
+      <h2 className="t d140" style={{ left: r(325), top: r(117) }} data-field="lively.headline.big1">{words.lively.headline.big1}</h2>
+      <p className="t d140" style={{ left: r(632), top: r(117) }} data-field="lively.headline.big2">{words.lively.headline.big2}</p>
+      <p className="t d160" style={{ left: r(541), top: r(237), width: r(323) }} data-field="lively.headline.big3">{words.lively.headline.big3}</p>
+      <p className="t cap20" style={{ left: r(64), top: r(657) }} data-field="lively.headline.cap1">
+        {words.lively.headline.cap1}
       </p>
 
       <div className="cardRail" data-cardrail data-block="notes" data-period={`${RAIL_PERIOD.x},${RAIL_PERIOD.y}`}>

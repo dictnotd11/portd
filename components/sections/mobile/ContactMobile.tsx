@@ -1,4 +1,4 @@
-import { email, socials } from "@/lib/content";
+import { email, socials, words } from "@/lib/content";
 import { r } from "@/lib/px";
 import RedButton from "@/components/RedButton";
 import NoteCard, { type Note } from "./NoteCard";
@@ -6,29 +6,34 @@ import NoteCard, { type Note } from "./NoteCard";
 /** The foot of the board, as drawn for 390. */
 const CARD: Note = { x: 99, y: 4870, w: 254, h: 264, deg: -2.2, tone: "var(--color-cream)", from: 21, addr: 60, body: 139, text: 208 };
 
+/** The headline's first line in the phone's two: This could / be a. */
+const FIRST = words.contact.headline.big1.split(/\s+/);
+const COULD = FIRST.slice(0, Math.ceil(FIRST.length / 2)).join(" ");
+const BE_A = FIRST.slice(Math.ceil(FIRST.length / 2)).join(" ");
+
 export default function ContactMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 4641.91);
   return (
     <section id="m-contact" data-section="m-contact" className="msec" style={{ top: r(top), height: r(800) }}>
-      <h2 className="mt m78" style={{ left: r(24), top: y(4705.91) }}>This could</h2>
+      <h2 className="mt m78" style={{ left: r(24), top: y(4705.91) }} data-field="contact.headline.big1">{COULD}</h2>
       {/* Flush left under "This could" (owner, 2026-12-22); the frame set it at 130.78. */}
-      <p className="mt m78" style={{ left: r(24), top: y(4773.9) }}>be a</p>
-      <p className="mt m90" style={{ left: r(72), top: y(4832.9) }}>GoodBye</p>
+      <p className="mt m78" style={{ left: r(24), top: y(4773.9) }} data-field="contact.headline.big1">{BE_A}</p>
+      <p className="mt m90" style={{ left: r(72), top: y(4832.9) }} data-field="contact.headline.big2">{words.contact.headline.big2}</p>
 
       <span className="depthLayer" data-depth="-0.04" data-block="card">
         <NoteCard note={CARD} top={4641.91} />
       </span>
 
-      <p className="mt m37i" style={{ left: r(24), top: y(5075.98) }}>(or)</p>
-      <p className="mt m78" style={{ left: r(24), top: y(5135.98) }}>A Chance</p>
+      <p className="mt m37i" style={{ left: r(24), top: y(5075.98) }} data-field="contact.headline.small1">{words.contact.headline.small1}</p>
+      <p className="mt m78" style={{ left: r(24), top: y(5135.98) }} data-field="contact.headline.big3">{words.contact.headline.big3}</p>
       {/* The swash line's box in the frame is twice the height of its ink —
           all ascender and descender — so the number the frame gives is the top
           of the box, not of the letters. Measured off the render instead. */}
-      <p className="mt m90" style={{ left: r(136), top: y(5195) }}>For Us</p>
-      <p className="mt m78" style={{ left: r(72), top: y(5271.98) }}>to say</p>
-      <p className="mt m37i" style={{ left: r(287.33), top: y(5261.98) }}>(hola!)</p>
+      <p className="mt m90" style={{ left: r(136), top: y(5195) }} data-field="contact.headline.big4">{words.contact.headline.big4}</p>
+      <p className="mt m78" style={{ left: r(72), top: y(5271.98) }} data-field="contact.headline.big5">{words.contact.headline.big5}</p>
+      <p className="mt m37i" style={{ left: r(287.33), top: y(5261.98) }} data-field="contact.headline.small2">{words.contact.headline.small2}</p>
 
-      <p className="mt mcap11" data-block="links" style={{ left: r(24), top: y(5369.84) }}>Go to</p>
+      <p className="mt mcap11" data-block="links" style={{ left: r(24), top: y(5369.84) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
       <nav className="navRow mnav" data-block="links" style={{ left: r(114.34), top: y(5365.78), width: r(242.74) }}>
         {socials.map((s, i) => (
           <span className="tab" key={s.label} data-field="site.socials.label site.socials.href" data-item={i}>

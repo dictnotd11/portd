@@ -1,5 +1,5 @@
 import { Picture } from "@/components/Picture";
-import { bio, services } from "@/lib/content";
+import { bio, services, words } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
@@ -115,17 +115,17 @@ export default function Services({ top }: { top: number }) {
         {/* The headline and the note at the foot: they sink away behind their
             own edges as the track takes the stage. */}
         <div data-intro>
-          <h2 className="t d140" data-exit="1" style={{ left: r(64), top: r(75) }}>Clients find</h2>
-          <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }}>Me For</p>
-          <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }}>Services</p>
-          <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }}>(such as)</p>
-          <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: capTop("desktop", 681, "b20", "cap12") }}>Currently,</p>
+          <h2 className="t d140" data-exit="1" style={{ left: r(64), top: r(75) }} data-field="services.headline.big1">{words.services.headline.big1}</h2>
+          <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }} data-field="services.headline.big2">{words.services.headline.big2}</p>
+          <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }} data-field="services.headline.big3">{words.services.headline.big3}</p>
+          <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }} data-field="services.headline.small1">{words.services.headline.small1}</p>
+          <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: capTop("desktop", 681, "b20", "cap12") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
           <p className="t b20 wrapText indent" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
         </div>
 
         <div data-track data-block="cards" className="svcTrack">
-          <p className="t cap12" data-eyebrow style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "var(--color-black)" }}>
-            Service
+          <p className="t cap12" data-eyebrow data-field="services.eyebrow" style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "var(--color-black)" }}>
+            {words.services.eyebrow}
           </p>
 
           {services.map((s, i) => {

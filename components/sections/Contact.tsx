@@ -1,4 +1,4 @@
-import { bio, email, socials, zalo } from "@/lib/content";
+import { bio, email, emailLines, socials, words, zalo } from "@/lib/content";
 
 import RedButton from "../RedButton";
 
@@ -10,13 +10,13 @@ const HEIGHT = HEIGHTS.contact;
 export default function Contact({ top }: { top: number }) {
   return (
     <section id="contact" data-section="contact" className="sec" style={{ top: r(top), height: r(HEIGHT), left: r(-1), width: r(1441) }}>
-      <h2 className="t d140" style={{ left: r(65), top: r(134) }}>This could be a</h2>
-      <p className="t d160" style={{ left: r(315), top: r(253) }}>GoodBye</p>
-      <p className="t d140" style={{ left: r(206), top: r(370) }}>A Chance</p>
-      <p className="t d60 d60i" style={{ left: r(87), top: r(427) }}>(or)</p>
-      <p className="t d160" style={{ left: r(315), top: r(493) }}>For Us</p>
-      <p className="t d140" style={{ left: r(677), top: r(490) }}>to say</p>
-      <p className="t d60 d60i" style={{ left: r(1172), top: r(493) }}>(hola!)</p>
+      <h2 className="t d140" style={{ left: r(65), top: r(134) }} data-field="contact.headline.big1">{words.contact.headline.big1}</h2>
+      <p className="t d160" style={{ left: r(315), top: r(253) }} data-field="contact.headline.big2">{words.contact.headline.big2}</p>
+      <p className="t d140" style={{ left: r(206), top: r(370) }} data-field="contact.headline.big3">{words.contact.headline.big3}</p>
+      <p className="t d60 d60i" style={{ left: r(87), top: r(427) }} data-field="contact.headline.small1">{words.contact.headline.small1}</p>
+      <p className="t d160" style={{ left: r(315), top: r(493) }} data-field="contact.headline.big4">{words.contact.headline.big4}</p>
+      <p className="t d140" style={{ left: r(677), top: r(490) }} data-field="contact.headline.big5">{words.contact.headline.big5}</p>
+      <p className="t d60 d60i" style={{ left: r(1172), top: r(493) }} data-field="contact.headline.small2">{words.contact.headline.small2}</p>
 
       {/* contact card. It rides a parallax layer of its own, the same way the
           photograph does in About and the note card does on the mobile board:
@@ -35,16 +35,15 @@ export default function Contact({ top }: { top: number }) {
         <div data-tilt style={{
           display: "flex", flexDirection: "column", gap: r(24), alignItems: "flex-end",
         }}>
-        <p className="label" style={{ margin: 0, width: "100%", textAlign: "right" }}>contact</p>
+        <p className="label" style={{ margin: 0, width: "100%", textAlign: "right" }} data-field="contact.card.title">{words.contact.card.title}</p>
         <div style={{
           width: "100%", background: "var(--color-cream)", color: "var(--color-maroon)", overflow: "hidden",
           display: "flex", gap: r(81), alignItems: "flex-start", padding: `${r(26)} ${r(23)}`,
         }}>
-          <p className="cap12" style={{ margin: 0, color: "var(--color-maroon)" }}>This is my core</p>
+          <p className="cap12" style={{ margin: 0, color: "var(--color-maroon)" }} data-field="contact.card.label">{words.contact.card.label}</p>
           <div style={{ width: r(260), display: "flex", flexDirection: "column", gap: r(32) }}>
             <a href={`mailto:${email}`} data-field="site.email" className="h40" style={{ display: "flex", flexDirection: "column", gap: r(8) }}>
-              <span>ngannguyen11</span>
-              <span>.design@</span>
+              {emailLines.desk.map((line, i) => <span key={i}>{line}</span>)}
             </a>
             {/* The width is the design's and must be stated: as a flex item
                 with no width of its own it collapses to its longest word the
@@ -56,7 +55,7 @@ export default function Contact({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="t cap12" data-block="links" style={{ left: r(65), top: r(643.5) }}>Go to</p>
+      <p className="t cap12" data-block="links" style={{ left: r(65), top: r(643.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
       <div className="navRow" data-block="links" style={{ left: r(286), top: r(636), width: r(537) }}>
         {socials.map((s, i) => (
           <span key={s.label} data-field="site.socials.label site.socials.href" data-item={i} style={{ flex: "none", width: r(171) }}>

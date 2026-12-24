@@ -1,4 +1,4 @@
-import { email, intro, socials } from "@/lib/content";
+import { email, intro, nav, socials, words } from "@/lib/content";
 import { PHONE_PATH } from "@/lib/posters";
 import Pinky from "../Pinky";
 import Posters from "../Posters";
@@ -25,17 +25,16 @@ export const HEIGHT = PHONE_PATH.board.h;
 const ROW = { left: 92.4, width: 273.6 } as const;
 
 const PLACES = [
-  { label: "ABOUT", href: "#m-about" },
-  { label: "ARCHIVE", href: "/collect" },
-  { label: "WORKS", href: "/works" },
+  { label: words.site.nav.about, href: "#m-about", field: "site.nav.about" },
+  ...nav.filter((n) => n.id !== "home"),
 ];
 
 export default function HeroMobile() {
   return (
     <section id="m-home" data-section="hero" className="msec heroOpen" style={{ top: 0, height: r(HEIGHT) }}>
-      <p className="mt mi37" data-reveal="eyebrow" data-handed="preloader" style={{ left: r(24), top: r(24) }}>(dict)</p>
-      <h1 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(80) }}>Interface</h1>
-      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(139) }}>Designer</p>
+      <p className="mt mi37" data-reveal="eyebrow" data-handed="preloader" style={{ left: r(24), top: r(24) }} data-field="hero.headline.small1">{words.hero.headline.small1}</p>
+      <h1 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(80) }} data-field="hero.headline.big1">{words.hero.headline.big1}</h1>
+      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(139) }} data-field="hero.headline.big2">{words.hero.headline.big2}</p>
 
       {/* Where to go. The character stands between the two rows.
           The rows are not masked as a whole: a mask moves a row's children
@@ -43,10 +42,10 @@ export default function HeroMobile() {
           stacks them in a column for as long as the entrance lasts — the
           nav visibly collapsed and snapped back. Each tab is lifted on its
           own instead, the same way the desktop's are. */}
-      <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(236.9) }}>Go to</p>
+      <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(236.9) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
       <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
         {PLACES.map((n) => (
-          <Tab key={n.label} label={n.label} href={n.href} />
+          <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} field={n.field} />
         ))}
       </nav>
 
@@ -56,7 +55,7 @@ export default function HeroMobile() {
           see PHONE_PATH in lib/posters.ts. */}
       <Posters path={PHONE_PATH} className="posters mposters" />
 
-      <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(448) }}>(Others)</p>
+      <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(448) }} data-field="site.nav.others">{words.site.nav.others}</p>
       <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(443.9), width: r(ROW.width) }}>
         {socials.map((s, i) => (
           <span className="tab" key={s.label} data-field="site.socials.label site.socials.href" data-item={i}>
@@ -65,12 +64,12 @@ export default function HeroMobile() {
         ))}
       </nav>
 
-      <h2 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(519.05) }}>Make Your</h2>
-      <p className="mt m78" data-reveal="display" style={{ left: r(24), top: r(587.14) }}>Product</p>
-      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(646.14) }}>on Brand</p>
+      <h2 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(519.05) }} data-field="hero.headline.big3 hero.headline.big4">{`${words.hero.headline.big3} ${words.hero.headline.big4}`}</h2>
+      <p className="mt m78" data-reveal="display" style={{ left: r(24), top: r(587.14) }} data-field="hero.headline.big5">{words.hero.headline.big5}</p>
+      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(646.14) }} data-field="hero.headline.big6 hero.headline.big7">{`${words.hero.headline.big6} ${words.hero.headline.big7}`}</p>
 
       {/* The bio runs past the bottom of the hero frame, as the design draws it. */}
-      <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: capTop("phone", 734.64, "mbody18", "mcap11") }}>About</p>
+      <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: capTop("phone", 734.64, "mbody18", "mcap11") }} data-field="site.captions.about">{words.site.captions.about}</p>
       <p className="mt mbody18 wrapText" data-reveal="body" data-block="intro" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>
         <span data-field="hero.intro.lead">{intro.lead}</span>
         <span data-field="hero.intro.quiet" style={{ color: "var(--color-inkSoft)" }}>{intro.quiet}</span>

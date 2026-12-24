@@ -1,8 +1,8 @@
 {
  "$description": "Written by scripts/map_shots.py for the /map canvas. Do not edit by hand.",
- "taken": "2026-12-23T07:16+00:00",
- "commit": "683ac29",
- "sectionsHash": "dbcf33dcf2",
+ "taken": "2026-12-24T13:17+00:00",
+ "commit": "20d7d53",
+ "sectionsHash": "17bb8af362",
  "boards": {
   "desktop": [
    {
@@ -603,6 +603,20 @@
        80
       ]
      ],
+     "buttons": [
+      [
+       64,
+       875,
+       47,
+       26
+      ],
+      [
+       1331,
+       875,
+       45,
+       26
+      ]
+     ],
      "pictures": [
       [
        287,
@@ -683,6 +697,37 @@
        824,
        183,
        176
+      ]
+     ]
+    },
+    "check": {}
+   },
+   {
+    "id": "not-found",
+    "width": 1440,
+    "height": 1000,
+    "image": "/map/desktop-not-found.webp",
+    "blocks": {
+     "nav": [
+      [
+       396,
+       163,
+       312,
+       20
+      ]
+     ],
+     "headline": [
+      [
+       64,
+       41,
+       112,
+       42
+      ],
+      [
+       287,
+       41,
+       447,
+       99
       ]
      ]
     },
@@ -1300,6 +1345,31 @@
        739,
        121,
        121
+      ]
+     ]
+    },
+    "check": {}
+   },
+   {
+    "id": "not-found",
+    "width": 390,
+    "height": 860,
+    "image": "/map/phone-not-found.webp",
+    "blocks": {
+     "nav": [
+      [
+       90,
+       196,
+       187,
+       15
+      ]
+     ],
+     "headline": [
+      [
+       20,
+       69,
+       249,
+       55
       ]
      ]
     },

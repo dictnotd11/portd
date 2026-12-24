@@ -19,10 +19,12 @@
 #     onPage         chữ nhìn thấy trên trang, để nhận ra section
 #     desktop/phone  file component của từng board
 #     blocks[]       phần nhìn thấy được trong section
-#       cms          mục CMS cấp nội dung (= file content/<cms>.json); null là cố định trong code
+#       cms          mục CMS cấp nội dung (= file content/<cms>.json); null là hình vẽ của thiết kế, không có chữ hay ảnh để sửa
 #       fields       ô nhập do block này sở hữu (key có dấu chấm cho ô lồng nhau)
 #       uses         ô của mục cms mà block này dùng lại; key "items" nghĩa là items và mọi ô con
 #       what, phone  mô tả cho người, phone là khác biệt trên board điện thoại
+#
+#   entries       tên mục CMS khi section có nhiều mục
 #
 # MỘT Ô NHẬP (field)
 #   type       text      một dòng chữ
@@ -39,6 +41,8 @@
 #   hint       hướng dẫn dưới tên ô: cách hiển thị, kích thước, quy tắc số lượng
 #   required   false nếu được bỏ trống (mặc định ô chữ, link, ảnh là bắt buộc)
 #   default    giá trị mặc định của select
+#   max        ở ô text: số ký tự nhiều nhất còn vừa chỗ trên cả hai board, CMS không cho lưu dài hơn
+#   offPage    true nếu ô không nằm trên trang (tên tab, Google, link chia sẻ)
 #
 # Ô mới cần component trên cả hai board đọc nó (lib/content.ts) và gắn
 # data-field="<mục>.<key>" chỗ nó hiện, để panel xem trước khoanh đúng chỗ.
@@ -49,13 +53,13 @@ rules:
   - "Tên section là chữ tiếng Anh ngắn, 1 từ. Trong CMS có số thứ tự đứng trước, theo thứ tự trên trang: 01 · Hero."
   - "Block là một phần nhìn thấy được trong section, gọi bằng 1 danh từ tiếng Anh: Hero › Posters."
   - Label ô nhập là danh từ tiếng Việt, tối đa 3 chữ, không mô tả hành vi. Cách hiển thị, kích thước ảnh, quy tắc số lượng đặt ở hint.
-  - "Block có cms null là phần cố định trong code (headline, nav): sửa bằng cách nhắn Claude."
+  - "Mọi chữ và ảnh người xem thấy đều là một ô trong CMS (2026-12-24). Block có cms null chỉ là hình vẽ của thiết kế."
   - 'Mỗi block được đánh dấu trong markup bằng data-block="<id>" trên cả hai board, để trang /map khoanh đúng chỗ. Headline không cần đánh dấu: mọi chữ cỡ display trong section là Headline.'
 global:
   id: site
   no: "00"
   name: Chung
-  what: Nội dung dùng ở nhiều section. Contact không có ô riêng, lấy hết ở đây.
+  what: Nội dung dùng ở nhiều section. Email, bio và mạng xã hội ở Footer cũng lấy ở đây.
   fields:
     bio:
       type: longText
@@ -82,6 +86,102 @@ global:
     socials.href:
       type: url
       label: Link
+    name:
+      type: object
+      label: Tên hiển thị
+      hint: "Dòng DICT / NGAN NGUYEN ở Hero, ExtraPoster, Detail, Archive và màn chuyển trang. Trang tự in hoa."
+    name.nick:
+      type: text
+      label: Nghệ danh
+      max: 8
+    name.first:
+      type: text
+      label: Tên gọi
+      max: 10
+    name.last:
+      type: text
+      label: Họ
+      max: 10
+    nav:
+      type: object
+      label: Nav
+      hint: "Hàng Go to trên mọi trang. Tên tab cũng là chữ hiện trên màn hồng lúc chuyển trang."
+    nav.goTo:
+      type: text
+      label: Nhãn Nav
+      max: 12
+    nav.home:
+      type: text
+      label: Tab Home
+      max: 8
+    nav.archive:
+      type: text
+      label: Tab Archive
+      max: 8
+    nav.works:
+      type: text
+      label: Tab Works
+      max: 8
+    nav.about:
+      type: text
+      label: Tab About
+      hint: "Chỉ có trên điện thoại, trang chủ."
+      max: 8
+    nav.others:
+      type: text
+      label: Nhãn mạng xã hội
+      hint: "Chỉ có trên điện thoại, trước hàng mạng xã hội."
+      max: 12
+    hola:
+      type: text
+      label: Chữ email
+      hint: "Chữ bấm vào để gửi email, ở Hero và trang Works."
+      max: 14
+    captions:
+      type: object
+      label: Nhãn chung
+      hint: "Dòng chữ nhỏ cạnh đoạn văn, dùng ở nhiều section."
+    captions.about:
+      type: text
+      label: Nhãn About
+    captions.currently:
+      type: text
+      label: Nhãn Bio
+    captions.category:
+      type: text
+      label: Nhãn Category
+      hint: "Trang tự in hoa."
+    captions.scope:
+      type: text
+      label: Nhãn Scope
+      hint: "Trang tự in hoa."
+    seo:
+      type: object
+      label: Tab và Google
+      hint: "Không nằm trên trang: tên tab trình duyệt, kết quả Google và link chia sẻ."
+      offPage: true
+    seo.title:
+      type: text
+      label: Tên tab
+      offPage: true
+    seo.description:
+      type: longText
+      label: Mô tả trang
+      hint: "Khoảng 1 đến 2 câu, dưới 160 ký tự."
+      offPage: true
+    seo.share:
+      type: image
+      label: Ảnh chia sẻ
+      hint: "Ảnh hiện khi gửi link website qua Zalo, Facebook, LinkedIn. Ngang 1200×630."
+      folder: site
+      picture:
+        shape: landscape
+        ratio: 1.905
+        minWidth: 1200
+      offPage: true
+# Tên mục CMS khi một section có nhiều mục (mặc định: số và tên section đầu tiên có ô của mục đó)
+entries:
+  worksText: 05 · Works · Chữ
 sections:
   - id: hero
     no: "01"
@@ -92,17 +192,70 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: hero
         what: Interface Designer, Long for Super Workaholic, Make Your Product Brand
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            hint: "Góc trên bên trái, cũng hiện ở màn chờ lúc mở trang."
+            max: 8
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 9
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 10
+          headline.cap1:
+            type: text
+            label: Chú thích 1
+            hint: "Chỉ có trên máy tính."
+            max: 15
+          headline.cap2:
+            type: longText
+            label: Chú thích 2
+            hint: "Chỉ có trên máy tính. Xuống dòng ở đâu thì trên trang xuống dòng ở đó."
+          headline.small2:
+            type: text
+            label: Chữ nhỏ 2
+            hint: "Chỉ có trên máy tính."
+            max: 12
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            max: 4
+          headline.big4:
+            type: text
+            label: Chữ lớn 4
+            max: 5
+          headline.big5:
+            type: text
+            label: Chữ lớn 5
+            max: 11
+          headline.big6:
+            type: text
+            label: Chữ lớn 6
+            max: 2
+          headline.big7:
+            type: text
+            label: Chữ lớn 7
+            max: 6
       - id: nav
         name: Nav
-        cms: null
+        cms: site
         what: Hàng Go to (ARCHIVE mở trang 10 · Collect, WORKS mở trang Works), link mạng xã hội và (say hola!). Link lấy từ 00 · Chung
-        uses: [ email, socials ]
+        uses: [ email, socials, nav, hola ]
       - id: intro
         name: Intro
         cms: hero
         what: "Câu giới thiệu: Dict (aka Ngan) is an UIUX Designer…"
+        uses: [ captions.about, name ]
         fields:
           intro:
             type: object
@@ -159,11 +312,16 @@ sections:
         name: Intro
         cms: flight
         what: "Dòng DICT / SKILL ACQUIRED và đoạn giới thiệu bên trái, hiện lên khi poster thứ 4 vào màn hình"
+        uses: [ name ]
         fields:
           intro:
             type: longText
             label: Giới thiệu
             hint: Đoạn chữ lớn dưới dòng DICT / SKILL ACQUIRED. Khoảng 80 ký tự, desktop 4 dòng, điện thoại 3 dòng.
+          introCap:
+            type: text
+            label: Nhãn giới thiệu
+            hint: "Dòng nhỏ trên đoạn giới thiệu, sau tên. Trang tự in hoa."
       - id: skills
         name: Skills
         cms: flight
@@ -181,6 +339,10 @@ sections:
           skills.title:
             type: text
             label: Tên
+          skillsCap:
+            type: text
+            label: Nhãn danh sách
+            hint: "Dòng nhỏ trên danh sách. Trang tự in hoa."
   - id: about
     no: "03"
     name: About
@@ -190,13 +352,51 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: about
         what: Greeting, This is… just graduated, Currently…
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.cap1:
+            type: text
+            label: Chú thích 1
+            max: 20
+          headline.cap2:
+            type: text
+            label: Chú thích 2
+            max: 20
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 11
+          headline.small2:
+            type: text
+            label: Chữ nhỏ 2
+            max: 9
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 7
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 3
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            max: 4
+          headline.big4:
+            type: text
+            label: Chữ lớn 4
+            hint: "Điện thoại tự bỏ dấu phẩy ở cuối."
+            max: 10
       - id: bio
         name: Bio
         cms: site
         what: Đoạn Currently, … sửa ở 00 · Chung › Bio
-        uses: [ bio ]
+        uses: [ bio, captions.currently ]
       - id: photo
         name: Photo
         cms: about
@@ -216,8 +416,27 @@ sections:
             hint: Cho người dùng trình đọc màn hình.
       - id: button
         name: Button
-        cms: null
+        cms: about
         what: View detail, nút Graduation project, điểm Grade
+        fields:
+          button:
+            type: object
+            label: Nút
+            hint: "Nút mở trang chi tiết của một project."
+          button.cap:
+            type: text
+            label: Nhãn nút
+          button.label:
+            type: longText
+            label: Chữ nút
+            hint: "Máy tính xuống dòng ở đâu thì ở đó, điện thoại viết một dòng."
+          button.project:
+            type: text
+            label: Project mở ra
+            hint: "Đúng Tên của project trong 05 · Works › Projects. Không khớp tên nào thì nút mở trang Works."
+          button.grade:
+            type: text
+            label: Điểm
   - id: services
     no: "04"
     name: Services
@@ -227,13 +446,58 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: services
         what: Clients find Me For Services
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            hint: "Chỉ có trên máy tính, điện thoại có ô riêng ở Bản điện thoại."
+            max: 24
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 8
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            max: 8
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 10
+          eyebrow:
+            type: text
+            label: Nhãn thẻ
+            hint: "Dòng nhỏ trên hàng thẻ dịch vụ."
+          phone:
+            type: object
+            label: Bản điện thoại
+            hint: "Chữ chỉ hiện trên điện thoại, vì câu của máy tính dài quá khổ."
+          phone.big1:
+            type: text
+            label: Chữ lớn điện thoại
+            max: 13
+          phone.cap1:
+            type: text
+            label: Chú thích trái
+            max: 20
+          phone.cap2:
+            type: text
+            label: Dòng đếm
+            hint: "{n} tự đổi thành số service đang có."
+          phone.note:
+            type: longText
+            label: Câu cuối
       - id: bio
         name: Bio
         cms: site
         what: Đoạn Currently, … dưới headline, sửa ở 00 · Chung › Bio
-        uses: [ bio ]
+        uses: [ bio, captions.currently ]
       - id: cards
         name: Cards
         cms: services
@@ -274,8 +538,67 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: worksText
         what: Most Works, Website Design and Mobile Apps
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 14
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 12
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            hint: "Chỉ có trên máy tính."
+            max: 4
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            hint: "Chỉ có trên máy tính."
+            max: 11
+          headline.small2:
+            type: text
+            label: Chữ nhỏ 2
+            hint: "Chỉ có trên máy tính."
+            max: 10
+          headline.big4:
+            type: text
+            label: Chữ lớn 4
+            hint: "Chỉ có trên máy tính."
+            max: 15
+          headline.big5:
+            type: text
+            label: Chữ lớn 5
+            max: 3
+          headline.big6:
+            type: text
+            label: Chữ lớn 6
+            hint: "Chỉ có trên máy tính."
+            max: 15
+          phone:
+            type: object
+            label: Bản điện thoại
+            hint: "Chữ chỉ hiện trên điện thoại, vì câu của máy tính dài quá khổ."
+          phone.big4:
+            type: text
+            label: Thay chữ 4
+            max: 10
+          phone.big6:
+            type: text
+            label: Thay chữ 6
+            max: 5
+          view:
+            type: text
+            label: Chữ nút
+            hint: "Nút mở trang chi tiết của project."
+            max: 6
       - id: projects
         name: Projects
         cms: works
@@ -316,8 +639,29 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: lively
         what: Make It Lively
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 4
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 5
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            max: 8
+          headline.cap1:
+            type: text
+            label: Chú thích 1
+            hint: "Chỉ có trên máy tính."
       - id: notes
         name: Notes
         cms: lively
@@ -353,7 +697,11 @@ sections:
           items.body:
             type: longText
             label: Nội dung
-        phone: Phone chỉ lấy ô Nội dung của 3 note đầu. Dòng My partner và địa chỉ email trên thẻ là thiết kế cố định.
+          phoneLabel:
+            type: text
+            label: Nhãn điện thoại
+            hint: "Dòng nhỏ trên cùng của mọi note trên điện thoại."
+        phone: Phone chỉ lấy ô Nội dung của 3 note đầu. Dòng My partner là ô Nhãn điện thoại, địa chỉ email lấy từ 00 · Chung.
   - id: contact
     no: "07"
     name: Footer
@@ -363,19 +711,69 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: contact
         what: This could be a GoodBye, A Chance For Us to say…
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            hint: "Điện thoại tự chia làm hai dòng."
+            max: 20
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 7
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            max: 10
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 5
+          headline.big4:
+            type: text
+            label: Chữ lớn 4
+            max: 6
+          headline.big5:
+            type: text
+            label: Chữ lớn 5
+            max: 7
+          headline.small2:
+            type: text
+            label: Chữ nhỏ 2
+            max: 8
       - id: card
         name: Card
-        cms: site
+        cms: contact
         what: "Thẻ contact: email và bio, sửa ở 00 · Chung"
-        phone: "Phone: thẻ thư lấy Bio, địa chỉ email in trên thẻ là thiết kế cố định."
+        phone: "Phone: thẻ thư lấy Bio, địa chỉ email trên thẻ lấy từ 00 · Chung."
         uses: [ email, bio ]
+        fields:
+          card:
+            type: object
+            label: Thẻ contact
+            hint: "Email và bio trên thẻ sửa ở 00 · Chung."
+          card.title:
+            type: text
+            label: Tên thẻ
+            hint: "Chỉ có trên máy tính."
+          card.label:
+            type: text
+            label: Nhãn thẻ
+            hint: "Chỉ có trên máy tính."
+          card.phoneLabel:
+            type: text
+            label: Nhãn điện thoại
       - id: links
         name: Links
         cms: site
         what: "Hàng Go to: mạng xã hội và dòng Zalo, sửa ở 00 · Chung"
-        uses: [ socials, zalo ]
+        uses: [ socials, zalo, nav.goTo ]
   - id: gallery
     no: "08"
     name: Gallery
@@ -386,22 +784,94 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: gallery
         what: "(work) Creative Builder, Young Workaholic (phone: Passionate Crafter), (pick a work)"
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 7
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 12
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 10
+          headline.small2:
+            type: text
+            label: Chữ nhỏ 2
+            hint: "Chỉ có trên máy tính."
+            max: 16
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            hint: "Chỉ có trên máy tính."
+            max: 17
+          headline.big4:
+            type: text
+            label: Chữ lớn 4
+            hint: "Chỉ có trên máy tính."
+            max: 19
+          phone:
+            type: object
+            label: Bản điện thoại
+            hint: "Chữ chỉ hiện trên điện thoại, vì câu của máy tính dài quá khổ."
+          phone.big3:
+            type: text
+            label: Thay chữ 3
+            max: 11
+          phone.big4:
+            type: text
+            label: Thay chữ 4
+            max: 11
+          seo:
+            type: object
+            label: Tab và Google
+            hint: "Không nằm trên trang: tên tab trình duyệt, kết quả Google và link chia sẻ."
+            offPage: true
+          seo.title:
+            type: text
+            label: Tên tab
+            offPage: true
+          seo.description:
+            type: longText
+            label: Mô tả trang
+            hint: "Khoảng 1 đến 2 câu, dưới 160 ký tự."
+            offPage: true
       - id: nav
         name: Nav
-        cms: null
+        cms: site
         what: Hàng Go to (HOME, ARCHIVE mở trang 10 · Collect, WORKS đang xám), hàng (Others) trên phone, (say hola!). Link lấy từ 00 · Chung
-        uses: [ email, socials ]
+        uses: [ email, socials, nav, hola ]
       - id: photo
         name: Photo
-        cms: null
+        cms: gallery
         what: Ảnh chân dung nhỏ cạnh Young (chỉ desktop)
+        fields:
+          photo:
+            type: image
+            label: Ảnh
+            hint: "Khung gần vuông 95:97, ảnh được cắt vừa khung. Chỉ có trên máy tính."
+            folder: gallery
+            picture:
+              shape: portrait
+              ratio: 0.98
+              minWidth: 190
+          photoAlt:
+            type: text
+            label: Mô tả ảnh
+            hint: "Cho người dùng trình đọc màn hình."
       - id: intro
         name: Intro
         cms: hero
         what: Câu giới thiệu, lấy từ 01 · Hero › Intro
-        uses: [ intro ]
+        uses: [ intro, captions.about ]
       - id: posters
         name: Posters
         cms: works
@@ -417,12 +887,27 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: detail
         what: "Works Details, số thứ tự 01 / 09 (số của project trên tổng số project, tự đếm theo thứ tự ở 05 · Works › Projects) và DICT / NGAN NGUYEN"
+        uses: [ name ]
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 5
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 10
       - id: nav
         name: Nav
-        cms: null
+        cms: site
         what: "Go to: HOME, ARCHIVE (hồng), WORKS (xám vì trang này thuộc Works, vẫn bấm được để về danh sách). Xem docs/SITEMAP.md"
+        uses: [ nav ]
       - id: skills
         name: Skills
         cms: works
@@ -438,7 +923,7 @@ sections:
         cms: works
         what: "Số (01) bên trái phía dưới; tên project (xuống dòng ở Dòng 2 của tên), đoạn giới thiệu, CATEGORY và SCOPE ở cột phải"
         phone: "Phone: kỹ năng và (01) ở cột trái, cạnh tên, giới thiệu, CATEGORY và SCOPE."
-        uses: [ items.title ]
+        uses: [ items.title, captions.category, captions.scope ]
         fields:
           items.tail:
             type: text
@@ -488,6 +973,19 @@ sections:
         what: "PREV. và NEXT: Thumbnail của project trước và sau, góc dưới trái và phải; project cuối nối về project đầu"
         phone: "Phone: PREV. và NEXT nằm cuối trang, dưới ảnh."
         uses: [ items.image, items.title ]
+      - id: buttons
+        name: Buttons
+        cms: detail
+        what: "Chữ PREV. và NEXT trên hai thumbnail của Pager"
+        fields:
+          prev:
+            type: text
+            label: Nút trước
+            hint: "Trên ảnh project trước, ở cuối trang chi tiết."
+          next:
+            type: text
+            label: Nút sau
+            hint: "Trên ảnh project sau, ở cuối trang chi tiết."
   - id: collect
     no: "10"
     name: Collect
@@ -498,12 +996,41 @@ sections:
     blocks:
       - id: headline
         name: Headline
-        cms: null
+        cms: collect
         what: "(collect) Archived, DICT / NGAN NGUYEN; chỉ có ở đầu trang, rút lên theo cuộn"
+        uses: [ name ]
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 10
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 11
+          seo:
+            type: object
+            label: Tab và Google
+            hint: "Không nằm trên trang: tên tab trình duyệt, kết quả Google và link chia sẻ."
+            offPage: true
+          seo.title:
+            type: text
+            label: Tên tab
+            offPage: true
+          seo.description:
+            type: longText
+            label: Mô tả trang
+            hint: "Khoảng 1 đến 2 câu, dưới 160 ký tự."
+            offPage: true
       - id: nav
         name: Nav
-        cms: null
+        cms: site
         what: "Go to: HOME, ARCHIVE (xám, trang đang mở), WORKS; rút lên cùng headline, trở lại khi bấm Nút góc"
+        uses: [ nav ]
       - id: next
         name: Nút góc
         cms: null
@@ -513,7 +1040,7 @@ sections:
         cms: works
         what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
         phone: "Phone: cùng các khung đó, xếp lại theo chiều cao màn hình; vuốt dọc để chạy ngang."
-        uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery ]
+        uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery, captions.category, captions.scope ]
         fields:
           items.month:
             type: text
@@ -550,3 +1077,58 @@ sections:
             label: Link live
             hint: "Địa chỉ bản đang chạy: hiện Available now, LIVE VERSION ở trang Collect, bấm được. Chỉ hiện ở project chẵn (2, 4, 6…). Để trống thì ẩn."
             required: false
+      - id: live
+        name: Live
+        cms: collect
+        what: "Hai dòng Available now, LIVE VERSION ở project chẵn có Link live"
+        fields:
+          live:
+            type: object
+            label: Link live
+            hint: "Hai dòng của link bản đang chạy, chỉ hiện ở project chẵn có Link live."
+          live.cap:
+            type: text
+            label: Dòng trên
+          live.label:
+            type: text
+            label: Dòng dưới
+            hint: "Trang tự in hoa."
+  - id: not-found
+    no: "11"
+    name: NotFound
+    page: /not-here
+    onPage: "(404) Not here · hiện khi địa chỉ không có trang nào"
+    desktop: components/sections/NotFound.tsx
+    phone: components/sections/NotFound.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: notFound
+        what: "(404) Not here"
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 9
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            max: 11
+          seo:
+            type: object
+            label: Tab và Google
+            hint: "Không nằm trên trang: tên tab trình duyệt, kết quả Google và link chia sẻ."
+            offPage: true
+          seo.title:
+            type: text
+            label: Tên tab
+            offPage: true
+      - id: nav
+        name: Nav
+        cms: site
+        what: "Hàng Go to, cả ba tab đều mở. Tên tab lấy từ 00 · Chung"
+        uses: [ nav ]

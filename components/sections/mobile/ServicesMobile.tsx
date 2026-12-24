@@ -1,6 +1,6 @@
 import { tokens } from "@/lib/tokens";
 import { Picture } from "@/components/Picture";
-import { bio, services } from "@/lib/content";
+import { bio, services, words } from "@/lib/content";
 
 import { r } from "@/lib/px";
 import { capTopAt } from "@/lib/capline";
@@ -82,26 +82,26 @@ export default function ServicesMobile({ top }: { top: number }) {
     >
       <div data-stick className="svcStick" style={{ height: r(M_SERVICES_H) }}>
         {/* The frame, which leaves as the page is held. */}
-        <h2 className="mt m78" data-exit="1" style={{ left: r(24), top: y(1584) }}>Client finds</h2>
-        <p className="mt mcap11 wrapText" data-exit="2" style={{ left: r(24), top: y(1640), width: r(44) }}>Freelance from 2024</p>
-        <p className="mt m90" data-exit="2" style={{ left: r(71.33), top: y(1643) }}>Me For</p>
-        <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1720) }}>Services</p>
-        <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }}>(such as)</p>
+        <h2 className="mt m78" data-exit="1" style={{ left: r(24), top: y(1584) }} data-field="services.phone.big1">{words.services.phone.big1}</h2>
+        <p className="mt mcap11 wrapText" data-exit="2" style={{ left: r(24), top: y(1640), width: r(44) }} data-field="services.phone.cap1">{words.services.phone.cap1}</p>
+        <p className="mt m90" data-exit="2" style={{ left: r(71.33), top: y(1643) }} data-field="services.headline.big2">{words.services.headline.big2}</p>
+        <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1720) }} data-field="services.headline.big3">{words.services.headline.big3}</p>
+        <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }} data-field="services.headline.small1">{words.services.headline.small1}</p>
 
-        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: capTopAt("phone", 2018.6, 1560, "mbody14", "mcap11") }}>Currently,</p>
+        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: capTopAt("phone", 2018.6, 1560, "mbody14", "mcap11") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
         <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
           {bio}
         </p>
 
-        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }}>Include ({services.length}) Focus Areas</p>
-        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(232), top: y(2149.97), width: r(134) }}>
-          Combining creativity with data-driven insights to develop engaging digital products.
+        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }} data-field="services.phone.cap2">{words.services.phone.cap2.replace("{n}", String(services.length))}</p>
+        <p className="mt mcap11 wrapText" data-exit="4" data-field="services.phone.note" style={{ left: r(232), top: y(2149.97), width: r(134) }}>
+          {words.services.phone.note}
         </p>
 
         {/* The track. Every column waits off the right edge at rest, so the
             frame is untouched until the page is held. */}
         <div data-track data-block="cards" className="svcTrack">
-          <p className="mt mcap11" data-eyebrow style={{ left: r(COL.x0), top: r(COL.eyebrowY) }}>Service</p>
+          <p className="mt mcap11" data-eyebrow style={{ left: r(COL.x0), top: r(COL.eyebrowY) }} data-field="services.eyebrow">{words.services.eyebrow}</p>
 
           {services.map((s, i) => {
             const u = pitchesOut(M_SVC_GEO, i);
