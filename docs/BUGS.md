@@ -38,7 +38,7 @@ Open or waiting (2026-12-23):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster); F12, F13 (the owner to try the snap in Works › Projects) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster); F12–F15 (the owner to try the snap in Works › Projects) |
 
 ## Which group a task belongs to
 
@@ -139,6 +139,8 @@ Open or waiting (2026-12-23):
 | F11 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | Works page: "ở preloader pinky trồi lên thì phần mask rất ok, nhưng ở trang Works thì mask sai": coming out of the hole she was cut by a straight line at its middle, and her feet were cut again for about 0.25 s as she landed | desktop (the phone /works has no Pinky) | Đã sửa, chờ chủ xem (see this push): the preloader's own drawing and hole mask (`holeClip`), taken off once she is out |
 | F12 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "các poster khi scroll thì snap chậm quá, cảm giác lướt cứ bị trôi chứ không có độ snap lại" | both | Đã sửa, chờ chủ xem (see this push): the reel followed the smooth scroll's whole glide, waited for it to rest, then eased on slowly; now a spring takes it to the project the scroll is headed for at once |
 | F13 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects, after F12's first fix: "lướt thì bị khựng, cứ giật giật, cụm content chuyển thì bị giật mất tùm lum" | both | Đã sửa, chờ chủ xem (see this push): the reel leapt a whole project at each half way and stood in between, and a row still leaving was hidden in one frame when the next change came; now it runs evenly with the scroll and lands once, and no row is cut |
+| F14 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (first settled 2026-12-16) | Works › Projects: "khi scroll nhanh và liên tục thì info dự án cứ bị chồng overlap, lỗi này tôi từng nói rồi" | both | Đã sửa, chờ chủ xem (see this push): F13 let a leaving row finish while the next one rose; now each place in the row holds one project's piece at a time |
+| F15 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "phải drag một khoảng dài mới chuyển project được" | both | Đã sửa, chờ chủ xem (see this push): about 20 px instead of 85, from anywhere in the section; found on the way: a drag did nothing just before the page was held or while the row opened, and one begun there could skip a project |
 
 ## G. MoreWorks and Footer
 

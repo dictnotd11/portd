@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Works › Projects: infos never overlap, a short drag is enough (F14, F15)
+- Changed: on Home, both boards, however fast and long the reader scrolls, only one project's words stand in a place: the next rise once the old are out of sight, and the projects passed on the way are not shown. A drag of about 20 px changes project (was about 85), from anywhere in the section but the links, also while the row is still opening. Tokens `motion.reel.rowOut`, `rowWait`, `drag.turn` (now px), `drag.reach`.
+- Commits: see this push.
+- Checked (group F, what concerns Home, F8, F12, F13; H1, H9), production build, Chromium. Frames with two projects in one place, live site before → after: six swipes back in a row 15 → 0, twelve mouse notches 180 ms apart 47 → 0; also six swipes on, shaking to and fro, six flicks at 390 × 664: 0. Drags of 25, 40, 60, 80, 100 px, on the posters and on the words: one project each. F13's swipes again: no stall, no cut. Drags at 1366 × 650 and 390 × 664, a finger up and down, End, Home, reload in the hold, reduced motion, VIEW: right, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real Mac trackpad or iPhone; text:audit, layout:probe (no type or layout changed).
+- Effect: + the info always reads as one project, and a small drag is answered. − the info comes about 0.2 s later than before, as it waits for its place; words in this section can no longer be selected with the mouse.
+
 ## 2026-12-24 · CMS: every word and picture of the site is a field, kept in sync (H17)
 - Changed: `/keystatic` now holds what was typed in the components: headlines, tabs, captions, buttons, DICT / NGAN NGUYEN, the Works page's photo, tab names, Google's descriptions and the shared-link picture. New entries: 05 · Works · Chữ, 07 · Footer, 08 · Gallery, 09 · Detail, 10 · Collect, 11 · NotFound; more fields in the others. The email printed on the cards follows 00 · Chung. About's button opens the project named in About › Nút. The preview shows Archive and the 404 and types into buttons too. `npm run cms:check` runs before every build.
 - Commits: see this push.
