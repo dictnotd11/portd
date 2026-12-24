@@ -61,7 +61,6 @@ export const M_SVC_GEO: TrackGeo = {
   pace: tokens.motion.services.phonePace,
   dwell: tokens.motion.services.phoneDwell,
   enter: tokens.motion.services.phoneEnter,
-  offstage: true,
 };
 
 export const M_SVC_RUN = run(M_SVC_GEO);
@@ -125,7 +124,7 @@ export default function ServicesMobile({ top }: { top: number }) {
                   />
                 )}
                 <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.width), gap: r(COL.cardGap) }}>
-                  <p className="m24" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
+                  <p className="m24" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, ...(fill ? {} : { clipPath: "inset(0 0 100% 0)" }) }}>
                     {s.title}
                   </p>
                   <div className="svcBody" data-body style={fill ? undefined : { clipPath: "inset(0 0 100% 0)" }}>
