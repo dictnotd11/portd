@@ -14,25 +14,23 @@ import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_ABOUT, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { PREVIEW_NAME } from "@/lib/cmsPreview";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Dict — Interface Designer",
-  description:
-    "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
+  title: SITE_TITLE,
+  description: SITE_ABOUT,
   openGraph: {
-    title: "Dict — Interface Designer",
-    description:
-      "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
+    title: SITE_TITLE,
+    description: SITE_ABOUT,
     type: "website",
-    siteName: "Dict",
+    siteName: SITE_NAME,
     images: [SHARE_IMAGE],
   },
   twitter: { card: "summary_large_image" },
   // The name under the icon when the site is pinned to an iPhone home screen.
-  appleWebApp: { title: "Dict" },
+  appleWebApp: { title: SITE_NAME },
 };
 
 export const viewport: Viewport = {

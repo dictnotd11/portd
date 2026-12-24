@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Picture } from "@/components/Picture";
-import { numberOf, works } from "@/lib/content";
+import { numberOf, words, works } from "@/lib/content";
 import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
@@ -109,8 +109,8 @@ export default function Detail({ index }: { index: number }) {
         style={{ left: r(right ? 1281 : 64), bottom: r(PAGER_BOTTOM), width: r(95), alignItems: right ? "flex-end" : "flex-start" }}
       >
         <p className="pdTrim" data-reveal="micro" style={{ textAlign: right ? "right" : "left" }}>
-          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail}>
-            {right ? "next" : "prev."}
+          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail} block="buttons" field={right ? "detail.next" : "detail.prev"}>
+            {right ? words.detail.next : words.detail.prev}
           </RedButton>
         </p>
         <a
@@ -134,9 +134,9 @@ export default function Detail({ index }: { index: number }) {
     <section ref={section} id="detail" data-section="detail" className="pd">
       <div className="pdStick" data-stick>
         <div className="pdBoard" style={{ width: r(W) }}>
-          <p className="t d140" data-reveal="display" data-head style={{ left: r(57), top: r(41) }}>Works</p>
-          <h1 className="t d160" data-reveal="display" data-head style={{ left: r(408), top: r(44) }}>
-            Details<span className="sr-only">: {w.title}</span>
+          <p className="t d140" data-reveal="display" data-head style={{ left: r(57), top: r(41) }} data-field="detail.headline.big1">{words.detail.headline.big1}</p>
+          <h1 className="t d160" data-reveal="display" data-field="detail.headline.big2" data-head style={{ left: r(408), top: r(44) }}>
+            {words.detail.headline.big2}<span className="sr-only">: {w.title}</span>
           </h1>
 
           <div className="pdCount" aria-label={`Project ${index + 1} of ${works.length}`} style={{ right: r(63.5), top: r(44), gap: r(13) }}>
@@ -147,14 +147,14 @@ export default function Detail({ index }: { index: number }) {
           </div>
 
           {/* One row on one baseline (Figma 39:69): the buttons' line box puts their capitals 3.5 px lower than the frame's trimmed one. */}
-          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }}>Dict</p>
+          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }} data-field="site.name.nick">{words.site.name.nick}</p>
           <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
-          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>
+          <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }} data-field="site.name.first site.name.last">{words.site.name.first}<br />{words.site.name.last}</p>
 
-          <p className="t cap12 pdRise" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(167) }}>Go to</p>
+          <p className="t cap12 pdRise" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(167) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
           <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(159.5), gap: r(64) }}>
             {DETAIL_NAV.map((n) => (
-              <Tab key={n.label} label={n.label} href={n.href} state={n.state} />
+              <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />
             ))}
           </nav>
 
@@ -181,13 +181,13 @@ export default function Detail({ index }: { index: number }) {
               )}
             </div>
             <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
-              <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }}>category</p>
+              <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }} data-field="site.captions.category">{words.site.captions.category}</p>
               <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={index} style={{ left: r(111), top: 0, lineHeight: 1 }}>
                 {w.categories.map((c, k) => (
                   <span key={k}>{k > 0 && <br />}{c}</span>
                 ))}
               </p>
-              <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }}>scope</p>
+              <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }} data-field="site.captions.scope">{words.site.captions.scope}</p>
               <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={index} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
             </div>
           </div>

@@ -448,7 +448,7 @@ function Inspector({
     <div>
       <Close onClose={onClose} />
       <p className="eyebrow" style={{ color: KIND[kindOf(s.id, b)] }}>
-        {b.cms ? "Block · sửa trong CMS" : "Block · cố định trong code"}
+        {b.cms ? "Block · sửa trong CMS" : "Block · hình vẽ của thiết kế"}
       </p>
       <h2>{s.name} › <Text className="rename" value={b.name} onChange={(v) => edit({ scope: s.id, block: b.id, prop: "name" }, v)} rule="name" /></h2>
       <Text multiline value={b.what} onChange={(v) => edit({ scope: s.id, block: b.id, prop: "what" }, v)} />

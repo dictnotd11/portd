@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · CMS: every word and picture of the site is a field, kept in sync (H17)
+- Changed: `/keystatic` now holds what was typed in the components: headlines, tabs, captions, buttons, DICT / NGAN NGUYEN, the Works page's photo, tab names, Google's descriptions and the shared-link picture. New entries: 05 · Works · Chữ, 07 · Footer, 08 · Gallery, 09 · Detail, 10 · Collect, 11 · NotFound; more fields in the others. The email printed on the cards follows 00 · Chung. About's button opens the project named in About › Nút. The preview shows Archive and the 404 and types into buttons too. `npm run cms:check` runs before every build.
+- Commits: see this push.
+- Checked (group H: H11, H14; what concerns words in the others), production build, Chromium, against main: Home, Works, two projects, Archive, 404 at 1440 × 900 and 390 × 844 at rest: the same words, places, links, page heights and titles, screenshots the same but for Pinky's blink. With motion: no page errors, no sideways overflow, the headlines come up, Home to Works by the tab. CMS run locally: 7 entries typed into and seen in the preview at the right place; one saved, only its line changed in the file; a word over its limit is refused. On the old code `cms:check` reports 197 places. Not checked: Firefox, WebKit, a save on the live CMS; map:shots, text:audit and layout:probe not run (their Python Playwright is not here), so /map says its pictures are old.
+- Effect: + the owner changes any word on any page without Claude, and the two cannot drift apart. − a headline piece has a character limit, because its place is fixed by the design.
+
 ## 2026-12-24 · Project page: the PREV. / NEXT thumbnails rise from below (J14)
 - Changed: arriving on a project's page (desktop), each thumbnail grows from its bottom edge to its full height with its picture already in it; before, two grey boxes stood there after the pink and the picture was uncovered top to bottom inside them. The grey behind thumbnails is gone on the phone too. New `data-fig="up"` in `lib/reveal.ts` (the figure wipe, upward, box and picture together).
 - Commits: see this push.

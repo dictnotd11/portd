@@ -1,4 +1,20 @@
 {
+  "headline": {
+    "cap1": "(DictnotD)",
+    "cap2": "(aka NganNguyen)",
+    "small1": "Greeting,",
+    "small2": "(hello)",
+    "big1": "This is",
+    "big2": "Me",
+    "big3": "just",
+    "big4": "graduated,"
+  },
   "photo": "/content/about/photo.png",
-  "photoAlt": "Ngan with family on graduation day"
+  "photoAlt": "Ngan with family on graduation day",
+  "button": {
+    "cap": "View detail",
+    "label": "graduation\nproject",
+    "project": "Mooni Mobile Application",
+    "grade": "(Grade 3.48/4)"
+  }
 }

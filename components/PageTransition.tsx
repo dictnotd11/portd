@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { words } from "@/lib/content";
 import { COVER_KEY, markArrived, underCover } from "@/lib/arrival";
 import { BREAKPOINT } from "@/lib/board";
 import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
@@ -664,11 +665,11 @@ export default function PageTransition() {
           <span className="coverProj__line coverProj__head d140" />
           <span className="coverProj__line coverProj__tail d160" />
           <span className="coverProj__by">
-            <span className="coverName__mask"><span className="coverName__glyph">Dict</span></span>
+            <span className="coverName__mask"><span className="coverName__glyph" data-field="site.name.nick">{words.site.name.nick}</span></span>
             <span className="coverName__mask"><span className="coverName__glyph">/</span></span>
             <span className="coverProj__name">
-              <span className="coverName__mask"><span className="coverName__glyph">Ngan</span></span>
-              <span className="coverName__mask"><span className="coverName__glyph">Nguyen</span></span>
+              <span className="coverName__mask"><span className="coverName__glyph" data-field="site.name.first">{words.site.name.first}</span></span>
+              <span className="coverName__mask"><span className="coverName__glyph" data-field="site.name.last">{words.site.name.last}</span></span>
             </span>
           </span>
         </div>

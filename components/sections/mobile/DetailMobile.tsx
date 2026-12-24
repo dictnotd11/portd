@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Picture } from "@/components/Picture";
-import { numberOf, works } from "@/lib/content";
+import { numberOf, words, works } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 import { fontsReady } from "@/lib/fonts";
@@ -47,8 +47,8 @@ export default function DetailMobile({ index }: { index: number }) {
     return (
       <div className="pdmPager" style={{ alignItems: right ? "flex-end" : "flex-start", gap: r(12) }}>
         <p className="pdTrim" data-reveal="micro">
-          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail}>
-            {right ? "next" : "prev."}
+          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail} block="buttons" field={right ? "detail.next" : "detail.prev"}>
+            {right ? words.detail.next : words.detail.prev}
           </RedButton>
         </p>
         <a
@@ -69,9 +69,9 @@ export default function DetailMobile({ index }: { index: number }) {
   return (
     <section ref={section} id="m-detail" data-section="m-detail" className="pdm" style={{ width: r(390), padding: `${r(24)} ${r(24)} ${r(48)}` }}>
       <div className="pdmHead" style={{ height: r(149) }}>
-        <p className="mt m78" data-reveal="display" style={{ left: 0, top: 0 }}>Works</p>
-        <h1 className="mt m90" data-reveal="display" style={{ left: 0, top: r(59) }}>
-          Details<span className="sr-only">: {w.title}</span>
+        <p className="mt m78" data-reveal="display" style={{ left: 0, top: 0 }} data-field="detail.headline.big1">{words.detail.headline.big1}</p>
+        <h1 className="mt m90" data-reveal="display" data-field="detail.headline.big2" style={{ left: 0, top: r(59) }}>
+          {words.detail.headline.big2}<span className="sr-only">: {w.title}</span>
         </h1>
       </div>
 
@@ -83,16 +83,16 @@ export default function DetailMobile({ index }: { index: number }) {
       </div>
 
       <div className="pdmRow" data-block="headline" style={{ marginTop: r(40) }}>
-        <p className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ width: r(92), flex: "none" }}>Dict</p>
+        <p className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ width: r(92), flex: "none" }} data-field="site.name.nick">{words.site.name.nick}</p>
         <p className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ width: r(18), flex: "none" }}>/</p>
-        <p className="pdTrim mcap11 pdUp" data-reveal="micro">Ngan<br />Nguyen</p>
+        <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.name.first site.name.last">{words.site.name.first}<br />{words.site.name.last}</p>
       </div>
 
       <div className="pdmRow pdmNavRow" data-block="nav" style={{ marginTop: r(32) }}>
-        <p className="pdTrim mcap11" data-reveal="micro" style={{ width: r(92), flex: "none" }}>Go to</p>
+        <p className="pdTrim mcap11" data-reveal="micro" style={{ width: r(92), flex: "none" }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
         <nav className="pdmNav mnav" style={{ gap: r(32) }}>
           {DETAIL_NAV.map((n) => (
-            <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} />
+            <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} field={n.field} />
           ))}
         </nav>
       </div>
@@ -119,13 +119,13 @@ export default function DetailMobile({ index }: { index: number }) {
             )}
           </div>
           <div className="pdmMeta" style={{ gridTemplateColumns: `${r(90)} 1fr`, rowGap: r(20) }}>
-            <p className="pdTrim mcap11 pdUp" data-reveal="micro">category</p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.category">{words.site.captions.category}</p>
             <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={index} style={{ lineHeight: 1 }}>
               {w.categories.map((c, k) => (
                 <span key={k}>{k > 0 && <br />}{c}</span>
               ))}
             </p>
-            <p className="pdTrim mcap11 pdUp" data-reveal="micro">scope</p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.scope">{words.site.captions.scope}</p>
             <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={index}>{w.scope}</p>
           </div>
         </div>

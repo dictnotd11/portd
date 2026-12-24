@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { email, intro as introCopy } from "@/lib/content";
+import { email, intro as introCopy, words, worksPhoto } from "@/lib/content";
 import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
@@ -66,16 +66,16 @@ export default function Gallery() {
       <div className="galleryStick" data-stick>
         <canvas ref={canvas} className="railCanvas" aria-hidden />
         <div ref={board} className="galleryBoard" style={{ width: r(1440), height: r(800) }}>
-          <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(work)</p>
-          <h1 className="t d140" data-reveal="display" style={{ left: r(252), top: r(41) }}>Creative</h1>
-          <p className="t d160" data-reveal="display" style={{ left: r(64), top: r(161) }}>Builder</p>
+          <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }} data-field="gallery.headline.small1">{words.gallery.headline.small1}</p>
+          <h1 className="t d140" data-reveal="display" style={{ left: r(252), top: r(41) }} data-field="gallery.headline.big1">{words.gallery.headline.big1}</h1>
+          <p className="t d160" data-reveal="display" style={{ left: r(64), top: r(161) }} data-field="gallery.headline.big2">{words.gallery.headline.big2}</p>
 
-          <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(1091), top: r(41), color: "var(--color-ink)" }}>(pick a work)</p>
+          <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(1091), top: r(41), color: "var(--color-ink)" }} data-field="gallery.headline.small2">{words.gallery.headline.small2}</p>
 
-          <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(64), top: r(312.5) }}>Go to</p>
+          <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(64), top: r(312.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
           <nav className="navRow" data-block="nav" style={{ left: r(175), top: r(305), width: r(426) }}>
             {WORKS_NAV.map((n) => (
-              <Tab key={n.label} label={n.label} href={n.href} state={n.state} />
+              <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />
             ))}
           </nav>
 
@@ -84,25 +84,26 @@ export default function Gallery() {
             className="galleryPhoto"
             data-fig
             data-block="photo"
-            src="/figma/works-portrait.webp"
-            alt="Dict"
+            src={worksPhoto.photo}
+            alt={worksPhoto.photoAlt}
+            data-field="gallery.photo gallery.photoAlt"
             style={{ left: r(64), top: r(379), width: r(95), height: r(97) }}
           />
 
-          <h2 className="t d140" data-reveal="display" style={{ left: r(258), top: r(377) }}>Young</h2>
-          <p className="t d160" data-reveal="display" style={{ left: r(258), top: r(512) }}>Workaholic</p>
+          <h2 className="t d140" data-reveal="display" style={{ left: r(258), top: r(377) }} data-field="gallery.headline.big3">{words.gallery.headline.big3}</h2>
+          <p className="t d160" data-reveal="display" style={{ left: r(258), top: r(512) }} data-field="gallery.headline.big4">{words.gallery.headline.big4}</p>
 
           <Pinky left={696} top={400} width={97.44} enter />
 
-          <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(285), top: capTop("desktop", 668, "b20", "cap12") }}>About</p>
+          <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(285), top: capTop("desktop", 668, "b20", "cap12") }} data-field="site.captions.about">{words.site.captions.about}</p>
           <p className="t b20 wrapText indent" data-reveal="body" data-block="intro" style={{ left: r(285), top: r(668), width: r(332) }}>
             <span data-field="hero.intro.lead">{introCopy.lead}</span>
             <span data-field="hero.intro.quiet" style={{ color: "var(--color-inkSoft)" }}>{introCopy.quiet}</span>
             <span data-field="hero.intro.rest">{introCopy.rest}</span>
           </p>
 
-          <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" data-field="site.email" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
-            (say hola!)
+          <a className="t d60 d60i" data-reveal="eyebrow" data-block="nav" data-field="site.hola site.email" href={`mailto:${email}`} style={{ left: r(1147), top: r(713), color: "var(--color-ink)" }}>
+            {words.site.hola}
           </a>
 
           <RailHit path={DESK_RAIL} index={index} />

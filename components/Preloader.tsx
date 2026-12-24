@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
-import { posters } from "@/lib/content";
+import { posters, words } from "@/lib/content";
 import { flyTrains } from "@/lib/trains";
 import { loadArt } from "@/lib/art";
 import { markArrived } from "@/lib/arrival";
@@ -583,7 +583,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
             </g>
           </g>
         </svg>
-        <p ref={dictEl} className={G.dict.cls} style={{ left: r(G.dict.left), top: r(G.dict.top), color: G.dict.color, visibility: "hidden" }}>(dict)</p>
+        <p ref={dictEl} className={G.dict.cls} style={{ left: r(G.dict.left), top: r(G.dict.top), color: G.dict.color, visibility: "hidden" }} data-field="hero.headline.small1">{words.hero.headline.small1}</p>
 
       </div>
     </div>

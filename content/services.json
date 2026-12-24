@@ -1,4 +1,17 @@
 {
+  "headline": {
+    "big1": "Clients find",
+    "big2": "Me For",
+    "big3": "Services",
+    "small1": "(such as)"
+  },
+  "eyebrow": "Service",
+  "phone": {
+    "big1": "Client finds",
+    "cap1": "Freelance from 2024",
+    "cap2": "Include ({n}) Focus Areas",
+    "note": "Combining creativity with data-driven insights to develop engaging digital products."
+  },
   "items": [
     {
       "title": "E-commerce Website ",
