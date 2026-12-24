@@ -200,6 +200,7 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - Change a value there, then `npm run tokens` (also runs before `dev` and `build`). It writes `lib/tokens.ts`, `app/tokens.css` and `design/TOKENS.md`; never edit those three by hand. `npm run tokens:check` fails if they are stale.
 - Code reads `tokens` from `@/lib/tokens`; CSS uses `var(--color-*)`, `var(--motion-*)`, `var(--layer-*)` and the generated type classes.
 - Layout measurements off the Figma frames (positions, slot sizes, arcs) stay in the section components: they are composition, not tokens.
+- The Figma file Port 2028 carries a copy (2026-12-24): variables `color/*`, `font/*`, `board/*` and text styles `desktop/*`, `phone/*`. `design/tokens.json` stays the source: after changing a colour, font, board width or type style there, change the Figma one of the same name too. Layers and motion are not copied.
 
 ## Section map (2026-12-16)
 
