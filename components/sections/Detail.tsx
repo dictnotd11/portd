@@ -116,6 +116,7 @@ export default function Detail({ index }: { index: number }) {
         <a
           className="pdThumb"
           href={o.href}
+          data-fig="up"
           data-cursor-label={o.title}
           data-page-name={o.head}
           data-page-tail={o.tail}
@@ -123,7 +124,7 @@ export default function Detail({ index }: { index: number }) {
           aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
           style={{ width: r(95), height: r(53) }}
         >
-          <Picture src={o.image} sizes="6.6vw" alt="" data-fig data-field="works.items.image" data-item={j} />
+          <Picture src={o.image} sizes="6.6vw" alt="" data-field="works.items.image" data-item={j} />
         </a>
       </div>
     );

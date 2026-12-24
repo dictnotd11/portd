@@ -28,7 +28,7 @@ import {
   travel as travelOf,
   setOff,
 } from "./track";
-import { shiftBy, whenMovable } from "./smoothScroll";
+import { aimOf, glideTo, jumpTo, nudge, settle, shiftBy, whenMovable } from "./smoothScroll";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 // A phone's toolbars slide away as the page scrolls and the window grows by
@@ -662,8 +662,8 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
  * page has taught the reader to expect. The spread is each slot sliding out
  * from under the middle one to the pitch the design draws.
  *
- * The carousel is on the reel itself: scrolling walks the line of projects
- * past the middle slot, the slot in the middle grows to the size the design
+ * The carousel is on the reel itself: scrolling, or a hand dragging it left or
+ * right, snaps the line of projects past the middle slot, the slot in the middle grows to the size the design
  * gives it, and the row of detail under the headline is whichever project is
  * standing there.
  */
@@ -759,8 +759,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
    * The row follows the reel only once the opening has brought the first one
    * up, and then only the project the reel has landed on (owner, 2026-12-16):
    * while the reader is still pushing the reel back and forth the row keeps
-   * the project it has, and it changes once, when the scroll rests and the
-   * reel's snap has picked its project (step()). Following every project
+   * the project it has, and it changes once, when the reel's snap has kept to
+   * one project for a moment (step()). Following every project
    * that passed under the middle made the row restart on each flick and lay
    * two titles over each other.
    */
@@ -871,64 +871,82 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   const stick = section.querySelector<HTMLElement>("[data-stick]");
   if (!stick) return;
 
-  /** Where the scroll says the reel should be, and where it actually is. */
-  let reach = 0;
-  let shown = 0;
-  /** Seconds the reel takes to catch the scroll: a flick reads as a glide. */
-  const LAG = M.reel.lag;
-  /** Seconds it takes to settle on the nearest project once the scroll rests. */
-  const SETTLE = M.reel.settle;
-  /** How long the scroll has to rest before the reel settles, in ms. */
-  const REST = M.reel.rest * 1000;
-  let movedAt = 0;
-
   /**
-   * The snap. While the page scrolls, the reel lingers a little near each
-   * project and hurries between them — the scroll walks it through a curve
-   * that is flat at every whole project and steep half way — and once the
-   * scroll rests it eases the rest of the way on to the nearest one. It never
-   * moves the page: the snap is the reel's, so a reader who keeps scrolling
-   * is never fought.
+   * The snap (owner, 2026-12-24: the reel drifted after the scroll instead of
+   * snapping). The reel only ever goes for a whole project: the one nearest to
+   * where the page is *headed* (the end of the smooth scroll's glide, not the
+   * place it has got to), and a spring pulls it there at once. Until the
+   * scroll is far enough for the next project the reel only leans that way
+   * (`give`), and springs back when the scroll rests. The scroll never moves
+   * the page for this: a reader who keeps scrolling is never fought.
    */
-  const magnet = (v: number) => {
-    const n0 = Math.floor(v);
-    const f = v - n0;
-    return n0 + f - (SNAP / (2 * Math.PI)) * Math.sin(2 * Math.PI * f);
-  };
-
-  const step = () => {
-    const resting = mode === "held" && performance.now() - movedAt > REST;
-    const goal = resting ? Math.round(reach) : magnet(reach);
-    const near = Math.abs(goal - shown) <= 0.0008;
-    if (near && shown === goal) return;
-    if (near) shown = goal;
-    else {
-      const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-      shown += (goal - shown) * (1 - Math.exp(-dt / (resting ? SETTLE : LAG)));
-    }
-    place.at = shown;
-    render();
-    // The snap has chosen once the scroll rests: the row goes there now, with
-    // the reel, not when the reel is done easing in.
-    if (resting) follow(goal);
-  };
-  gsap.ticker.add(step);
-
+  const SPRING = { w: 2 * Math.PI * M.reel.snapHz, z: M.reel.snapDamping } as const;
+  const REST = M.reel.rest * 1000;
   let mode: HoldState | "" = "";
-  let lastP = 0;
-  const aim = (p: number) => {
+  /** Where the page is headed on the reel, in projects. */
+  let reach = 0;
+  let movedAt = 0;
+  /** The project the reel is on, or on its way to, and since when. */
+  let goal = 0;
+  let goalAt = 0;
+  /** Where the reel is, and its speed, in projects and projects a second. */
+  let shown = 0;
+  let speed = 0;
+  /** The hand on the reel: where it was taken, and the project it was on. */
+  let held: { id: number; x: number; from: number; on: number; moving: boolean; trail: { t: number; at: number }[] } | null = null;
+  /** The project a drag let go on while the page still has to glide back to the hold. */
+  let pick: { k: number; until: number } | null = null;
+
+  const last = n - 1;
+  const clampTo = (v: number) => Math.min(last, Math.max(0, v));
+  const choose = (k: number) => {
+    if (k === goal) return;
+    goal = k;
+    goalAt = performance.now();
+  };
+  /** The page scroll at which project `k` stands in the middle. */
+  const scrollOf = (k: number) => {
+    const { start, end } = pin.range();
+    return start + ((WORKS.lead + k * WORKS.step) / WORKS_RUN) * (end - start);
+  };
+
+  const look = () => {
     // The lead and the tail are pauses, not travel: the reel starts once the
     // section has settled and holds the last project for a moment before the
     // page is let go, so neither end of the run is a cut. And it does not
     // start at all until the row has finished opening.
-    const run = (p * WORKS_RUN - WORKS.lead) / Math.max(1, (n - 1) * WORKS.step);
-    const next = ready ? Math.min(1, Math.max(0, run)) * (n - 1) : 0;
-    if (next !== reach) movedAt = performance.now();
+    const { start, end } = pin.range();
+    const px = ((aimOf() - start) / Math.max(1, end - start)) * WORKS_RUN;
+    const next = ready ? clampTo((px - WORKS.lead) / WORKS.step) : 0;
+    if (Math.abs(next - reach) > 0.001) movedAt = performance.now();
     reach = next;
+    if (pick) {
+      if (Math.round(reach) !== pick.k && performance.now() < pick.until) return;
+      pick = null;
+    }
+    if (Math.abs(reach - goal) > 0.5 + M.reel.snapHold) choose(Math.round(reach));
   };
-  // A reader who stops scrolling while the row is still opening has given no
-  // scroll event since; the reel takes its place the moment the row is open.
-  show.eventCallback("onComplete", () => { ready = true; aim(lastP); });
+
+  const step = () => {
+    if (held?.moving) return;
+    look();
+    const now = performance.now();
+    const lean = mode === "held" && !pick && now - movedAt < REST ? (reach - goal) * M.reel.give : 0;
+    const to = goal + lean;
+    if (shown !== to || speed) {
+      const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60) / 4;
+      for (let i = 0; i < 4; i++) {
+        speed += (SPRING.w * SPRING.w * (to - shown) - 2 * SPRING.z * SPRING.w * speed) * dt;
+        shown += speed * dt;
+      }
+      if (Math.abs(to - shown) < 0.0008 && Math.abs(speed) < 0.01) { shown = to; speed = 0; }
+      place.at = shown;
+      render();
+    }
+    // The snap has chosen once it has kept to one project for a moment: the
+    // row goes there now, with the reel, not when the reel is done easing in.
+    if (mode === "held" && now - goalAt > REST) follow(goal);
+  };
 
   /** How far down the section the middle slot's foot is, in CSS pixels. */
   const foot = () => {
@@ -942,19 +960,129 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     onEnter: lookIn,
   });
   kills.push(() => { near.kill(); peek?.kill(); });
-  const pin = holdSection(section, stick, WORKS_RUN, unit, (p, state) => {
-    lastP = p;
-    aim(p);
+  const enter = (state: HoldState) => {
     if (state === mode) return;
+    const first = mode === "";
     mode = state;
     if (state === "held") { open(); return; }
     if (state === "after") opened_already();
-    reach = state === "after" ? n - 1 : 0;
-    shown = reach;
-    place.at = shown;
-    render();
-    if (opened) follow(shown);
+    if (held?.moving || pick) return;
+    choose(state === "after" ? last : 0);
+    // A page that opens here starts at rest; otherwise the snap finishes.
+    if (first) {
+      shown = goal;
+      speed = 0;
+      place.at = shown;
+      render();
+    }
+    if (opened) follow(goal);
+  };
+  // The hold may speak before it has been handed back: its first word waits.
+  let said: HoldState = "before";
+  let wired = false;
+  const pin = holdSection(section, stick, WORKS_RUN, unit, (_, state) => {
+    said = state;
+    if (wired) enter(state);
   });
+  wired = true;
+  enter(said);
+  gsap.ticker.add(step);
+
+  // --- the hand on the reel -------------------------------------------------
+  // Dragged left or right the reel follows the hand and, let go, snaps to a
+  // project (owner, 2026-12-24). The page then stands where the scroll would
+  // have put it for that project, so scrolling carries on from there; under
+  // the hold that move cannot be seen.
+  const grip = section.querySelector<HTMLElement>("[data-reeldrag]");
+  const D = M.reel.drag;
+  if (grip) {
+    /** One project, in screen pixels: a short window scales the held layer down. */
+    const stride = () => PITCH * unit() * (stick.getBoundingClientRect().width / Math.max(1, stick.offsetWidth));
+    const press = (e: PointerEvent) => {
+      if (held || !ready || !e.isPrimary || e.button !== 0) return;
+      held = { id: e.pointerId, x: e.clientX, from: shown, on: goal, moving: false, trail: [] };
+    };
+    const move = (e: PointerEvent) => {
+      if (!held || e.pointerId !== held.id) return;
+      if (!held.moving) {
+        if (Math.abs(e.clientX - held.x) < D.slop) return;
+        held.moving = true;
+        // From here on, so the reel does not jump by the slop.
+        held.x = e.clientX;
+        held.from = shown;
+        held.on = goal;
+        speed = 0;
+        pick = null;
+        settle();
+        grip.setPointerCapture(held.id);
+        grip.setAttribute("data-held", "");
+      }
+      const at = held.from - (e.clientX - held.x) / stride();
+      const inside = clampTo(at);
+      shown = inside + (at - inside) * D.edge;
+      const t = performance.now();
+      held.trail.push({ t, at: shown });
+      while (held.trail.length > 2 && t - held.trail[0].t > 80) held.trail.shift();
+      place.at = shown;
+      render();
+    };
+    const drop = (e: PointerEvent) => {
+      if (!held || e.pointerId !== held.id) return;
+      const was = held;
+      held = null;
+      if (!was.moving) return;
+      grip.removeAttribute("data-held");
+      // A hand that stopped before letting go throws nothing.
+      const a = was.trail[0];
+      const z = was.trail[was.trail.length - 1];
+      const t = performance.now();
+      speed = a && z.t > a.t && t - z.t < 60 ? ((z.at - a.at) / (z.t - a.t)) * 1000 : 0;
+      const landing = shown + speed * D.throw;
+      const gone = landing - was.on;
+      let k = Math.round(landing);
+      if (k === was.on && Math.abs(gone) > D.turn) k += Math.sign(gone);
+      k = clampTo(e.type === "pointercancel" ? was.on : k);
+      choose(k);
+      goalAt = 0;
+      movedAt = 0;
+      if (mode === "held") {
+        jumpTo(scrollOf(k));
+        reach = k;
+      } else if (k !== was.on) {
+        pick = { k, until: t + 1500 };
+        glideTo(scrollOf(k), instant);
+      }
+    };
+    // No text is selected and no picture dragged along with the reel.
+    const still = (e: Event) => e.preventDefault();
+    // A trackpad swiped sideways is the same gesture: it scrolls the run, and
+    // the snap does the rest. It never leaves the section.
+    const swipe = (e: WheelEvent) => {
+      if (mode !== "held" || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (!ready || held?.moving) return;
+      const from = aimOf();
+      const to = from + e.deltaX * (e.deltaMode === 1 ? 40 : 1);
+      nudge(Math.min(scrollOf(last), Math.max(scrollOf(0), to)) - from);
+    };
+    grip.addEventListener("pointerdown", press);
+    grip.addEventListener("mousedown", still);
+    grip.addEventListener("dragstart", still);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+    section.addEventListener("wheel", swipe, { passive: false });
+    kills.push(() => {
+      grip.removeEventListener("pointerdown", press);
+      grip.removeEventListener("mousedown", still);
+      grip.removeEventListener("dragstart", still);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", drop);
+      section.removeEventListener("wheel", swipe);
+      grip.removeAttribute("data-held");
+    });
+  }
 
   // The thumbnails breathe: each one drifts up and down a few pixels and
   // leans a degree or two, slowly and out of step with the others, like the
@@ -998,9 +1126,6 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     pin.kill();
   });
 }
-
-/** How strongly the reel lingers on each project while the page scrolls (0–1). */
-const SNAP = M.reel.snap;
 
 /** The opening, in seconds, beyond what the section's geometry declares. */
 const OPENING = { rise: M.reel.rise } as const;
@@ -1093,11 +1218,11 @@ const SVC_ORDER = {
   perLine: M.services.perLine,
 } as const;
 
-/** How slowly the services find their way back to the start after the reader has left. */
+/** How the next cards leave when the reader scrolls back to the headline. */
 const SVC_REWIND = M.services.rewindLag;
 
 /** The least pace a picture rolls up at on its way out, in whole pictures a second. */
-const SHUT_PACE = 0.5;
+const SHUT_PACE = 1.5;
 
 /** Between Services' caption and the edge the columns' words go behind, design px. */
 const CAPTION_AIR = 16;
@@ -1264,27 +1389,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   };
 
   /**
-   * Back to the start, once the reader has left.
-   *
-   * Every visit is the first one: a reader who has gone on — Services off the
-   * screen, another section filling it — comes back to the headline, and as
-   * the row slides the clusters come in again from nothing, title lines
-   * rising, paragraph after, picture unrolling with the scroll.
-   *
-   * The reset is a movement, not a cut, even though it starts with the
-   * services out of sight: the row slides home, the clusters sink back behind
-   * their edges and the pictures roll up, the headline comes back up, all on
-   * one slow lag (`rewind`), so whatever sliver of it is in view, or is
-   * scrolled back into view before it ends, is still on its way.
+   * The next cards leaving, scrolled back towards the headline with the
+   * section in view: a movement, never a cut. Once the section is out of the
+   * window nothing moves any more: see `reset`.
    */
-  let fresh = true;
   let rewinding = false;
-  const forget = () => {
-    if (fresh || !armed) return;
-    fresh = true;
-    rewinding = true;
-    moved = true;
-  };
 
   /** A line's share of the arrival. */
   const lineAim = (fill: number, k: number) =>
@@ -1374,15 +1483,12 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     // pixels. Inside the last thousandth the value is simply given its mark,
     // which is what lets the section come to a complete standstill.
     let chasing = false;
-    // While the row runs home after the hold, held and at are the exit's.
-    if (exit) chasing = true;
-    else if (Math.abs(reach - held) > 0.1) chasing = true;
+    if (Math.abs(reach - held) > 0.1) chasing = true;
     else if (held !== reach) { held = reach; moved = true; }
 
     const want = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
     const done = clamp01((held - SVC_OFF - SVC_TRAVEL * pace) / SVC.tail);
-    if (exit) { /* driven by the exit */ }
-    else if (Math.abs(want - at) > 0.02) chasing = true;
+    if (Math.abs(want - at) > 0.02) chasing = true;
     else if (at !== want) { at = want; moved = true; }
 
     const aims = cols.map((c) => Math.max(arrival(pitchesOut(c.i, at)), done));
@@ -1412,13 +1518,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     paint(clamp01(held / SVC.lead), done);
     if (!chasing) return;
     const chase = (lag: number) => 1 - Math.exp(-dt / lag);
-    const ease = (lag: number) => chase(rewinding ? Math.max(lag, SVC_REWIND) : lag);
+    const ease = (lag: number) => chase(rewinding ? SVC_REWIND : lag);
     // The headline and the row answer the scroll at their own pace, also
     // while the clusters are on the slow way back.
-    if (!exit) {
-      held += (reach - held) * chase(SVC_LAG.hold);
-      at += (want - at) * chase(SVC_LAG.track);
-    }
+    held += (reach - held) * chase(SVC_LAG.hold);
+    at += (want - at) * chase(SVC_LAG.track);
     cols.forEach((c, k) => {
       c.fill += (aims[k] - c.fill) * ease(c.lag);
       if (rewinding) {
@@ -1451,10 +1555,17 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
    * nothing on the screen moves. Once they have gone off the bottom of the
    * window again (the reader is back in About) the hold is put back, below the
    * window, where nothing on the screen can move either.
+   *
+   * `passed` is the reader having gone by, off the top: from then until the
+   * section has left by the bottom it stands in its default, whatever the
+   * scroll says, so a reader who turns back at once never meets the row
+   * running backwards (owner, 2026-12-24). The fold may still be waiting for
+   * the browser's own scroll to rest at that moment.
    */
+  let passed = false;
   let raw = 0;
   let folded = false;
-  const mapped = () => (folded ? 0 : raw * SVC_RUN);
+  const mapped = () => (folded || passed ? 0 : raw * SVC_RUN);
   // The sections after ExtraPoster sit in one layer (.afterFlight), so the
   // section's parent is no longer the stage. Shortening that layer instead of
   // the stage left the page a whole Services run taller than its last section:
@@ -1487,6 +1598,17 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   restore();
   let queued = false;
   let dead = false;
+  /** How far the page is through the hold now, in px, and whether cutting it there shows. */
+  const spent = () => {
+    const pad = parseFloat(stick.style.top) || 0;
+    const px = SVC_RUN * unit();
+    const gone = Math.max(0, Math.min(px, pad - section.getBoundingClientRect().top));
+    // What the next section draws, past its own empty top, must stay under the
+    // window's edge when it is brought up to the held layer's foot.
+    const air = Number((below[0]?.dataset.focus ?? "").split(",")[0]) || 0;
+    const foot = pad + stick.offsetHeight + air * unit();
+    return { gone, unseen: gone >= px - 0.5 || foot >= window.innerHeight };
+  };
   const fold = (to: boolean) => {
     if (folded === to || queued) return;
     // Never from inside a ScrollTrigger callback: the refresh below re-reads
@@ -1496,17 +1618,19 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       queued = false;
       if (dead || folded === to) return;
       // Waited for the scroll to rest: the reader may have turned back meanwhile.
-      if (to ? drawn().bottom > 0 : drawn().bottom <= 0) return;
+      if (to ? !passed || !spent().unseen : drawn().bottom <= 0) return;
       const px = SVC_RUN * unit();
       const y = window.scrollY; // read before the page gets shorter (shiftBy)
+      const back = to ? spent().gone : px;
       folded = to;
       if (to) {
         shorten(section, "height");
         shorten(stage, "height");
         shorten(grid, "height");
         below.forEach((el) => shorten(el, "top"));
-        // Up by the run, and a smooth-scroll glide under way goes on from there.
-        shiftBy(-px, y);
+        // Up by the run (the part of it gone by), and a smooth-scroll glide
+        // under way goes on from there.
+        shiftBy(-back, y);
       } else {
         restore();
       }
@@ -1535,54 +1659,67 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   window.addEventListener("beforeunload", unfoldInPlace);
   // Back from the browser's page cache, below the services: fold again.
   const back = (e: PageTransitionEvent) => {
-    if (e.persisted && section.getBoundingClientRect().bottom <= 0) fold(true);
+    if (e.persisted && section.getBoundingClientRect().bottom <= 0) left(true);
   };
   window.addEventListener("pageshow", back);
 
   // The hold itself is CSS; see lib/hold.ts. This only reads how far it has run.
   /**
-   * Home to the headline, once the reader has truly left.
-   *
-   * Left means the services are wholly out of the window and the reader is
-   * in the middle of the section above or below — not merely past the end of
-   * the hold. Then the row runs home on its own: it slides back to the right
-   * as if scrolled back, the clusters riding out whole, and the headline
-   * comes back up as the row clears it. It is a motion on a clock, not a
-   * scroll of the page. Only when the row is home do the clusters go back to
-   * unseen, on the slow rewind, ready to come in again on the next visit.
-   * A reader who turns back early meets all of it still on its way.
+   * Back to the default, in one step, once the section is wholly out of the
+   * window: nobody sees it happen, and whichever way and however fast the
+   * reader comes back, it is the headline and the first card that they meet.
+   * It used to run home on a clock of 1.1 s, which a quick turn back caught
+   * in the middle (owner, 2026-12-24).
    */
-  let exit: gsap.core.Tween | null = null;
-  const goHome = () => {
-    if (!armed || exit) return;
-    if (held < 0.5 && Math.abs(at) < 0.5) { forget(); return; }
-    const run = { h: held, a: at };
-    exit = gsap.to(run, {
-      h: 0,
-      a: 0,
-      duration: M.services.exitDuration,
-      ease: M.ease.inOut,
-      onUpdate: () => { held = run.h; at = run.a; moved = true; },
-      onComplete: () => { exit = null; moved = true; forget(); },
+  const reset = () => {
+    if (!armed) return;
+    rewinding = false;
+    moved = false;
+    reach = held = mapped();
+    at = stepped(clamp01((held - SVC_OFF) / (SVC_TRAVEL * pace)) * SVC_TRAVEL);
+    cols.forEach((c) => {
+      c.fill = c.peak = c.keep = arrival(pitchesOut(c.i, at));
+      c.head = c.heads.map((_, k) => lineAim(c.fill, k));
+      c.copyAt = c.lines.map((_, k) => lineAim(c.fill, c.heads.length + k));
+      c.open = shotAim(c.fill);
+      c.tall = 0;
     });
+    paint(clamp01(held / SVC.lead), 0);
   };
+
+  /** Any of the held layer in the window. */
+  const inView = () => {
+    const r = stick.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  };
+  /**
+   * Scrolled back to within this of the hold's start, the next cards leave.
+   * On the desktop that is the row's last pitch home, so that they are gone
+   * by the time the headline is back; a phone's go off the board's edge.
+   */
+  const HOME = SVC_OFF + (G.visible > 1 ? SVC.pitch * pace : 0);
 
   let mode: HoldState | "" = "";
   const pin = holdSection(section, stick, SVC_RUN, unit, (p, state) => {
     raw = p;
+    const was = reach;
     reach = mapped();
     moved = true;
-    if (reach > 0) { arm(); fresh = false; }
-    // Back where the row stands at its start, the headline's part of the
-    // hold: the default state shows the first card only (owner, 2026-12-24),
-    // so the others go back behind their edges and the first picture back to
-    // its own height. Further in, what has shown stays shown.
-    rewinding = armed && !exit && reach <= SVC_OFF;
+    if (reach > 0) arm();
+    // Back at the headline the default state shows the first card only
+    // (owner, 2026-12-24), so the others go back behind their edges and the
+    // first picture back to its own height. Further in, or on the way down,
+    // what has shown stays shown.
+    if (reach <= SVC_OFF || (reach < was && reach <= HOME)) rewinding = armed;
+    else if (reach !== was) rewinding = false;
+    // Turned back before the hold could be folded away: as soon as it can be.
+    if (passed && !folded && state !== "before") fold(true);
     if (state === mode) return;
-    mode = state;
     // Arriving from outside the hold — a jump, a reload — there is nothing to
-    // catch up with: the section is simply where the page says it is.
-    if (state !== "held" && !exit) held = reach;
+    // catch up with: the section is simply where the page says it is. In the
+    // reader's sight it catches up all the same, never a cut.
+    if (state !== "held" && (mode === "" || !inView())) held = reach;
+    mode = state;
   });
 
   gsap.ticker.add(step);
@@ -1594,8 +1731,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
   const focus = (section.dataset.focus ?? "").split(",").map(Number);
   /** Wholly gone: off the top (the reader is in Works) or off the bottom (in About). */
   const left = (above: boolean) => {
+    if (passed === above && folded === above && held === reach && !rewinding) return;
+    passed = above;
+    reset();
     fold(above);
-    goHome();
   };
   /** Where the services' drawn area stands in the window. */
   const drawn = () => {
@@ -1604,6 +1743,17 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const u = unit();
     return focus.length === 2 ? { top: r.top + focus[0] * u * k, bottom: r.top + focus[1] * u * k } : { top: r.top, bottom: r.bottom };
   };
+  /**
+   * Where the lowest ink of the default state stands in the window: the
+   * bio's last lines hang below the drawn area, and they must not come back
+   * in the reader's sight. Under them the layer is empty, and that strip can
+   * stay in a tall window for as long as Works is held.
+   */
+  const inkFoot = () => {
+    const r = stick.getBoundingClientRect();
+    const foot = Math.max(...exits.map((e) => e.el.offsetTop + e.el.offsetHeight)) + 6 * unit();
+    return r.top + foot * (r.height / (stick.offsetHeight || 1));
+  };
   const gone = () => {
     // A board that is not shown has no boxes to measure.
     if (!stick.getBoundingClientRect().height || !stick.offsetHeight) return;
@@ -1611,7 +1761,8 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const ih = window.innerHeight;
     const seen = Math.max(0, Math.min(ih, bottom) - Math.max(0, top));
     if (seen > 0) return;
-    left(bottom <= 0);
+    if (bottom > 0) left(false);
+    else if (inkFoot() <= 0) left(true);
   };
   const away = ScrollTrigger.create({
     trigger: section,
@@ -1621,12 +1772,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     onLeave: () => left(true),
     onLeaveBack: () => left(false),
     // A reload or a jump that lands below the services.
-    onRefresh: (self) => { if (self.progress >= 1 && !folded && stick.offsetHeight) fold(true); },
+    onRefresh: (self) => { if (self.progress >= 1 && !folded && stick.offsetHeight) left(true); },
   });
 
   kills.push(() => {
     dead = true;
-    exit?.kill();
     gsap.ticker.remove(step);
     away.kill();
     pin.kill();
