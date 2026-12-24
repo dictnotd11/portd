@@ -15,5 +15,30 @@
       "label": "facebook",
       "href": "https://www.facebook.com/nghongngan203/"
     }
-  ]
+  ],
+  "name": {
+    "nick": "Dict",
+    "first": "Ngan",
+    "last": "Nguyen"
+  },
+  "nav": {
+    "goTo": "Go to",
+    "home": "Home",
+    "archive": "Archive",
+    "works": "Works",
+    "about": "About",
+    "others": "(Others)"
+  },
+  "hola": "(say hola!)",
+  "captions": {
+    "about": "About",
+    "currently": "Currently,",
+    "category": "category",
+    "scope": "scope"
+  },
+  "seo": {
+    "title": "Dict — Interface Designer",
+    "description": "Ngan Nguyen (Dict) is a UI/UX designer with a huge love for clean visuals, micro-interaction and user-centric products.",
+    "share": "/content/site/seo/share.jpg"
+  }
 }

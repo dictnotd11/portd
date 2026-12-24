@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · CMS: every word and picture of the site is a field, kept in sync (H17)
+- Changed: `/keystatic` now holds what was typed in the components: headlines, tabs, captions, buttons, DICT / NGAN NGUYEN, the Works page's photo, tab names, Google's descriptions and the shared-link picture. New entries: 05 · Works · Chữ, 07 · Footer, 08 · Gallery, 09 · Detail, 10 · Collect, 11 · NotFound; more fields in the others. The email printed on the cards follows 00 · Chung. About's button opens the project named in About › Nút. The preview shows Archive and the 404 and types into buttons too. `npm run cms:check` runs before every build.
+- Commits: see this push.
+- Checked (group H: H11, H14; what concerns words in the others), production build, Chromium, against main: Home, Works, two projects, Archive, 404 at 1440 × 900 and 390 × 844 at rest: the same words, places, links, page heights and titles, screenshots the same but for Pinky's blink. With motion: no page errors, no sideways overflow, the headlines come up, Home to Works by the tab. CMS run locally: 7 entries typed into and seen in the preview at the right place; one saved, only its line changed in the file; a word over its limit is refused. On the old code `cms:check` reports 197 places. text:audit 0 on Home, Works, Archive, a project (Chromium, both boards). /map photographed again, with the 404. Not checked: Firefox, WebKit, a save on the live CMS; layout:probe (no type or layout changed).
+- Effect: + the owner changes any word on any page without Claude, and the two cannot drift apart. − a headline piece has a character limit, because its place is fixed by the design.
+
 ## 2026-12-24 · Works › Projects: an even run and one landing, no cut rows (F13)
 - Changed: on Home, both boards, the posters run evenly with the scroll and, as the swipe dies away, land on one project in a single slowing curve; the project's row changes once, at the landing, and its words are never cut. Before (this morning's F12), the posters leapt a project at a time and stood still in between. One wheel notch is now one project. Tokens `motion.reel.land`, `snapTurn`, `tailBelow`, `tail`; `snapHold`, `give` are gone.
 - Commits: see this push.

@@ -26,7 +26,7 @@ for (const s of spec.sections) {
   for (const b of s.blocks) {
     if (!b.fields) continue;
     if (!b.cms) fail(`${s.id} › ${b.id}: has fields but no cms`);
-    const e = entries.get(b.cms) ?? { title: `${s.no} · ${s.name}`, fields: {} };
+    const e = entries.get(b.cms) ?? { title: spec.entries?.[b.cms] ?? `${s.no} · ${s.name}`, fields: {} };
     for (const [k, f] of Object.entries(b.fields)) {
       if (e.fields[k]) fail(`${b.cms}.${k}: owned by two blocks`);
       e.fields[k] = f;
@@ -49,6 +49,7 @@ for (const [entry, e] of entries) {
       else if (!CONTAINERS.has(p.type)) fail(`${at}: its parent ${parent} is a ${p.type}, not object, list or select`);
       else if ((p.type === "select") !== (f.type === "option")) fail(`${at}: only options sit under a select`);
     } else if (PARENTS[f.type]) fail(`${at}: an option must sit under a select`);
+    if (f.max && f.type !== "list" && f.type !== "text") fail(`${at}: max is for a list or a text`);
     if (f.type === "image" && !f.folder) fail(`${at}: an image needs folder`);
     if (f.type === "list" && f.itemLabel && !e.fields[`${k}.${f.itemLabel}`]) fail(`${at}: itemLabel ${f.itemLabel} is not one of its fields`);
     if (f.type === "select") {
@@ -103,6 +104,13 @@ for (const s of spec.sections) {
 }
 for (const [entry, e] of entries) for (const k of Object.keys(e.fields)) {
   if (e.fields[k].type === "option") continue;
+  // A group whose rows are used one by one shows wherever one of them does.
+  if (e.fields[k].type === "object" && !where.has(`${entry}.${k}`)) {
+    const inside = Object.keys(e.fields).filter((x) => x.startsWith(`${k}.`)).flatMap((x) => where.get(`${entry}.${x}`) ?? []);
+    if (inside.length) where.set(`${entry}.${k}`, [...new Map(inside.map((p) => [`${p.section}.${p.block}`, p])).values()]);
+  }
+  // A field off the page (the tab's name, what Google and a shared link show) has no block to outline.
+  if (e.fields[k].offPage) { where.set(`${entry}.${k}`, []); continue; }
   if (!where.has(`${entry}.${k}`)) fail(`${entry}.${k}: no block shows it (add it to a block's fields or uses)`);
 }
 const withWhere = (entry, fields) => {
@@ -130,6 +138,7 @@ const cmsTitle = (key) => entries.get(key)?.title ?? key;
 const rule = (f) => {
   const r = [];
   if (f.required === false) r.push("được bỏ trống");
+  if (f.type === "text" && f.max) r.push(`nhiều nhất ${f.max} ký tự`);
   if (f.type === "list" && (f.min || f.max)) r.push(f.min === f.max ? `đúng ${f.min} dòng` : [f.min ? `ít nhất ${f.min}` : "", f.max ? `nhiều nhất ${f.max}` : ""].filter(Boolean).join(", "));
   if (f.picture) r.push(`${f.picture.shape === "portrait" ? "dọc" : "ngang"}${f.picture.ratio ? ` ${f.picture.ratio}:1` : ""}, rộng từ ${f.picture.minWidth}px`);
   return r.join("; ");
@@ -173,7 +182,7 @@ ${spec.sections
 
 | Block | Là gì | Sửa ở |
 |---|---|---|
-${s.blocks.map((b) => `| ${s.name} › **${b.name}** | ${b.what} | ${b.cms ? cmsTitle(b.cms) : "Code (nhắn Claude)"} |`).join("\n")}
+${s.blocks.map((b) => `| ${s.name} › **${b.name}** | ${b.what} | ${b.cms ? cmsTitle(b.cms) : "Hình vẽ của thiết kế"} |`).join("\n")}
 ${s.blocks
   .filter((b) => b.fields)
   .map((b) => `\n**${s.name} › ${b.name}: ô trong CMS**\n\n${head}\n${fieldRows(b.cms, b.fields)}`)

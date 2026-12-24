@@ -33,7 +33,7 @@ const OPEN_KEY = "portd.cmsPreview.open";
 const BOARD_KEY = "portd.cmsPreview.board";
 const PINK = "#e11768";
 
-const PAGE_NAME: Record<string, string> = { "/": "Trang chủ", "/works": "Trang Works", "/works/01": "Trang chi tiết" };
+const PAGE_NAME: Record<string, string> = { "/": "Trang chủ", "/works": "Trang Works", "/works/01": "Trang chi tiết", "/collect": "Trang Archive", "/not-here": "Trang 404" };
 
 const entryOfUrl = () => {
   const m = location.pathname.match(/\/singleton\/([^/?#]+)/);
@@ -311,7 +311,7 @@ export default function Preview() {
   const frameH = Math.round((innerHeight - 190) / scale);
   const f = info?.field;
   const where = info?.places ?? [];
-  const canvasOnly = !!f && !!focus && loaded > 0 && !targets().exact;
+  const canvasOnly = !!f && where.length > 0 && !!focus && loaded > 0 && !targets().exact;
   const text = f && (f.type === "text" || f.type === "longText");
 
   return (
@@ -332,7 +332,7 @@ export default function Preview() {
         {f ? (
           <>
             <span className="cmsPv__label">{f.label}{focus?.item !== null && focus?.item !== undefined ? ` · dòng ${focus.item + 1}` : ""}</span>
-            <span>hiện ở {where.map((p) => p.name).join(", ")}</span>
+            <span>{where.length ? `hiện ở ${where.map((p) => p.name).join(", ")}` : "không nằm trên trang: tab trình duyệt, Google và link chia sẻ"}</span>
           </>
         ) : (
           <span>Bấm vào một ô bên trái để thấy nó nằm ở đâu trên website.</span>
@@ -402,6 +402,12 @@ function visible(el: Element) {
  * own; the words go into the first text and the rest is emptied.
  */
 function patchText(el: HTMLElement, id: string, draft: Draft) {
+  // A button sets its word twice, one under the other (components/Roll.tsx).
+  const faces = [...el.querySelectorAll<HTMLElement>(".rollFace")];
+  if (faces.length) {
+    for (const f of faces) patchText(f, id, draft);
+    return;
+  }
   if (el.dataset.cmsDraft !== id) {
     if (norm(el.textContent ?? "") !== norm(draft.base)) return;
     el.dataset.cmsDraft = id;

@@ -1,0 +1,20 @@
+{
+  "headline": {
+    "small1": "(work)",
+    "big1": "Creative",
+    "big2": "Builder",
+    "small2": "(pick a work)",
+    "big3": "Young",
+    "big4": "Workaholic"
+  },
+  "phone": {
+    "big3": "Passionate",
+    "big4": "Crafter"
+  },
+  "seo": {
+    "title": "Works — Dict",
+    "description": "Projects by Ngan Nguyen (Dict): pick a work."
+  },
+  "photo": "/content/gallery/photo.webp",
+  "photoAlt": "Dict"
+}
