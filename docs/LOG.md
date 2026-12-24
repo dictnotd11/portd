@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Services: the default state shows the first card only (E7, E2)
+- Changed: on the desktop, beside Clients find Me For Services stands the first card alone. Before, the next card's title showed in grey at the right edge; after scrolling back up it stood there in black with its text and rule, and the first picture kept its tall height (399, not 242); after the window changed width its text showed. Now the next cards go back behind their edges as the headline returns, and the rules draw in only when the headline's last piece leaves. A card's title comes up at full colour, on the phone too. Words, pictures and the column lines are untouched.
+- Commits: see this push.
+- Checked (group E: E2, E3, E5, E7; H9), production build, Chromium. What shows of each card measured at 1440 × 800, 1920 × 1080, 1366 × 650 and 390 × 664, the old build beside it: on arriving, 60 px into the hold, half way, at the end (4th card up), back to 80 and 0 px, after two changes of width, back from Works. The way back filmed; reduced motion; End and Home, no gap under the Footer, at 4 sizes; no page errors, no sideways overflow; text masks on Home 0 findings, both boards. Not run: Firefox, WebKit, a real iPhone or Mac Safari, layout:probe (no type or layout changed).
+- Effect: + the section always opens on the same picture as the design. − a reader who goes back up to the headline sees the cards come in again on the way down.
+
 ## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
 - Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: a slow wave runs through it, one in 5 s, bending it in an S, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. A first cut that flipped the whole sheet from arch to hollow every 2.4 s was turned down (coarse, a V and not an S, too quick). New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 5 px further left, so the flutter never reaches Skills.
 - Commits: see this push.

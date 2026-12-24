@@ -1096,6 +1096,9 @@ const SVC_ORDER = {
 /** How slowly the services find their way back to the start after the reader has left. */
 const SVC_REWIND = M.services.rewindLag;
 
+/** The least pace a picture rolls up at on its way out, in whole pictures a second. */
+const SHUT_PACE = 0.5;
+
 /** Between Services' caption and the edge the columns' words go behind, design px. */
 const CAPTION_AIR = 16;
 
@@ -1180,14 +1183,22 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       open: 0,
       /**
        * The furthest this cluster has come, and the tallest its picture has
-       * been. A cluster only ever comes in: scrolling back slides the row,
-       * and what has already shown stays as it is.
+       * been. While the row is on its way a cluster only ever comes in:
+       * scrolling back slides the row, and what has already shown stays as it
+       * is. Back at the headline it goes (see `rewinding` in the hold).
        */
       peak: 0,
       keep: 0,
       tall: 0,
     };
   });
+  // The frame's own state, to give back when the board is wired again (a
+  // window that changes width): a card uncovered or a picture grown by the
+  // last wiring would otherwise stand on the board as the default.
+  const drawnAs = cols
+    .flatMap((c) => [c.title, c.body, c.rule, c.shot, c.img])
+    .filter((el): el is HTMLElement => !!el)
+    .map((el) => ({ el, css: el.style.cssText }));
   const exits = [...section.querySelectorAll<HTMLElement>("[data-exit]")].map((el) => ({
     at: SVC_EXIT[Math.min(SVC_EXIT.length - 1, Number(el.dataset.exit) || 0)],
     el,
@@ -1228,11 +1239,10 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     exits.forEach((e) => { e.mask = maskUp(e.el, SVC_BLEED); });
     cols.forEach((c) => {
       if (c.body) c.body.style.clipPath = "";
+      if (c.title) c.title.style.clipPath = "";
       // Title and paragraph are both cut into lines, and each line is given a
       // mask of its own. One call per piece, so the title's lines can be told
-      // apart from the paragraph's: the title sinks with the intro when its
-      // cluster is still waiting off the right edge, where the frame draws it
-      // faded, and the paragraph is simply not there until it arrives.
+      // apart from the paragraph's: each has its own lag.
       if (c.title) {
         const split = lineSplit([c.title]);
         c.heads = split.lines;
@@ -1309,27 +1319,17 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       gsap.set(e.mask.shift, { yPercent: -liftOf(e.mask.shift) * (leave(clamp01((intro - e.at) / (1 - e.at))) as number) });
     });
 
-    const sunk = leave(clamp01(intro)) as number;
+    // The rules wait for the headline: they draw in once its last piece sets
+    // off, so nothing of the next card stands beside the headline at rest.
+    const ruled = clamp01((intro - SVC_EXIT[SVC_EXIT.length - 1]) / (1 - SVC_EXIT[SVC_EXIT.length - 1]));
 
     cols.forEach((c) => {
       const u = pitchesOut(c.i, at);
-      // The frame draws a waiting cluster's title at a fifth of its weight,
-      // off the right edge. It is at full weight well before it is all the
-      // way up, which is how the storyboard draws it: black type coming out
-      // from behind an edge, not grey type fading on.
-      if (c.title) gsap.set(c.title, { opacity: 0.2 + 0.8 * Math.min(1, (c.head[0] ?? c.fill) * 2.5) });
-      /** How far up line `k` of this cluster is: 0 behind the edge, 1 home. */
-      // The title is on the board before its cluster arrives, so it leaves
-      // the way the rest of the intro does and comes back up with the
-      // cluster. The paragraph was never there to leave.
-      // A waiting title leaves upward with the intro; once its cluster comes
-      // (the intro is gone by then: measured, sunk = 1 at every title's first
-      // move), it rises from below its lower edge like the rest of the
-      // cluster. The switch happens while it is out of sight above.
+      // Line `k` is up as far as its share has come: 0 behind the edge, 1
+      // home. A waiting title is wholly behind it, like its paragraph: the
+      // default state shows nothing of the next card (owner, 2026-12-24).
       c.heads.forEach((line, k) => {
-        const h = c.head[k] ?? 0;
-        const y = G.offstage ? SVC_SINK * (1 - h) : h > 0 && sunk >= 0.999 ? SVC_SINK * (1 - h) : -SVC_SINK * (1 - h) * sunk;
-        gsap.set(line, { yPercent: y });
+        gsap.set(line, { yPercent: SVC_SINK * (1 - (c.head[k] ?? 0)) });
       });
       c.lines.forEach((line, k) => {
         gsap.set(line, { yPercent: SVC_SINK * (1 - (c.copyAt[k] ?? 0)) });
@@ -1354,7 +1354,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       if (c.img) gsap.set(c.img, { scale: shotZoom(h) });
       if (c.rule)
         gsap.set(c.rule, {
-          scaleY: hairless(intro * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.keep)) / SVC.ruleMax,
+          scaleY: hairless(ruled * (SVC.ruleMin + (SVC.ruleMax - SVC.ruleMin) * c.keep)) / SVC.ruleMax,
         });
     });
   };
@@ -1411,10 +1411,13 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
     paint(clamp01(held / SVC.lead), done);
     if (!chasing) return;
-    const ease = (lag: number) => 1 - Math.exp(-dt / (rewinding ? Math.max(lag, SVC_REWIND) : lag));
+    const chase = (lag: number) => 1 - Math.exp(-dt / lag);
+    const ease = (lag: number) => chase(rewinding ? Math.max(lag, SVC_REWIND) : lag);
+    // The headline and the row answer the scroll at their own pace, also
+    // while the clusters are on the slow way back.
     if (!exit) {
-      held += (reach - held) * ease(SVC_LAG.hold);
-      at += (want - at) * ease(SVC_LAG.track);
+      held += (reach - held) * chase(SVC_LAG.hold);
+      at += (want - at) * chase(SVC_LAG.track);
     }
     cols.forEach((c, k) => {
       c.fill += (aims[k] - c.fill) * ease(c.lag);
@@ -1427,7 +1430,11 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
       c.copyAt = c.copyAt.map(
         (v, j) => v + (lineAim(a, c.heads.length + j) - v) * ease(SVC_ORDER.lag.body + j * SVC_ORDER.perLine),
       );
+      const was = c.open;
       c.open += (shotAim(a) - c.open) * ease(SVC_ORDER.lag.shot);
+      // Going away, the last of a picture closes at a steady pace: on the lag
+      // alone a sliver of it hung on beside the headline for most of a second.
+      if (rewinding && shotAim(a) === 0) c.open = Math.max(0, Math.min(c.open, was - dt * SHUT_PACE));
     });
   };
 
@@ -1565,7 +1572,12 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     raw = p;
     reach = mapped();
     moved = true;
-    if (reach > 0) { arm(); fresh = false; rewinding = false; }
+    if (reach > 0) { arm(); fresh = false; }
+    // Back where the row stands at its start, the headline's part of the
+    // hold: the default state shows the first card only (owner, 2026-12-24),
+    // so the others go back behind their edges and the first picture back to
+    // its own height. Further in, what has shown stays shown.
+    rewinding = armed && !exit && reach <= SVC_OFF;
     if (state === mode) return;
     mode = state;
     // Arriving from outside the hold — a jump, a reload — there is nothing to
@@ -1629,6 +1641,7 @@ function serviceTrack(section: HTMLElement, finishEntrance: () => void, kills: K
     });
     gsap.set([track, eyebrow], { clearProps: "transform" });
     cols.forEach((c) => { if (c.card) c.card.style.clipPath = ""; });
+    drawnAs.forEach(({ el, css }) => { gsap.killTweensOf(el); gsap.set(el, { clearProps: "all" }); el.style.cssText = css; });
   });
 }
 

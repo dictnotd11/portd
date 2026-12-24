@@ -15,8 +15,7 @@ const HEIGHT = HEIGHTS.services;
  * rule down its left side, a title and a paragraph at the top, a picture
  * below. The columns sit one pitch apart on a track that runs the width of
  * the board, and the frame catches that track at one moment — the first
- * column in the middle of the page, the second showing through at a fifth of
- * its weight off the right edge, the third still off the board.
+ * column in the middle of the page and nothing yet of the ones after it.
  *
  * `home` is where a column comes to rest at the far left, and the whole
  * motion is the track sliding until the first column reaches it. That is
@@ -86,7 +85,7 @@ export const SVC_GEO: TrackGeo = {
   visible: 3,
   // Nothing at two and a half pitches out, everything at one and a half. The
   // frame's own column sits at 1.4978, so it reads fully arrived, and the
-  // second, at 2.4978, reads nothing — the faded title off the right edge.
+  // second, at 2.4978, reads nothing: it waits out of sight.
   arrive: [2.5, 1.5],
   shotMax: SVC.shotMax,
   shotRest: SVC.shotRest,
@@ -163,7 +162,7 @@ export default function Services({ top }: { top: number }) {
                   className="svcCard"
                   style={{ left: 0, top: r(SVC.cardTop), width: r(SVC.cardW), gap: r(SVC.cardGap) }}
                 >
-                  <p className="h40" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
+                  <p className="h40" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, ...(fill ? {} : { clipPath: "inset(0 0 100% 0)" }) }}>
                     {s.title}
                   </p>
                   <div

@@ -55,13 +55,6 @@ export type TrackGeo = {
    * part way through the intro, and the column comes in as the type goes.
    */
   enter?: number;
-  /**
-   * The columns start off the board. The desktop draws the waiting clusters'
-   * titles faded at its right edge, so a title there sinks with the intro and
-   * comes back with its cluster; with nothing drawn waiting, a title is
-   * simply below its edge until its column arrives.
-   */
-  offstage?: boolean;
 };
 
 /** Where the track sets off, in design pixels of held scroll. */
