@@ -70,8 +70,10 @@ export function picturesOf(w: Work) {
   return { one: g[1 % g.length], two: g[2 % g.length], bleed: g[g.length - 1] };
 }
 
-/** A panel's type comes up as its left edge passes this far across the window. */
-export const ENTER_AT = 0.8;
+const M = tokens.motion.collect;
+
+/** Each panel's entrance starts as its left edge passes this share of the window on its way in. */
+export const ENTER_AT = PANELS.map((p) => (p.kind === "bleed" ? M.bleedAt : M.enterAt));
 
 /** "12 . 2025": the month in purple, the rest faint; no month, the year alone. */
 export function dateOf(w: Work): { lead: string; rest: string } {
@@ -79,12 +81,27 @@ export function dateOf(w: Work): { lead: string; rest: string } {
 }
 
 /**
- * One panel's entrance: its words first, its pictures once the words are on
- * their way (`motion.collect.picAfter`; owner, 2026-12-23). A panel that is
- * only a picture (the one that bleeds) has no words to wait for.
+ * One panel's entrance (owner, 2026-12-24): the content group from its number
+ * down, its pictures while the copy is running, the date last, close behind
+ * one another. A panel that is only a picture has no words to wait for.
+ * `after`: seconds the whole of it waits, for the headline on the way in.
  */
-const panelIntro = (p: HTMLElement, when: Promise<unknown>) =>
-  intro(p, { when, figureAt: p.querySelector("[data-reveal]") ? tokens.motion.collect.picAfter : undefined });
+const panelIntro = (p: HTMLElement, when: Promise<unknown>, after = 0) => {
+  const E = M.enter;
+  return intro(p, {
+    when,
+    cues: {
+      eyebrow: after + E.number,
+      body: after + E.copy,
+      line: E.line,
+      lineSpan: E.lineSpan,
+      micro: after + E.label,
+      figure: after + (p.querySelector("[data-reveal]") ? E.picture : 0),
+      figureEase: tokens.motion.ease.out,
+      display: after + E.date,
+    },
+  });
+};
 
 /**
  * The house entrance for a page of panels: the headline on arrival, and each
@@ -157,7 +174,7 @@ export function useCollectEntrance(
     const play = () => {
       drop();
       ready = false;
-      playing = intro(top, { onDone: build });
+      playing = intro(top, { onDone: build, cues: { micro: M.open.label, tabs: M.open.tabs } });
     };
     replay.current = play;
     cut.current = () => {
@@ -185,7 +202,9 @@ export function useCollectEntrance(
             gates.current[i] = go;
           });
           if (early.current.has(i)) gates.current[i]();
-          ends.current[i] = panelIntro(p, when);
+          // Opening on this panel: the headline first, then what is under it.
+          const opens = i === 0 && along.current < 1.5;
+          ends.current[i] = panelIntro(p, when, opens ? M.open.panel : 0);
         });
         el.setAttribute("data-armed", "");
       });
