@@ -38,7 +38,7 @@ Open or waiting (2026-12-23):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster); F12 (the owner to try the snap in Works › Projects) |
 
 ## Which group a task belongs to
 
@@ -136,6 +136,7 @@ Open or waiting (2026-12-23):
 | F9 | Thiết kế · Nội dung | 2026-12-22 (found) | Works › Projects: all 9 projects carry the design's sample copy (Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng, Chú thích, Tháng 12), and projects 5–9 its year, 2025: not facts about the projects | both | Mở (CMS content) |
 | F10 | Thiết kế · Element: poster | 2026-12-23 | Works page: "poster cứ bị xoay khi lướt chuyển làm chạm mép poster ngay trên": between two slots a poster turned up to 93° and its corner ran 40–81 px into the one above | desktop; on the phone they came within 2–12 px | Đã sửa, chờ chủ xem (see this push): the turn between slots is gone and neighbours keep 32 px apart (`motion.rail.swing`, `flex`, `apart`, `lib/railApart.ts`) |
 | F11 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | Works page: "ở preloader pinky trồi lên thì phần mask rất ok, nhưng ở trang Works thì mask sai": coming out of the hole she was cut by a straight line at its middle, and her feet were cut again for about 0.25 s as she landed | desktop (the phone /works has no Pinky) | Đã sửa, chờ chủ xem (see this push): the preloader's own drawing and hole mask (`holeClip`), taken off once she is out |
+| F12 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "các poster khi scroll thì snap chậm quá, cảm giác lướt cứ bị trôi chứ không có độ snap lại" | both | Đã sửa, chờ chủ xem (see this push): the reel followed the smooth scroll's whole glide, waited for it to rest, then eased on slowly; now a spring takes it to the project the scroll is headed for at once |
 
 ## G. MoreWorks and Footer
 

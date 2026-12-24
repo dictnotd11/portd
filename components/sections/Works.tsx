@@ -144,6 +144,10 @@ export default function Works({ top }: { top: number }) {
         </div>
       </div>
 
+      {/* What the hand takes hold of to drag the reel (reel() in lib/scroll.ts):
+          the posters' own band, as wide as the window. */}
+      <div className="reelDrag" data-reeldrag data-cursor="hot" aria-hidden style={{ top: r(326), height: r(SLOT.h) }} />
+
       {/* One row on stage, the rest stacked behind it and hidden, so with
           script off the frame still shows exactly one project. Each piece
           (data-part) is its own mask for the change: see reel() in

@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Works › Projects: the posters snap, and can be dragged (F12)
+- Changed: on Home, both boards, the posters snap to a project as soon as the scroll is headed for it; before, they followed the smooth scroll's whole glide, waited for it to rest and then eased on. Too small a scroll leans them and they spring back. New: dragged left or right (mouse, finger) they follow the hand and snap to the next project; a trackpad swiped sideways works too. Tokens `motion.reel.snapHz`, `snapDamping`, `snapHold`, `give`, `drag`; `lag`, `settle`, `snap` are gone.
+- Commits: see this push.
+- Checked (group F, what concerns Home; H: H1, H9), production build, Chromium. 1440 × 900 before → after, from the first wheel notch to standing within 1% of the project: five notches 1.09 → 0.60 s, four more 0.99 → 0.49 s, a single notch that changes nothing 2.2 → 0.31 s back, four notches back 2.5 → 0.56 s. Drags (slow, flick, tiny, past both ends, after the hold) at 1440 × 900 and 1366 × 650 by mouse, 390 × 664 and 820 × 1180 by touch: right project and row, about 0.3 s after letting go; scrolling carries on from there; a finger moving up or down scrolls; VIEW still opens its page. End, Home, reload in the hold, reduced motion; no page errors, no sideways overflow. Not run: Firefox, WebKit, a real iPhone or Mac trackpad; text:audit, layout:probe (no type or layout changed); the Works page only opened (its code untouched).
+- Effect: + the posters answer the hand at once and stop on a project, by scroll or by drag. − the posters' band can no longer be used to select the headline's words with the mouse.
+
 ## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
 - Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: a slow wave runs through it, one in 5 s, bending it in an S, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. A first cut that flipped the whole sheet from arch to hollow every 2.4 s was turned down (coarse, a V and not an S, too quick). New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 5 px further left, so the flutter never reaches Skills.
 - Commits: see this push.

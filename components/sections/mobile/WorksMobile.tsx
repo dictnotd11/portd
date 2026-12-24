@@ -96,6 +96,10 @@ export default function WorksMobile({ top }: { top: number }) {
           </div>
         </div>
 
+        {/* What the hand takes hold of to drag the reel (reel() in lib/scroll.ts):
+            the posters' own band, as wide as the window. */}
+        <div className="reelDrag" data-reeldrag data-cursor="hot" aria-hidden style={{ top: r(SLOT.top), height: r(SLOT.h) }} />
+
         {/* One row on stage, the rest hidden behind it; each data-part is its own mask (reel() in lib/scroll.ts). */}
         <div data-rows data-block="projects" style={{ position: "absolute", left: r(BAND.left), top: r(BAND.top), width: r(BAND.width), height: r(BAND.height) }}>
           {works.map((w, i) => (
