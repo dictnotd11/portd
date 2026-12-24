@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-357 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+368 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -506,7 +506,39 @@ Moving to another page. The cursor's lens round the pressed button floods out fr
 | `motion.collect.leave` | 360px | Desktop: how far along the strip (design px, one for one with the scroll) the pieces take to be gone, from the first pixel of scroll. |
 | `motion.collect.phoneLeave` | 200px | The same on the phone board. |
 | `motion.collect.leaveStagger` | 0.06 | How far into the stretch each piece starts after the one before (share of the stretch): Archived, (collect), DICT, /, NGAN NGUYEN, Go to, then the three links. |
-| `motion.collect.picAfter` | 1000ms | A panel's pictures start to open this long after its entrance does (owner, 2026-12-23: later, while the project's copy is running). The number starts at about 430 ms, the name and intro at 680. A panel that is only a picture opens at the house cue (heroCue.figure). |
+| `motion.collect.enterAt` | 0.92 | A panel's entrance starts as its left edge passes this share of the window on its way in (0.8 until 2026-12-24: at a normal scroll the words' places were already in sight and empty). |
+| `motion.collect.bleedAt` | 1 | The same for a panel that is only a picture: as its edge comes into the window, since it fills the panel from that edge. |
+
+### motion.collect.enter
+
+When each kind of piece in a panel starts, after the entrance does (owner, 2026-12-24: the content group, then the date, and no waiting between pieces; the house heroCue had the date first and the name 680 ms in).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.collect.enter.number` | 0ms | The number, (01). |
+| `motion.collect.enter.copy` | 50ms | The name, the intro, the note, the categories, line by line. |
+| `motion.collect.enter.line` | 40ms | Between one line and the next (the house stagger.line is 90 ms). |
+| `motion.collect.enter.lineSpan` | 320ms | And never more than this between the first line and the last, however long the copy: a long intro must not push past the date. |
+| `motion.collect.enter.label` | 100ms | The small labels: CATEGORY, SCOPE, Available now. |
+| `motion.collect.enter.picture` | 250ms | The pictures, while the copy is running (owner, 2026-12-23), opening on ease.out so they show at once. A panel that is only a picture does not wait. |
+| `motion.collect.enter.date` | 400ms | The date, last: every line of the copy has started by then. |
+
+### motion.collect.open
+
+The page opening: from the headline down (owner, 2026-12-24). Archived and (collect) start at 0, then these.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.collect.open.label` | 150ms | DICT / NGAN NGUYEN and Go to. |
+| `motion.collect.open.tabs` | 250ms | HOME, ARCHIVE, WORKS. |
+| `motion.collect.open.panel` | 400ms | The first panel's own entrance (motion.collect.enter) starts. |
+
+### motion.collect
+
+10 · Collect (/collect), the page read sideways. Its headline (Archived, (collect), DICT / NGAN NGUYEN and the Go to row) leaves as the reader starts to scroll, scrubbed by the scroll (owner, 2026-12-22: chạy theo scroll progress, not a timed run): each piece goes up behind its own mask's top edge, in reading order, ease.leave on its own share of the stretch, and comes back down the same way when the reader scrolls back.
+
+| Token | Value | Use |
+| --- | --- | --- |
 | `motion.collect.nextAfter` | 0.5 | The corner button (Figma 82:1623) scales in once the page is this share of the window past the slide it opened on (owner, 2026-12-23: hơn 50vw). |
 | `motion.collect.nextSize` | 84px | The corner button at rest, desktop (Figma 82:1623). |
 | `motion.collect.nextSpread` | 212px | The same with the cursor on it: the pink runs out round the same centre into the corner (Figma 82:1527). |

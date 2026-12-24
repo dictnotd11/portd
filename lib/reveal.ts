@@ -30,10 +30,16 @@ gsap.registerPlugin(SplitText);
  * resolves: the Collect page arms every project's type at once and plays
  * each one as its project comes into the window.
  */
-/** `figureAt`: when the pictures start to open, seconds into the entrance (the house cue if not given). */
+/**
+ * `cues`: when each kind of piece starts, seconds into the entrance, for a
+ * page whose order or pace is its own (the Archive); the house cues for
+ * whatever is not given. `line` is the time between two lines of copy,
+ * `lineSpan` the most there may be between the first and the last.
+ */
+export type IntroCues = Partial<Record<"display" | "eyebrow" | "body" | "line" | "lineSpan" | "micro" | "tabs" | "figure", number>> & { figureEase?: string };
 export function intro(
   board: HTMLElement,
-  hooks: { onHeadings?: () => void; onDone?: () => void; when?: Promise<unknown>; figureAt?: number } = {},
+  hooks: { onHeadings?: () => void; onDone?: () => void; when?: Promise<unknown>; cues?: IntroCues } = {},
 ) {
   // The intro is the hero's. The phone hands over its whole board, and its
   // footer has tabs of its own, which the footer's entrance lifts: picked up
@@ -41,6 +47,7 @@ export function intro(
   // left to put back.
   const root =
     (board.matches("[data-section]") ? board : board.querySelector<HTMLElement>('[data-section="hero"]')) ?? board;
+  const cues = hooks.cues ?? {};
   const splits: SplitText[] = [];
   const undoMasks: (() => void)[] = [];
   let down = false;
@@ -77,7 +84,9 @@ export function intro(
     if (!els.length) return;
     const split = lineSplit(els);
     undoMasks.push(split.revert);
-    if (split.lines.length) tl.from(split.lines, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
+    const n = split.lines.length;
+    const each = n > 1 ? Math.min(stagger, (cues.lineSpan ?? Infinity) / (n - 1)) : 0;
+    if (n) tl.from(split.lines, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger: each }, time);
   };
 
   const reveal = (
@@ -100,20 +109,20 @@ export function intro(
     if (pieces.length) tl.from(pieces, { yPercent: (_: number, el: Element) => clearOf(el), duration, stagger }, time);
   };
 
-  reveal('[data-reveal="display"]:not([data-cut="letters"])', "words", 0, STAGGER.word, DUR.display);
+  reveal('[data-reveal="display"]:not([data-cut="letters"])', "words", cues.display ?? 0, STAGGER.word, DUR.display);
   // A title the owner asked for letter by letter (Archived, 2026-12-23).
   root.querySelectorAll<HTMLElement>('[data-reveal="display"][data-cut="letters"]').forEach((el) => {
     const split = letterSplit(el);
     undoMasks.push(split.revert);
-    tl.from(split.letters, { yPercent: (_: number, l: Element) => clearOf(l), duration: DUR.display, stagger: STAGGER.word }, 0);
+    tl.from(split.letters, { yPercent: (_: number, l: Element) => clearOf(l), duration: DUR.display, stagger: STAGGER.word }, cues.display ?? 0);
   });
   if (hooks.onHeadings) tl.call(hooks.onHeadings, undefined, tl.duration());
   // After the preloader the hero's (dict) is already up: the preloader put
   // its own in the same place and leaves it there (data-handed).
   const handed = document.documentElement.classList.contains("preloading");
-  lift(handed ? '[data-reveal="eyebrow"]:not([data-handed])' : '[data-reveal="eyebrow"]', BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
+  lift(handed ? '[data-reveal="eyebrow"]:not([data-handed])' : '[data-reveal="eyebrow"]', cues.eyebrow ?? BEAT * M.heroCue.eyebrow, STAGGER.group, DUR.text);
 
-  lines('[data-reveal="body"]', BEAT * M.heroCue.body, STAGGER.line, DUR.text);
+  lines('[data-reveal="body"]', cues.body ?? BEAT * M.heroCue.body, cues.line ?? STAGGER.line, DUR.text);
   // A figure on the board (the /works portrait) is uncovered by an edge
   // travelling down it, as figures are elsewhere (lib/scroll.ts); it used to
   // stand there from the first frame (owner, 2026-12-21).
@@ -121,21 +130,21 @@ export function intro(
   // together, from no height to its own (a project page's PREV. / NEXT
   // thumbnails, owner 2026-12-24): nothing of the box shows before the picture.
   const all = [...root.querySelectorAll<HTMLElement>("[data-fig]:not([data-still])")];
-  const at = hooks.figureAt ?? BEAT * M.heroCue.figure;
+  const at = cues.figure ?? BEAT * M.heroCue.figure;
   for (const [figs, from] of [
     [all.filter((f) => f.dataset.fig !== "up"), "inset(0% 0% 100% 0%)"],
     [all.filter((f) => f.dataset.fig === "up"), "inset(100% 0% 0% 0%)"],
   ] as const) {
     if (!figs.length) continue;
-    tl.from(figs, { clipPath: from, duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, at);
+    tl.from(figs, { clipPath: from, duration: M.duration.wipe, ease: cues.figureEase ?? M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, at);
     undoMasks.push(() => gsap.set(figs, { clearProps: "clipPath" }));
   }
-  lift('[data-reveal="micro"]', BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);
+  lift('[data-reveal="micro"]', cues.micro ?? BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);
   // The link inside each tab, not the tab: a tab is a flex box that centres
   // its link, and a mask moves the tab's contents into one block — which took
   // the link out of the centring and dropped it a few pixels for as long as
   // the lift lasted, then snapped it back.
-  lift(".tab > a", BEAT * M.heroCue.tabs, M.heroCue.tabStagger, DUR.micro);
+  lift(".tab > a", cues.tabs ?? BEAT * M.heroCue.tabs, M.heroCue.tabStagger, DUR.micro);
 
   // Every piece of the hero's type is behind its mask now, so the hero may be
   // painted: until this it was kept off the first paint (app/layout.tsx).

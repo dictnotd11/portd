@@ -44,8 +44,8 @@ export type StripOptions = {
   fit: (unit: number) => number;
   /** The board's height in design px (centred in the window), or null to fill it. */
   height: number | null;
-  /** A panel's type plays when its left edge is this far across the window. */
-  enterAt: number;
+  /** Each panel's entrance plays when its left edge is this far across the window. */
+  enterAt: number[];
   /** Called once per panel, the first time it comes in. */
   onEnter: (i: number) => void;
   /** Called whenever the strip has moved. */
@@ -81,8 +81,7 @@ export function useStrip(
   },
   o: StripOptions,
 ) {
-  const { enterAt } = o;
-  const key = `${o.widths.join()}|${o.version ?? ""}`;
+  const key = `${o.widths.join()}|${o.enterAt.join()}|${o.version ?? ""}`;
   // The slide the run opens on besides its start: a panel, and which time round.
   const opening = useRef<{ panel: number; loop: number } | null>(null);
   const handle = useRef<Strip | null>(null);
@@ -166,7 +165,7 @@ export function useStrip(
           waiting[i].forEach((img) => { img.loading = "eager"; });
           waiting[i] = [];
         }
-        if (!entered.has(i) && left < vw * enterAt) {
+        if (!entered.has(i) && left < vw * o.enterAt[i]) {
           entered.add(i);
           o.onEnter(i);
         }
@@ -306,6 +305,6 @@ export function useStrip(
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, enterAt]);
+  }, [key]);
   return handle;
 }
