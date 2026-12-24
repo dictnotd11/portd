@@ -36,7 +36,7 @@ export function holdSection(
   run: number,
   unit: () => number,
   on: (progress: number, state: HoldState) => void,
-): { kill: () => void } {
+): { kill: () => void; range: () => { start: number; end: number } } {
   const said = (section.dataset.focus ?? "").split(",").map(Number);
   const focus = said.length === 2 && said.every(Number.isFinite) ? said : null;
   let pad = 0;
@@ -77,6 +77,8 @@ export function holdSection(
   });
 
   return {
+    /** The page scroll the hold starts and ends at. */
+    range: () => ({ start: st.start, end: st.end }),
     kill: () => {
       st.kill();
       stick.style.top = "";

@@ -78,7 +78,9 @@ Between Hero and About; owner, 2026-12-17; Figma Port 2028 › Frame 5, node 27:
 ### Works › Projects (home)
 
 - Changes project by mask reveal, not by sliding the row (2026-12-16; reference `~/Movies/FindVideo Gallery/text-17-650.mp4`): each piece (`data-part`: year, type, title, picture, VIEW) is its own mask; old pieces leave upward, then new ones rise, left to right. Timing in `motion.reel.row*` tokens.
-- The row changes only when the reel lands (scroll rests `reel.rest`, snap picks the project); while the reader pushes the reel back and forth it keeps its project (2026-12-16).
+- The row changes only when the reel lands (the snap has kept to one project for `reel.rest`); while the reader pushes the reel back and forth it keeps its project (2026-12-16).
+- **The reel snaps, it does not drift** (owner, 2026-12-24: *snap chậm quá, cảm giác lướt cứ bị trôi chứ không có độ snap lại*), both boards: it only ever goes for a whole project, the one nearest to where the page is **headed** (`aimOf()`, the end of the smooth scroll's glide), on a spring (`reel.snapHz`, `snapDamping`). Too small a scroll only leans it (`reel.give`) and it springs back. The scroll never moves the page for the snap. Tried and replaced: following the scroll through a curve, then easing on 420 ms once it had rested (1 to 2.5 s in all).
+- **Dragged left or right it changes project too** (owner, 2026-12-24), mouse or finger, on the posters' band (`data-reeldrag`): it follows the hand, a short drag or a flick is enough for the next project (`reel.drag`), past the ends it gives a little and comes back. Let go, the page is put where the scroll would have it for that project, so scrolling carries on from there. A finger moving up or down still scrolls; a trackpad swiped sideways runs the reel.
 
 ### Works page (`/works`)
 
