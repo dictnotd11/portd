@@ -7,7 +7,7 @@ import { ART_BOX, ART_MID, FOOT, HOLE_ART, holeClip, shadowAttr } from "@/lib/pi
 import { FALL, paintTurn, turnWidth } from "@/lib/pinkyMove";
 import { r } from "@/lib/px";
 import { useShown } from "@/lib/useShown";
-import { arrived } from "@/lib/arrival";
+import { arrived, markLanded } from "@/lib/arrival";
 import { BEAT, EASE, prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import PinkyDrawing from "./PinkyDrawing";
@@ -195,6 +195,8 @@ export default function Pinky({
     // No shadow in the air: it spreads from under her as she touches down.
     tl.to(st, { shadow: 1, duration: P.shadow, ease: EASE.out }, `down+=${fall}`);
     tl.to(st, { file: 1, duration: 0.2, ease: "sine.inOut" }, `down+=${fall + 0.07}`);
+    // Down: on a reload the Hero's posters shoot out now.
+    if (jump) tl.add(markLanded, `down+=${fall}`);
     // On a reload nothing holds the jump but the hole's opening.
     const opened = async () => {
       const opening = hole.current?.getAnimations?.()[0];
