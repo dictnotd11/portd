@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Works › Projects: an even run and one landing, no cut rows (F13)
+- Changed: on Home, both boards, the posters run evenly with the scroll and, as the swipe dies away, land on one project in a single slowing curve; the project's row changes once, at the landing, and its words are never cut. Before (this morning's F12), the posters leapt a project at a time and stood still in between. One wheel notch is now one project. Tokens `motion.reel.land`, `snapTurn`, `tailBelow`, `tail`; `snapHold`, `give` are gone.
+- Commits: see this push.
+- Checked (group F, what concerns Home; H1, H9), production build, Chromium, a Mac trackpad's swipe with its momentum imitated and filmed frame by frame at 1440 × 900. Same medium swipe before → after: standing still mid-way 304 → 0 ms, sharpest change of speed 94 → 31 projects/s², words cut in one frame 9 → 0, at rest after 1.65 → 0.94 s. Also light, back, twice, there and back, a slow steady finger, mouse notches; 1920 × 1080; an imitated phone flick at 390 × 664: no stall, no cut. Drags at 1366 × 650 and 390 × 664, End, Home, reload in the hold, reduced motion, VIEW: right, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real Mac trackpad or iPhone; text:audit, layout:probe (no type or layout changed).
+- Effect: + the posters move as one glide and stop firmly on a project. − after a drag they take about 0.48 s to land (0.3 s before), the price of the softer stop.
+
 ## 2026-12-24 · Archive: slides show as soon as they are reached; the date comes last (K13, K14)
 - Changed: on the Archive, both boards, a slide's entrance starts as its edge passes 92% of the window (was 80%; a full-window picture as its edge comes in), and its pieces follow close behind one another: number, name, intro, categories, the pictures while the copy runs, the date last (was: the date first, the name 0.68 s in, the pictures 1 s in). On opening the page: Archived, DICT / Go to, the first slide's content, its date. The parallax is untouched. New tokens `motion.collect.enterAt`, `bleedAt`, `enter`, `open`; `picAfter` is gone. `intro()` takes `cues`; every other page keeps the house ones.
 - Commits: see this push.
