@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · ExtraPoster: Skills comes up row after row (I11)
+- Changed: in ExtraPoster, both boards, MOST FAVORITE PROJECTS comes up first, then its six rows one after the other, and in each row the number, the title, then the rule. Before, the six rows came up almost at once. Rows 180 ms apart (was 50), `motion.flight.copy.rowStagger`; new tokens `rowsAt` (400 ms), `rowStep` (80 ms). How long each word takes to rise is unchanged.
+- Commits: see this push.
+- Checked (group I: I1–I11), production build, Chromium. From the first row being half up to the sixth, read frame by frame: 1440 × 900 0.24 → 0.89 s, 390 × 664 0.23 → 0.90 s; the last rule whole about 1 s later than before. A wheel turned without pause at 1440 × 900 waits at the end of the hold and is let go once the list is up. 1440 × 900, 1366 × 650, 390 × 664, 820 × 1180, 844 × 390: posters still part-way, fluttering at the end, no page errors, no sideways overflow; reduced motion stands still; text masks on Home 0 findings, both boards. Not run: 2560 × 1080 (timed out here), Firefox, WebKit, a real Mac trackpad or iPhone, layout:probe (no type or layout changed).
+- Effect: + the list reads in order, top to bottom. − a reader who scrolls very fast is held at the end of the section about 1 s longer, once per page load.
+
 ## 2026-12-24 · ExtraPoster: the posters pass smoothly into the S (I10)
 - Changed: in ExtraPoster, both boards, once the section is scrolled through the S grows over about 3 s out of the shape the posters stand in, the wave setting off from rest along the bow they already have; before, it came over them in about 0.1 s (a time in seconds divided as milliseconds). The posters are also brought to rest over the last fifth of the run rather than stopped dead, and scrolled back up the S dies down in about 1 s. Tokens `motion.flight.idle.settle`, `leave`, `brake`.
 - Commits: see this push.

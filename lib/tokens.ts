@@ -355,7 +355,9 @@ export const tokens = {
       copy: {
         introAt: 4,
         skillsLeft: 2,
-        rowStagger: 0.05,
+        rowsAt: 0.4,
+        rowStagger: 0.18,
+        rowStep: 0.08,
         rule: 1.4,
         lift: 0.9,
         line: 1.3,
