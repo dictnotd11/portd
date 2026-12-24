@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Archive: slides show as soon as they are reached; the date comes last (K13, K14)
+- Changed: on the Archive, both boards, a slide's entrance starts as its edge passes 92% of the window (was 80%; a full-window picture as its edge comes in), and its pieces follow close behind one another: number, name, intro, categories, the pictures while the copy runs, the date last (was: the date first, the name 0.68 s in, the pictures 1 s in). On opening the page: Archived, DICT / Go to, the first slide's content, its date. The parallax is untouched. New tokens `motion.collect.enterAt`, `bleedAt`, `enter`, `open`; `picAfter` is gone. `intro()` takes `cues`; every other page keeps the house ones.
+- Commits: see this push.
+- Checked (group K: K1, K6, K7, K9–K12; group C by text:audit), production build, Chromium only. From a piece's place entering the window to the piece showing, same wheel scroll, before and after: median 0.93 → 0.12–0.17 s at 1440 × 800, 0.90 → 0.25 s at 390 × 664. The opening filmed frame by frame. Fast scroll through a whole round, the corner button twice, at 1440 × 800, 1366 × 650, 1920 × 1200, 820 × 1180, 390 × 664, 375 × 553, with and without reduced motion: no page errors, nothing left hidden, no sideways overflow. text:audit 0 on Archive, Home, Works. Not run: Firefox, WebKit, a real iPhone or Mac; layout:probe (no type or layout changed); K2–K5, K8 (untouched).
+- Effect: + the slides are there when the reader gets to them, in reading order. − scrolled very slowly, a slide's name has mostly risen before it comes into sight; the pictures no longer wait 1 s as asked on 2026-12-23, but still come after the first words.
+
 ## 2026-12-24 · Works › Projects: the posters snap, and can be dragged (F12)
 - Changed: on Home, both boards, the posters snap to a project as soon as the scroll is headed for it; before, they followed the smooth scroll's whole glide, waited for it to rest and then eased on. Too small a scroll leans them and they spring back. New: dragged left or right (mouse, finger) they follow the hand and snap to the next project; a trackpad swiped sideways works too. Tokens `motion.reel.snapHz`, `snapDamping`, `snapHold`, `give`, `drag`; `lag`, `settle`, `snap` are gone.
 - Commits: see this push.
