@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-375 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+374 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -278,8 +278,7 @@ The services track while Services holds the page.
 | --- | --- | --- |
 | `motion.services.holdLag` | 90ms |  |
 | `motion.services.trackLag` | 120ms |  |
-| `motion.services.exitDuration` | 1100ms | Once the reader has wholly left Services, the row runs home to the headline on its own, sideways, over this long (ease inOut). |
-| `motion.services.rewindLag` | 280ms | The lag the services rewind on once the reader has left: row home, clusters back behind their edges, headline back up. About 0.85s to settle. |
+| `motion.services.rewindLag` | 160ms | Scrolled back to the headline with the section in view: the lag the next cards leave on. Once the section is out of the window it is put back to its default at once, unseen. |
 | `motion.services.fillLag` | 440ms |  |
 | `motion.services.fillSpread` | 100ms |  |
 | `motion.services.bleed` | 0.26 | A sinking line's mask edge below its box, in em. |

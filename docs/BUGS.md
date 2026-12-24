@@ -34,7 +34,7 @@ the owner is sorted by it first, then by kind.
 The lettered groups below (by section) only say what to re-check when a part
 of the site is touched; they are not the classification.
 
-Open or waiting (2026-12-23):
+Open or waiting (2026-12-24):
 
 | Side | Open |
 |---|---|
@@ -116,11 +116,13 @@ Open or waiting (2026-12-23):
 | # | Side | Reported | What | Board | Status |
 |---|---|---|---|---|---|
 | E1 | Thiết kế · Nội dung | 2026-12-19 (found) | Placeholder content: the four cards share one text, cards 1–3 one picture, and cards 3 and 4 one name, E-commerce Platforms, the design's sample (2026-12-22; before, "(service three)" and "Abc") | both | Mở (CMS content) |
-| E2 | Thiết kế · Typo | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Cố ý theo Figma (2026-12-22): frame 27:1006 draws the next card's title faded at the right edge |
+| E2 | Thiết kế · Typo | 2026-12-19 (found) | On entering, the next card's title "Landing Page" shows faded at the right edge (house rule: text appears by mask) | desktop | Đã sửa (see E7): the owner reversed it on 2026-12-24, and frame 27:1006 as it is now shows nothing at the right edge |
 | E3 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-21 (owner) | Reaching the 4th card, the page moves on before its picture has opened and its words are up: it cannot be read (at release the picture was still about two thirds shut) | desktop | Đã sửa (see this push): after the settle the board holds still for a read (`read` 700 design px, settle 170 → 240), so the 4th card is all the way up and stands for a moment before the page moves on |
 | E4 | Thiết kế · Hình ảnh | 2026-12-22 (found) | Pictures of cards 1–3 were 279 px wide and looked soft | both | Đã sửa (see this push): the same crop cut again from the 1920 px picture of Mooni, 1081 px wide. Card 4's (320 px) has no larger original here: Mở (CMS) |
 | E5 | Thiết kế · Typo | 2026-12-22 (found) | The titles ran over the caption Service as the cards went past it | desktop | Đã sửa (see this push): the words go behind an edge 16 px past the caption |
 | E6 | Thiết kế · Nội dung | 2026-12-22 (found) | Include (3) Focus Areas, with 4 cards | phone | Đã sửa (see this push): it counts the cards |
+| E7 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner, with three screenshots) | *lỗi của trạng thái default của section service*: beside the headline the next card showed: its title in grey on arriving; its title in black, its text and its rule after scrolling back up, with the first picture still at its tall height; its text after the window changed width | desktop | Đã sửa, chủ đã duyệt 2026-12-24 (see this push): the default is the first card alone, whichever way the reader gets there |
+| E8 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner, with a screenshot) | *scroll khỏi section này và scroll ngược lại nhanh thì bị phát hiện là section này bị tua ngược animation*: the section ran back to its default on a clock of 1.1 s after the reader left, so a quick turn back caught it in the middle | both | Đã sửa, chủ đã duyệt 2026-12-24 (see this push): it is put back in one step while out of the window; coming back up shows the default only |
 
 ## F. Works
 
