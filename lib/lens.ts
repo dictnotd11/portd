@@ -70,6 +70,23 @@ export function wordBox(el: Element) {
   return { left: t.left, width: t.width, top: v.top, height: v.height };
 }
 
+/**
+ * How the page draws an element: the scale and turn of everything it stands
+ * in (the Works page's board is scaled to fit the window, Contact's card is
+ * tilted), without its place. A copy of a word is set outside all that; unless
+ * it is drawn the same way its letters stand beside the word's own (BUGS H15).
+ */
+export function drawnAs(el: Element) {
+  let m = new DOMMatrix();
+  for (let n: Element | null = el; n; n = n.parentElement) {
+    const t = getComputedStyle(n).transform;
+    if (t === "none") continue;
+    const k = new DOMMatrix(t);
+    m = new DOMMatrix([k.a, k.b, k.c, k.d, 0, 0]).multiply(m);
+  }
+  return m;
+}
+
 /** Where the cursor's lens is, as it was last drawn: centre, size, boil. */
 export const lensNow = { x: 0, y: 0, w: 0, h: 0, boil: 0 };
 
