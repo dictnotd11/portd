@@ -731,7 +731,10 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     if (k === onStage) return;
     const was = onStage;
     onStage = k;
-    rowItems.forEach((_, i) => { if (i !== k && i !== was) park(i); });
+    // A row still on its way out is left to finish: parked here, its words
+    // vanished in one frame whenever two projects came close together
+    // (owner, 2026-12-24).
+    if (cut) rowItems.forEach((_, i) => { if (i !== k && i !== was) park(i); });
     if (was >= 0) {
       if (cut) park(was);
       else {
@@ -749,8 +752,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     }
     if (k < 0) return;
     gsap.killTweensOf(shifts[k]);
+    // Called back while it was still leaving: it turns round where it is.
+    const back = !cut && rowItems[k].style.visibility === "visible";
     gsap.set(rowItems[k], { visibility: "visible" });
     if (cut) gsap.set(shifts[k], { yPercent: 0 });
+    else if (back) gsap.to(shifts[k], { yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger });
     else gsap.fromTo(shifts[k], { yPercent: (_: number, el: Element) => liftOf(el) }, {
       yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger, delay: was >= 0 ? ROW.gap : 0,
     });
@@ -872,80 +878,169 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   if (!stick) return;
 
   /**
-   * The snap (owner, 2026-12-24: the reel drifted after the scroll instead of
-   * snapping). The reel only ever goes for a whole project: the one nearest to
-   * where the page is *headed* (the end of the smooth scroll's glide, not the
-   * place it has got to), and a spring pulls it there at once. Until the
-   * scroll is far enough for the next project the reel only leans that way
-   * (`give`), and springs back when the scroll rests. The scroll never moves
-   * the page for this: a reader who keeps scrolling is never fought.
+   * The snap (owner, 2026-12-24). While the reader pushes, the reel runs with
+   * them, evenly, on a spring that evens out the wheel's steps: no lingering
+   * at a project and no leaping to the next (that read as a stutter). The
+   * moment the push is over it is taken to one whole project and kept there:
+   * over is the scroll at rest, or a flick already dying away, whose tail
+   * (`tail`) would otherwise drag the reel on for a second more. Which project
+   * is where that tail would have ended, leaning the way the reader was going.
+   *
+   * What the page still scrolls while the reel is kept is made up by `slip`,
+   * so the next push starts from where the reel stands; once all is still the
+   * page is put at the project's own place, which under the hold cannot be
+   * seen, and the slip is gone.
    */
-  const SPRING = { w: 2 * Math.PI * M.reel.snapHz, z: M.reel.snapDamping } as const;
-  const REST = M.reel.rest * 1000;
+  const S = M.reel;
+  const SPRING = { w: 2 * Math.PI * S.snapHz, z: S.snapDamping } as const;
+  /** How far the spring trails a steady push, in seconds. */
+  const TRAIL = (2 * SPRING.z) / SPRING.w;
+  const REST = S.rest * 1000;
   let mode: HoldState | "" = "";
-  /** Where the page is headed on the reel, in projects. */
-  let reach = 0;
-  let movedAt = 0;
-  /** The project the reel is on, or on its way to, and since when. */
+  /** The project the reel is kept on, or was last kept on. */
   let goal = 0;
-  let goalAt = 0;
+  let kept = true;
+  /** Where the page is headed on the reel, unclamped, and what is added to it. */
+  let raw = NaN;
+  let slip = 0;
+  /** The push: its speed (projects a second), its fastest, how long it has run on, when it last moved. */
+  let push = 0;
+  let top = 0;
+  let run = 0;
+  let movedAt = 0;
+  /** While kept: the tail expected, what has gone by of it, and the slowest it has been. */
+  let due = 0;
+  let gone = 0;
+  let low = 0;
   /** Where the reel is, and its speed, in projects and projects a second. */
   let shown = 0;
   let speed = 0;
+  /** A finger is on the glass: its scroll is never a tail. */
+  let touching = false;
+  let byTouch = false;
   /** The hand on the reel: where it was taken, and the project it was on. */
   let held: { id: number; x: number; from: number; on: number; moving: boolean; trail: { t: number; at: number }[] } | null = null;
   /** The project a drag let go on while the page still has to glide back to the hold. */
   let pick: { k: number; until: number } | null = null;
 
+  /** The way in to the project it is kept on: a cubic from where and how fast it was. */
+  let land = { from: 0, v: 0, t: 1, over: 1 };
+
   const last = n - 1;
   const clampTo = (v: number) => Math.min(last, Math.max(0, v));
-  const choose = (k: number) => {
-    if (k === goal) return;
-    goal = k;
-    goalAt = performance.now();
+  /** Where the page is headed on the reel, in projects; the lead and the tail
+   *  are pauses, so it runs below 0 and past the last. */
+  const headed = () => {
+    const { start, end } = pin.range();
+    return (((aimOf() - start) / Math.max(1, end - start)) * WORKS_RUN - WORKS.lead) / WORKS.step;
   };
   /** The page scroll at which project `k` stands in the middle. */
   const scrollOf = (k: number) => {
     const { start, end } = pin.range();
     return start + ((WORKS.lead + k * WORKS.step) / WORKS_RUN) * (end - start);
   };
+  const keep = (k: number, tail = 0) => {
+    goal = k;
+    kept = true;
+    due = Math.abs(tail);
+    gone = 0;
+    low = Math.abs(push);
+    // It comes in on one curve from the speed it has, slowing all the way: as
+    // long as that speed asks for, within reason, and never so long it passes.
+    const way = k - shown;
+    const v = way * speed > 0 ? Math.abs(way / speed) : Infinity;
+    const long = Math.min(S.land.max, Math.max(S.land.min, 2.5 * v));
+    land = { from: shown, v: speed, t: 0, over: Math.max(0.15, Math.min(long, 2.7 * v)) };
+    if (mode === "held") follow(k);
+  };
+  /** The page is put at the project's own place, the reel not moving. */
+  const settlePage = () => {
+    jumpTo(scrollOf(goal));
+    raw = NaN;
+    slip = 0;
+  };
+  /** The project for a push that ends at `at`, leaning the way it went. */
+  const choose = (at: number) => {
+    const off = at - goal;
+    if (Math.abs(off) < S.snapTurn) return goal;
+    return clampTo(off > 0 ? Math.floor(at + 1 - S.snapTurn) : Math.ceil(at - 1 + S.snapTurn));
+  };
 
-  const look = () => {
-    // The lead and the tail are pauses, not travel: the reel starts once the
-    // section has settled and holds the last project for a moment before the
-    // page is let go, so neither end of the run is a cut. And it does not
-    // start at all until the row has finished opening.
-    const { start, end } = pin.range();
-    const px = ((aimOf() - start) / Math.max(1, end - start)) * WORKS_RUN;
-    const next = ready ? clampTo((px - WORKS.lead) / WORKS.step) : 0;
-    if (Math.abs(next - reach) > 0.001) movedAt = performance.now();
-    reach = next;
-    if (pick) {
-      if (Math.round(reach) !== pick.k && performance.now() < pick.until) return;
-      pick = null;
+  /** Reads the scroll; returns where the reel should be. */
+  const look = (dt: number) => {
+    const now = performance.now();
+    if (!ready || mode !== "held") {
+      raw = NaN;
+      return goal;
     }
-    if (Math.abs(reach - goal) > 0.5 + M.reel.snapHold) choose(Math.round(reach));
+    if (pick) {
+      if (Math.round(headed()) !== pick.k && now < pick.until) return goal;
+      pick = null;
+      raw = NaN;
+    }
+    const next = headed();
+    // Nothing to measure the first step against: the hold has just begun.
+    const d = Number.isNaN(raw) ? 0 : next - raw;
+    const fresh = Number.isNaN(raw) && !slip && Math.abs(clampTo(next) - goal) > 0.001;
+    const still = now - movedAt;
+    raw = next;
+    if (Math.abs(d) > 0.0002) movedAt = now;
+    push += (d / dt - push) * (1 - Math.exp(-dt / 0.05));
+    const pace = Math.abs(push);
+
+    if (kept) {
+      gone += Math.abs(d);
+      low = Math.min(low, pace);
+      const pushed = d !== 0 && (still > REST || pace > low * 1.6 + 0.5 || gone > due * 1.3 + 0.35);
+      if (!pushed && !fresh) {
+        const calm = now - movedAt > REST && Math.abs(aimOf() - window.scrollY) < 1;
+        // In the pauses at either end the page stays where the reader left it.
+        const inside = raw > 0.001 && raw < last - 0.001;
+        if (calm && !touching && inside && Math.abs(raw - goal) > 0.004) settlePage();
+        return goal;
+      }
+      // Off again from where the reel stands, at the speed it has.
+      kept = false;
+      top = 0;
+      run = 0;
+      if (!fresh) slip = clampTo(shown + speed * TRAIL) - clampTo(raw - d);
+    }
+
+    const at = clampTo(raw + slip);
+    top = Math.max(top, pace);
+    run = Math.abs(d) > 0.0002 ? run + dt : now - movedAt > 40 ? 0 : run;
+    if (now - movedAt > REST && !touching) keep(choose(at));
+    else if (!touching && run > 0.1 && pace < S.tailBelow && pace < top * 0.6) {
+      const tail = push * (byTouch ? S.tail.touch : S.tail.wheel);
+      keep(choose(clampTo(at + tail)), tail);
+    }
+    return kept ? goal : at;
   };
 
   const step = () => {
     if (held?.moving) return;
-    look();
-    const now = performance.now();
-    const lean = mode === "held" && !pick && now - movedAt < REST ? (reach - goal) * M.reel.give : 0;
-    const to = goal + lean;
-    if (shown !== to || speed) {
-      const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60) / 4;
-      for (let i = 0; i < 4; i++) {
-        speed += (SPRING.w * SPRING.w * (to - shown) - 2 * SPRING.z * SPRING.w * speed) * dt;
-        shown += speed * dt;
+    const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
+    const to = look(Math.max(dt, 0.004));
+    if (shown === to && !speed) return;
+    if (kept) {
+      const T = land.over;
+      land.t = Math.min(T, land.t + dt);
+      const p = land.t / T;
+      const p2 = p * p;
+      const p3 = p2 * p;
+      if (p >= 1) { shown = to; speed = 0; }
+      else {
+        shown = (2 * p3 - 3 * p2 + 1) * land.from + (p3 - 2 * p2 + p) * land.v * T + (3 * p2 - 2 * p3) * to;
+        speed = ((6 * p2 - 6 * p) * (land.from - to)) / T + (3 * p2 - 4 * p + 1) * land.v;
       }
-      if (Math.abs(to - shown) < 0.0008 && Math.abs(speed) < 0.01) { shown = to; speed = 0; }
-      place.at = shown;
-      render();
+    } else {
+      for (let i = 0; i < 4; i++) {
+        speed += ((SPRING.w * SPRING.w * (to - shown) - 2 * SPRING.z * SPRING.w * speed) * dt) / 4;
+        shown += (speed * dt) / 4;
+      }
     }
-    // The snap has chosen once it has kept to one project for a moment: the
-    // row goes there now, with the reel, not when the reel is done easing in.
-    if (mode === "held" && now - goalAt > REST) follow(goal);
+    place.at = shown;
+    render();
   };
 
   /** How far down the section the middle slot's foot is, in CSS pixels. */
@@ -967,7 +1062,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     if (state === "held") { open(); return; }
     if (state === "after") opened_already();
     if (held?.moving || pick) return;
-    choose(state === "after" ? last : 0);
+    slip = 0;
+    keep(state === "after" ? last : 0);
     // A page that opens here starts at rest; otherwise the snap finishes.
     if (first) {
       shown = goal;
@@ -987,6 +1083,19 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   wired = true;
   enter(said);
   gsap.ticker.add(step);
+  const finger = (e: TouchEvent) => {
+    touching = e.touches.length > 0;
+    byTouch = true;
+    // What was measured under the finger is the flick; the tail starts now.
+    movedAt = performance.now();
+  };
+  const wheeled = () => { byTouch = false; };
+  for (const t of ["touchstart", "touchend", "touchcancel"] as const) window.addEventListener(t, finger, { passive: true });
+  window.addEventListener("wheel", wheeled, { passive: true });
+  kills.push(() => {
+    for (const t of ["touchstart", "touchend", "touchcancel"] as const) window.removeEventListener(t, finger);
+    window.removeEventListener("wheel", wheeled);
+  });
 
   // --- the hand on the reel -------------------------------------------------
   // Dragged left or right the reel follows the hand and, let go, snaps to a
@@ -1042,13 +1151,10 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       let k = Math.round(landing);
       if (k === was.on && Math.abs(gone) > D.turn) k += Math.sign(gone);
       k = clampTo(e.type === "pointercancel" ? was.on : k);
-      choose(k);
-      goalAt = 0;
-      movedAt = 0;
-      if (mode === "held") {
-        jumpTo(scrollOf(k));
-        reach = k;
-      } else if (k !== was.on) {
+      push = 0;
+      keep(k);
+      if (mode === "held") settlePage();
+      else if (k !== was.on) {
         pick = { k, until: t + 1500 };
         glideTo(scrollOf(k), instant);
       }
