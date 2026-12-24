@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ART, BODY, DESIGN_W, RIVE_BODY, markPinkyReady, pinkyReady } from "@/lib/pinky";
 import { ART_BOX, ART_MID, FOOT, HOLE_ART, holeClip, shadowAttr } from "@/lib/pinkyArt";
-import { FALL, paintTurn, turnWidth } from "@/lib/pinkyMove";
+import { paintTurn, turnWidth } from "@/lib/pinkyMove";
 import { r } from "@/lib/px";
 import { useShown } from "@/lib/useShown";
 import { arrived, markLanded } from "@/lib/arrival";
@@ -36,8 +36,7 @@ const HOLE = { ...HOLE_ART, cx: ART_MID.x + HOLE_ART.dx, cy: ART_MID.y + HOLE_AR
  *    peeks out of it, jumps as it narrows and closes, and lands on a squash.
  *  · "reload", the Hero reloaded (owner, 2026-12-24): the preloader's opening
  *    without the looking about. The hole opens from the first paint (CSS) and
- *    she jumps straight out of it, turning round once, on the preloader's own
- *    times. Only when the head script says so (`pinkyJump` on <html>);
+ *    she jumps straight out of it, turning round once, with a quicker way down. Only when the head script says so (`pinkyJump` on <html>);
  *    opened any other way she is simply there, or the preloader lands her.
  *
  * Otherwise this component only puts the file's artboard where the design
@@ -185,7 +184,9 @@ export default function Pinky({
     tl.to(hole.current, { attr: { rx: 0, ry: 0 }, duration: P.holeClose, ease: "power2.in" }, `up+=${P.jump * 0.6}`);
     // Out of the hole: nothing cuts her on the way down.
     tl.add(() => inHole.current?.removeAttribute("clip-path"), `up+=${P.jump}`);
-    const fall = jump ? FALL : 0.42;
+    // The preloader's fall is long because the posters' trains fly under it.
+    // With none here it read as slow (owner, 2026-12-24).
+    const fall = 0.42;
     tl.addLabel("down", `up+=${P.jump + (jump ? 0 : 0.08)}`);
     tl.to(st, { keyframes: [
       { y: 0, sx: 0.97, sy: 1.04, duration: fall, ease: "power2.in" },

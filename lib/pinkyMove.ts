@@ -12,7 +12,7 @@ const P = tokens.motion.preloader;
 export const TRAIN = 3;
 /** From leaving the hole to touching the ground: she lands as the last sheet goes under. */
 export const LAND = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
-/** The way down from her apex. */
+/** The way down from her apex in the preloader, over the trains. */
 export const FALL = LAND - P.jump;
 
 /**
