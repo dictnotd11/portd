@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
-import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
+import { drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { breakLines } from "@/lib/cursorLabel";
 import { jumpTo, settle } from "@/lib/smoothScroll";
 
@@ -158,10 +158,11 @@ export default function Cursor() {
       // stays with the last button until the lens has shrunk away.
       let copyOf: Element | null = null;
       let copy: HTMLElement | null = null;
-      // How far the copy's word sits from the word underneath once the two
-      // boxes are lined up: a word can sit low or inset in its own box by
-      // rules the copy, taken out of its place, does not carry.
-      let nudge: { x: number; y: number } | null = null;
+      // The copy's own layout, in its own px, measured once: its box, its
+      // word's box, and where the word's middle sits from the box's middle (a
+      // word can sit low, or to one side). The copy is placed by its word, so
+      // on a card that tilts under the pointer it stays on it.
+      let set: { w: number; h: number; ww: number; wh: number; x: number; y: number } | null = null;
       const dropCopy = () => { copy?.remove(); copy = null; copyOf = null; };
       // Names on their way out. Onto a button they go at once, so a name
       // never sits over the button's word (BUGS F5).
@@ -184,7 +185,7 @@ export default function Cursor() {
         ink.appendChild(c);
         copy = c;
         copyOf = el;
-        nudge = null;
+        set = null;
         // Next frame, roll it, so it rolls in step with the word underneath.
         requestAnimationFrame(() => c.classList.add("cursorInkRoll"));
       };
@@ -414,9 +415,10 @@ export default function Cursor() {
         return dx <= C.wrapPadX && dy <= C.wrapPadY ? el : null;
       };
       type Box = { left: number; top: number; width: number; height: number };
-      // `at0`, the button's own box, is read before anything is written in the
-      // frame, so drawing never makes the browser lay the page out twice.
-      const drawLens = (at0: Box | null) => {
+      // `at0`, the button's own box, `as0`, how it is drawn, and `word0`, its
+      // word's box, are read before anything is written in the frame, so drawing never makes the
+      // browser lay the page out twice.
+      const drawLens = (at0: Box | null, as0: DOMMatrix | null, word0: Box | null) => {
         Object.assign(lensNow, { x: lens.x, y: lens.y, w: lens.w, h: lens.h, boil });
         if (lens.w < 1 || lens.h < 1) {
           setLens("visibility", "hidden");
@@ -444,16 +446,31 @@ export default function Cursor() {
         }
         if (copy && copyOf) {
           const b = at0 ?? copyOf.getBoundingClientRect();
-          copy.style.width = `${b.width}px`;
-          copy.style.height = `${b.height}px`;
-          const at = (dx: number, dy: number) =>
-            (copy!.style.transform = `translate3d(${b.left - (lens.x - ox) + dx}px, ${b.top - (lens.y - oy) + dy}px, 0)`);
-          if (!nudge) {
-            at(0, 0);
-            const want = wordBox(copyOf), got = wordBox(copy);
-            nudge = { x: want.left - got.left, y: want.top - got.top };
+          // Drawn as the page draws the word, scaled or tilted (BUGS H15).
+          const m = as0 ?? drawnAs(copyOf);
+          const want = word0 ?? wordBox(copyOf);
+          const x0 = want.left + want.width / 2, y0 = want.top + want.height / 2;
+          const [ma, mb, mc, md] = [m.a, m.b, m.c, m.d].map(Math.abs);
+          // An element's own size, worked back from the box it fills on screen.
+          const own = (q: Box) => {
+            const det = ma * md - mb * mc;
+            return { w: (md * q.width - mc * q.height) / det, h: (ma * q.height - mb * q.width) / det };
+          };
+          const at = (w: number, h: number, dx: number, dy: number, k: number) => {
+            copy!.style.width = `${w}px`;
+            copy!.style.height = `${h}px`;
+            const x = x0 - k * (m.a * dx + m.c * dy), y = y0 - k * (m.b * dx + m.d * dy);
+            copy!.style.transform = `translate3d(${x - (lens.x - ox) - w / 2}px, ${y - (lens.y - oy) - h / 2}px, 0) matrix(${k * m.a}, ${k * m.b}, ${k * m.c}, ${k * m.d}, 0, 0)`;
+          };
+          if (!set) {
+            const { w, h } = own(b);
+            at(w, h, 0, 0, 1);
+            const got = wordBox(copy), size = own(got);
+            const dx = got.left + got.width / 2 - x0, dy = got.top + got.height / 2 - y0, det = m.a * m.d - m.b * m.c;
+            set = { w, h, ww: size.w, wh: size.h, x: (m.d * dx - m.c * dy) / det, y: (m.a * dy - m.b * dx) / det };
           }
-          at(nudge.x, nudge.y);
+          // Perspective: a card turned in depth draws its far side smaller.
+          at(set.w, set.h, set.x, set.y, want.width / (ma * set.ww + mc * set.wh));
         }
       };
       let frame = 0;
@@ -467,6 +484,8 @@ export default function Cursor() {
         // Every measure of the page first, every write after.
         word = wrapEl ? wordBox(wrapEl) : null;
         const copyBox = copy && copyOf ? copyOf.getBoundingClientRect() : null;
+        const copyAs = copy && copyOf ? drawnAs(copyOf) : null;
+        const copyWord = !copy || !copyOf ? null : copyOf === wrapEl ? word : wordBox(copyOf);
         // Turning into the scroll-to-top cursor, or back, at an even pace
         // over cursor.topIn, shown on an ease in and out.
         const goal = wantsTop(now) ? 1 : 0;
@@ -564,7 +583,7 @@ export default function Cursor() {
           lens.h = Math.max(lens.h, C.topSize * topE);
         }
         boil += dt * C.jagSpeed;
-        drawLens(copyBox);
+        drawLens(copyBox, copyAs, copyWord);
         showArrow(wrapEl || labelEl ? 0 : topE);
         if (topP > 0 && !still) moving = true; // its edge keeps boiling
         if ((wrapEl || labelEl) && !still) moving = true; // the edge keeps boiling

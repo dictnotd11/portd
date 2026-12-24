@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Buttons: the white word no longer jumps sideways; a smaller cursor round a project's name (H15, H16)
+- Changed: (1) the white word drawn over a button under the cursor, or as it is pressed, stands exactly on the button's own word: GRADUATION PROJECT keeps its two lines when pressed, HOME and ARCHIVE on the Works page are no longer 3–4 px too wide, CONTACT in the Footer tilts with its card, grey WORKS on a project's page no longer hops 3 px up. (2) The pink round a project's name on the Works page has 32 / 28 px of room instead of 48 / 44 (Mooni Mobile Application: 219 × 126 → 187 × 94 px). Buttons keep 26 / 18.
+- Commits: see this push.
+- Checked (cursor entries of H: H2, H3, H7, H8, H12, H13; F5–F7; K6), production build: every text button's white word measured against its own, each frame while hovered and at the press. Chromium: 5 pages at 1440 × 800, the Works and Detail pages also at 1366 × 650, Works at 1920 × 1080 and 1100 × 800, a tap at 390 × 664; Firefox and WebKit: Home, Works, Detail at 1440 × 800. All on their word; CONTACT within 1.3 px up or down while its card moves. Name lens, name to button, scroll to top, reduced motion. No page errors, build and types clean. Not run: a real Mac Safari or iPhone, layout:probe (no layout changed).
+- Effect: + words stay put when a button is hovered or pressed, on any window size. − the name lens is smaller than the Figma frame (44:2742).
+
 ## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
 - Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: a slow wave runs through it, one in 5 s, bending it in an S, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. A first cut that flipped the whole sheet from arch to hollow every 2.4 s was turned down (coarse, a V and not an S, too quick). New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 5 px further left, so the flutter never reaches Skills.
 - Commits: see this push.
