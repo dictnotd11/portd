@@ -433,8 +433,8 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.labelOut` | 160ms | Leaving a project's name (the Works page's middle poster), the name is pushed up out of the lens this fast, and is gone at once if the pointer goes straight onto a button (owner, 2026-12-21: it lingered and sat over the button's word). |
 | `motion.cursor.labelSize` | 24 | A project's name on the lens over the Works page's middle poster, in screen px (Figma 44:2742). |
 | `motion.cursor.labelMaxWidth` | 190 | The widest a line of that name runs before it breaks, in screen px. |
-| `motion.cursor.labelPadX` | 48 | The lens's room left and right of the name, in screen px (the frame's 223 px lens round a 125 px name). |
-| `motion.cursor.labelPadY` | 44 | The lens's room above and below the name, in screen px. |
+| `motion.cursor.labelPadX` | 32 | The lens's room left and right of the name, in screen px (owner, 2026-12-24: the frame's 48 was too big). |
+| `motion.cursor.labelPadY` | 28 | The lens's room above and below the name, in screen px (owner, 2026-12-24: 44 was too big). |
 | `motion.cursor.topIdle` | 80ms | Scroll to top (owner, 2026-12-22): once the page has been read to the end of the Footer, a pointer that has stood still this long, over nothing clickable, starts turning into the scroll-to-top cursor. |
 | `motion.cursor.topIn` | 200ms | The cursor's change from the trail to the scroll-to-top lens with its arrow, and back the moment the pointer moves (owner: 0.2 s). |
 | `motion.cursor.topSize` | 64 | The scroll-to-top lens across, in screen px: a little bigger than the trail's 36 px head. |

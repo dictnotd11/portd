@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { COVER_KEY, markArrived, underCover } from "@/lib/arrival";
 import { BREAKPOINT } from "@/lib/board";
-import { lensNow, tornPolygon, wordBox } from "@/lib/lens";
+import { drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { fontsReady } from "@/lib/fonts";
@@ -250,8 +250,7 @@ function setName(host: HTMLElement, name: string, tail?: string): HTMLElement[] 
  */
 function tapOut(link: HTMLAnchorElement, b: { left: number; top: number; width: number; height: number }) {
   const face = link.querySelector<HTMLElement>(".rollFace") ?? link;
-  const words = (face.textContent ?? "").trim();
-  if (!words) return null;
+  if (!face.textContent?.trim()) return null;
   const cs = getComputedStyle(face);
   const mask = document.createElement("div");
   mask.className = "tapWord";
@@ -259,13 +258,20 @@ function tapOut(link: HTMLAnchorElement, b: { left: number; top: number; width: 
   Object.assign(mask.style, {
     left: `${b.left}px`, top: `${b.top}px`, height: `${b.height}px`,
     fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
-    letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textTransform: cs.textTransform,
+    letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textTransform: cs.textTransform, textAlign: cs.textAlign,
   });
   const word = document.createElement("span");
   word.className = "tapWord__word";
-  word.textContent = words;
+  // The word as it is set, its lines included: as bare text, a word on two
+  // lines (GRADUATION / PROJECT) ran together on one (BUGS H15).
+  word.append(...[...face.childNodes].map((n) => n.cloneNode(true)));
   mask.appendChild(word);
   document.body.appendChild(mask);
+  // Drawn as the page draws it. A word with no roll is measured by its
+  // letters, which stand lower than the top of their line.
+  const m = drawnAs(link);
+  Object.assign(mask.style, { height: `${b.height / m.d}px`, transformOrigin: "0 0", transform: `matrix(${m.a}, ${m.b}, ${m.c}, ${m.d}, 0, 0)` });
+  if (!link.querySelector(".roll")) mask.style.top = `${2 * b.top - wordBox(mask).top}px`;
   link.setAttribute("data-tapped", "");
   // Laid out in place first, then sent on its way.
   void word.offsetWidth;
