@@ -93,7 +93,7 @@ export default function Gallery() {
           <h2 className="t d140" data-reveal="display" style={{ left: r(258), top: r(377) }} data-field="gallery.headline.big3">{words.gallery.headline.big3}</h2>
           <p className="t d160" data-reveal="display" style={{ left: r(258), top: r(512) }} data-field="gallery.headline.big4">{words.gallery.headline.big4}</p>
 
-          <Pinky left={696} top={400} width={97.44} enter />
+          <Pinky left={696} top={400} width={97.44} enter="page" />
 
           <p className="t cap12" data-reveal="micro" data-block="intro" style={{ left: r(285), top: capTop("desktop", 668, "b20", "cap12") }} data-field="site.captions.about">{words.site.captions.about}</p>
           <p className="t b20 wrapText indent" data-reveal="body" data-block="intro" style={{ left: r(285), top: r(668), width: r(332) }}>

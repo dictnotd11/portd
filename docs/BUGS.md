@@ -79,6 +79,7 @@ Open or waiting (2026-12-23):
 | A17 | Thiết kế · Element: Preloader, Pinky | 2026-12-19 | Count changes uneven and too fast | desktop | Đã sửa (1599e10) |
 | A18 | Thiết kế · Responsive | 2026-12-19 | (found) Phone overlay used the desktop's hole clip: Pinky showed under the hole | phone | Đã sửa (a811fa3) |
 | A19 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | "khi pinky chưa đáp xuống đất hẳn thì sẽ không thấy được bóng của pinky": her shadow showed under her in the air | both; the Works page too | Đã sửa, chờ chủ xem (see this push): no shadow until she touches the ground, then it spreads in `motion.preloader.shadow` (220 ms) |
+| A20 | Thiết kế · Element: Preloader, Pinky | 2026-12-24 | Hero reloaded (no preloader): Pinky just stands there; "pinky sẽ xuất hiện như lúc đầu của preloader luôn, chỉ là không ngó trước sau, sẽ nhảy lên từ lỗ luôn" | both | Đã sửa, chờ chủ xem (see this push): on a reload the hole opens at once and she jumps straight out of it, turning round once (`<Pinky enter="reload">`, `pinkyJump` on `<html>`). "pinky đáp đất thì poster mới appear" (same day): the Hero's posters are held until she touches the ground (`beforeLanding()` in `lib/arrival.ts`) |
 
 ## B. Hero › Posters
 

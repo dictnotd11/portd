@@ -14,7 +14,8 @@ import { r } from "@/lib/px";
 import { BREAKPOINT } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { DUR, EASE } from "@/lib/motion";
-import { ART_MID, EYE, FOOT, HOLE_ART, eyeToFile, holeClip, shadowAttr } from "@/lib/pinkyArt";
+import { ART_MID, FOOT, HOLE_ART, holeClip, shadowAttr } from "@/lib/pinkyArt";
+import { FALL, LAND, TRAIN, paintTurn, turnWidth } from "@/lib/pinkyMove";
 import PinkyDrawing from "./PinkyDrawing";
 import { jumpTo } from "@/lib/smoothScroll";
 
@@ -134,22 +135,6 @@ const PHONE: Geo = (() => {
   g.RIGHT = [[cx, cy], [cx + 115, cy - 425], [cx + 285, cy + 110], G];
   return g;
 })();
-const EYE_MID = { x: EYE.cx, y: EYE.cy };
-
-/**
- * The turnaround (owner, 2026-12-18): as she jumps out of the hole she spins
- * once about her upright axis. Drawn flat, a turn is told by the eye: it
- * slides across her face and narrows towards the edge, goes round the back
- * (hidden) and comes in from the other side, while she slims a touch side on.
- * Two streaks sweep across her front with the turn, for the swoosh.
- */
-const SPIN_R = 58; // how far the eye slides from her middle, side on (asset units)
-const SWOOSH = [
-  { d: "M-22 108 A103.5 20 0 0 0 185 108", len: 330 },
-  { d: "M2 62 A79.5 15 0 0 0 161 62", len: 254 },
-];
-
-const TRAIN = 3;
 /** Sheet k of side s: the lead of each train is drawn last, over the rest. */
 const SHEETS = [2, 1, 0].flatMap((k) => [{ k, side: -1 }, { k, side: 1 }]);
 
@@ -335,24 +320,10 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
     // One state the tweens move; the SVG is written from it every frame.
     const st = { ...START, lx: 0, ly: 0, shadow: 0, blink: 1, spin: 0, streak: 0, file: 0 };
     const draw = () => {
-      body.current?.setAttribute("transform", poseAttr(st));
       pupil.current?.setAttribute("transform", `translate(${st.lx} ${st.ly})`);
-      const a = st.spin * Math.PI * 2;
-      const face = Math.cos(a);
-      st.wide = 0.93 + 0.07 * Math.abs(face);
+      st.wide = turnWidth(st.spin);
       body.current?.setAttribute("transform", poseAttr(st));
-      eye.current?.setAttribute("visibility", face > 0.03 ? "visible" : "hidden");
-      eye.current?.setAttribute(
-        "transform",
-        `translate(${EYE_MID.x + SPIN_R * Math.sin(a)} ${EYE_MID.y}) scale(${Math.max(0.03, face)} ${st.blink}) translate(${-EYE_MID.x} ${-EYE_MID.y}) ${eyeToFile(st.file)}`,
-      );
-      swoosh.current?.querySelectorAll("path").forEach((el, i) => {
-        const { len } = SWOOSH[i];
-        const t = Math.min(1, Math.max(0, st.streak * 1.15 - i * 0.15));
-        el.setAttribute("opacity", String(0.85 * Math.sin(Math.PI * t)));
-        // The streak runs along her front with the turn, left to right.
-        el.setAttribute("stroke-dashoffset", String(len * (0.35 - 1.35 * t)));
-      });
+      paintTurn(eye.current, swoosh.current, st);
       shadow.current?.setAttribute("transform", shadowAttr(st.shadow));
     };
     /** A tween of the state that redraws as it goes. */
@@ -504,19 +475,17 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
       tl2.set(occluder.current, { attr: { visibility: "hidden" } }, `up+=${outAt}`);
       // She lands as the last sheet goes under the edge: the trains are in,
       // and her landing sends the Hero's posters out (the burst).
-      const LAND = P.trainDelay + (TRAIN - 1) * P.trainLag + P.trainFly;
-      const fall = LAND - P.jump;
       // Scene 7: a hang at the top, down on a light stretch, a squash as she
       // lands, a rebound, rest. No shadow while she is in the air: it spreads
       // from under her as she touches the ground (owner, 2026-12-23).
       tl2.addLabel("down", `up+=${P.jump}`);
       tl2.to(st, v({ keyframes: [
-        { y: POSE.rest.y, sx: 0.97, sy: 1.04, duration: fall, ease: "power2.in" },
+        { y: POSE.rest.y, sx: 0.97, sy: 1.04, duration: FALL, ease: "power2.in" },
         { sx: 1.12, sy: 0.88, duration: 0.07, ease: "power2.out" },
         { sx: 1, sy: 1, duration: 0.2, ease: "back.out(2)" },
       ] }), "down");
-      tl2.to(st, v({ shadow: 1, duration: P.shadow, ease: EASE.out }), `down+=${fall}`);
-      tl2.to(st, v({ file: 1, duration: 0.2, ease: "sine.inOut" }), `down+=${fall + 0.07}`);
+      tl2.to(st, v({ shadow: 1, duration: P.shadow, ease: EASE.out }), `down+=${FALL}`);
+      tl2.to(st, v({ file: 1, duration: 0.2, ease: "sine.inOut" }), `down+=${FALL + 0.07}`);
       let touched!: () => void;
       const down = new Promise<void>((r) => (touched = r));
       tl2.add(() => { touchdown(); touched(); }, `up+=${LAND}`);
@@ -574,12 +543,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
           </g>
           <g ref={holeGroup} clipPath={`url(#plHoleClip-${board})`}>
             <g ref={body} transform={poseAttr(START)}>
-              <PinkyDrawing id={board} shadow={shadow} eye={eye} pupil={pupil} />
-              <g ref={swoosh} fill="none" stroke="var(--color-purple)" strokeWidth="9" strokeLinecap="round">
-                {SWOOSH.map(({ d, len }, k) => (
-                  <path key={k} d={d} strokeDasharray={`${len * 0.35} ${len * 3}`} strokeDashoffset={len * 0.35} opacity="0" />
-                ))}
-              </g>
+              <PinkyDrawing id={board} shadow={shadow} eye={eye} pupil={pupil} swoosh={swoosh} />
             </g>
           </g>
         </svg>

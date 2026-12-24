@@ -116,7 +116,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "if(!e.classList.contains('arriving')&&location.pathname==='/'" +
               "&&(f||(!location.hash&&(!n||n.type==='navigate')&&!sessionStorage.getItem('" + PRELOAD_KEY + "')))){" +
               "sessionStorage.setItem('" + PRELOAD_KEY + "','1');e.classList.add('preloading');" +
-              "setTimeout(function(){e.classList.remove('preloading')},15000);}}catch(_){}" +
+              "setTimeout(function(){e.classList.remove('preloading')},15000);}" +
+              // Reloaded, the preloader does not run, but Pinky still jumps
+              // out of her hole (components/Pinky.tsx; owner, 2026-12-24).
+              "else if(location.pathname==='/'&&n&&n.type==='reload'){e.classList.add('pinkyJump');" +
+              "setTimeout(function(){e.classList.remove('pinkyJump')},15000);}}catch(_){}" +
               "}})();",
           }}
         />

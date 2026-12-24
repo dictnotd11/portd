@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import { BODY_D, EYE, GLINT, PUPIL, SHADOW } from "@/lib/pinkyArt";
+import { SWOOSH } from "@/lib/pinkyMove";
 
 /**
  * Pinky drawn in vector, in her asset's own units (lib/pinkyArt.ts): what the
@@ -14,11 +15,14 @@ export default function PinkyDrawing({
   shadow,
   eye,
   pupil,
+  swoosh,
 }: {
   id: string;
   shadow?: Ref<SVGGElement>;
   eye?: Ref<SVGGElement>;
   pupil?: Ref<SVGGElement>;
+  /** The streaks of her turn; left out where she does not turn. */
+  swoosh?: Ref<SVGGElement>;
 }) {
   return (
     <>
@@ -57,6 +61,13 @@ export default function PinkyDrawing({
           </g>
         </g>
       </g>
+      {swoosh && (
+        <g ref={swoosh} fill="none" stroke="var(--color-purple)" strokeWidth="9" strokeLinecap="round">
+          {SWOOSH.map(({ d, len }, k) => (
+            <path key={k} d={d} strokeDasharray={`${len * 0.35} ${len * 3}`} strokeDashoffset={len * 0.35} opacity="0" />
+          ))}
+        </g>
+      )}
     </>
   );
 }

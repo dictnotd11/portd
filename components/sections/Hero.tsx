@@ -81,7 +81,7 @@ export default function Hero({ top }: { top: number }) {
         {words.site.hola}
       </a>
 
-      <Pinky left={639} top={243} />
+      <Pinky left={639} top={243} enter="reload" />
 
       <Posters />
     </section>
