@@ -1,5 +1,5 @@
 import { tokens } from "@/lib/tokens";
-import { works } from "@/lib/content";
+import { words, works } from "@/lib/content";
 import { canvasOf } from "@/lib/pictures";
 
 import RedButton from "../RedButton";
@@ -103,14 +103,14 @@ export default function Works({ top }: { top: number }) {
       {/* Everything the section draws rides one layer: the one that sticks
           while the page is held. */}
       <div data-stick className="worksStick" style={{ height: r(HEIGHT) }}>
-      <p className="t d60 d60i" style={{ left: r(64), top: r(176) }}>(works)</p>
-      <h2 className="t d140" style={{ left: r(506), top: r(176) }}>8+ Projects</h2>
-      <p className="t d140" style={{ left: r(361), top: r(292) }}>Most</p>
-      <p className="t d160" style={{ left: r(643), top: r(295) }}>Works</p>
-      <p className="t d60 d60i" style={{ left: r(287), top: r(408) }}>(are)</p>
-      <p className="t d140" style={{ left: r(506), top: r(408) }}>Website Design</p>
-      <p className="t d160" style={{ left: r(287), top: r(524) }}>and</p>
-      <p className="t d140" style={{ left: r(521), top: r(521) }}>Mobile Apps</p>
+      <p className="t d60 d60i" style={{ left: r(64), top: r(176) }} data-field="worksText.headline.small1">{words.worksText.headline.small1}</p>
+      <h2 className="t d140" style={{ left: r(506), top: r(176) }} data-field="worksText.headline.big1">{words.worksText.headline.big1}</h2>
+      <p className="t d140" style={{ left: r(361), top: r(292) }} data-field="worksText.headline.big2">{words.worksText.headline.big2}</p>
+      <p className="t d160" style={{ left: r(643), top: r(295) }} data-field="worksText.headline.big3">{words.worksText.headline.big3}</p>
+      <p className="t d60 d60i" style={{ left: r(287), top: r(408) }} data-field="worksText.headline.small2">{words.worksText.headline.small2}</p>
+      <p className="t d140" style={{ left: r(506), top: r(408) }} data-field="worksText.headline.big4">{words.worksText.headline.big4}</p>
+      <p className="t d160" style={{ left: r(287), top: r(524) }} data-field="worksText.headline.big5">{words.worksText.headline.big5}</p>
+      <p className="t d140" style={{ left: r(521), top: r(521) }} data-field="worksText.headline.big6">{words.worksText.headline.big6}</p>
 
       {/*
         The reel. Every project is laid out on one line at the design pitch,
@@ -175,7 +175,7 @@ export default function Works({ top }: { top: number }) {
             {/* A project with no case study yet is not a link: an href of "#"
                 would send the reader back to the top of the page. */}
             <span data-part style={{ display: "block", flex: "none" }}>
-              <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName={w.head} pageTail={w.tail}>VIEW</RedButton>
+              <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName={w.head} pageTail={w.tail} field="worksText.view">{words.worksText.view}</RedButton>
             </span>
           </div>
         ))}

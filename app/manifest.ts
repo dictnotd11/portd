@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_NAME, SITE_TITLE } from "@/lib/site";
 import { tokens } from "@/lib/tokens";
 
 // What Android uses when the site is added to the home screen. iPhone reads
@@ -7,8 +8,8 @@ import { tokens } from "@/lib/tokens";
 // offered as maskable: a launcher's circle would cut it.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Dict — Interface Designer",
-    short_name: "Dict",
+    name: SITE_TITLE,
+    short_name: SITE_NAME,
     start_url: "/",
     display: "browser",
     background_color: tokens.color.bg,

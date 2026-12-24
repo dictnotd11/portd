@@ -747,7 +747,12 @@ img { display: block; }
 .pinkyRive { position: absolute; display: block; }
 /* Pinky's entrance on /works (components/Pinky.tsx): the drawing comes up out
    of the hole and lands; the file is not drawn until it takes over. */
-.pinkyRive[data-enter]:not([data-entered]) { visibility: hidden; }
+.pinkyRive[data-enter="page"]:not([data-entered]) { visibility: hidden; }
+/* On the Hero only a reload plays it (the head script's `pinkyJump`), the hole
+   opening from the first paint as the preloader's does. */
+html.pinkyJump .pinkyRive[data-enter="reload"] { visibility: hidden; }
+html:not(.pinkyJump) .pinkyStage[data-enter="reload"] { display: none; }
+html.pinkyJump .pinkyStage[data-enter="reload"] .pinkyHole { transform-box: fill-box; transform-origin: center; animation: plHole var(--pl-hole, 0.35s) linear both; }
 .pinkyStage { position: absolute; z-index: var(--layer-character); overflow: visible; pointer-events: none; }
 .pinkyHole { fill: var(--color-hole); }
 
@@ -838,7 +843,7 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, img[data
    Sizes solved against frame 17:178 the same way the hero's were: each is the
    size at which the string measures exactly what the frame measures it at. */
 /* The parentheticals and the one upright line beside them are all one size:
-   solved, every one of them lands within a per cent of 36.8. */
+   solved, every one of them lands within two per cent of 37. */
 .mpurple { color: var(--color-purple); }
 
 /* The notes that lie across the foot of the board. Each leans on its own and

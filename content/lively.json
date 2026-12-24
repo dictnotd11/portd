@@ -1,4 +1,10 @@
 {
+  "headline": {
+    "big1": "Make",
+    "big2": "It",
+    "big3": "Lively",
+    "cap1": "(creative builder)"
+  },
   "items": [
     {
       "tone": "lime",
@@ -24,5 +30,6 @@
       "title": "Best everyday partner: Codex",
       "body": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer."
     }
-  ]
+  ],
+  "phoneLabel": "My partner"
 }

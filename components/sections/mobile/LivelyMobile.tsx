@@ -1,3 +1,4 @@
+import { words } from "@/lib/content";
 import { r } from "@/lib/px";
 import NoteCard, { type Note } from "./NoteCard";
 import { M_HEIGHTS } from "./meta";
@@ -38,8 +39,8 @@ export default function LivelyMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - TOP);
   return (
     <section id="m-lively" data-section="m-lively" className="msec" style={{ top: r(top), height: r(M_HEIGHTS.lively) }}>
-      <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }}>Make It</h2>
-      <p className="mt m90" style={{ left: r(107.92), top: y(3980.9) }}>Lively</p>
+      <h2 className="mt m78" style={{ left: r(90.34), top: y(3921.91) }} data-field="lively.headline.big1 lively.headline.big2">{`${words.lively.headline.big1} ${words.lively.headline.big2}`}</h2>
+      <p className="mt m90" style={{ left: r(107.92), top: y(3980.9) }} data-field="lively.headline.big3">{words.lively.headline.big3}</p>
 
       {/* The notes are dragged along their own diagonal, as they are on the
           desktop board, and the row pulls itself along every two seconds so a

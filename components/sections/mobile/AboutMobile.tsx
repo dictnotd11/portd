@@ -1,6 +1,6 @@
 import RedButton from "@/components/RedButton";
 import { Picture } from "@/components/Picture";
-import { about, bio, graduation } from "@/lib/content";
+import { about, bio, graduation, words } from "@/lib/content";
 import { r } from "@/lib/px";
 import { capTopAt } from "@/lib/capline";
 
@@ -43,16 +43,16 @@ export default function AboutMobile({ top }: { top: number }) {
   const yb = (v: number) => y(v + SPREAD);
   return (
     <section id="m-about" data-section="m-about" className="msec" style={{ top: r(top), height: r(M_ABOUT_H) }}>
-      <p className="mt mcap11" style={{ left: r(24), top: y(844) }}>(DictnotD)</p>
-      <p className="mt mcap11" style={{ left: r(283.14), top: y(844) }}>(aka NganNguyen)</p>
+      <p className="mt mcap11" style={{ left: r(24), top: y(844) }} data-field="about.headline.cap1">{words.about.headline.cap1}</p>
+      <p className="mt mcap11" style={{ left: r(283.14), top: y(844) }} data-field="about.headline.cap2">{words.about.headline.cap2}</p>
 
-      <p className="mt m37" style={{ left: r(24), top: y(892.8) }}>Greeting,</p>
-      <p className="mt m37i" style={{ left: r(186.02), top: y(892.8) }}>(hello)</p>
+      <p className="mt m37" style={{ left: r(24), top: y(892.8) }} data-field="about.headline.small1">{words.about.headline.small1}</p>
+      <p className="mt m37i" style={{ left: r(186.02), top: y(892.8) }} data-field="about.headline.small2">{words.about.headline.small2}</p>
 
-      <h2 className="mt m78" style={{ left: r(24), top: y(952.8) }}>This is</h2>
-      <p className="mt m90" style={{ left: r(24), top: y(1011.79) }}>Me</p>
-      <p className="mt m78" style={{ left: r(266.16), top: yb(1134.83) }}>just</p>
-      <p className="mt m78" style={{ left: r(66.39), top: yb(1202.83) }}>graduated</p>
+      <h2 className="mt m78" style={{ left: r(24), top: y(952.8) }} data-field="about.headline.big1">{words.about.headline.big1}</h2>
+      <p className="mt m90" style={{ left: r(24), top: y(1011.79) }} data-field="about.headline.big2">{words.about.headline.big2}</p>
+      <p className="mt m78" style={{ left: r(266.16), top: yb(1134.83) }} data-field="about.headline.big3">{words.about.headline.big3}</p>
+      <p className="mt m78" style={{ left: r(66.39), top: yb(1202.83) }} data-field="about.headline.big4">{words.about.headline.big4.replace(/,$/, "")}</p>
 
       <span className="depthLayer" data-depth="-0.035">
       <div
@@ -69,14 +69,14 @@ export default function AboutMobile({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="mt mcap11" data-block="bio" style={{ left: r(107.66), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }}>Currently,</p>
+      <p className="mt mcap11" data-block="bio" style={{ left: r(107.66), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
       <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(107.66), top: yb(1296.4), width: r(259), textIndent: r(100) }}>
         {bio}
       </p>
 
-      <p className="mt mcap11" data-block="button" style={{ left: r(24), top: yb(1445.46) }}>View detail</p>
-      <RedButton {...graduation} track="GRADUATION PROJECT" className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>GRADUATION PROJECT</RedButton>
-      <p className="mt mcap11" data-block="button" style={{ left: r(300.9), top: yb(1445.46) }}>(Grade 3.48/4)</p>
+      <p className="mt mcap11" data-block="button" style={{ left: r(24), top: yb(1445.46) }} data-field="about.button.cap">{words.about.button.cap}</p>
+      <RedButton {...graduation} field="about.button.label about.button.project" track="GRADUATION PROJECT" className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>{words.about.button.label.replace(/\s+/g, " ").toUpperCase()}</RedButton>
+      <p className="mt mcap11" data-block="button" style={{ left: r(300.9), top: yb(1445.46) }} data-field="about.button.grade">{words.about.button.grade}</p>
     </section>
   );
 }

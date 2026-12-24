@@ -12,9 +12,10 @@ import { ENTRIES, fieldsOf, titleOf, type Field } from "./lib/sections";
  * writes the files (local mode, on `npm run dev`) or commits them to GitHub
  * (github mode, on the live site), and Vercel rebuilds from that commit.
  *
- * What is not here on purpose: the big headlines, whose words are cut into
- * masked lines and placed by hand off the Figma frames, and every number in
- * design/tokens.json. Those are composition, not copy.
+ * Every word and picture a reader sees is here (owner, 2026-12-24), the big
+ * headlines too: each piece the design places by itself is one field, with a
+ * `max` that keeps it off its neighbours. What is not: where the pieces stand
+ * and every number in design/tokens.json.
  */
 
 const REPO = "dictnotd11/portd" as const;
@@ -37,7 +38,7 @@ function build(all: Record<string, Field>, key: string): ComponentSchema {
   const group = () => Object.fromEntries(childrenOf(all, key).map((k) => [last(k), build(all, k)]));
   switch (f.type) {
     case "text":
-      return fields.text({ ...base, ...required });
+      return fields.text({ ...base, validation: { isRequired: f.required !== false, ...(f.max ? { length: { max: f.max } } : {}) } });
     case "longText":
       return fields.text({ ...base, multiline: true, ...required });
     case "url":

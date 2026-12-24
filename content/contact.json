@@ -1,0 +1,16 @@
+{
+  "headline": {
+    "big1": "This could be a",
+    "big2": "GoodBye",
+    "big3": "A Chance",
+    "small1": "(or)",
+    "big4": "For Us",
+    "big5": "to say",
+    "small2": "(hola!)"
+  },
+  "card": {
+    "title": "contact",
+    "label": "This is my core",
+    "phoneLabel": "My partner"
+  }
+}

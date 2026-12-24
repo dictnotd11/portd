@@ -12,22 +12,25 @@ export default function Tab({
   label,
   href,
   state = "inactive",
+  field,
 }: {
   label: string;
   href: string;
   /** lib/sitemap.ts: parent is the list a detail page belongs to, grey like the active tab and still a link */
   state?: "active" | "parent" | "inactive";
+  /** its CMS field, for the CMS preview (data-field) */
+  field?: string;
 }) {
   const current = state === "active";
   if (state === "parent") {
     return (
-      <span className="tab">
+      <span className="tab" data-field={field}>
         <a className="label tabLink" href={href} data-state="active" data-cursor="plain">{label}</a>
       </span>
     );
   }
   return (
-    <span className="tab">
+    <span className="tab" data-field={field}>
       <a
         className="label tabLink"
         href={href}

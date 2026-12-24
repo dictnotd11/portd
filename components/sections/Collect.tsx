@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { Picture } from "@/components/Picture";
-import { numberOf, works, type Work } from "@/lib/content";
+import { numberOf, words, works, type Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
 import { scrubLeave, type LeavePiece } from "@/lib/scrubLeave";
@@ -355,9 +355,9 @@ function DeskPanel({ kind, i }: Panel) {
             {w.intro && <p className="pdTrim b16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i}>{w.intro}</p>}
           </div>
           <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
-            <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }}>category</p>
+            <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }} data-field="site.captions.category">{words.site.captions.category}</p>
             <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(111), top: 0, lineHeight: 1 }}><Lines of={w.categories} /></p>
-            <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }}>scope</p>
+            <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }} data-field="site.captions.scope">{words.site.captions.scope}</p>
             <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
           </div>
         </div>
@@ -396,9 +396,9 @@ function DeskPanel({ kind, i }: Panel) {
       <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440), lineHeight: 1 }}><Lines of={w.categories} /></p>
       <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (
-        <a className="colLive" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
-          <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }}>Available now</span>
-          <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }}>Live version</span>
+        <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
+          <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
+          <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
         </a>
       )}
       <Pic i={i} src={pics.two} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
@@ -452,14 +452,14 @@ export default function Collect() {
       <div className="colStick">
         <div ref={board} className="colBoard" style={{ height: r(H) }}>
           <div ref={head} className="colHead">
-            <p className="t d60 d60i" data-reveal="display" data-block="headline" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="t d140" data-reveal="display" data-cut="letters" data-block="headline" style={{ left: r(287), top: r(41) }}>Archived</h1>
-            <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }}>Dict</p>
+            <p className="t d60 d60i" data-reveal="display" data-block="headline" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }} data-field="collect.headline.small1">{words.collect.headline.small1}</p>
+            <h1 className="t d140" data-reveal="display" data-cut="letters" data-block="headline" style={{ left: r(287), top: r(41) }} data-field="collect.headline.big1">{words.collect.headline.big1}</h1>
+            <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(64), top: r(167) }} data-field="site.name.nick">{words.site.name.nick}</p>
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
-            <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }}>Ngan<br />Nguyen</p>
-            <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(170.5) }}>Go to</p>
+            <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }} data-field="site.name.first site.name.last">{words.site.name.first}<br />{words.site.name.last}</p>
+            <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(170.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
             <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(163), gap: r(64) }}>
-              {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label} href={n.href} state={n.state} />)}
+              {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />)}
             </nav>
           </div>
 

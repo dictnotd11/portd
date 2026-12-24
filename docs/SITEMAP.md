@@ -58,5 +58,6 @@ trong trang), ARCHIVE, WORKS. Không có tab HOME nên không tab nào xám.
 
 1. Thêm trang vào `PAGES` trong `lib/sitemap.ts` (đường dẫn, tên, `parent` nếu là trang chi tiết).
 2. Nếu trang có tab riêng, thêm id vào `ROW`.
-3. Section của trang đó dựng Nav bằng `goTo("<id>")`, cả desktop lẫn phone.
-4. Sửa bảng ở file này và `design/site.yaml` (block Nav của section).
+3. Khai báo section và các ô của trang trong `design/site.yaml` để CMS có mục của trang (docs/STANDARDS.md › CMS); tên tab trong Nav là ô ở 00 · Chung › Nav.
+4. Section của trang đó dựng Nav bằng `goTo("<id>")`, cả desktop lẫn phone.
+5. Sửa bảng ở file này và `design/site.yaml` (block Nav của section).

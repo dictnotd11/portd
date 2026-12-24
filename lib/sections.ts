@@ -23,6 +23,8 @@ export type Field = {
   item?: string;
   required?: boolean;
   default?: string;
+  /** Shows off the page: the browser tab, Google, shared links. */
+  offPage?: boolean;
   min?: number;
   max?: number;
   itemLabel?: string;

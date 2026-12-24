@@ -145,8 +145,7 @@ export const tokens = {
     services: {
       holdLag: 0.09,
       trackLag: 0.12,
-      exitDuration: 1.1,
-      rewindLag: 0.28,
+      rewindLag: 0.16,
       fillLag: 0.44,
       fillSpread: 0.1,
       bleed: 0.26,
@@ -170,11 +169,19 @@ export const tokens = {
       phoneEnter: 0.5,
     },
     reel: {
-      rest: 0.12,
-      snapHz: 2.4,
-      snapDamping: 0.85,
-      snapHold: 0.06,
-      give: 0.16,
+      rest: 0.11,
+      snapHz: 2.6,
+      snapDamping: 0.95,
+      land: {
+        min: 0.38,
+        max: 0.52,
+      },
+      snapTurn: 0.09,
+      tailBelow: 3,
+      tail: {
+        wheel: 0.325,
+        touch: 0.5,
+      },
       drag: {
         slop: 5,
         turn: 0.12,

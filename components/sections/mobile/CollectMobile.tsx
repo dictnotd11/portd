@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type RefObject } from "react";
-import { numberOf, works } from "@/lib/content";
+import { numberOf, words, works } from "@/lib/content";
 import { LOOPS, useStrip, type Strip } from "@/lib/useStrip";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
@@ -40,9 +40,9 @@ function PhonePanel({ kind, i }: Panel) {
             {w.intro && <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i}>{w.intro}</p>}
           </div>
           <div className="pdmMeta" style={{ gridTemplateColumns: `${r(80)} 1fr`, rowGap: r(20) }}>
-            <p className="pdTrim mcap11 pdUp" data-reveal="micro">category</p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.category">{words.site.captions.category}</p>
             <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ lineHeight: 1 }}><Lines of={w.categories} /></p>
-            <p className="pdTrim mcap11 pdUp" data-reveal="micro">scope</p>
+            <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.scope">{words.site.captions.scope}</p>
             <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
           </div>
         </div>
@@ -81,9 +81,9 @@ function PhonePanel({ kind, i }: Panel) {
       <p className="t mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(84), top: r(276), lineHeight: 1 }}><Lines of={w.categories} /></p>
       <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} sizes={wide(498)} style={{ left: r(246), top: r(28), width: r(224), height: r(280) }} />
       {w.live && (
-        <a className="colLive" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(530), top: r(28) }}>
-          <span className="pdTrim mbody16" data-reveal="micro" style={{ display: "block", ...HEADING }}>Available now</span>
-          <span className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ display: "block", marginTop: r(8) }}>Live version</span>
+        <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(530), top: r(28) }}>
+          <span className="pdTrim mbody16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
+          <span className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
         </a>
       )}
       <Pic i={i} src={pics.two} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(292)} style={{ left: r(530), top: r(144), width: r(224), height: r(164) }} />
@@ -113,14 +113,14 @@ export default function CollectMobile() {
       <div className="colStick">
         <div ref={board} className="colBoard">
           <div ref={head} className="colHead">
-            <p className="mt mi37" data-reveal="display" data-block="headline" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }}>(collect)</p>
-            <h1 className="mt m78" data-reveal="display" data-cut="letters" data-block="headline" style={{ left: r(20), top: r(76) }}>Archived</h1>
-            <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(20), top: r(158) }}>Dict</p>
+            <p className="mt mi37" data-reveal="display" data-block="headline" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }} data-field="collect.headline.small1">{words.collect.headline.small1}</p>
+            <h1 className="mt m78" data-reveal="display" data-cut="letters" data-block="headline" style={{ left: r(20), top: r(76) }} data-field="collect.headline.big1">{words.collect.headline.big1}</h1>
+            <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(20), top: r(158) }} data-field="site.name.nick">{words.site.name.nick}</p>
             <p className="t mcap11" data-reveal="micro" data-block="headline" style={{ left: r(72), top: r(158) }}>/</p>
-            <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(90), top: r(158) }}>Ngan<br />Nguyen</p>
-            <p className="t mcap11" data-reveal="micro" data-block="nav" style={{ left: r(20), top: r(203) }}>Go to</p>
+            <p className="t mcap11 pdUp" data-reveal="micro" data-block="headline" style={{ left: r(90), top: r(158) }} data-field="site.name.first site.name.last">{words.site.name.first}<br />{words.site.name.last}</p>
+            <p className="t mcap11" data-reveal="micro" data-block="nav" style={{ left: r(20), top: r(203) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
             <nav className="navRow pdmNav mnav" data-block="nav" style={{ position: "absolute", left: r(90), top: r(196), gap: r(24) }}>
-              {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} />)}
+              {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} field={n.field} />)}
             </nav>
           </div>
 

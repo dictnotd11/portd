@@ -5,7 +5,7 @@ import { DESK_FLIGHT, PHONE_FLIGHT, PHONE_FLIGHT_H, extentOf, type FlightPath } 
 import { useFlight } from "@/lib/useFlight";
 import { FLIGHT_RUN, M_FLIGHT_RUN } from "@/lib/flightRun";
 import { r } from "@/lib/px";
-import { flight } from "@/lib/content";
+import { flight, words } from "@/lib/content";
 
 /**
  * ExtraPoster: the passage between Hero and About (Port 2028 › Frame 5).
@@ -35,13 +35,13 @@ function DeskCopy() {
   return (
     <>
       <div data-cue="intro" data-block="intro">
-        <p className="t up12" style={{ left: r(64), top: r(106) }}>Dict</p>
+        <p className="t up12" style={{ left: r(64), top: r(106) }} data-field="site.name.nick">{words.site.name.nick}</p>
         <p className="t up12" style={{ left: r(154), top: r(106) }}>/</p>
-        <p className="t up12" style={{ left: r(226), top: r(106) }}>Skill acquired</p>
+        <p className="t up12" style={{ left: r(226), top: r(106) }} data-field="flight.introCap">{words.flight.introCap}</p>
         <p className="t h40 wrapText" data-cue-body data-field="flight.intro" style={{ left: r(64), top: r(154), width: r(436), color: "var(--color-black)" }}>{flight.intro}</p>
       </div>
       <div data-cue="skills" data-block="skills">
-        <p className="t up12" style={{ left: r(720), top: r(106) }}>Most favorite projects</p>
+        <p className="t up12" style={{ left: r(720), top: r(106) }} data-field="flight.skillsCap">{words.flight.skillsCap}</p>
         {flight.skills.map((title, i) => (
           <div key={i} data-cue-row>
             <p className="t b20" style={{ left: r(720), top: r(Y0 + i * ROW) }}>{String(i + 1).padStart(2, "0")}</p>
@@ -68,13 +68,13 @@ function PhoneCopy() {
   return (
     <>
       <div data-cue="intro" data-block="intro">
-        <p className="mt mcap11" style={{ ...up, left: r(20), top: r(32) }}>Dict</p>
+        <p className="mt mcap11" style={{ ...up, left: r(20), top: r(32) }} data-field="site.name.nick">{words.site.name.nick}</p>
         <p className="mt mcap11" style={{ ...up, left: r(110), top: r(32) }}>/</p>
-        <p className="mt mcap11" style={{ ...up, left: r(182), top: r(32) }}>Skill acquired</p>
+        <p className="mt mcap11" style={{ ...up, left: r(182), top: r(32) }} data-field="flight.introCap">{words.flight.introCap}</p>
         <p className="mt mh26 wrapText" data-cue-body data-field="flight.intro" style={{ left: r(20), top: r(56), width: r(300) }}>{flight.intro}</p>
       </div>
       <div data-cue="skills" data-block="skills" style={{ position: "absolute", left: 0, width: "100%", bottom: r(28), height: r(skH) }}>
-        <p className="mt mcap11" style={{ ...up, left: r(160), top: 0 }}>Most favorite projects</p>
+        <p className="mt mcap11" style={{ ...up, left: r(160), top: 0 }} data-field="flight.skillsCap">{words.flight.skillsCap}</p>
         {flight.skills.map((title, i) => (
           <div key={i} data-cue-row>
             <p className="mt mcap11" style={{ left: r(160), top: r(M_SK_TOP + i * M_ROW) }}>{String(i + 1).padStart(2, "0")}</p>
