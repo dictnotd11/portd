@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-374 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+376 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -622,7 +622,7 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 
 ### motion.flight.idle
 
-Once the reader stops scrolling, ExtraPoster's posters flutter where they are (owner, 2026-12-22 and 23): a slow wave runs through the paper, bending it in an S, its centre staying put (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It comes up as the scroll settles and gives way to the scroll's lean and curl.
+Once the run is over (owner, 2026-12-24; never while the posters are still running), ExtraPoster's last posters flutter where they are (owner, 2026-12-22 and 23): a slow wave runs through the paper, bending it in an S, its centre staying put (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It dies down when the reader scrolls back into the run.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -636,7 +636,9 @@ Once the reader stops scrolling, ExtraPoster's posters flutter where they are (o
 | `motion.flight.idle.roll` | 0.035 | Radians it rocks in the picture plane, a little behind the sway. |
 | `motion.flight.idle.yaw` | 0.06 | Radians it swings round, on its own slower beat. |
 | `motion.flight.idle.lift` | 7 | Board pixels it rises and falls, at the middle slot's size. |
-| `motion.flight.idle.settle` | 900ms | Time the flight in place takes to come up once the scroll stops (and to give way when it starts). |
+| `motion.flight.idle.brake` | 0.2 | Share of the run, at its end, over which the posters are brought to rest. |
+| `motion.flight.idle.leave` | 900ms | Time the flutter takes to die down when the reader scrolls back into the run. |
+| `motion.flight.idle.settle` | 1700ms | Time the flutter takes to come up once the run is over: slow, so the sheet passes into the S without a jerk (owner, 2026-12-24). |
 
 ### motion.preloader
 

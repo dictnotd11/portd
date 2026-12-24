@@ -105,12 +105,18 @@ const across = (cu: number) => (Math.abs(cu) > 1e-5 ? Math.sin(cu) / cu : 1);
  * wave is only seen on a sheet that is not flat on to the reader. Around
  * that it sways, rocks and swings a little, slower than the wave.
  *
- * `turns` is the clock in waves, `ph` the sheet's own phase, `size` its size
+ * It grows out of the shape the sheet stands in (owner, 2026-12-24: it
+ * jerked over into the S): the wave starts lying along the bow the sheet
+ * already has, with nothing else moved, and runs on from there.
+ *
+ * `turns` is the clock in waves, 0 as the flutter sets off, `m` the sheet's
+ * number (each keeps a beat of its own), `size` its size
  * against the middle slot, `on` 0…1 how far the flutter has come up and
  * `amount` its strength (1 the design).
  */
-export function flutter(pose: Pose, turns: number, ph: number, size: number, on: number, amount: number, k: Flap) {
-  const w = TAU * turns + ph;
+export function flutter(pose: Pose, turns: number, m: number, size: number, on: number, amount: number, k: Flap) {
+  const w = TAU * turns * (m % 2 ? 0.88 : 1.06) + (m % 2 ? 0.35 : -0.35);
+  const phase = w - (Math.PI / 2) * Math.sign(pose.cu || 1);
   const g = on * amount;
   const ease = on * Math.min(1, amount);
   pose.pitch += (k.lean * Math.tanh(pose.pitch / 0.06) - pose.pitch) * ease + k.sway * g * Math.sin(w * 0.61);
@@ -119,10 +125,10 @@ export function flutter(pose: Pose, turns: number, ph: number, size: number, on:
   const was = across(pose.cu);
   pose.cu += (k.bow * Math.tanh(pose.cu / 0.25) - pose.cu) * ease;
   pose.s *= was / across(pose.cu);
-  pose.roll += k.roll * g * Math.sin(w * 0.61 - 0.9);
-  pose.yaw += k.yaw * g * Math.sin(w * 0.43 + 1.3);
-  pose.y -= k.lift * size * g * Math.sin(w * 0.61 - 1.5);
+  pose.roll += k.roll * g * Math.sin(w * 0.61);
+  pose.yaw += k.yaw * g * Math.sin(w * 0.43);
+  pose.y -= k.lift * size * g * Math.sin(w * 0.61);
   // Gusts: no two waves quite as deep.
-  pose.wave = { bend: k.bend * g * (0.88 + 0.12 * Math.sin(w * 0.37 + ph)), count: k.waves, phase: w };
+  pose.wave = { bend: k.bend * g * (0.88 + 0.12 * Math.sin(w * 0.37)), count: k.waves, phase };
   return pose;
 }

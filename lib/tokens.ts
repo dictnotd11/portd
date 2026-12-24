@@ -373,7 +373,9 @@ export const tokens = {
         roll: 0.035,
         yaw: 0.06,
         lift: 7,
-        settle: 0.9,
+        brake: 0.2,
+        leave: 0.9,
+        settle: 1.7,
       },
     },
     preloader: {

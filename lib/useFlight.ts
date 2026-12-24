@@ -53,14 +53,13 @@ import { flightCopy } from "./flightCopy";
  * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
  * spring, so nothing drifts once the reader stops, either way. In flight a
  * sheet tips into the air and the air curls it a little further, both
- * levelling off (tanh). Once the reader stops, every poster on screen goes
- * on flying where it is (owner, 2026-12-22 and 23; motion.flight.idle): a
- * slow wave runs through the paper and bends it in an S (flutter in
- * lib/paperFly.ts), its centre staying put. It comes up as the scroll
- * settles and gives way to the scroll's own lean and curl when the reader
- * scrolls again. Lean and curl read the Works rail's live values, the
- * flutter its own (lib/railTuning.ts). Nothing
- * fades: a sheet comes in past the screen's right edge and goes out past its
+ * levelling off (tanh). Through the run nothing else moves it: a reader who
+ * stops part-way finds the posters standing. Once the run is over (owner,
+ * 2026-12-24; motion.flight.idle) the posters left on the line go on flying
+ * where they are: a slow wave runs through the paper and bends it in an S
+ * (flutter in lib/paperFly.ts), its centre staying put. Scrolling back into
+ * the run lets it die down. Lean and curl read the Works rail's live values,
+ * the flutter its own (lib/railTuning.ts). Nothing fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
  */
 export function useFlight(
@@ -194,8 +193,12 @@ export function useFlight(
       holdEnd = end;
       q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
       // The first poster sets off from just past the right edge; at the end
-      // the last stands on the line (endOf).
-      return SPAN.from + (endOf(count, gap) - SPAN.from) * q;
+      // the last stands on the line (endOf), brought to rest over the last
+      // stretch rather than stopped dead.
+      const E = tokens.motion.flight.idle.brake;
+      const pace = 2 / (2 - E);
+      const run = q < 1 - E ? pace * q : 1 - (pace * (1 - q) * (1 - q)) / (2 * E);
+      return SPAN.from + (endOf(count, gap) - SPAN.from) * run;
     };
     /** Places between one poster and the next (motion.flight.spacing). */
     const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing)) * path.spacing;
@@ -205,8 +208,8 @@ export function useFlight(
     let at = target, speed = 0;
     let guide = target, guideSpeed = 0;
     let lean = 0, curlAir = 0;
-    /** 0 while the scroll moves the deck, 1 once it has settled (eased). */
-    let still = 0;
+    /** How far the flutter has come up: 0 through the run, 1 once it is over (eased twice, `coming` first, so it sets off and stops without a jolt). */
+    let coming = 0, still = 0;
     /** The flutter's clock, in waves: a change of its pace never jumps it. */
     let turns = 0;
     let last = performance.now();
@@ -298,12 +301,23 @@ export function useFlight(
 
       // Under the page transition it holds the drawn frame; the flutter
       // comes up gently once the page is there (lib/arrival.ts).
-      // Flight in place (owner, 2026-12-22): how still the scroll is, eased.
+      // The flutter waits for the end of the run (owner, 2026-12-24). It used
+      // to come up whenever the scroll slowed, and between two turns of a
+      // wheel it does: every sheet eased toward the flutter's pose and was
+      // thrown back, and the deck shook.
       const I = tokens.motion.flight.idle;
-      const stillNow = 1 - Math.tanh(Math.abs(speed) / 0.25);
-      if (arrivedAt() < 0) still = 0;
-      else still += (stillNow - still) * (1 - Math.exp(-dt / Math.max(0.05, I.settle / 1000)));
-      turns += railTuning.flightFlutterHz * dt;
+      if (arrivedAt() < 0) coming = still = 0;
+      else {
+        const over = q > 0.999;
+        const k = 1 - Math.exp(-dt / Math.max(0.05, (over ? I.settle : I.leave) / 2));
+        coming += ((over ? 1 : 0) - coming) * k;
+        still += (coming - still) * k;
+        if (!over && still < 0.0005) coming = still = 0;
+      }
+      // The wave sets off from rest, each time from where it follows the bow
+      // the sheets are standing in.
+      if (still === 0) turns = 0;
+      else turns += railTuning.flightFlutterHz * still * dt;
 
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
       const mid = path.slots[1].s;
@@ -316,8 +330,7 @@ export function useFlight(
         if (u <= SPAN.from || u >= SPAN.to) continue;
         const pose = poseOf(u);
         if (!reduced) {
-          const ph = m * 2.399;
-          if (still > 0.001) flutter(pose, turns, ph, pose.s / mid, still, railTuning.flightFlutter, I);
+          if (still > 0) flutter(pose, turns, m, pose.s / mid, still, railTuning.flightFlutter, I);
           pose.pitch += lean;
           pose.roll += lean * 0.5;
           pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;
