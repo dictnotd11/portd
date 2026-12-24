@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Hero reloaded: Pinky jumps out of her hole (A20)
+- Changed: on Home, both boards, a reload that does not play the preloader opens a hole under Pinky at once and she jumps straight out of it, without looking left and right first. The jump, the turn, the landing and the shadow are the preloader's own; the way down is 0.42 s instead of 1.08 s. The Hero's posters wait and shoot out as she touches the ground. Opened from another page or with back and forward, she stands there and the posters come at once, as before. What the two jumps share is in `lib/pinkyMove.ts`; the preloader looks and runs as it did.
+- Commits: see this push.
+- Checked (group A for Pinky, F3 and F11, H reload), production build, Chromium only: reload filmed at 1440 × 800 and 390 × 664, shadow none until touchdown (about 1.6 s after the reload here); reload at 1366 × 650, mid-page (keeps its place), three quick reloads, reduced motion (she is simply there), phone widened to desktop mid-jump, Archive to Home, `/?preloader` reloaded; first poster on screen against her touchdown at 6 window sizes, and scrolling away before she lands; preloader filmed again on both boards; Works page end state at 3 sizes. No page errors, no sideways overflow. Not run: Firefox, WebKit, a real iPhone; the count's own entries (code untouched); text:audit, layout:probe (no type or layout changed).
+- Effect: + a reload opens Home with life, and one jump to tune for both. − she covers part of the headline for about half a second, and answers the pointer only once she has landed; the posters come about 1.3 s later than before on a reload.
+
 ## 2026-12-24 · Buttons: the white word no longer jumps sideways; a smaller cursor round a project's name (H15, H16)
 - Changed: (1) the white word drawn over a button under the cursor, or as it is pressed, stands exactly on the button's own word: GRADUATION PROJECT keeps its two lines when pressed, HOME and ARCHIVE on the Works page are no longer 3–4 px too wide, CONTACT in the Footer tilts with its card, grey WORKS on a project's page no longer hops 3 px up. (2) The pink round a project's name on the Works page has 32 / 28 px of room instead of 48 / 44 (Mooni Mobile Application: 219 × 126 → 187 × 94 px). Buttons keep 26 / 18.
 - Commits: see this push.
