@@ -200,7 +200,8 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - Change a value there, then `npm run tokens` (also runs before `dev` and `build`). It writes `lib/tokens.ts`, `app/tokens.css` and `design/TOKENS.md`; never edit those three by hand. `npm run tokens:check` fails if they are stale.
 - Code reads `tokens` from `@/lib/tokens`; CSS uses `var(--color-*)`, `var(--motion-*)`, `var(--layer-*)` and the generated type classes.
 - Layout measurements off the Figma frames (positions, slot sizes, arcs) stay in the section components: they are composition, not tokens.
-- The Figma file Port 2028 carries a copy (2026-12-24): variables `color/*`, `font/*`, `board/*` and text styles `desktop/*`, `phone/*`. `design/tokens.json` stays the source: after changing a colour, font, board width or type style there, change the Figma one of the same name too. Layers and motion are not copied.
+- The Figma file Port 2028 carries a copy (2026-12-24): variables `color/*`, `font/*`, `board/*`, and 36 text styles in 18 pairs. `design/tokens.json` stays the source for the site: after changing a colour, font, board width or type style there, change the Figma one too. Layers and motion are not copied.
+- Figma text styles (owner, 2026-12-24): named by function, the same name on both boards with only the prefix different (`desktop/heading/sans`, `mobile/heading/sans`), never by size or CSS class; sizes are whole numbers, rounded up. Each style's description names its CSS class. The site's phone sizes are not rounded (`m90` 94.8, Figma 95).
 
 ## Section map (2026-12-16)
 

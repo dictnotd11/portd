@@ -14,10 +14,10 @@ entry first. Every session that pushes adds one entry here in the same push:
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
 ## 2026-12-24 · Figma: the design tokens as variables and text styles
-- Changed: the Figma file Port 2028 now has the site's 18 colours (collection Color), 3 fonts (Font) and 4 board widths (Board) as variables, and 30 text styles (`desktop/…`, `phone/…`) named after the CSS classes, all with the values of `design/tokens.json`. No code and no frame changed.
+- Changed: the Figma file Port 2028 now has the site's 18 colours (collection Color), 3 fonts (Font) and 4 board widths (Board) as variables, and 36 text styles: 18 functions (display, heading, subheading, title, body, caption, button), each as `desktop/…` and `mobile/…`. Sizes rounded up to whole numbers, letter spacing to whole percents. `mi37` and `m37i` are one style there; `mbody21`, which no page uses, is left out. No code and no frame changed.
 - Commits: see this push (docs only).
-- Checked: every variable and style read back against `design/tokens.json`; position, size, colour, text and font size of the 2,489 layers on the page the same before and after. No bug group touches this (`docs/BUGS.md` lists the website only).
-- Effect: + Figma and code call a colour or a type style by the same name. − existing frames still carry raw values until they are bound; a change in `tokens.json` does not reach Figma by itself.
+- Checked: every variable and style read back from Figma; position, size, colour, text and font size of the 2,489 layers on the page the same before and after. No bug group touches this (`docs/BUGS.md` lists the website only).
+- Effect: + a style is found by what it does, and its phone partner has the same name. − the phone styles are up to 1 px larger than the site until the site is rounded too; existing frames still carry raw values; a change in `tokens.json` does not reach Figma by itself.
 
 ## 2026-12-24 · Buttons: the white word no longer jumps sideways; a smaller cursor round a project's name (H15, H16)
 - Changed: (1) the white word drawn over a button under the cursor, or as it is pressed, stands exactly on the button's own word: GRADUATION PROJECT keeps its two lines when pressed, HOME and ARCHIVE on the Works page are no longer 3–4 px too wide, CONTACT in the Footer tilts with its card, grey WORKS on a project's page no longer hops 3 px up. (2) The pink round a project's name on the Works page has 32 / 28 px of room instead of 48 / 44 (Mooni Mobile Application: 219 × 126 → 187 × 94 px). Buttons keep 26 / 18.
