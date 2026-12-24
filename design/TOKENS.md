@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-370 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+374 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -320,11 +320,36 @@ The Works reel.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.reel.rest` | 120ms | How long the reel must keep to one project before the row under it changes, and how long the scroll rests before the reel lets go of its lean (give). |
-| `motion.reel.snapHz` | 2.4 | The snap: a spring that pulls the reel on to a whole project (owner, 2026-12-24: it drifted). Higher is quicker; 2.4 lands in about 0.35 s. |
-| `motion.reel.snapDamping` | 0.85 | How firmly it stops there: 1 never passes the project, lower passes it and comes back. |
-| `motion.reel.snapHold` | 0.06 | How far past half way the scroll must be for the reel to change project, in projects: keeps it from flickering at the half. |
-| `motion.reel.give` | 0.16 | How much the reel leans with the scroll before it changes project, as a share of the scroll; it springs back once the scroll rests. |
+| `motion.reel.rest` | 110ms | How long the scroll is still before the push counts as over and the reel is taken to one project. |
+| `motion.reel.snapHz` | 2.6 | The spring the reel follows the reader's push on (owner, 2026-12-24). Higher is closer and stiffer. |
+| `motion.reel.snapDamping` | 0.95 | That spring's damping: 1 never swings past, lower does. |
+
+### motion.reel.land
+
+How long the reel takes to come to rest on its project once the push is over: by the speed it has, between these.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.reel.land.min` | 380ms |  |
+| `motion.reel.land.max` | 520ms |  |
+
+### motion.reel
+
+The Works reel.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.reel.snapTurn` | 0.09 | How far the scroll must go past a project for the reel to go on to the next, in projects. |
+| `motion.reel.tailBelow` | 3 | A flick dying away is over, and the reel taken to its project, once slower than this, in projects a second. |
+
+### motion.reel.tail
+
+How far ahead a dying flick is read, as the time its momentum takes to die.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.reel.tail.wheel` | 325ms | A trackpad. |
+| `motion.reel.tail.touch` | 500ms | A finger on a phone. |
 
 ### motion.reel.drag
 

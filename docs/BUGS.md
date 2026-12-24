@@ -38,7 +38,7 @@ Open or waiting (2026-12-23):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I9, I10 (the owner to look at ExtraPoster while and after scrolling); F12 (the owner to try the snap in Works › Projects) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I9, I10 (the owner to look at ExtraPoster while and after scrolling); F12, F13 (the owner to try the snap in Works › Projects) |
 
 ## Which group a task belongs to
 
@@ -79,6 +79,7 @@ Open or waiting (2026-12-23):
 | A17 | Thiết kế · Element: Preloader, Pinky | 2026-12-19 | Count changes uneven and too fast | desktop | Đã sửa (1599e10) |
 | A18 | Thiết kế · Responsive | 2026-12-19 | (found) Phone overlay used the desktop's hole clip: Pinky showed under the hole | phone | Đã sửa (a811fa3) |
 | A19 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | "khi pinky chưa đáp xuống đất hẳn thì sẽ không thấy được bóng của pinky": her shadow showed under her in the air | both; the Works page too | Đã sửa, chờ chủ xem (see this push): no shadow until she touches the ground, then it spreads in `motion.preloader.shadow` (220 ms) |
+| A20 | Thiết kế · Element: Preloader, Pinky | 2026-12-24 | Hero reloaded (no preloader): Pinky just stands there; "pinky sẽ xuất hiện như lúc đầu của preloader luôn, chỉ là không ngó trước sau, sẽ nhảy lên từ lỗ luôn" | both | Đã sửa, chờ chủ xem (see this push): on a reload the hole opens at once and she jumps straight out of it, turning round once (`<Pinky enter="reload">`, `pinkyJump` on `<html>`). "pinky đáp đất thì poster mới appear" (same day): the Hero's posters are held until she touches the ground (`beforeLanding()` in `lib/arrival.ts`) |
 
 ## B. Hero › Posters
 
@@ -137,6 +138,7 @@ Open or waiting (2026-12-23):
 | F10 | Thiết kế · Element: poster | 2026-12-23 | Works page: "poster cứ bị xoay khi lướt chuyển làm chạm mép poster ngay trên": between two slots a poster turned up to 93° and its corner ran 40–81 px into the one above | desktop; on the phone they came within 2–12 px | Đã sửa, chờ chủ xem (see this push): the turn between slots is gone and neighbours keep 32 px apart (`motion.rail.swing`, `flex`, `apart`, `lib/railApart.ts`) |
 | F11 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | Works page: "ở preloader pinky trồi lên thì phần mask rất ok, nhưng ở trang Works thì mask sai": coming out of the hole she was cut by a straight line at its middle, and her feet were cut again for about 0.25 s as she landed | desktop (the phone /works has no Pinky) | Đã sửa, chờ chủ xem (see this push): the preloader's own drawing and hole mask (`holeClip`), taken off once she is out |
 | F12 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "các poster khi scroll thì snap chậm quá, cảm giác lướt cứ bị trôi chứ không có độ snap lại" | both | Đã sửa, chờ chủ xem (see this push): the reel followed the smooth scroll's whole glide, waited for it to rest, then eased on slowly; now a spring takes it to the project the scroll is headed for at once |
+| F13 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects, after F12's first fix: "lướt thì bị khựng, cứ giật giật, cụm content chuyển thì bị giật mất tùm lum" | both | Đã sửa, chờ chủ xem (see this push): the reel leapt a whole project at each half way and stood in between, and a row still leaving was hidden in one frame when the next change came; now it runs evenly with the scroll and lands once, and no row is cut |
 
 ## G. MoreWorks and Footer
 
