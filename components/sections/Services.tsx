@@ -1,5 +1,5 @@
 import { Picture } from "@/components/Picture";
-import { bio, services } from "@/lib/content";
+import { bio, services, words } from "@/lib/content";
 
 import { HEIGHTS } from "./meta";
 import { r } from "@/lib/px";
@@ -15,8 +15,7 @@ const HEIGHT = HEIGHTS.services;
  * rule down its left side, a title and a paragraph at the top, a picture
  * below. The columns sit one pitch apart on a track that runs the width of
  * the board, and the frame catches that track at one moment — the first
- * column in the middle of the page, the second showing through at a fifth of
- * its weight off the right edge, the third still off the board.
+ * column in the middle of the page and nothing yet of the ones after it.
  *
  * `home` is where a column comes to rest at the far left, and the whole
  * motion is the track sliding until the first column reaches it. That is
@@ -86,7 +85,7 @@ export const SVC_GEO: TrackGeo = {
   visible: 3,
   // Nothing at two and a half pitches out, everything at one and a half. The
   // frame's own column sits at 1.4978, so it reads fully arrived, and the
-  // second, at 2.4978, reads nothing — the faded title off the right edge.
+  // second, at 2.4978, reads nothing: it waits out of sight.
   arrive: [2.5, 1.5],
   shotMax: SVC.shotMax,
   shotRest: SVC.shotRest,
@@ -116,17 +115,17 @@ export default function Services({ top }: { top: number }) {
         {/* The headline and the note at the foot: they sink away behind their
             own edges as the track takes the stage. */}
         <div data-intro>
-          <h2 className="t d140" data-exit="1" style={{ left: r(64), top: r(75) }}>Clients find</h2>
-          <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }}>Me For</p>
-          <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }}>Services</p>
-          <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }}>(such as)</p>
-          <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: capTop("desktop", 681, "b20", "cap12") }}>Currently,</p>
+          <h2 className="t d140" data-exit="1" style={{ left: r(64), top: r(75) }} data-field="services.headline.big1">{words.services.headline.big1}</h2>
+          <p className="t d160" data-exit="2" style={{ left: r(265), top: r(203) }} data-field="services.headline.big2">{words.services.headline.big2}</p>
+          <p className="t d140" data-exit="3" style={{ left: r(185), top: r(322) }} data-field="services.headline.big3">{words.services.headline.big3}</p>
+          <p className="t d60 d60i" data-exit="0" style={{ left: r(443), top: r(561) }} data-field="services.headline.small1">{words.services.headline.small1}</p>
+          <p className="t cap12" data-exit="4" data-block="bio" style={{ left: r(728), top: capTop("desktop", 681, "b20", "cap12") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
           <p className="t b20 wrapText indent" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(728), top: r(681), width: r(427) }}>{bio}</p>
         </div>
 
         <div data-track data-block="cards" className="svcTrack">
-          <p className="t cap12" data-eyebrow style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "var(--color-black)" }}>
-            Service
+          <p className="t cap12" data-eyebrow data-field="services.eyebrow" style={{ left: r(SVC.eyebrowX), top: r(SVC.eyebrowY), color: "var(--color-black)" }}>
+            {words.services.eyebrow}
           </p>
 
           {services.map((s, i) => {
@@ -163,7 +162,7 @@ export default function Services({ top }: { top: number }) {
                   className="svcCard"
                   style={{ left: 0, top: r(SVC.cardTop), width: r(SVC.cardW), gap: r(SVC.cardGap) }}
                 >
-                  <p className="h40" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
+                  <p className="h40" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, ...(fill ? {} : { clipPath: "inset(0 0 100% 0)" }) }}>
                     {s.title}
                   </p>
                   <div

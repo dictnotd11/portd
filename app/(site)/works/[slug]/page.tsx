@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Detail from "@/components/sections/Detail";
 import DetailMobile from "@/components/sections/mobile/DetailMobile";
+import { SITE_NAME } from "@/lib/site";
 import { numberOf, works } from "@/lib/content";
 
 /**
@@ -31,10 +32,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const w = works[i];
   const intro = w.intro && !/^\(.*\)$/.test(w.intro) ? w.intro : `${w.title}, a project by Ngan Nguyen (Dict).`;
   return {
-    title: `${w.title} — Dict`,
+    title: `${w.title} — ${SITE_NAME}`,
     description: intro,
     alternates: { canonical: w.href },
-    openGraph: { title: `${w.title} — Dict`, description: intro, images: [w.gallery[0]] },
+    openGraph: { title: `${w.title} — ${SITE_NAME}`, description: intro, images: [w.gallery[0]] },
   };
 }
 

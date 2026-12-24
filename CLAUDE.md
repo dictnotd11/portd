@@ -17,6 +17,13 @@ portd-nu.vercel.app by Vercel.
 5. Pull the newest `main` first: other sessions and the owner's CMS and `/map`
    saves commit to it all the time.
 
+**The CMS and the website are always in sync** (owner, 2026-12-24). Every word
+and picture a reader sees, on every page and both boards, is a field at
+`/keystatic`. Adding or changing one: `design/site.yaml` (the field) →
+`content/<entry>.json` (its value) → `lib/content.ts` (`words`) → the desktop
+and phone components, with `data-field`. Never type it in a component.
+`npm run cms:check` runs before every build and stops it when the two differ.
+
 When you finish a piece of work, in the same push:
 - add an entry at the top of `docs/LOG.md` (format at the top of that file),
   naming the bug groups re-checked;

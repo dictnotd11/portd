@@ -22,6 +22,7 @@ export default function RedButton({
   style,
   track,
   block,
+  field,
   pageName,
   pageTail,
   children,
@@ -34,6 +35,8 @@ export default function RedButton({
   track?: string;
   /** the section map block it belongs to (design/site.yaml), for /map */
   block?: string;
+  /** the CMS fields it shows, for the CMS preview (data-field) */
+  field?: string;
   /** the name the page transition puts on the pink, when it is not the button's word */
   pageName?: string;
   /** a project's name: the second line, set in Swear on the pink (with pageName as the first) */
@@ -43,13 +46,13 @@ export default function RedButton({
   const cls = `label ${className}`.trim();
   if (href && href !== "#") {
     return (
-      <a className={cls} href={href} style={style} data-click={track} data-block={block} data-page-name={pageName} data-page-tail={pageTail || undefined} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+      <a className={cls} href={href} style={style} data-click={track} data-block={block} data-field={field} data-page-name={pageName} data-page-tail={pageTail || undefined} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
         <Roll>{children}</Roll>
       </a>
     );
   }
   return (
-    <span className={cls} style={style} aria-disabled="true" data-click={track} data-block={block}>
+    <span className={cls} style={style} aria-disabled="true" data-click={track} data-block={block} data-field={field}>
       <Roll>{children}</Roll>
     </span>
   );

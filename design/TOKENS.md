@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-374 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+376 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -278,8 +278,7 @@ The services track while Services holds the page.
 | --- | --- | --- |
 | `motion.services.holdLag` | 90ms |  |
 | `motion.services.trackLag` | 120ms |  |
-| `motion.services.exitDuration` | 1100ms | Once the reader has wholly left Services, the row runs home to the headline on its own, sideways, over this long (ease inOut). |
-| `motion.services.rewindLag` | 280ms | The lag the services rewind on once the reader has left: row home, clusters back behind their edges, headline back up. About 0.85s to settle. |
+| `motion.services.rewindLag` | 160ms | Scrolled back to the headline with the section in view: the lag the next cards leave on. Once the section is out of the window it is put back to its default at once, unseen. |
 | `motion.services.fillLag` | 440ms |  |
 | `motion.services.fillSpread` | 100ms |  |
 | `motion.services.bleed` | 0.26 | A sinking line's mask edge below its box, in em. |
@@ -358,7 +357,8 @@ The reel dragged left or right, by mouse or finger (owner, 2026-12-24).
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.reel.drag.slop` | 5 | Screen px before a press becomes a drag. |
-| `motion.reel.drag.turn` | 0.12 | How far a drag must go to change project, in projects. |
+| `motion.reel.drag.turn` | 14 | How far a drag must go to change project, in screen px (owner, 2026-12-24: it asked for too long a drag). |
+| `motion.reel.drag.reach` | 1.6 | A longer drag counts for this many times its length when it is let go, so a second project does not take a second full stride. |
 | `motion.reel.drag.throw` | 120ms | How far ahead a flick's speed is read when it is let go. |
 | `motion.reel.drag.edge` | 0.3 | How much the reel follows the hand past the first or last project. |
 
@@ -369,6 +369,8 @@ The Works reel.
 | Token | Value | Use |
 | --- | --- | --- |
 | `motion.reel.rowLeave` | 420ms | Works › Projects: each piece of the outgoing project's row going up behind its own top edge (ease.leave). |
+| `motion.reel.rowWait` | 140ms | How long the reel keeps to its project before the row under it changes: a reader who goes on at once changes nothing. |
+| `motion.reel.rowOut` | 300ms | Works › Projects: the same on the reel's own row, quicker, as the incoming piece waits until its place is empty (owner, 2026-12-24). |
 | `motion.reel.rowEnter` | 720ms | Works › Projects: each piece of the incoming project's row rising from behind its own lower edge (ease.out). |
 | `motion.reel.rowStagger` | 70ms | Works › Projects: between the pieces of one row, left to right (year, type, title, picture, VIEW). |
 | `motion.reel.rowGap` | 340ms | Works › Projects: how long after a piece of the old row starts leaving its counterpart in the new row starts rising; long enough that the two never share the spot. |

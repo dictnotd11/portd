@@ -1,5 +1,5 @@
 import { tokens } from "@/lib/tokens";
-import { works } from "@/lib/content";
+import { words, works } from "@/lib/content";
 import { canvasOf } from "@/lib/pictures";
 
 import RedButton from "@/components/RedButton";
@@ -68,11 +68,11 @@ export default function WorksMobile({ top }: { top: number }) {
       style={{ top: r(top), height: r(M_WORKS_H + M_REEL_RUN) }}
     >
       <div data-stick className="worksStick" style={{ height: r(M_WORKS_H) }}>
-        <p className="mt m37i" style={{ left: r(24), top: y(2359) }}>(works)</p>
-        <h2 className="mt m78" style={{ left: r(24), top: y(2432) }}>8+ Projects</h2>
-        <p className="mt m78" style={{ left: r(24), top: y(2500) }}>Websites</p>
-        <p className="mt m90" style={{ left: r(24), top: y(2558.99) }}>and</p>
-        <p className="mt m78" style={{ left: r(164.3), top: y(2567.4) }}>Apps</p>
+        <p className="mt m37i" style={{ left: r(24), top: y(2359) }} data-field="worksText.headline.small1">{words.worksText.headline.small1}</p>
+        <h2 className="mt m78" style={{ left: r(24), top: y(2432) }} data-field="worksText.headline.big1">{words.worksText.headline.big1}</h2>
+        <p className="mt m78" style={{ left: r(24), top: y(2500) }} data-field="worksText.phone.big4">{words.worksText.phone.big4}</p>
+        <p className="mt m90" style={{ left: r(24), top: y(2558.99) }} data-field="worksText.headline.big5">{words.worksText.headline.big5}</p>
+        <p className="mt m78" style={{ left: r(164.3), top: y(2567.4) }} data-field="worksText.phone.big6">{words.worksText.phone.big6}</p>
 
         <div className="reelFly" data-reelfly data-block="projects">
           <div className="reel" data-reel>
@@ -115,7 +115,7 @@ export default function WorksMobile({ top }: { top: number }) {
                 <p className="m24 wrapText" data-part data-field="works.items.title" data-item={i} style={{ margin: 0 }}>{w.title}</p>
               </div>
               <span data-part style={{ display: "block", flex: "none" }}>
-                <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName={w.head} pageTail={w.tail}>VIEW</RedButton>
+                <RedButton href={w.href} track={`VIEW · ${w.title}`} pageName={w.head} pageTail={w.tail} field="worksText.view">{words.worksText.view}</RedButton>
               </span>
             </div>
           ))}

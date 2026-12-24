@@ -1,8 +1,11 @@
 /**
  * The site's map: every page, which one is a detail page and whose child it
  * is, and the Go to row every page draws from it. docs/SITEMAP.md is the
- * same map for people; change both together.
+ * same map for people; change both together. The tabs' names are the CMS's
+ * (/keystatic → 00 · Chung → Nav).
  */
+
+import site from "@/content/site.json";
 
 export type PageId = "home" | "archive" | "works" | "detail";
 
@@ -16,18 +19,20 @@ export type Page = {
 };
 
 export const PAGES: Record<PageId, Page> = {
-  home: { path: "/", label: "Home", parent: null },
-  archive: { path: "/collect", label: "Archive", parent: null },
-  works: { path: "/works", label: "Works", parent: null },
+  home: { path: "/", label: site.nav.home, parent: null },
+  archive: { path: "/collect", label: site.nav.archive, parent: null },
+  works: { path: "/works", label: site.nav.works, parent: null },
   detail: { path: "/works/[slug]", label: null, parent: "works" },
 };
 
-/** The Go to row's tabs, in order. */
-const ROW: PageId[] = ["home", "archive", "works"];
+/** The Go to row's tabs, in order, with the CMS field each one's name comes from. */
+const ROW = [["home", "site.nav.home"], ["archive", "site.nav.archive"], ["works", "site.nav.works"]] as const;
 
 export type GoTo = {
   id: PageId;
   label: string;
+  /** The tab's CMS field, for the CMS preview (data-field). */
+  field: string;
   href: string;
   /**
    * active: the page you are on (grey, not rolled, aria-current=page).
@@ -39,11 +44,11 @@ export type GoTo = {
 
 /** The Go to row as the page `here` draws it (null: the 404, on no page). */
 export function goTo(here: PageId | null): GoTo[] {
-  return ROW.map((id) => {
+  return ROW.map(([id, field]) => {
     const p = PAGES[id];
     const state = id === here ? "active" : here && PAGES[here].parent === id ? "parent" : "inactive";
     // On the home page its own tab goes to its top rather than loading it again.
     const href = id === "home" && here === "home" ? "#home" : p.path;
-    return { id, label: p.label!, href, state };
+    return { id, label: p.label!.trim(), field, href, state };
   });
 }
