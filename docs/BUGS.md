@@ -38,7 +38,7 @@ Open or waiting (2026-12-23):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I9 (the owner to look at ExtraPoster while scrolling) |
 
 ## Which group a task belongs to
 
@@ -156,6 +156,7 @@ Open or waiting (2026-12-23):
 | I6 | Thiết kế · Responsive | 2026-12-22 (found) | Phone on its side: Skills was written over Intro | phone | Đã sửa (see this push): copy and posters are drawn smaller until both fit |
 | I7 | Thiết kế · Responsive | 2026-12-22 (found) | Very wide, low window (2560×1080): the captions were cut by the window's top | desktop | Đã sửa (see this push) |
 | I8 | Thiết kế · Element: poster | 2026-12-23 | Once the scroll stops the posters only float, *như bị đơ*; they should flutter like in the owner's recording, in place, without going left or right | both | Đã sửa, chờ chủ xem (see this push): the flutter borrowed the Works page's flight values, three of them since set to 0; it now has its own (`motion.flight.idle`). The first cut flipped the whole sheet from arch to hollow (*hơi thô, chữ V thay vì chữ S, hơi nhanh*); now a slow S wave runs through the paper |
+| I9 | Thiết kế · Element: poster | 2026-12-24 | *Lúc tôi lướt thì nó bị rung rất là mạnh*: the S flutter mixed with the scroll; it may only run once the section is scrolled through | both | Đã sửa, chờ chủ xem (see this push): the flutter came up whenever the scroll slowed, so also between two turns of the wheel; it now waits for the end of the run |
 
 ## H. Page as a whole
 

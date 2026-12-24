@@ -544,7 +544,7 @@ ExtraPoster's copy (owner's annotation, Figma Section Extra 56:450): Intro comes
 
 ### motion.flight.idle
 
-Once the reader stops scrolling, ExtraPoster's posters flutter where they are (owner, 2026-12-22 and 23): a slow wave runs through the paper, bending it in an S, its centre staying put (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It comes up as the scroll settles and gives way to the scroll's lean and curl.
+Once the run is over (owner, 2026-12-24; never while the posters are still running), ExtraPoster's last posters flutter where they are (owner, 2026-12-22 and 23): a slow wave runs through the paper, bending it in an S, its centre staying put (flutter in lib/paperFly.ts). Its own values: it used to borrow motion.rail.fly, and once the owner set bank, turn and air to 0 for the Works page nothing but a lift and a slight tip was left here. It dies down when the reader scrolls back into the run.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -558,7 +558,7 @@ Once the reader stops scrolling, ExtraPoster's posters flutter where they are (o
 | `motion.flight.idle.roll` | 0.035 | Radians it rocks in the picture plane, a little behind the sway. |
 | `motion.flight.idle.yaw` | 0.06 | Radians it swings round, on its own slower beat. |
 | `motion.flight.idle.lift` | 7 | Board pixels it rises and falls, at the middle slot's size. |
-| `motion.flight.idle.settle` | 900ms | Time the flight in place takes to come up once the scroll stops (and to give way when it starts). |
+| `motion.flight.idle.settle` | 900ms | Time the flutter takes to come up once the run is over (and to die down when the reader scrolls back into it). |
 
 ### motion.preloader
 

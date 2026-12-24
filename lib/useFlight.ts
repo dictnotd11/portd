@@ -53,14 +53,13 @@ import { flightCopy } from "./flightCopy";
  * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
  * spring, so nothing drifts once the reader stops, either way. In flight a
  * sheet tips into the air and the air curls it a little further, both
- * levelling off (tanh). Once the reader stops, every poster on screen goes
- * on flying where it is (owner, 2026-12-22 and 23; motion.flight.idle): a
- * slow wave runs through the paper and bends it in an S (flutter in
- * lib/paperFly.ts), its centre staying put. It comes up as the scroll
- * settles and gives way to the scroll's own lean and curl when the reader
- * scrolls again. Lean and curl read the Works rail's live values, the
- * flutter its own (lib/railTuning.ts). Nothing
- * fades: a sheet comes in past the screen's right edge and goes out past its
+ * levelling off (tanh). Through the run nothing else moves it: a reader who
+ * stops part-way finds the posters standing. Once the run is over (owner,
+ * 2026-12-24; motion.flight.idle) the posters left on the line go on flying
+ * where they are: a slow wave runs through the paper and bends it in an S
+ * (flutter in lib/paperFly.ts), its centre staying put. Scrolling back into
+ * the run lets it die down. Lean and curl read the Works rail's live values,
+ * the flutter its own (lib/railTuning.ts). Nothing fades: a sheet comes in past the screen's right edge and goes out past its
  * left. Reduced motion holds Frame 5.
  */
 export function useFlight(
@@ -205,8 +204,8 @@ export function useFlight(
     let at = target, speed = 0;
     let guide = target, guideSpeed = 0;
     let lean = 0, curlAir = 0;
-    /** 0 while the scroll moves the deck, 1 once it has settled (eased). */
-    let still = 0;
+    /** How far the flutter has come up: 0 through the run, 1 once it is over (eased twice, `coming` first, so it sets off and stops without a jolt). */
+    let coming = 0, still = 0;
     /** The flutter's clock, in waves: a change of its pace never jumps it. */
     let turns = 0;
     let last = performance.now();
@@ -298,11 +297,17 @@ export function useFlight(
 
       // Under the page transition it holds the drawn frame; the flutter
       // comes up gently once the page is there (lib/arrival.ts).
-      // Flight in place (owner, 2026-12-22): how still the scroll is, eased.
+      // The flutter waits for the end of the run (owner, 2026-12-24). It used
+      // to come up whenever the scroll slowed, and between two turns of a
+      // wheel it does: every sheet eased toward the flutter's pose and was
+      // thrown back, and the deck shook.
       const I = tokens.motion.flight.idle;
-      const stillNow = 1 - Math.tanh(Math.abs(speed) / 0.25);
-      if (arrivedAt() < 0) still = 0;
-      else still += (stillNow - still) * (1 - Math.exp(-dt / Math.max(0.05, I.settle / 1000)));
+      if (arrivedAt() < 0) coming = still = 0;
+      else {
+        const k = 1 - Math.exp(-dt / Math.max(0.05, I.settle / 2000));
+        coming += ((q > 0.999 ? 1 : 0) - coming) * k;
+        still += (coming - still) * k;
+      }
       turns += railTuning.flightFlutterHz * dt;
 
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));

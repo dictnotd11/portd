@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · ExtraPoster: the posters no longer shake while scrolling (I9)
+- Changed: in ExtraPoster, both boards, the S flutter runs only once the section has been scrolled through. While the posters are running only the scroll moves them, and stopped part-way they stand still; scrolled back up, the flutter dies down in about a second.
+- Commits: see this push.
+- Checked (group I: I1–I9), production build, Chromium, 1440 × 800, every sheet's shape read off the canvas frame by frame over the same 1070 px of scroll, before and after: the top edge's bow turned back 149 times before, 22 after with small turns of the wheel (102 → 22 with bigger ones); 14 is what the line itself draws. 1440 × 900, 1366 × 650, 2560 × 1080, 390 × 664, 820 × 1180, 844 × 390: still part-way, fluttering at the end, no page errors, no sideways overflow; a fast wheel stops at the end of the hold; reduced motion stands still; text masks on Home 0 findings. Not run: Firefox, WebKit, a real Mac trackpad or iPhone, layout:probe (no type or layout changed).
+- Effect: + the run is steady under the wheel. − a reader who stops part-way sees still posters, as the owner asked.
+
 ## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
 - Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: a slow wave runs through it, one in 5 s, bending it in an S, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. A first cut that flipped the whole sheet from arch to hollow every 2.4 s was turned down (coarse, a V and not an S, too quick). New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 5 px further left, so the flutter never reaches Skills.
 - Commits: see this push.
