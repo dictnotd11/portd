@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Project page: the PREV. / NEXT thumbnails rise from below (J14)
+- Changed: arriving on a project's page (desktop), each thumbnail grows from its bottom edge to its full height with its picture already in it; before, two grey boxes stood there after the pink and the picture was uncovered top to bottom inside them. The grey behind thumbnails is gone on the phone too. New `data-fig="up"` in `lib/reveal.ts` (the figure wipe, upward, box and picture together).
+- Commits: see this push.
+- Checked (group J, all entries), production build, Chromium: pressing NEXT from (01) filmed at about 25 frames a second on main and on this branch, frame by frame: main shows the grey boxes about 1.5 s, this branch none; the pictures are loaded before the rise starts; the rise takes about 0.95 s. PREV. still opens the neighbour; reduced motion and a settled page leave no clip; phone 390 × 664 thumbnails drawn; the 9 projects still on one top line; the headline's timing unchanged (0.55 s back); text audit 0 on this page; no page errors. Not checked: Firefox and WebKit for this move, a real Mac.
+- Effect: + the pager arrives as one piece with its picture. − on a very slow connection a thumbnail whose picture has not come yet rises empty, then the picture shows.
+
 ## 2026-12-24 · Works › Projects: the posters snap, and can be dragged (F12)
 - Changed: on Home, both boards, the posters snap to a project as soon as the scroll is headed for it; before, they followed the smooth scroll's whole glide, waited for it to rest and then eased on. Too small a scroll leans them and they spring back. New: dragged left or right (mouse, finger) they follow the hand and snap to the next project; a trackpad swiped sideways works too. Tokens `motion.reel.snapHz`, `snapDamping`, `snapHold`, `give`, `drag`; `lag`, `settle`, `snap` are gone.
 - Commits: see this push.
