@@ -38,7 +38,7 @@ Open or waiting (2026-12-24):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster); F12–F15 (the owner to try the snap in Works › Projects) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I10 (the owner approved it 2026-12-24 on the preview; to look on a real iPhone); F12–F15 (the owner to try the snap in Works › Projects) |
 
 ## Which group a task belongs to
 
@@ -163,6 +163,8 @@ Open or waiting (2026-12-24):
 | I6 | Thiết kế · Responsive | 2026-12-22 (found) | Phone on its side: Skills was written over Intro | phone | Đã sửa (see this push): copy and posters are drawn smaller until both fit |
 | I7 | Thiết kế · Responsive | 2026-12-22 (found) | Very wide, low window (2560×1080): the captions were cut by the window's top | desktop | Đã sửa (see this push) |
 | I8 | Thiết kế · Element: poster | 2026-12-23 | Once the scroll stops the posters only float, *như bị đơ*; they should flutter like in the owner's recording, in place, without going left or right | both | Đã sửa, chờ chủ xem (see this push): the flutter borrowed the Works page's flight values, three of them since set to 0; it now has its own (`motion.flight.idle`). The first cut flipped the whole sheet from arch to hollow (*hơi thô, chữ V thay vì chữ S, hơi nhanh*); now a slow S wave runs through the paper |
+| I9 | Thiết kế · Element: poster | 2026-12-24 | *Lúc tôi lướt thì nó bị rung rất là mạnh*: the S flutter mixed with the scroll; it may only run once the section is scrolled through | both | Đã sửa, chờ chủ xem (see this push): the flutter came up whenever the scroll slowed, so also between two turns of the wheel; it now waits for the end of the run |
+| I10 | Kỹ thuật · Cuộn | 2026-12-24 | *Poster khi scroll xong thì bị giật chuyển shape sang quỹ đạo S, cần mượt hơn* | both | Đã sửa, chờ chủ xem (see this push): the time the flutter takes to come up is kept in seconds and was divided as if in milliseconds, so the S came over the sheet in about 0.1 s, at any point of the wave. It now takes about 3 s and grows out of the bow the sheet stands in |
 
 ## H. Page as a whole
 

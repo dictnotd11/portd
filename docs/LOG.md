@@ -13,6 +13,18 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · ExtraPoster: the posters pass smoothly into the S (I10)
+- Changed: in ExtraPoster, both boards, once the section is scrolled through the S grows over about 3 s out of the shape the posters stand in, the wave setting off from rest along the bow they already have; before, it came over them in about 0.1 s (a time in seconds divided as milliseconds). The posters are also brought to rest over the last fifth of the run rather than stopped dead, and scrolled back up the S dies down in about 1 s. Tokens `motion.flight.idle.settle`, `leave`, `brake`.
+- Commits: see this push.
+- Checked (group I: I1–I10), production build, Chromium, 1440 × 800, the last poster's shape read off the canvas frame by frame with two ways of turning the wheel: its corners moved at up to 320 px a second as the S came over them before; now they set off at about 5 and stay under 25 for the first 2 s (averaged over 0.1 s), and the S itself runs at about 40. 1440 × 900, 1366 × 650, 2560 × 1080, 390 × 664, 820 × 1180, 844 × 390: still part-way, fluttering at the end, no page errors, no sideways overflow; reduced motion stands still; text masks on Home 0 findings. The Works page's sheets are unchanged (0 differences over 500 poses). Not run: Firefox, WebKit, a real Mac trackpad or iPhone, layout:probe (no type or layout changed).
+- Effect: + no jerk at the end of the run. − the full S is seen about 3 s after the last scroll.
+
+## 2026-12-24 · ExtraPoster: the posters no longer shake while scrolling (I9)
+- Changed: in ExtraPoster, both boards, the S flutter runs only once the section has been scrolled through. While the posters are running only the scroll moves them, and stopped part-way they stand still; scrolled back up, the flutter dies down in about a second.
+- Commits: see this push.
+- Checked (group I: I1–I9), production build, Chromium, 1440 × 800, every sheet's shape read off the canvas frame by frame over the same 1070 px of scroll, before and after: the top edge's bow turned back 149 times before, 22 after with small turns of the wheel (102 → 22 with bigger ones); 14 is what the line itself draws. 1440 × 900, 1366 × 650, 2560 × 1080, 390 × 664, 820 × 1180, 844 × 390: still part-way, fluttering at the end, no page errors, no sideways overflow; a fast wheel stops at the end of the hold; reduced motion stands still; text masks on Home 0 findings. Not run: Firefox, WebKit, a real Mac trackpad or iPhone, layout:probe (no type or layout changed).
+- Effect: + the run is steady under the wheel. − a reader who stops part-way sees still posters, as the owner asked.
+
 ## 2026-12-24 · Works › Projects: infos never overlap, a short drag is enough (F14, F15)
 - Changed: on Home, both boards, however fast and long the reader scrolls, only one project's words stand in a place: the next rise once the old are out of sight, and the projects passed on the way are not shown. A drag of about 20 px changes project (was about 85), from anywhere in the section but the links, also while the row is still opening. Tokens `motion.reel.rowOut`, `rowWait`, `drag.turn` (now px), `drag.reach`.
 - Commits: see this push.
