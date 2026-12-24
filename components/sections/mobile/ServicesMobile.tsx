@@ -27,6 +27,8 @@ const COL = {
   pitch: 300,
   home: 24,
   width: 262,
+  /** the title and copy run a little wider than the picture, so a line holds what it did in the frame */
+  textWidth: 272,
   eyebrowY: 64,
   cardTop: 96,
   cardGap: 14,
@@ -84,7 +86,7 @@ export default function ServicesMobile({ top }: { top: number }) {
       <div data-stick className="svcStick" style={{ height: r(M_SERVICES_H) }}>
         {/* The frame, which leaves as the page is held. */}
         <h2 className="mt m78" data-exit="1" style={{ left: r(24), top: y(1584) }}>Client finds</h2>
-        <p className="mt mcap11 wrapText" data-exit="2" style={{ left: r(24), top: y(1640), width: r(44) }}>Freelance from 2024</p>
+        <p className="mt mcap11 wrapText" data-exit="2" style={{ left: r(24), top: y(1640), width: r(47) }}>Freelance from 2024</p>
         <p className="mt m90" data-exit="2" style={{ left: r(71.33), top: y(1643) }}>Me For</p>
         <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1720) }}>Services</p>
         <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }}>(such as)</p>
@@ -95,7 +97,7 @@ export default function ServicesMobile({ top }: { top: number }) {
         </p>
 
         <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }}>Include ({services.length}) Focus Areas</p>
-        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(232), top: y(2149.97), width: r(134) }}>
+        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(228), top: y(2149.97), width: r(138) }}>
           Combining creativity with data-driven insights to develop engaging digital products.
         </p>
 
@@ -124,7 +126,7 @@ export default function ServicesMobile({ top }: { top: number }) {
                     style={{ left: r(COL.ruleX), top: r(COL.ruleTop), width: r(1), height: r(COL.ruleMax), transform: "scaleY(0)" }}
                   />
                 )}
-                <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.width), gap: r(COL.cardGap) }}>
+                <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.textWidth), gap: r(COL.cardGap) }}>
                   <p className="m24" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, opacity: 0.2 + 0.8 * fill }}>
                     {s.title}
                   </p>

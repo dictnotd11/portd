@@ -357,7 +357,7 @@ html.arriving.arrivingProject .coverName__line { display: none !important; }
   .coverProj__by {
     left: 341px;
     top: calc(394px + 128px + 0.9rem / var(--k));
-    font-size: calc(0.70625rem / var(--k));
+    font-size: calc(0.75rem / var(--k));
   }
   .coverProj__by > span:nth-child(1) { width: calc(3.2rem / var(--k)); }
   .coverProj__by > span:nth-child(2) { width: calc(1rem / var(--k)); }

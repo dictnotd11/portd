@@ -44,7 +44,7 @@ export default function AboutMobile({ top }: { top: number }) {
   return (
     <section id="m-about" data-section="m-about" className="msec" style={{ top: r(top), height: r(M_ABOUT_H) }}>
       <p className="mt mcap11" style={{ left: r(24), top: y(844) }}>(DictnotD)</p>
-      <p className="mt mcap11" style={{ left: r(288.14), top: y(844) }}>(aka NganNguyen)</p>
+      <p className="mt mcap11" style={{ left: r(283.14), top: y(844) }}>(aka NganNguyen)</p>
 
       <p className="mt m37" style={{ left: r(24), top: y(892.8) }}>Greeting,</p>
       <p className="mt m37i" style={{ left: r(186.02), top: y(892.8) }}>(hello)</p>
@@ -69,14 +69,14 @@ export default function AboutMobile({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }}>Currently,</p>
-      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(114), top: yb(1296.4), width: r(251.9), textIndent: r(100) }}>
+      <p className="mt mcap11" data-block="bio" style={{ left: r(107.66), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }}>Currently,</p>
+      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(107.66), top: yb(1296.4), width: r(259), textIndent: r(100) }}>
         {bio}
       </p>
 
       <p className="mt mcap11" data-block="button" style={{ left: r(24), top: yb(1445.46) }}>View detail</p>
       <RedButton {...graduation} track="GRADUATION PROJECT" className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>GRADUATION PROJECT</RedButton>
-      <p className="mt mcap11" data-block="button" style={{ left: r(304.77), top: yb(1445.46) }}>(Grade 3.48/4)</p>
+      <p className="mt mcap11" data-block="button" style={{ left: r(300.9), top: yb(1445.46) }}>(Grade 3.48/4)</p>
     </section>
   );
 }
