@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Buttons: the white word no longer jumps sideways; a smaller cursor round a project's name (H15, H16)
+- Changed: (1) the white word drawn over a button under the cursor, or as it is pressed, stands exactly on the button's own word: GRADUATION PROJECT keeps its two lines when pressed, HOME and ARCHIVE on the Works page are no longer 3–4 px too wide, CONTACT in the Footer tilts with its card, grey WORKS on a project's page no longer hops 3 px up. (2) The pink round a project's name on the Works page has 32 / 28 px of room instead of 48 / 44 (Mooni Mobile Application: 219 × 126 → 187 × 94 px). Buttons keep 26 / 18.
+- Commits: see this push.
+- Checked (cursor entries of H: H2, H3, H7, H8, H12, H13; F5–F7; K6), production build: every text button's white word measured against its own, each frame while hovered and at the press. Chromium: 5 pages at 1440 × 800, the Works and Detail pages also at 1366 × 650, Works at 1920 × 1080 and 1100 × 800, a tap at 390 × 664; Firefox and WebKit: Home, Works, Detail at 1440 × 800. All on their word; CONTACT within 1.3 px up or down while its card moves. Name lens, name to button, scroll to top, reduced motion. No page errors, build and types clean. Not run: a real Mac Safari or iPhone, layout:probe (no layout changed).
+- Effect: + words stay put when a button is hovered or pressed, on any window size. − the name lens is smaller than the Figma frame (44:2742).
+
 ## 2026-12-24 · Archive: slides show as soon as they are reached; the date comes last (K13, K14)
 - Changed: on the Archive, both boards, a slide's entrance starts as its edge passes 92% of the window (was 80%; a full-window picture as its edge comes in), and its pieces follow close behind one another: number, name, intro, categories, the pictures while the copy runs, the date last (was: the date first, the name 0.68 s in, the pictures 1 s in). On opening the page: Archived, DICT / Go to, the first slide's content, its date. The parallax is untouched. New tokens `motion.collect.enterAt`, `bleedAt`, `enter`, `open`; `picAfter` is gone. `intro()` takes `cues`; every other page keeps the house ones.
 - Commits: see this push.
