@@ -50,7 +50,7 @@ export default function HeroMobile() {
         ))}
       </nav>
 
-      <Pinky left={127} top={278} width={138.2} />
+      <Pinky left={127} top={278} width={138.2} enter="reload" />
 
       {/* The deck flies through the phone's hero too, on a path fitted to it:
           see PHONE_PATH in lib/posters.ts. */}

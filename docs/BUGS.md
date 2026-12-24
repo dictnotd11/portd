@@ -38,7 +38,7 @@ Open or waiting (2026-12-24):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster); F12 (the owner to try the snap in Works › Projects); E7, E8 (the owner to look at Services' default state and at coming back up to it) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I8 (the owner to look at the flutter in ExtraPoster); F12 (the owner to try the snap in Works › Projects) |
 
 ## Which group a task belongs to
 
@@ -79,6 +79,7 @@ Open or waiting (2026-12-24):
 | A17 | Thiết kế · Element: Preloader, Pinky | 2026-12-19 | Count changes uneven and too fast | desktop | Đã sửa (1599e10) |
 | A18 | Thiết kế · Responsive | 2026-12-19 | (found) Phone overlay used the desktop's hole clip: Pinky showed under the hole | phone | Đã sửa (a811fa3) |
 | A19 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | "khi pinky chưa đáp xuống đất hẳn thì sẽ không thấy được bóng của pinky": her shadow showed under her in the air | both; the Works page too | Đã sửa, chờ chủ xem (see this push): no shadow until she touches the ground, then it spreads in `motion.preloader.shadow` (220 ms) |
+| A20 | Thiết kế · Element: Preloader, Pinky | 2026-12-24 | Hero reloaded (no preloader): Pinky just stands there; "pinky sẽ xuất hiện như lúc đầu của preloader luôn, chỉ là không ngó trước sau, sẽ nhảy lên từ lỗ luôn" | both | Đã sửa, chờ chủ xem (see this push): on a reload the hole opens at once and she jumps straight out of it, turning round once (`<Pinky enter="reload">`, `pinkyJump` on `<html>`). "pinky đáp đất thì poster mới appear" (same day): the Hero's posters are held until she touches the ground (`beforeLanding()` in `lib/arrival.ts`) |
 
 ## B. Hero › Posters
 
@@ -120,8 +121,8 @@ Open or waiting (2026-12-24):
 | E4 | Thiết kế · Hình ảnh | 2026-12-22 (found) | Pictures of cards 1–3 were 279 px wide and looked soft | both | Đã sửa (see this push): the same crop cut again from the 1920 px picture of Mooni, 1081 px wide. Card 4's (320 px) has no larger original here: Mở (CMS) |
 | E5 | Thiết kế · Typo | 2026-12-22 (found) | The titles ran over the caption Service as the cards went past it | desktop | Đã sửa (see this push): the words go behind an edge 16 px past the caption |
 | E6 | Thiết kế · Nội dung | 2026-12-22 (found) | Include (3) Focus Areas, with 4 cards | phone | Đã sửa (see this push): it counts the cards |
-| E7 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner, with three screenshots) | *lỗi của trạng thái default của section service*: beside the headline the next card showed: its title in grey on arriving; its title in black, its text and its rule after scrolling back up, with the first picture still at its tall height; its text after the window changed width | desktop | Đã sửa, chờ chủ xem (see this push): the default is the first card alone, whichever way the reader gets there |
-| E8 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner, with a screenshot) | *scroll khỏi section này và scroll ngược lại nhanh thì bị phát hiện là section này bị tua ngược animation*: the section ran back to its default on a clock of 1.1 s after the reader left, so a quick turn back caught it in the middle | both | Đã sửa, chờ chủ xem (see this push): it is put back in one step while out of the window; coming back up shows the default only |
+| E7 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner, with three screenshots) | *lỗi của trạng thái default của section service*: beside the headline the next card showed: its title in grey on arriving; its title in black, its text and its rule after scrolling back up, with the first picture still at its tall height; its text after the window changed width | desktop | Đã sửa, chủ đã duyệt 2026-12-24 (see this push): the default is the first card alone, whichever way the reader gets there |
+| E8 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner, with a screenshot) | *scroll khỏi section này và scroll ngược lại nhanh thì bị phát hiện là section này bị tua ngược animation*: the section ran back to its default on a clock of 1.1 s after the reader left, so a quick turn back caught it in the middle | both | Đã sửa, chủ đã duyệt 2026-12-24 (see this push): it is put back in one step while out of the window; coming back up shows the default only |
 
 ## F. Works
 

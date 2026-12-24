@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import { canvasOf } from "@/lib/pictures";
+import { beforeLanding } from "@/lib/arrival";
 import { loadArt, type Art } from "@/lib/art";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -370,6 +371,10 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       // that is what tells which ones are on screen when the scroll starts.
       const seen = last.slice();
       wipe(resized);
+      // Reloaded, the deck waits for Pinky to land. It is not drawn at all
+      // until then: in a window taller than the hero its starting places
+      // under the edge are in plain sight.
+      if (beforeLanding()) return;
       const clock = deckClock();
       const held = leaving > 0.0005 || gone > 0;
       if (held && frozeAt < 0) frozeAt = clock;
