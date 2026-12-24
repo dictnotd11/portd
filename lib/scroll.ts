@@ -717,7 +717,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   const masks = parts.map((ps) => ps.map((el) => maskUp(el, M.mask.bleed)));
   const shifts = masks.map((ms) => ms.map((m) => m.shift));
   kills.push(() => masks.flat().forEach((m) => m.done()));
-  const ROW = { leave: M.reel.rowLeave, enter: M.reel.rowEnter, stagger: M.reel.rowStagger, gap: M.reel.rowGap } as const;
+  const ROW = { leave: M.reel.rowOut, enter: M.reel.rowEnter, stagger: M.reel.rowStagger } as const;
   const park = (i: number) => {
     gsap.killTweensOf(shifts[i]);
     gsap.set(shifts[i], { yPercent: (_: number, el: Element) => liftOf(el) });
@@ -726,40 +726,70 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   rowItems.forEach((_, i) => park(i));
   /** The project whose row is on stage; -1 before the reel opens. */
   let onStage = -1;
+  /**
+   * The row is a set of places, left to right (year, type, title, picture,
+   * VIEW), and a place holds one project's piece at a time: the next comes up
+   * only once the one there is wholly out of sight. However fast the reader
+   * goes, two projects can never lie over each other (owner, 2026-12-24); the
+   * projects passed meanwhile are simply never shown.
+   */
+  const places = shifts[0].map((_, j) => ({
+    j, row: -1, leaving: false, wait: null as gsap.core.Tween | null,
+  }));
+  type Place = (typeof places)[number];
+  /** A row shows while any place holds a piece of it; only the one on stage takes a click. */
+  const showRows = () => rowItems.forEach((el, i) => {
+    el.style.visibility = places.some((p) => p.row === i) ? "visible" : "hidden";
+    el.style.pointerEvents = i === onStage ? "" : "none";
+  });
+  const turn = (p: Place) => {
+    p.wait = null;
+    if (p.row === onStage) {
+      if (!p.leaving) return;
+      // Called back on its way out: it turns round where it is.
+      p.leaving = false;
+      gsap.to(shifts[p.row][p.j], { yPercent: 0, duration: ROW.enter, ease: M.ease.out, overwrite: true });
+      return;
+    }
+    if (p.row >= 0) {
+      if (p.leaving) return;
+      p.leaving = true;
+      const el = shifts[p.row][p.j];
+      // A piece that was still rising goes back down the way it came: sending
+      // it up would carry it across the spot.
+      const down = Number(gsap.getProperty(el, "yPercent")) > 0.5;
+      gsap.to(el, {
+        yPercent: down ? liftOf(el) : -liftOf(el), duration: ROW.leave, ease: down ? M.ease.out : M.ease.leave, overwrite: true,
+        onComplete: () => {
+          gsap.set(el, { yPercent: liftOf(el) });
+          p.row = -1;
+          p.leaving = false;
+          turn(p);
+        },
+      });
+      return;
+    }
+    p.row = onStage;
+    if (onStage >= 0) {
+      const el = shifts[onStage][p.j];
+      gsap.fromTo(el, { yPercent: liftOf(el) }, { yPercent: 0, duration: ROW.enter, ease: M.ease.out, overwrite: true });
+    }
+    showRows();
+  };
+  kills.push(() => places.forEach((p) => p.wait?.kill()));
   /** Puts project `k`'s row on stage; `cut` skips the motion (reduced motion, a jump). */
   const swap = (k: number, cut = instant) => {
     if (k === onStage) return;
-    const was = onStage;
     onStage = k;
-    // A row still on its way out is left to finish: parked here, its words
-    // vanished in one frame whenever two projects came close together
-    // (owner, 2026-12-24).
-    if (cut) rowItems.forEach((_, i) => { if (i !== k && i !== was) park(i); });
-    if (was >= 0) {
-      if (cut) park(was);
-      else {
-        gsap.killTweensOf(shifts[was]);
-        // A piece that was still rising (or had not started) goes back down
-        // the way it came: sending it up would carry it across the spot the
-        // new row is about to take, and two titles would cross there.
-        gsap.to(shifts[was], {
-          yPercent: (_: number, el: HTMLElement) =>
-            Number(gsap.getProperty(el, "yPercent")) > 0.5 ? liftOf(el) : -liftOf(el),
-          duration: ROW.leave, ease: M.ease.leave, stagger: ROW.stagger,
-          onComplete: () => { if (onStage !== was) park(was); },
-        });
-      }
+    if (cut) {
+      rowItems.forEach((_, i) => park(i));
+      if (k >= 0) gsap.set(shifts[k], { yPercent: 0 });
+      places.forEach((p) => { p.wait?.kill(); p.wait = null; p.row = k; p.leaving = false; });
+      showRows();
+      return;
     }
-    if (k < 0) return;
-    gsap.killTweensOf(shifts[k]);
-    // Called back while it was still leaving: it turns round where it is.
-    const back = !cut && rowItems[k].style.visibility === "visible";
-    gsap.set(rowItems[k], { visibility: "visible" });
-    if (cut) gsap.set(shifts[k], { yPercent: 0 });
-    else if (back) gsap.to(shifts[k], { yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger });
-    else gsap.fromTo(shifts[k], { yPercent: (_: number, el: Element) => liftOf(el) }, {
-      yPercent: 0, duration: ROW.enter, ease: M.ease.out, stagger: ROW.stagger, delay: was >= 0 ? ROW.gap : 0,
-    });
+    showRows();
+    places.forEach((p) => { p.wait ??= gsap.delayedCall(p.j * ROW.stagger, turn, [p]); });
   };
   /**
    * The row follows the reel only once the opening has brought the first one
@@ -900,6 +930,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   /** The project the reel is kept on, or was last kept on. */
   let goal = 0;
   let kept = true;
+  /** Since when; the row waits `rowWait` on it, so a reader going on at once changes nothing. */
+  let keptAt = 0;
   /** Where the page is headed on the reel, unclamped, and what is added to it. */
   let raw = NaN;
   let slip = 0;
@@ -951,7 +983,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     const v = way * speed > 0 ? Math.abs(way / speed) : Infinity;
     const long = Math.min(S.land.max, Math.max(S.land.min, 2.5 * v));
     land = { from: shown, v: speed, t: 0, over: Math.max(0.15, Math.min(long, 2.7 * v)) };
-    if (mode === "held") follow(k);
+    keptAt = performance.now();
   };
   /** The page is put at the project's own place, the reel not moving. */
   const settlePage = () => {
@@ -974,7 +1006,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       return goal;
     }
     if (pick) {
-      if (Math.round(headed()) !== pick.k && now < pick.until) return goal;
+      // A glide the site makes says where it is, not where it ends: wait for the end.
+      if (Math.abs(headed() - pick.k) > 0.01 && now < pick.until) return goal;
       pick = null;
       raw = NaN;
     }
@@ -991,7 +1024,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     if (kept) {
       gone += Math.abs(d);
       low = Math.min(low, pace);
-      const pushed = d !== 0 && (still > REST || pace > low * 1.6 + 0.5 || gone > due * 1.3 + 0.35);
+      const pushed = Math.abs(d) > 0.0015 && (still > REST || pace > low * 1.6 + 0.5 || gone > due * 1.3 + 0.35);
       if (!pushed && !fresh) {
         const calm = now - movedAt > REST && Math.abs(aimOf() - window.scrollY) < 1;
         // In the pauses at either end the page stays where the reader left it.
@@ -1003,7 +1036,10 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       kept = false;
       top = 0;
       run = 0;
-      if (!fresh) slip = clampTo(shown + speed * TRAIL) - clampTo(raw - d);
+      // Still on its way in, it starts no further on than the project it was
+      // going to: a hair of scroll there would otherwise buy the next one.
+      const on = shown + speed * TRAIL;
+      if (!fresh) slip = (shown < goal ? Math.min(on, goal) : shown > goal ? Math.max(on, goal) : on) - clampTo(raw - d);
     }
 
     const at = clampTo(raw + slip);
@@ -1021,6 +1057,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     if (held?.moving) return;
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
     const to = look(Math.max(dt, 0.004));
+    if (kept && mode === "held" && performance.now() - keptAt > S.rowWait * 1000) follow(goal);
     if (shown === to && !speed) return;
     if (kept) {
       const T = land.over;
@@ -1086,10 +1123,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   const finger = (e: TouchEvent) => {
     touching = e.touches.length > 0;
     byTouch = true;
+    pick = null;
     // What was measured under the finger is the flick; the tail starts now.
     movedAt = performance.now();
   };
-  const wheeled = () => { byTouch = false; };
+  const wheeled = () => { byTouch = false; pick = null; };
   for (const t of ["touchstart", "touchend", "touchcancel"] as const) window.addEventListener(t, finger, { passive: true });
   window.addEventListener("wheel", wheeled, { passive: true });
   kills.push(() => {
@@ -1098,7 +1136,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   });
 
   // --- the hand on the reel -------------------------------------------------
-  // Dragged left or right the reel follows the hand and, let go, snaps to a
+  // Dragged left or right anywhere on the held layer (its links aside), the
+  // reel follows the hand and, let go, snaps to a
   // project (owner, 2026-12-24). The page then stands where the scroll would
   // have put it for that project, so scrolling carries on from there; under
   // the hold that move cannot be seen.
@@ -1107,8 +1146,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   if (grip) {
     /** One project, in screen pixels: a short window scales the held layer down. */
     const stride = () => PITCH * unit() * (stick.getBoundingClientRect().width / Math.max(1, stick.offsetWidth));
+    const onLink = (e: Event) => !!(e.target as Element | null)?.closest?.("a, button, [role='button']");
     const press = (e: PointerEvent) => {
-      if (held || !ready || !e.isPrimary || e.button !== 0) return;
+      if (held || !e.isPrimary || e.button !== 0 || onLink(e)) return;
+      const band = grip.getBoundingClientRect();
+      if (band.top < 0 || band.bottom > window.innerHeight) return;
       held = { id: e.pointerId, x: e.clientX, from: shown, on: goal, moving: false, trail: [] };
     };
     const move = (e: PointerEvent) => {
@@ -1116,6 +1158,12 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       if (!held.moving) {
         if (Math.abs(e.clientX - held.x) < D.slop) return;
         held.moving = true;
+        // A hand that comes before the row has opened opens it, quickly.
+        if (!ready) {
+          open();
+          show.timeScale(3);
+          ready = true;
+        }
         // From here on, so the reel does not jump by the slop.
         held.x = e.clientX;
         held.from = shown;
@@ -1123,7 +1171,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
         speed = 0;
         pick = null;
         settle();
-        grip.setPointerCapture(held.id);
+        stick.setPointerCapture(held.id);
         grip.setAttribute("data-held", "");
       }
       const at = held.from - (e.clientX - held.x) / stride();
@@ -1146,13 +1194,16 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       const z = was.trail[was.trail.length - 1];
       const t = performance.now();
       speed = a && z.t > a.t && t - z.t < 60 ? ((z.at - a.at) / (z.t - a.t)) * 1000 : 0;
-      const landing = shown + speed * D.throw;
-      const gone = landing - was.on;
-      let k = Math.round(landing);
-      if (k === was.on && Math.abs(gone) > D.turn) k += Math.sign(gone);
-      k = clampTo(e.type === "pointercancel" ? was.on : k);
+      // The hand asks for a project long before the reel has gone half way to
+      // it: `turn` px is enough for the next, `reach` counts a longer drag for
+      // more. Thrown back the other way, it stays.
+      const gone = shown - was.on + speed * D.throw;
+      const asked = Math.abs(shown - was.from) * stride() >= D.turn || Math.abs(speed * D.throw) * stride() >= D.turn;
+      const by = Math.max(1, Math.round(Math.abs(gone) * D.reach));
+      const k = e.type === "pointercancel" || !asked ? was.on : clampTo(was.on + Math.sign(gone) * by);
       push = 0;
       keep(k);
+      keptAt = 0;
       if (mode === "held") settlePage();
       else if (k !== was.on) {
         pick = { k, until: t + 1500 };
@@ -1160,7 +1211,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       }
     };
     // No text is selected and no picture dragged along with the reel.
-    const still = (e: Event) => e.preventDefault();
+    const still = (e: Event) => { if (!onLink(e)) e.preventDefault(); };
     // A trackpad swiped sideways is the same gesture: it scrolls the run, and
     // the snap does the rest. It never leaves the section.
     const swipe = (e: WheelEvent) => {
@@ -1171,17 +1222,17 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       const to = from + e.deltaX * (e.deltaMode === 1 ? 40 : 1);
       nudge(Math.min(scrollOf(last), Math.max(scrollOf(0), to)) - from);
     };
-    grip.addEventListener("pointerdown", press);
-    grip.addEventListener("mousedown", still);
-    grip.addEventListener("dragstart", still);
+    stick.addEventListener("pointerdown", press);
+    stick.addEventListener("mousedown", still);
+    stick.addEventListener("dragstart", still);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", drop);
     window.addEventListener("pointercancel", drop);
     section.addEventListener("wheel", swipe, { passive: false });
     kills.push(() => {
-      grip.removeEventListener("pointerdown", press);
-      grip.removeEventListener("mousedown", still);
-      grip.removeEventListener("dragstart", still);
+      stick.removeEventListener("pointerdown", press);
+      stick.removeEventListener("mousedown", still);
+      stick.removeEventListener("dragstart", still);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", drop);
       window.removeEventListener("pointercancel", drop);

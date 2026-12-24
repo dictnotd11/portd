@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Works › Projects: infos never overlap, a short drag is enough (F14, F15)
+- Changed: on Home, both boards, however fast and long the reader scrolls, only one project's words stand in a place: the next rise once the old are out of sight, and the projects passed on the way are not shown. A drag of about 20 px changes project (was about 85), from anywhere in the section but the links, also while the row is still opening. Tokens `motion.reel.rowOut`, `rowWait`, `drag.turn` (now px), `drag.reach`.
+- Commits: see this push.
+- Checked (group F, what concerns Home, F8, F12, F13; H1, H9), production build, Chromium. Frames with two projects in one place, live site before → after: six swipes back in a row 15 → 0, twelve mouse notches 180 ms apart 47 → 0; also six swipes on, shaking to and fro, six flicks at 390 × 664: 0. Drags of 25, 40, 60, 80, 100 px, on the posters and on the words: one project each. F13's swipes again: no stall, no cut. Drags at 1366 × 650 and 390 × 664, a finger up and down, End, Home, reload in the hold, reduced motion, VIEW: right, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real Mac trackpad or iPhone; text:audit, layout:probe (no type or layout changed).
+- Effect: + the info always reads as one project, and a small drag is answered. − the info comes about 0.2 s later than before, as it waits for its place; words in this section can no longer be selected with the mouse.
+
 ## 2026-12-24 · Services: coming back up shows the default, never the run backwards (E8)
 - Changed: both boards. Before, the section ran back to its default on a clock after the reader left it, and a quick turn back caught it running. Now it is put back in one step while it is out of the window, and the reader who comes back up from Works, however fast, meets the headline and the first card standing still. Turned back half way, with the section in view, it still moves: the row slides home with the scroll and the next cards are gone about 0.1 s after the headline is back (0.5 s before). Token `motion.services.exitDuration` is gone, `rewindLag` 280 → 160 ms.
 - Commits: see this push.
