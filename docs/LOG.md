@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-24 · Hero reloaded: Pinky jumps out of her hole (A20)
+- Changed: on Home, both boards, a reload that does not play the preloader opens a hole under Pinky at once and she jumps straight out of it, without looking left and right first. The jump, the turn, the landing and the shadow are the preloader's own. Opened from another page or with back and forward, she stands there as before. What the two jumps share is in `lib/pinkyMove.ts`; the preloader looks and runs as it did.
+- Commits: see this push.
+- Checked (group A for Pinky, F3 and F11, H reload), production build, Chromium only: reload filmed at 1440 × 800 and 390 × 664, shadow none until touchdown (about 2.2 s after the reload here); reload at 1366 × 650, mid-page (keeps its place), three quick reloads, reduced motion (she is simply there), phone widened to desktop mid-jump, Archive to Home, `/?preloader` reloaded; preloader filmed again on both boards; Works page end state at 3 sizes. No page errors, no sideways overflow. Not run: Firefox, WebKit, a real iPhone; the posters' and count's own entries (code untouched); text:audit, layout:probe (no type or layout changed).
+- Effect: + a reload opens Home with life, and one jump to tune for both. − she covers part of the headline for about a second, and answers the pointer only once she has landed.
+
 ## 2026-12-23 · ExtraPoster: the posters flutter in place once the scroll stops (I8)
 - Changed: in ExtraPoster, both boards, a poster standing still now flutters like paper: a slow wave runs through it, one in 5 s, bending it in an S, its centre staying put. Before, it only floated up and down with a slight tip, because it borrowed the Works page's flight values and bank, turn and air are 0 there. A first cut that flipped the whole sheet from arch to hollow every 2.4 s was turned down (coarse, a V and not an S, too quick). New values `motion.flight.idle`; two new sliders on the home page's Chỉnh poster panel, Độ phấp phới khi dừng and Nhịp phấp phới khi dừng. On the phone the last poster rests 5 px further left, so the flutter never reaches Skills.
 - Commits: see this push.

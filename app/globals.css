@@ -734,7 +734,12 @@ img { display: block; }
 .pinkyRive { position: absolute; display: block; }
 /* Pinky's entrance on /works (components/Pinky.tsx): the drawing comes up out
    of the hole and lands; the file is not drawn until it takes over. */
-.pinkyRive[data-enter]:not([data-entered]) { visibility: hidden; }
+.pinkyRive[data-enter="page"]:not([data-entered]) { visibility: hidden; }
+/* On the Hero only a reload plays it (the head script's `pinkyJump`), the hole
+   opening from the first paint as the preloader's does. */
+html.pinkyJump .pinkyRive[data-enter="reload"] { visibility: hidden; }
+html:not(.pinkyJump) .pinkyStage[data-enter="reload"] { display: none; }
+html.pinkyJump .pinkyStage[data-enter="reload"] .pinkyHole { transform-box: fill-box; transform-origin: center; animation: plHole var(--pl-hole, 0.35s) linear both; }
 .pinkyStage { position: absolute; z-index: var(--layer-character); overflow: visible; pointer-events: none; }
 .pinkyHole { fill: var(--color-hole); }
 
