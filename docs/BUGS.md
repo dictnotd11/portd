@@ -38,7 +38,7 @@ Open or waiting (2026-12-23):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I9 (the owner to look at ExtraPoster while scrolling) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I9, I10 (the owner to look at ExtraPoster while and after scrolling); F12 (the owner to try the snap in Works › Projects) |
 
 ## Which group a task belongs to
 
@@ -136,6 +136,7 @@ Open or waiting (2026-12-23):
 | F9 | Thiết kế · Nội dung | 2026-12-22 (found) | Works › Projects: all 9 projects carry the design's sample copy (Loại, Giới thiệu, Thể loại, Vai trò, Kỹ năng, Chú thích, Tháng 12), and projects 5–9 its year, 2025: not facts about the projects | both | Mở (CMS content) |
 | F10 | Thiết kế · Element: poster | 2026-12-23 | Works page: "poster cứ bị xoay khi lướt chuyển làm chạm mép poster ngay trên": between two slots a poster turned up to 93° and its corner ran 40–81 px into the one above | desktop; on the phone they came within 2–12 px | Đã sửa, chờ chủ xem (see this push): the turn between slots is gone and neighbours keep 32 px apart (`motion.rail.swing`, `flex`, `apart`, `lib/railApart.ts`) |
 | F11 | Thiết kế · Element: Preloader, Pinky | 2026-12-23 | Works page: "ở preloader pinky trồi lên thì phần mask rất ok, nhưng ở trang Works thì mask sai": coming out of the hole she was cut by a straight line at its middle, and her feet were cut again for about 0.25 s as she landed | desktop (the phone /works has no Pinky) | Đã sửa, chờ chủ xem (see this push): the preloader's own drawing and hole mask (`holeClip`), taken off once she is out |
+| F12 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "các poster khi scroll thì snap chậm quá, cảm giác lướt cứ bị trôi chứ không có độ snap lại" | both | Đã sửa, chờ chủ xem (see this push): the reel followed the smooth scroll's whole glide, waited for it to rest, then eased on slowly; now a spring takes it to the project the scroll is headed for at once |
 
 ## G. MoreWorks and Footer
 
@@ -157,6 +158,7 @@ Open or waiting (2026-12-23):
 | I7 | Thiết kế · Responsive | 2026-12-22 (found) | Very wide, low window (2560×1080): the captions were cut by the window's top | desktop | Đã sửa (see this push) |
 | I8 | Thiết kế · Element: poster | 2026-12-23 | Once the scroll stops the posters only float, *như bị đơ*; they should flutter like in the owner's recording, in place, without going left or right | both | Đã sửa, chờ chủ xem (see this push): the flutter borrowed the Works page's flight values, three of them since set to 0; it now has its own (`motion.flight.idle`). The first cut flipped the whole sheet from arch to hollow (*hơi thô, chữ V thay vì chữ S, hơi nhanh*); now a slow S wave runs through the paper |
 | I9 | Thiết kế · Element: poster | 2026-12-24 | *Lúc tôi lướt thì nó bị rung rất là mạnh*: the S flutter mixed with the scroll; it may only run once the section is scrolled through | both | Đã sửa, chờ chủ xem (see this push): the flutter came up whenever the scroll slowed, so also between two turns of the wheel; it now waits for the end of the run |
+| I10 | Kỹ thuật · Cuộn | 2026-12-24 | *Poster khi scroll xong thì bị giật chuyển shape sang quỹ đạo S, cần mượt hơn* | both | Đã sửa, chờ chủ xem (see this push): the time the flutter takes to come up is kept in seconds and was divided as if in milliseconds, so the S came over the sheet in about 0.1 s, at any point of the wave. It now takes about 3 s and grows out of the bow the sheet stands in |
 
 ## H. Page as a whole
 
@@ -196,6 +198,7 @@ Open or waiting (2026-12-23):
 | J11 | Thiết kế · Typo | 2026-12-23 (owner) | Going to a project's page, the name on the pink must come and go word by word, not letter by letter: *sẽ anim word by word thay vì by character, ở cả appear & disappear* | both | Đã sửa, chờ chủ xem (see this push): each word its own mask, in reading order through both lines; other pages' names unchanged |
 | J12 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-23 (owner) | "Ảnh slide đầu tiên bị lệch dưới với cụm nội dung bên phải, tôi muốn phải align top với nhau hết": the first picture began 80 px under the line of the name and the skills. Cause: since #5 the empty `<source>` in `Picture` was an item of the column and took a gap; the pictures also stood 160 px apart (J3 back), 80 on the phone | both | Đã sửa (see this push): the `<source>` is not drawn, `components/Picture.tsx` |
 | J13 | Thiết kế · Element: nút, menu | 2026-12-23 (owner) | *Lúc cụm heading và navigation disappear thì chỉ delay 0.2s thôi, còn khi user scroll lên hết lại slide đầu tiên thì phải cho chúng hiện ra sau 0.1s chứ không bị delay quá lâu*: the row waited 0.34 s after Works started leaving; back at the top, Works Details came back about 1.4 s after the wheel turned up (the whole run backwards, and the glide's last pixels) | desktop | Đã sửa (see this push): `detail.gap`, `detail.back`, `detail.fall`, `detail.home` in `lib/headAway.ts` |
+| J14 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (owner) | *Khi chuyển vào project khác thì cụm prev và next thumbnail bị xám rồi ảnh đẩy vào … tôi muốn thumbnail mỗi bên sẽ từ height 0 đến height hiện tại, chứ không đẩy từ trong box xám, thumbnail sẽ animate từ dưới lên*: the thumbnails stood as grey boxes (`.pdThumb` background) after the pink, then the picture was uncovered top to bottom inside them | desktop | Đã sửa (see this push): the whole thumbnail grows from its bottom edge, picture already in it (`data-fig="up"` in `lib/reveal.ts`); no grey behind it, on the phone too |
 
 ## K. Collect
 

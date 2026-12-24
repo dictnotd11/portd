@@ -193,8 +193,12 @@ export function useFlight(
       holdEnd = end;
       q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
       // The first poster sets off from just past the right edge; at the end
-      // the last stands on the line (endOf).
-      return SPAN.from + (endOf(count, gap) - SPAN.from) * q;
+      // the last stands on the line (endOf), brought to rest over the last
+      // stretch rather than stopped dead.
+      const E = tokens.motion.flight.idle.brake;
+      const pace = 2 / (2 - E);
+      const run = q < 1 - E ? pace * q : 1 - (pace * (1 - q) * (1 - q)) / (2 * E);
+      return SPAN.from + (endOf(count, gap) - SPAN.from) * run;
     };
     /** Places between one poster and the next (motion.flight.spacing). */
     const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing)) * path.spacing;
@@ -304,11 +308,16 @@ export function useFlight(
       const I = tokens.motion.flight.idle;
       if (arrivedAt() < 0) coming = still = 0;
       else {
-        const k = 1 - Math.exp(-dt / Math.max(0.05, I.settle / 2000));
-        coming += ((q > 0.999 ? 1 : 0) - coming) * k;
+        const over = q > 0.999;
+        const k = 1 - Math.exp(-dt / Math.max(0.05, (over ? I.settle : I.leave) / 2));
+        coming += ((over ? 1 : 0) - coming) * k;
         still += (coming - still) * k;
+        if (!over && still < 0.0005) coming = still = 0;
       }
-      turns += railTuning.flightFlutterHz * dt;
+      // The wave sets off from rest, each time from where it follows the bow
+      // the sheets are standing in.
+      if (still === 0) turns = 0;
+      else turns += railTuning.flightFlutterHz * still * dt;
 
       paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
       const mid = path.slots[1].s;
@@ -321,8 +330,7 @@ export function useFlight(
         if (u <= SPAN.from || u >= SPAN.to) continue;
         const pose = poseOf(u);
         if (!reduced) {
-          const ph = m * 2.399;
-          if (still > 0.001) flutter(pose, turns, ph, pose.s / mid, still, railTuning.flightFlutter, I);
+          if (still > 0) flutter(pose, turns, m, pose.s / mid, still, railTuning.flightFlutter, I);
           pose.pitch += lean;
           pose.roll += lean * 0.5;
           pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;

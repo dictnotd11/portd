@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-352 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+359 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -320,10 +320,29 @@ The Works reel.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `motion.reel.lag` | 130ms | Time the reel takes to catch the scroll. |
-| `motion.reel.settle` | 420ms | Time it takes to settle on the nearest project. |
-| `motion.reel.rest` | 140ms | How long the scroll rests before it settles. |
-| `motion.reel.snap` | 0.55 | How strongly it lingers near each project while scrolling, 0 to 1. |
+| `motion.reel.rest` | 120ms | How long the reel must keep to one project before the row under it changes, and how long the scroll rests before the reel lets go of its lean (give). |
+| `motion.reel.snapHz` | 2.4 | The snap: a spring that pulls the reel on to a whole project (owner, 2026-12-24: it drifted). Higher is quicker; 2.4 lands in about 0.35 s. |
+| `motion.reel.snapDamping` | 0.85 | How firmly it stops there: 1 never passes the project, lower passes it and comes back. |
+| `motion.reel.snapHold` | 0.06 | How far past half way the scroll must be for the reel to change project, in projects: keeps it from flickering at the half. |
+| `motion.reel.give` | 0.16 | How much the reel leans with the scroll before it changes project, as a share of the scroll; it springs back once the scroll rests. |
+
+### motion.reel.drag
+
+The reel dragged left or right, by mouse or finger (owner, 2026-12-24).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `motion.reel.drag.slop` | 5 | Screen px before a press becomes a drag. |
+| `motion.reel.drag.turn` | 0.12 | How far a drag must go to change project, in projects. |
+| `motion.reel.drag.throw` | 120ms | How far ahead a flick's speed is read when it is let go. |
+| `motion.reel.drag.edge` | 0.3 | How much the reel follows the hand past the first or last project. |
+
+### motion.reel
+
+The Works reel.
+
+| Token | Value | Use |
+| --- | --- | --- |
 | `motion.reel.rowLeave` | 420ms | Works › Projects: each piece of the outgoing project's row going up behind its own top edge (ease.leave). |
 | `motion.reel.rowEnter` | 720ms | Works › Projects: each piece of the incoming project's row rising from behind its own lower edge (ease.out). |
 | `motion.reel.rowStagger` | 70ms | Works › Projects: between the pieces of one row, left to right (year, type, title, picture, VIEW). |
@@ -558,7 +577,9 @@ Once the run is over (owner, 2026-12-24; never while the posters are still runni
 | `motion.flight.idle.roll` | 0.035 | Radians it rocks in the picture plane, a little behind the sway. |
 | `motion.flight.idle.yaw` | 0.06 | Radians it swings round, on its own slower beat. |
 | `motion.flight.idle.lift` | 7 | Board pixels it rises and falls, at the middle slot's size. |
-| `motion.flight.idle.settle` | 900ms | Time the flutter takes to come up once the run is over (and to die down when the reader scrolls back into it). |
+| `motion.flight.idle.brake` | 0.2 | Share of the run, at its end, over which the posters are brought to rest. |
+| `motion.flight.idle.leave` | 900ms | Time the flutter takes to die down when the reader scrolls back into the run. |
+| `motion.flight.idle.settle` | 1700ms | Time the flutter takes to come up once the run is over: slow, so the sheet passes into the S without a jerk (owner, 2026-12-24). |
 
 ### motion.preloader
 

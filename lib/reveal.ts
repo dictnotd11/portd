@@ -117,9 +117,17 @@ export function intro(
   // A figure on the board (the /works portrait) is uncovered by an edge
   // travelling down it, as figures are elsewhere (lib/scroll.ts); it used to
   // stand there from the first frame (owner, 2026-12-21).
-  const figs = [...root.querySelectorAll<HTMLElement>("[data-fig]:not([data-still])")];
-  if (figs.length) {
-    tl.from(figs, { clipPath: "inset(0% 0% 100% 0%)", duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, hooks.figureAt ?? BEAT * M.heroCue.figure);
+  // `data-fig="up"` grows instead from its bottom edge, box and picture
+  // together, from no height to its own (a project page's PREV. / NEXT
+  // thumbnails, owner 2026-12-24): nothing of the box shows before the picture.
+  const all = [...root.querySelectorAll<HTMLElement>("[data-fig]:not([data-still])")];
+  const at = hooks.figureAt ?? BEAT * M.heroCue.figure;
+  for (const [figs, from] of [
+    [all.filter((f) => f.dataset.fig !== "up"), "inset(0% 0% 100% 0%)"],
+    [all.filter((f) => f.dataset.fig === "up"), "inset(100% 0% 0% 0%)"],
+  ] as const) {
+    if (!figs.length) continue;
+    tl.from(figs, { clipPath: from, duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, at);
     undoMasks.push(() => gsap.set(figs, { clearProps: "clipPath" }));
   }
   lift('[data-reveal="micro"]', BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);
