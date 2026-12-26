@@ -31,8 +31,10 @@ const played = new Set<string>();
  *   skills  MOST FAVORITE PROJECTS and its numbered rows. It comes up once
  *           only `skillsLeft` posters are left on screen; from then on it
  *           runs by the clock, whether or not the reader keeps scrolling.
- *           Rows `rowStagger` apart; each row's rule draws out from the left
- *           to the row's width as its words come up.
+ *           The caption, then the rows `rowStagger` apart; in a row the
+ *           number, the title, then the rule drawing out from the left to the
+ *           row's width, `rowStep` apart (owner, 2026-12-24: one after the
+ *           other, not all at once).
  *
  * The house move: captions and row words lifted whole from behind their own
  * edges, the sentence line by line, nothing fades. The groups are put behind
@@ -89,13 +91,13 @@ export function flightCopy(stick: HTMLElement, board: string, reduced: boolean) 
         t.from(m.shift, { yPercent: liftOf(m.shift), duration: C.lift, immediateRender: true }, 0);
       }
       [...g.querySelectorAll<HTMLElement>("[data-cue-row]")].forEach((row, i) => {
-        const at = C.lift * 0.35 + i * C.rowStagger;
+        const at = C.rowsAt + i * C.rowStagger;
         const words = [...row.querySelectorAll<HTMLElement>("p")];
         const masks = words.map((el) => maskUp(el, M.mask.bleed));
         undo.skills.push(() => masks.forEach((x) => x.done()));
-        t.from(masks.map((x) => x.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration: C.row, immediateRender: true }, at);
+        t.from(masks.map((x) => x.shift), { yPercent: (_: number, el: Element) => liftOf(el), duration: C.row, stagger: C.rowStep, immediateRender: true }, at);
         const rule = row.querySelector<HTMLElement>(".flightRule");
-        if (rule) t.from(rule, { scaleX: 0, duration: C.rule, ease: EASE.out, immediateRender: true, clearProps: "transform" }, at);
+        if (rule) t.from(rule, { scaleX: 0, duration: C.rule, ease: EASE.out, immediateRender: true, clearProps: "transform" }, at + words.length * C.rowStep);
       });
     }
     tl[c] = t;

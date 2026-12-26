@@ -13,11 +13,23 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Figma: phone frames of Works/detail and Collect, text styles on the page Update
+- Changed: in Figma only. Page Update has a Mobile frame in Works/detail (390 wide) and in Collect (the strip's first five panels, 3000 × 839), laid out as the site's phone board, with the words and pictures of the desktop frames beside them. Every text of the page uses a text style, but for 12 indented paragraphs (style detached) and the project's name in Works on Home (32 px, no style of that size). In the phone frames of Home and Archive, words cut into letters or lines are one text again. The two `body/intro` styles no longer carry an indent. No code changed.
+- Commits: see this push (docs only).
+- Checked: 430 of 443 texts read back with a style, the board's own prefix on each; frames looked at by eye. No bug group touches this.
+- Effect: + a type change in one style reaches both boards' frames. − captions of several lines sit tighter in Figma (80%) than on the site (95 to 100%).
+
 ## 2026-12-24 · Design system: phone type on whole numbers, tokens in Figma, frames bound
 - Changed: (1) on the phone board every type size is a whole number and every letter spacing a whole percent, the values Figma has: Me 94.8 → 95 px, Greeting 36.8 → 37, card titles 28.7 → 29, captions 11.3 → 12, copy up to 0.8 px larger. So lines hold what they did, the text boxes of About (bio, two captions) and Services (two captions, the cards' title and copy) are 3–10 px wider or start a few px further left. Desktop is untouched. (2) The Figma file Port 2028 has the 18 colours, 3 fonts and 4 board widths as variables, and 38 text styles in 19 pairs, `desktop/…` and `mobile/…`. (3) Its frames Home, Works, Project Detail, Collect, Section Extra and Tab use them wherever type or colour matched exactly; the phone frames took colours only, their type matches no style.
 - Commits: see this push.
 - Checked (group C by text:audit and by lines; E: E2, E6, E7 at rest on the phone), production build against main, Chromium only: Home, Works, Archive, a project, the 404 at 390 × 664, 375 × 553, 820 × 1180: every text keeps its number of lines, no sideways overflow, page heights the same (a project's page 9 px taller). text:audit and layout:probe: 0 findings. Figma: positions and sizes unchanged in each frame; pictures of Project Detail and Collect identical but for one frame (Option2), which looks the same by eye. Not run: Firefox, WebKit, a real iPhone.
 - Effect: + one set of numbers in Figma and on the site; a colour or style changed once in Figma reaches its frames. − in some paragraphs a word moves to the next line; Figma and `tokens.json` still do not update each other; the phone frames in Figma still carry their own type.
+
+## 2026-12-24 · ExtraPoster: Skills comes up row after row (I11)
+- Changed: in ExtraPoster, both boards, MOST FAVORITE PROJECTS comes up first, then its six rows one after the other, and in each row the number, the title, then the rule. Before, the six rows came up almost at once. Rows 180 ms apart (was 50), `motion.flight.copy.rowStagger`; new tokens `rowsAt` (400 ms), `rowStep` (80 ms). How long each word takes to rise is unchanged.
+- Commits: see this push.
+- Checked (group I: I1–I11), production build, Chromium. From the first row being half up to the sixth, read frame by frame: 1440 × 900 0.24 → 0.89 s, 390 × 664 0.23 → 0.90 s; the last rule whole about 1 s later than before. A wheel turned without pause at 1440 × 900 waits at the end of the hold and is let go once the list is up. 1440 × 900, 1366 × 650, 390 × 664, 820 × 1180, 844 × 390: posters still part-way, fluttering at the end, no page errors, no sideways overflow; reduced motion stands still; text masks on Home 0 findings, both boards. Not run: 2560 × 1080 (timed out here), Firefox, WebKit, a real Mac trackpad or iPhone, layout:probe (no type or layout changed).
+- Effect: + the list reads in order, top to bottom. − a reader who scrolls very fast is held at the end of the section about 1 s longer, once per page load.
 
 ## 2026-12-24 · ExtraPoster: the posters pass smoothly into the S (I10)
 - Changed: in ExtraPoster, both boards, once the section is scrolled through the S grows over about 3 s out of the shape the posters stand in, the wave setting off from rest along the bow they already have; before, it came over them in about 0.1 s (a time in seconds divided as milliseconds). The posters are also brought to rest over the last fifth of the run rather than stopped dead, and scrolled back up the S dies down in about 1 s. Tokens `motion.flight.idle.settle`, `leave`, `brake`.
