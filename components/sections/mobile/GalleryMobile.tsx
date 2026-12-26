@@ -89,7 +89,7 @@ export default function GalleryMobile() {
           {/* The frame's own words. The desktop's Young Workaholic does not fit
               390: Workaholic at this size runs past the board's right edge. */}
           <h2 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(575.08) }} data-field="gallery.phone.big3">{words.gallery.phone.big3}</h2>
-          <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(638.08) }} data-field="gallery.phone.big4">{words.gallery.phone.big4}</p>
+          <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(635.3) }} data-field="gallery.phone.big4">{words.gallery.phone.big4}</p>
 
           <p className="mt mcap11" data-reveal="micro" data-block="intro" style={{ left: r(24), top: capTop("phone", 734.64, "mbody18", "mcap11") }} data-field="site.captions.about">{words.site.captions.about}</p>
           <p className="mt mbody18 wrapText" data-reveal="body" data-block="intro" style={{ left: r(24), top: r(734.64), width: r(285.8), textIndent: r(120) }}>

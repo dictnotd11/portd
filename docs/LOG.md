@@ -4,6 +4,12 @@ What each piece of work changed, and what it did to the owner's work. Newest
 entry first. Every session that pushes adds one entry here in the same push:
 
 ```
+## 2026-12-26 · The site matched to the Figma page Update
+- Changed: (1) Home, both boards: Works now comes before Services (04 · Works, 05 · Services in the CMS). (2) Footer, desktop: a Go to row (HOME, ARCHIVE, WORKS) above the headline; everything under it 68 px lower. (3) A project's page on the phone: Details, the number and the copy hang from one line, 110; pictures 24 px apart; no skills and no thumbnails; PREV. / NEXT as words. (4) Phone: the serif display is 88 px (was 95), and its lines sit where the frames have them; Works' lines a little further apart; Services: (such as) and the bio in their new places, two lines and their CMS fields (Dòng đếm, Câu cuối) removed; Footer: "be a Bye" on one line, the note under it. (5) Desktop project page: CATEGORY and the skills set at 80%, as every upper caption. Left alone: the Archive page and the name on the phone's Works page, which another branch is building from the same frames.
+- Commits: see this push.
+- Checked (groups C, D, E, F, G, J): production build, Chromium only. Read back at 390: the project page and every headline line of Home and Works within 1 to 2 px of the frames. Home scrolled down and quickly back at 1440 × 900 and 390 × 664: Works, Services and Footer run as before, Services is at its default on the way back (E7, E8), no page errors. No sideways overflow at 375, 390, 820, 1024, 1366, 1440 on Home, Works, a project, Archive. text:audit and layout:probe: 0 on Home and a project (both boards) and Works on the phone. Not run: Firefox, WebKit, a real iPhone.
+- Effect: + site and Figma say the same again, and the end of Home leads back to the other pages. − two CMS fields and their text are gone; whoever knew Services as 04 finds it at 05.
+
 ## YYYY-MM-DD · <what was asked, in a few words>
 - Changed: <what is different now, by the map's names>
 - Commits: <short hashes>
@@ -12,6 +18,18 @@ entry first. Every session that pushes adds one entry here in the same push:
 ```
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
+
+## 2026-12-26 · Figma: phone frames of Works/detail and Collect, text styles on the page Update
+- Changed: in Figma only. Page Update has a Mobile frame in Works/detail (390 wide) and in Collect (the strip's first five panels, 3000 × 839), laid out as the site's phone board, with the words and pictures of the desktop frames beside them. Every text of the page uses a text style, but for 12 indented paragraphs (style detached) and the project's name in Works on Home (32 px, no style of that size). In the phone frames of Home and Archive, words cut into letters or lines are one text again. The two `body/intro` styles no longer carry an indent. No code changed.
+- Commits: see this push (docs only).
+- Checked: 430 of 443 texts read back with a style, the board's own prefix on each; frames looked at by eye. No bug group touches this.
+- Effect: + a type change in one style reaches both boards' frames. − captions of several lines sit tighter in Figma (80%) than on the site (95 to 100%).
+
+## 2026-12-24 · Design system: phone type on whole numbers, tokens in Figma, frames bound
+- Changed: (1) on the phone board every type size is a whole number and every letter spacing a whole percent, the values Figma has: Me 94.8 → 95 px, Greeting 36.8 → 37, card titles 28.7 → 29, captions 11.3 → 12, copy up to 0.8 px larger. So lines hold what they did, the text boxes of About (bio, two captions) and Services (two captions, the cards' title and copy) are 3–10 px wider or start a few px further left. Desktop is untouched. (2) The Figma file Port 2028 has the 18 colours, 3 fonts and 4 board widths as variables, and 38 text styles in 19 pairs, `desktop/…` and `mobile/…`. (3) Its frames Home, Works, Project Detail, Collect, Section Extra and Tab use them wherever type or colour matched exactly; the phone frames took colours only, their type matches no style.
+- Commits: see this push.
+- Checked (group C by text:audit and by lines; E: E2, E6, E7 at rest on the phone), production build against main, Chromium only: Home, Works, Archive, a project, the 404 at 390 × 664, 375 × 553, 820 × 1180: every text keeps its number of lines, no sideways overflow, page heights the same (a project's page 9 px taller). text:audit and layout:probe: 0 findings. Figma: positions and sizes unchanged in each frame; pictures of Project Detail and Collect identical but for one frame (Option2), which looks the same by eye. Not run: Firefox, WebKit, a real iPhone.
+- Effect: + one set of numbers in Figma and on the site; a colour or style changed once in Figma reaches its frames. − in some paragraphs a word moves to the next line; Figma and `tokens.json` still do not update each other; the phone frames in Figma still carry their own type.
 
 ## 2026-12-26 · Pinky appears one way, everywhere: one component (A22)
 - Changed: `components/PinkyAppear.tsx` replaces `Pinky.tsx` and its variants; Home (both boards) and the Works page use it, with place and size only. On Works, desktop, she no longer peeks first: she jumps straight out turning round once and falls as fast as on Home, and the posters on the right come on as she lands. Token `heroCue.pinky` is gone.

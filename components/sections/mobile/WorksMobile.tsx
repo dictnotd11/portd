@@ -68,11 +68,11 @@ export default function WorksMobile({ top }: { top: number }) {
       style={{ top: r(top), height: r(M_WORKS_H + M_REEL_RUN) }}
     >
       <div data-stick className="worksStick" style={{ height: r(M_WORKS_H) }}>
-        <p className="mt m37i" style={{ left: r(24), top: y(2359) }} data-field="worksText.headline.small1">{words.worksText.headline.small1}</p>
-        <h2 className="mt m78" style={{ left: r(24), top: y(2432) }} data-field="worksText.headline.big1">{words.worksText.headline.big1}</h2>
-        <p className="mt m78" style={{ left: r(24), top: y(2500) }} data-field="worksText.phone.big4">{words.worksText.phone.big4}</p>
-        <p className="mt m90" style={{ left: r(24), top: y(2558.99) }} data-field="worksText.headline.big5">{words.worksText.headline.big5}</p>
-        <p className="mt m78" style={{ left: r(164.3), top: y(2567.4) }} data-field="worksText.phone.big6">{words.worksText.phone.big6}</p>
+        <p className="mt m37i" style={{ left: r(24), top: y(2364) }} data-field="worksText.headline.small1">{words.worksText.headline.small1}</p>
+        <h2 className="mt m78" style={{ left: r(24), top: y(2431.4) }} data-field="worksText.headline.big1">{words.worksText.headline.big1}</h2>
+        <p className="mt m78" style={{ left: r(24), top: y(2506.3) }} data-field="worksText.phone.big4">{words.worksText.phone.big4}</p>
+        <p className="mt m90" style={{ left: r(24), top: y(2570.9) }} data-field="worksText.headline.big5">{words.worksText.headline.big5}</p>
+        <p className="mt m78" style={{ left: r(164.3), top: y(2579.3) }} data-field="worksText.phone.big6">{words.worksText.phone.big6}</p>
 
         <div className="reelFly" data-reelfly data-block="projects">
           <div className="reel" data-reel>

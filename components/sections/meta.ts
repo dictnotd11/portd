@@ -12,7 +12,7 @@ export const HEIGHTS = {
   services: 842,
   works: 989,
   lively: 788,
-  contact: 723,
+  contact: 791, // 723 until the Go to row came in above the headline (2026-12-26; Figma 112:486).
 } as const;
 
 export type SectionId = keyof typeof HEIGHTS;
@@ -25,8 +25,8 @@ export const ACTIVE: SectionId[] = [
   "hero",
   "flight",
   "about",
-  "services",
   "works",
+  "services",
   "lively",
   "contact",
 ];
