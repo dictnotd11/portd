@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "./motion";
-import { aimOf, glideTo, strollTo, nudge, shiftBy } from "./smoothScroll";
+import { aimOf, glideTo, jumpTo, strollTo, nudge, shiftBy } from "./smoothScroll";
 import { tokens } from "./tokens";
+import { useCrossed } from "./useCrossed";
 
 /**
  * A page that reads sideways and never ends (10 · Collect), driven by the
@@ -73,6 +74,9 @@ export type Strip = {
   open: (among: number[]) => { panel: number; inView: boolean; passed: number[]; seconds: number };
 };
 
+/** Where the page stands, kept for the other board when the window crosses to it. */
+let standing: { panel: number; into: number; start: boolean } | null = null;
+
 export function useStrip(
   refs: {
     section: RefObject<HTMLElement | null>;
@@ -85,6 +89,8 @@ export function useStrip(
   // The slide the run opens on besides its start: a panel, and which time round.
   const opening = useRef<{ panel: number; loop: number } | null>(null);
   const handle = useRef<Strip | null>(null);
+  const crossed = useCrossed();
+  const met = useRef(0);
   useEffect(() => {
     const section = refs.section.current;
     const board = refs.board.current;
@@ -142,10 +148,15 @@ export function useStrip(
     const along = () => Math.max(0, Math.min(deck * LOOPS, -section.getBoundingClientRect().top / s));
 
     const update = () => {
+      if (section.offsetParent === null) return; // the other board is showing now
       const raw = along();
       if (raw === shown) return;
       shown = raw;
       const x = raw % deck;
+      {
+        const n = start.filter((from) => from <= x + 2).length - 1;
+        standing = { panel: n, into: Math.max(0, x - start[n]) / wide[n], start: raw < 1.5 };
+      }
       strip.style.transform = `translate3d(${(-x * u).toFixed(2)}px,0,0)`;
       const vw = section.clientWidth;
       const own = opening.current;
@@ -208,6 +219,7 @@ export function useStrip(
     };
     // A new size: the page stays on the panel it was at, as far into it.
     const refit = () => {
+      if (section.offsetParent === null) return;
       const old = s;
       const at = old ? along() : 0;
       const loop = Math.floor(at / (deck || 1));
@@ -285,7 +297,16 @@ export function useStrip(
       },
     };
 
+    // Turned to the other board, it opens where this one stood (the second
+    // time round, where the headline is not), or at the start if it stood there.
+    const from = crossed && standing && crossed !== met.current ? standing : null;
+    met.current = crossed;
     refit();
+    if (from) {
+      const { panel, into } = from;
+      jumpTo(from.start ? 0 : window.scrollY + section.getBoundingClientRect().top + (deck + start[panel] + into * wide[panel]) * s);
+      update();
+    }
     strip.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", refit);
@@ -305,6 +326,6 @@ export function useStrip(
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, crossed]);
   return handle;
 }

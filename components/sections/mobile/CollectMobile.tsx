@@ -46,7 +46,7 @@ function PhonePanel({ kind, i }: Panel) {
             <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
           </div>
         </div>
-        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1000)} style={{ left: r(340), top: r(28), bottom: r(28), width: r(WIDE[PANELS.find((p) => p.i === i)!.kind as "info" | "story"] - 360) }} />
+        <Pic i={i} src={w.poster} first={i === 0} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1000)} style={{ left: r(340), top: r(28), bottom: r(28), width: r(WIDE[PANELS.find((p) => p.i === i)!.kind as "info" | "story"] - 360) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(20), bottom: r(28), gap: r(8) }}>
           <p className="pdTrim m90" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim m90" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}

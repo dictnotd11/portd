@@ -667,6 +667,14 @@ function cardRail(section: HTMLElement, kills: Kill[]) {
  * gives it, and the row of detail under the headline is whichever project is
  * standing there.
  */
+/**
+ * The project the reel is held on, and when it last was. A window
+ * that changes width unwires the board and wires it again (or the other one):
+ * the reel then opens on this project and not on the first (bug H18). For
+ * `RESUME` ms the scroll is still being put right and is not read.
+ */
+let stood: { k: number; at: number } | null = null;
+const RESUME = 1000;
 function reel(section: HTMLElement, kills: Kill[], instant = false) {
   const fly = section.querySelector<HTMLElement>("[data-reelfly]");
   const strip = section.querySelector<HTMLElement>("[data-reel]");
@@ -776,7 +784,8 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     }
     showRows();
   };
-  kills.push(() => places.forEach((p) => p.wait?.kill()));
+  // A piece on its way out hands its place on when it is gone: not once the board is wired again.
+  kills.push(() => { places.forEach((p) => p.wait?.kill()); gsap.killTweensOf(shifts.flat()); });
   /** Puts project `k`'s row on stage; `cut` skips the motion (reduced motion, a jump). */
   const swap = (k: number, cut = instant) => {
     if (k === onStage) return;
@@ -955,6 +964,17 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   /** The project a drag let go on while the page still has to glide back to the hold. */
   let pick: { k: number; until: number } | null = null;
 
+  // The window has another width: the reel waits as it is to be wired again
+  // (components/ScrollMotion.tsx). The page being put right is no push.
+  const wide = document.documentElement.clientWidth;
+  let stale = false;
+  const sized = () => { stale = document.documentElement.clientWidth !== wide; };
+  window.addEventListener("resize", sized);
+  kills.push(() => window.removeEventListener("resize", sized));
+  /** Until when the reel stands on the project it was on before the board was wired again. */
+  const from = stood && performance.now() - stood.at < RESUME ? stood.k : -1;
+  let resuming = from >= 0 ? performance.now() + RESUME : 0;
+
   /** The way in to the project it is kept on: a cubic from where and how fast it was. */
   let land = { from: 0, v: 0, t: 1, over: 1 };
 
@@ -1003,6 +1023,12 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     const now = performance.now();
     if (!ready || mode !== "held") {
       raw = NaN;
+      return goal;
+    }
+    if (resuming) {
+      if (now < resuming) return goal;
+      resuming = 0;
+      settlePage();
       return goal;
     }
     if (pick) {
@@ -1054,6 +1080,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   };
 
   const step = () => {
+    if (stale) {
+      if (stood) stood.at = performance.now();
+      return;
+    }
+    if (mode === "held" && ready) stood = { k: goal, at: performance.now() };
     if (held?.moving) return;
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
     const to = look(Math.max(dt, 0.004));
@@ -1093,9 +1124,17 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
   });
   kills.push(() => { near.kill(); peek?.kill(); });
   const enter = (state: HoldState) => {
-    if (state === mode) return;
+    if (state === mode || stale) return;
     const first = mode === "";
     mode = state;
+    if (resuming && state === "held") {
+      goal = shown = place.at = from;
+      speed = 0;
+      opened_already();
+      render();
+      follow(goal);
+      return;
+    }
     if (state === "held") { open(); return; }
     if (state === "after") opened_already();
     if (held?.moving || pick) return;
@@ -1124,10 +1163,11 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     touching = e.touches.length > 0;
     byTouch = true;
     pick = null;
+    resuming = 0;
     // What was measured under the finger is the flick; the tail starts now.
     movedAt = performance.now();
   };
-  const wheeled = () => { byTouch = false; pick = null; };
+  const wheeled = () => { byTouch = false; pick = null; resuming = 0; };
   for (const t of ["touchstart", "touchend", "touchcancel"] as const) window.addEventListener(t, finger, { passive: true });
   window.addEventListener("wheel", wheeled, { passive: true });
   kills.push(() => {

@@ -13,6 +13,10 @@
 @font-face {
   font-family: "Moraic";
   src: url("/fonts/moraic-regular.woff2") format("woff2");
+  /* Without its loose accents (U+0300–036F): the face lacks most Vietnamese
+     letters, and the browser set the accent beside the letter (bug H23). Those
+     letters now come whole from Inter. */
+  unicode-range: U+0-2FF, U+370-10FFFF;
   font-weight: 400;
   font-style: normal;
   font-display: block;
@@ -20,6 +24,7 @@
 @font-face {
   font-family: "Moraic";
   src: url("/fonts/moraic-italic.woff2") format("woff2");
+  unicode-range: U+0-2FF, U+370-10FFFF;
   font-weight: 400;
   font-style: italic;
   font-display: block;
@@ -86,6 +91,14 @@ a.label { transition: opacity var(--motion-duration-react) ease; }
 /* A label that rolls says what it has to say by moving, so it does not also
    dim; one that has no roll in it still does. */
 a.label:hover:not(:has(.roll)):not([data-cursor="plain"]) { opacity: .55; }
+
+/* Under a finger a text button answers a little past its own word: the word
+   is 12 to 22 px tall, and WCAG 2.2 asks for 24 (bug H20). Nothing shows, and
+   the mouse, whose cursor takes the word's own shape, is left as it was. */
+@media (hover: none) {
+  :where(a.label) { position: relative; }
+  a.label::after { content: ""; position: absolute; inset: -12px -8px; }
+}
 
 /* ---------- the roll ----------
    The word twice over in a box one word tall. Hovering slides the pair up by
@@ -760,7 +773,7 @@ html.pinkyJump .pinkyStage[data-enter="reload"] .pinkyHole { transform-box: fill
 /* ---------- reveal ---------- */
 /* Until a section's entrance has taken hold of its type, the type is not
    painted — see the head script in app/layout.tsx. */
-html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, img[data-fig]) { visibility: hidden; }
+html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, [data-reveal], img[data-fig]) { visibility: hidden; }
 
 /* The masks the entrances build.
    SplitText clips each word and each line at its own box, and the type on

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, socials, words, works } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
 import { PHONE_RAIL, runOf } from "@/lib/rail";
 import { useRail } from "@/lib/useRail";
@@ -35,9 +36,12 @@ export default function GalleryMobile() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const index = useRail(PHONE_RAIL, RUN, "phoneStep", { section, board, canvas });
 
+  const crossed = useCrossed();
   useEffect(() => {
     const el = section.current;
     if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    // Turned from the other board: the page is open already, its type stands.
+    if (crossed) return el.setAttribute("data-entered", "");
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     fontsReady().then(() => {
@@ -52,7 +56,7 @@ export default function GalleryMobile() {
       cancelled = true;
       cleanup?.();
     };
-  }, []);
+  }, [crossed]);
 
   return (
     <section

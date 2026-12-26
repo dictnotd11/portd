@@ -136,6 +136,9 @@ export default function Cursor() {
         }
         const none = x0 > x1;
         host.style.visibility = none ? "hidden" : "visible";
+        // Chromium can still draw the filter of a hidden, empty layer: a black
+        // square stood where the trail had been (bug H21).
+        host.style.filter = none ? "none" : "";
         if (none) return;
         x0 = Math.floor(x0); y0 = Math.floor(y0);
         const w = Math.ceil((x1 - x0) / 64) * 64, h = Math.ceil((y1 - y0) / 64) * 64;

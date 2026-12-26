@@ -5,6 +5,7 @@ import { Picture } from "@/components/Picture";
 import { numberOf, words, works } from "@/lib/content";
 import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
 import { headAway } from "@/lib/headAway";
 import { fontsReady } from "@/lib/fonts";
@@ -76,6 +77,7 @@ export default function Detail({ index }: { index: number }) {
   // The house entrance: display words rise in their masks, copy line by line.
   // Once it is over (its own masks are down) the headline may make room for
   // the row under it as the page is scrolled (lib/headAway.ts).
+  const crossed = useCrossed();
   useEffect(() => {
     const el = section.current;
     if (!el || el.offsetParent === null) return;
@@ -87,7 +89,8 @@ export default function Detail({ index }: { index: number }) {
       const all = (sel: string) => [...el.querySelectorAll<HTMLElement>(sel)];
       if (!cancelled) away = headAway(all("[data-head]"), all(".pdRise, .pdNav .tab"), still);
     };
-    if (still) follow();
+    // Turned from the other board: the page is open already, its type stands.
+    if (still || crossed) follow();
     else fontsReady().then(() => {
       if (!cancelled) cleanup = intro(el, { onDone: follow });
     });
@@ -96,7 +99,7 @@ export default function Detail({ index }: { index: number }) {
       away?.();
       cleanup?.();
     };
-  }, []);
+  }, [crossed]);
 
   const pager = (which: "prev" | "next") => {
     const j = which === "prev" ? prev : next;

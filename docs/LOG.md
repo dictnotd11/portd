@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · 84 test cases run on every page, technical faults fixed (H18–H24)
+- Changed: turning a tablet or phone, or dragging the window across 1024 px, keeps the reader's place: Home its section and project, the Works page its posters and project, the Archive its slide. The 404 keeps its own tab title. Text buttons answer a finger on at least 24 px. Gone: a black square by the arrow cursor at the foot of Home, two captions flashing on the Hero before the entrance, accents set beside their letter in Vietnamese titles, touch errors in the console. The Archive's first picture is asked for with the page. Nothing in the design moves.
+- Commits: see this push.
+- Checked (groups A, B, C, F, H, I, J, K), production build. Chromium: 14 window sizes, 5 page types; four turns at 1180 × 820, 390 × 664 and 1100 → 1000 wide from eight places on Home: same section, same depth (within 0.06 of its height), same project in Works; swipes on ExtraPoster, Works, the Archive; every Go to tab, VIEW 9 of 9; End, Home, reload, back; reduced motion; preloader; text masks 0 findings on Home, Works, Archive. Firefox 162 and WebKitGTK 2.52: 5 pages × 3 sizes, no page errors, no sideways overflow, no broken pictures, the width change on Home and Works. Not run: a real iPhone, iPad or Mac Safari, Vietnamese titles during their entrance, layout:probe on the Archive.
+- Effect: + a tablet can be turned at any time without losing posters or the place. − after a turn, the place is put right in about half a second, so the page can be seen to settle.
+
 ## 2026-12-24 · ExtraPoster: Skills comes up row after row (I11)
 - Changed: in ExtraPoster, both boards, MOST FAVORITE PROJECTS comes up first, then its six rows one after the other, and in each row the number, the title, then the rule. Before, the six rows came up almost at once. Rows 180 ms apart (was 50), `motion.flight.copy.rowStagger`; new tokens `rowsAt` (400 ms), `rowStep` (80 ms). How long each word takes to rise is unchanged.
 - Commits: see this push.

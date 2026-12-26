@@ -34,11 +34,11 @@ the owner is sorted by it first, then by kind.
 The lettered groups below (by section) only say what to re-check when a part
 of the site is touched; they are not the classification.
 
-Open or waiting (2026-12-24):
+Open or waiting (2026-12-26):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I11 (the owner to look at the rows of Skills); F12–F15 (the owner to try the snap in Works › Projects) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I11 (the owner to look at the rows of Skills); F12–F15 (the owner to try the snap in Works › Projects); from the 84 test cases, waiting for the owner's call: H25 (email on the phone), F16 (project names under a finger), H26 (1024 × 1366), H27 (small type), H28 (English copy) |
 
 ## Which group a task belongs to
 
@@ -143,6 +143,7 @@ Open or waiting (2026-12-24):
 | F13 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects, after F12's first fix: "lướt thì bị khựng, cứ giật giật, cụm content chuyển thì bị giật mất tùm lum" | both | Đã sửa, chờ chủ xem (see this push): the reel leapt a whole project at each half way and stood in between, and a row still leaving was hidden in one frame when the next change came; now it runs evenly with the scroll and lands once, and no row is cut |
 | F14 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (first settled 2026-12-16) | Works › Projects: "khi scroll nhanh và liên tục thì info dự án cứ bị chồng overlap, lỗi này tôi từng nói rồi" | both | Đã sửa, chờ chủ xem (see this push): F13 let a leaving row finish while the next one rose; now each place in the row holds one project's piece at a time |
 | F15 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "phải drag một khoảng dài mới chuyển project được" | both | Đã sửa, chờ chủ xem (see this push): about 20 px instead of 85, from anywhere in the section; found on the way: a drag did nothing just before the page was held or while the row opened, and one begun there could skip a project |
+| F16 | Thiết kế · Element: poster | 2026-12-26 (found) | On the Works page a project's name is only on the cursor: under a finger, tablet and phone, it is never seen | touch | Chờ quyết định |
 
 ## G. MoreWorks and Footer
 
@@ -188,6 +189,17 @@ Open or waiting (2026-12-24):
 | H11 | Kỹ thuật · SEO, bảo mật | 2026-12-22 (found) | An address with no page showed Next's bare 404; no robots.txt, no sitemap, no picture when a link to Home, Works or Archive is shared; no security headers; Archive's tab title said Collect | both | Đã sửa (see this push) |
 | H1 | Kỹ thuật · Cuộn | 2026-12-20 (found, on main before this push too) | Reload lands 1577 px (phone 2225 px) lower when the page is reloaded at the Services fold after it has folded once (visit the bottom, scroll back to the fold, reload). Elsewhere a reload lands where it was | both | Không phải lỗi (2026-12-22): the screen does not move. Re-checked at 1440×900 after a round trip to the Footer: before the reload Services ends at 734 px and Works starts at 734 px, after it the same. Only the scroll number differs, by the Services run, because the page reloads with the hold in place (the fold puts it back on unload, `unfoldInPlace`, on purpose) and it is folded again only once the services are out of the window. Elsewhere the number is equal too (0.25, 0.55, 0.7, 0.85 of the page, and 0.3–0.5 without the round trip, Chromium/WebKit, desktop and phone) |
 | H17 | Kỹ thuật · Công cụ | 2026-12-24 (owner) | *CMS chưa xử lý sync nội dung input của web, thiếu nhiều trang*: headlines, tabs, captions, buttons, page titles, the Works page's photo and the email printed on the cards were typed in the components, about 190 places; Footer, Works page, Detail, Archive and the 404 had no entry of their own | both | Đã sửa (see this push): all of them are CMS fields, and `npm run cms:check` stops a build where the CMS and the site differ |
+| H18 | Kỹ thuật · Cuộn | 2026-12-26 (found, 84 test cases) | A tablet turned on its side, or a window dragged across 1024 px: the Works page lost all its posters for good, the Archive went back to project (01), Home landed on another section. A phone turned: Home landed on another section, Works on another project | both | Đã sửa (see this push): what draws on a board set itself up only for the board shown when the page opened; `lib/useCrossed.ts` sets it up again. `components/KeepPlace.tsx` keeps Home on its section; the reel, the rail and the strip keep their project |
+| H19 | Kỹ thuật · SEO | 2026-12-26 (found, on the live site too) | The 404's tab read Page not found on arrival, then turned into the home page's title | both | Đã sửa (see this push): the title is on the catch-all page too |
+| H20 | Kỹ thuật · Link, bàn phím | 2026-12-26 (found) | Under a finger every text button answered only on its own word, 12 to 22 px tall (WCAG 2.2 asks for 24) | touch | Đã sửa (see this push): 12 px more above and below, 8 px at the sides, nothing shows; the mouse is as before. VIEW, inside its mask, is 22 px and has no neighbour within 24 |
+| H21 | Kỹ thuật · Công cụ vẽ | 2026-12-26 (found, Chromium) | At the foot of Home, with the pointer still, a black 45 px square stood beside the arrow cursor | desktop | Đã sửa (see this push): Chromium drew the filter of the trail's hidden, empty layer; the filter goes with the trail |
+| H22 | Kỹ thuật · Tải trang | 2026-12-26 (found) | SUPER WORKAHOLIC and NGAN NGUYEN showed on the Hero from the first paint, went, and came up with the rest | both | Đã sửa (see this push): both are not `p`, which was all the first-paint rule held back |
+| H23 | Kỹ thuật · Font | 2026-12-26 (found) | A Vietnamese title set some accents beside their letter (Quỹ). Moraic has no drawing for about 100 Vietnamese letters, Swear for none | both | Đã sửa (see this push): those letters come whole from Inter. No Vietnamese is on the site today; a face that has them is the owner's choice |
+| H24 | Kỹ thuật · Công cụ | 2026-12-26 (found) | A finger through ExtraPoster logged errors: the hold asked to stop a scroll that could no longer be stopped | touch | Đã sửa (see this push) |
+| H25 | Thiết kế · Element: nút, menu | 2026-12-26 (found) | No email a finger can press on any phone page: the address on the notes is plain text | phone | Chờ quyết định |
+| H26 | Thiết kế · Responsive | 2026-12-26 (found) | At 1024 × 1366 the Works page and the Archive leave about a third of the screen empty above and as much below | tablet | Chờ quyết định |
+| H27 | Thiết kế · Typo | 2026-12-26 (found) | Type under 11 px: 9.2 at 1366 × 650, 10.5 at 1024 wide, 4.9 on a phone on its side (Works page) | both | Chờ quyết định |
+| H28 | Thiết kế · Nội dung | 2026-12-26 (found) | English slips in the copy: UIUX and UI/UX, clean visual, bridge me to an UI/UX, A.I in, HaAnHuy’ Birthday; Client finds on the phone, Clients find on the desktop | both | Chờ quyết định |
 | — | Kỹ thuật | 2026-12-22 sweep, with smooth scroll | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works`, wheel round trip | both | Sạch |
 | — | Kỹ thuật | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |
 

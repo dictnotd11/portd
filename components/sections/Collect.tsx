@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { Picture } from "@/components/Picture";
 import { numberOf, words, works, type Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
 import { scrubLeave, type LeavePiece } from "@/lib/scrubLeave";
 import { fontsReady } from "@/lib/fonts";
@@ -139,6 +140,7 @@ export function useCollectEntrance(
   const cut = useRef<() => void>(() => {});
   const due = useRef<gsap.core.Tween | null>(null);
 
+  const crossed = useCrossed();
   useEffect(() => {
     const el = section.current;
     const top = head.current;
@@ -190,7 +192,8 @@ export function useCollectEntrance(
     };
     window.addEventListener("resize", onResize);
 
-    if (still) {
+    // Turned from the other board: the page is open already, its type stands.
+    if (still || crossed) {
       el.setAttribute("data-armed", "");
       build();
     } else {
@@ -222,7 +225,7 @@ export function useCollectEntrance(
       ends.current = [];
       gates.current = [];
     };
-  }, [section, head, leave]);
+  }, [section, head, leave, crossed]);
 
   const onEnter = useCallback((i: number) => {
     early.current.add(i);
@@ -307,10 +310,11 @@ export function useCollectEntrance(
  * it (owner, 2026-12-23): the Archive is for looking.
  * `sizes`: how wide the picture is drawn, for the browser to pick its copy by
  * (a frame shows it by cover, so that is more than the frame). Off the window
- * they load as the strip nears them (lib/useStrip.ts).
+ * they load as the strip nears them (lib/useStrip.ts). `first`: the picture the
+ * page opens on, asked for with the page and before the rest.
  */
-export function Pic({ i, src, field, pan, px, sizes, className = "", style }: {
-  i: number; src: string; field: string; pan: number; px?: number; sizes: string; className?: string; style?: React.CSSProperties;
+export function Pic({ i, src, field, pan, px, sizes, first = false, className = "", style }: {
+  i: number; src: string; field: string; pan: number; px?: number; sizes: string; first?: boolean; className?: string; style?: React.CSSProperties;
 }) {
   return (
     <div
@@ -320,7 +324,7 @@ export function Pic({ i, src, field, pan, px, sizes, className = "", style }: {
       data-pan={pan}
       style={style}
     >
-      <Picture src={src} sizes={sizes} alt="" loading="lazy" data-field={field} data-item={i} />
+      <Picture src={src} sizes={sizes} alt="" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} data-field={field} data-item={i} />
     </div>
   );
 }
@@ -361,7 +365,7 @@ function DeskPanel({ kind, i }: Panel) {
             <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
           </div>
         </div>
-        <Pic i={i} src={w.poster} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
+        <Pic i={i} src={w.poster} first={i === 0} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(64), bottom: r(34), gap: r(13) }}>
           <p className="pdTrim d160" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim d160" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
