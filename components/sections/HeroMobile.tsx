@@ -1,6 +1,6 @@
 import { email, intro, nav, socials, words } from "@/lib/content";
 import { PHONE_PATH } from "@/lib/posters";
-import Pinky from "../Pinky";
+import PinkyAppear from "../PinkyAppear";
 import Posters from "../Posters";
 import RedButton from "../RedButton";
 import Tab from "../Tab";
@@ -49,7 +49,7 @@ export default function HeroMobile() {
         ))}
       </nav>
 
-      <Pinky left={127} top={278} width={138.2} enter="reload" />
+      <PinkyAppear left={127} top={278} width={138.2} />
 
       {/* The deck flies through the phone's hero too, on a path fitted to it:
           see PHONE_PATH in lib/posters.ts. */}
