@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Archive: pictures fade in, and drift less (K20, K21)
+- Changed: on the Archive, both boards, every picture fades in over 0.6 s instead of being uncovered by an edge; when each starts is as before. The pictures' parallax is about a third smaller: Ảnh Collect 90 → 60 px, Ảnh Collect 2 60 → 40, the small pictures 30 / 70 → 20 / 46, the pan inside a frame 7% → 5% (phone 6% → 4%). The date and the big text drift as before. New token `motion.collect.enter.fade`; `intro()` takes `figureFade` in its cues, other pages are unchanged.
+- Commits: see this push.
+- Checked (group K: K7, K13, K14, K20, K21), production build, Chromium: 1440 × 800, 1366 × 650, 390 × 664, 820 × 1180, with and without reduced motion: no mask on any picture at any frame, none left half faded, the corner button's landing shown whole, no page errors, no sideways overflow; text:audit 0 on the Archive. A picture is half visible 0.1 s (desktop) and 0.33 s (phone) after its place comes in, median. Not run: Firefox, WebKit, a real iPhone or Mac; the other K entries (their code untouched).
+- Effect: + pictures come in quietly and sit steadier. − less depth between the pictures and the page.
+
 ## 2026-12-26 · Archive: Ngon Dang Website and Phe La Website, the owner's pictures from Figma
 - Changed: **Danh sách Collect**. New item 4, Ngon Dang Website; Phe La Website Redesign is now 5 and the ones after it move down one (OneApp 6 … Corelia Academy 10). Both have Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frames (Figma Update › Collect Detail, 117:2810 and 117:2918), and the categories written there. Phe La's tall picture is the owner's composition in one file (card and person over the grass), with 16% more background for the pan. Intro, note and big paragraph are still the sample copy, as in the frames. Danh sách Project is untouched.
 - Commits: see this push.
