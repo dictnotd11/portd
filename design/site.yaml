@@ -955,7 +955,7 @@ sections:
           items.gallery:
             type: list
             label: Ảnh chi tiết
-            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Để trống thì trang dùng Thumbnail."
+            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Trang Collect lấy lần lượt cho: X.1, X.2, ảnh tràn chiều cao, ba ảnh X.3, ảnh tràn viền; dưới 7 ảnh thì vài ảnh dùng lại. Để trống thì trang dùng Thumbnail."
             item: Ảnh
             min: 0
           items.gallery.image:
@@ -1038,8 +1038,8 @@ sections:
       - id: panels
         name: Panels
         cms: works
-        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
-        phone: "Phone: cùng các khung đó, xếp lại theo chiều cao màn hình; vuốt dọc để chạy ngang."
+        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang gồm năm khung: thông tin (số thứ tự project, tên, ngày, Ảnh Collect); ảnh X.1 và X.2 cùng Ảnh Collect 2; một ảnh tràn chiều cao; ảnh X.3 với Đoạn chữ lớn; một ảnh tràn viền (Ảnh chi tiết cuối cùng). X là số của project. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
+        phone: "Phone và tablet dọc: cùng các khung đó, xếp dọc, cuộn xuống."
         uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery, captions.category, captions.scope ]
         fields:
           items.month:
@@ -1070,22 +1070,27 @@ sections:
           items.note:
             type: longText
             label: Chú thích
-            hint: "Câu ngắn cạnh ảnh nhỏ (01) ở trang Collect, khoảng 3 dòng. Chỉ hiện ở project lẻ (1, 3, 5…)."
+            hint: "Câu ngắn cạnh ảnh nhỏ X.1 ở trang Collect, khoảng 3 dòng."
+            required: false
+          items.story:
+            type: longText
+            label: Đoạn chữ lớn
+            hint: "Đoạn chữ 40px cạnh các ảnh X.3 ở trang Collect, tối đa khoảng 6 dòng. Để trống thì ẩn."
             required: false
           items.live:
             type: url
             label: Link live
-            hint: "Địa chỉ bản đang chạy: hiện Available now, LIVE VERSION ở trang Collect, bấm được. Chỉ hiện ở project chẵn (2, 4, 6…). Để trống thì ẩn."
+            hint: "Địa chỉ bản đang chạy: hiện Available now, LIVE VERSION ở trang Collect, bấm được. Để trống thì ẩn."
             required: false
       - id: live
         name: Live
         cms: collect
-        what: "Hai dòng Available now, LIVE VERSION ở project chẵn có Link live"
+        what: "Hai dòng Available now, LIVE VERSION ở project có Link live"
         fields:
           live:
             type: object
             label: Link live
-            hint: "Hai dòng của link bản đang chạy, chỉ hiện ở project chẵn có Link live."
+            hint: "Hai dòng của link bản đang chạy, chỉ hiện ở project có Link live."
           live.cap:
             type: text
             label: Dòng trên

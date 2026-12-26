@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-385 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+386 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -459,10 +459,10 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.labelMaxWidth` | 190 | The widest a line of that name runs before it breaks, in screen px. |
 | `motion.cursor.labelPadX` | 32 | The lens's room left and right of the name, in screen px (owner, 2026-12-24: the frame's 48 was too big). |
 | `motion.cursor.labelPadY` | 28 | The lens's room above and below the name, in screen px (owner, 2026-12-24: 44 was too big). |
-| `motion.cursor.phoneLabelSize` | 18 | The same lens on the phone's Works page, where it stands at the middle poster's lower left corner (owner, 2026-12-26): the name's size, in px of the 390 board. |
-| `motion.cursor.phoneLabelMaxWidth` | 144 | The widest a line of the phone's name runs before it breaks, in px of the 390 board. |
+| `motion.cursor.phoneLabelSize` | 20 | The same lens on the phone's Works page, where it stands on the middle poster's lower right corner (owner, 2026-12-26; Figma 117:1742): the name's size, in px of the 390 board. |
+| `motion.cursor.phoneLabelMaxWidth` | 136 | The widest a line of the phone's name runs before it breaks, in px of the 390 board. |
 | `motion.cursor.phoneLabelPadX` | 24 | The phone lens's room left and right of the name, in px of the 390 board. |
-| `motion.cursor.phoneLabelPadY` | 21 | The phone lens's room above and below the name, in px of the 390 board. |
+| `motion.cursor.phoneLabelPadY` | 26 | The phone lens's room above and below the name, in px of the 390 board. |
 | `motion.cursor.topIdle` | 80ms | Scroll to top (owner, 2026-12-22): once the page has been read to the end of the Footer, a pointer that has stood still this long, over nothing clickable, starts turning into the scroll-to-top cursor. |
 | `motion.cursor.topIn` | 200ms | The cursor's change from the trail to the scroll-to-top lens with its arrow, and back the moment the pointer moves (owner: 0.2 s). |
 | `motion.cursor.topSize` | 64 | The scroll-to-top lens across, in screen px: a little bigger than the trail's 36 px head. |
@@ -717,6 +717,7 @@ A push is a spring: the deck eases toward the next place and settles there. Damp
 | `motion.rail.push.maxSpeed` | 14 | The fastest the strip runs, in projects per second, when a fast scroll leaves it behind. |
 | `motion.rail.push.chase` | 6 | Left behind, the strip runs at least this many projects per second for every project it is behind (up to maxSpeed), so a fast scroll races the strip past instead of swapping pictures. 0: the spring alone. |
 | `motion.rail.push.leanLag` | 160ms | Time the lean and the curl take to follow the speed. |
+| `motion.rail.push.centred` | 0.06 | How near its place, in projects, a poster counts as in the middle: the name's lens opens there under a finger, and is a circle until then (owner, 2026-12-26). |
 
 ### motion.rail.bob
 

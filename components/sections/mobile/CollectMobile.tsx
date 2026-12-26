@@ -1,31 +1,31 @@
 "use client";
 
 import { useRef, type RefObject } from "react";
-import { numberOf, words, works } from "@/lib/content";
+import { numberOf, partOf, words, works } from "@/lib/content";
 import { useColumn } from "@/lib/useColumn";
 import type { Strip } from "@/lib/useStrip";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
 import { CornerNext } from "../../CornerNext";
 import Tab from "../../Tab";
-import { ARCHIVE_NAV, DEPTH, Lines, Pic, dateOf, picturesOf, useCollectEntrance, useOpening, type CollectPage } from "../Collect";
+import { ARCHIVE_NAV, DEPTH, Lines, Pic, dateOf, picturesOf, useCollectEntrance } from "../Collect";
 
 /**
  * The panels on the phone board, a phone or a tablet standing up, read from
- * top to bottom (owner, 2026-12-26). There is no phone frame: these are the
- * desktop's two layouts, their pieces one under the other on the board's own
- * margins (20 at the sides, copy from 90), pictures as wide as the window
- * lets them be, and every project ends on the picture that fills the window.
- * Each piece is a panel of its own, so it comes in as it is scrolled to.
+ * top to bottom (owner, 2026-12-26; Figma Update › Collect › Mobile): the
+ * desktop's five panels of a project, their pieces one under the other on the
+ * board's own margins (20 at the sides, copy from 90), and both full pictures
+ * as large as the window. Each piece is a panel of its own, so it comes in as
+ * it is scrolled to.
  */
-type Piece = "copy" | "poster" | "date" | "one" | "two" | "portrait" | "name" | "pictures" | "intro" | "wide" | "bleed";
-const INFO: Piece[] = ["copy", "poster", "date", "one", "two", "portrait", "bleed"];
-const STORY: Piece[] = ["name", "pictures", "intro", "wide", "bleed"];
-const PIECES = works.flatMap((w, i) => (i % 2 === 0 ? INFO : STORY.filter((k) => k !== "intro" || w.intro)).map((kind) => ({ kind, i })));
+type Piece = "copy" | "poster" | "date" | "one" | "two" | "portrait" | "tall" | "three" | "story" | "wide" | "bleed";
+const ALL: Piece[] = ["copy", "poster", "date", "one", "two", "portrait", "tall", "three", "story", "wide", "bleed"];
+const PIECES = works.flatMap((w, i) => ALL.filter((k) => k !== "story" || w.story).map((kind) => ({ kind, i })));
 const SLIDES = PIECES.map((p) => p.i);
-const PAGE: CollectPage = { starts: PIECES.flatMap((p, n) => (p.kind === "copy" || p.kind === "name" ? [n] : [])), retold: () => false };
+const STARTS = PIECES.flatMap((p, n) => (p.kind === "copy" ? [n] : []));
+const FULL = (kind: Piece) => kind === "tall" || kind === "bleed";
 const { enterAt, bleedAt } = tokens.motion.collect;
-const ENTER_AT = PIECES.map((p) => (p.kind === "bleed" ? bleedAt : enterAt));
+const ENTER_AT = PIECES.map((p) => (FULL(p.kind) ? bleedAt : enterAt));
 
 const HEADING = { color: "var(--color-heading)" } as const;
 const D = DEPTH.phone;
@@ -36,19 +36,19 @@ const Cut = ({ ratio, ...o }: { ratio: string } & Omit<React.ComponentProps<type
 function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
   const w = works[i];
   const pics = picturesOf(w);
-  const number = (n: number) => <p className="pdTrim mh26 colcNo" data-reveal="eyebrow" style={HEADING}>({numberOf(n)})</p>;
-  const title = <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title" data-item={i} style={HEADING}>{w.title}</h2>;
+  const number = (n: string) => <p className="pdTrim mh26" data-reveal="eyebrow" style={HEADING}>({n})</p>;
   const categories = <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ lineHeight: 1 }}><Lines of={w.categories} /></p>;
 
   switch (kind) {
+    case "tall":
     case "bleed":
-      return <Pic i={i} src={pics.bleed} field="works.items.gallery.image" pan={D.pan} sizes="max(100vw, 116vh)" className="colBleedPic" />;
+      return <Pic i={i} src={pics[kind]} field="works.items.gallery.image" pan={D.pan} sizes="max(100vw, 116vh)" className="colBleedPic" />;
     case "copy":
       return (
         <div className="colcRow colcTop">
-          {number(i)}
+          {number(numberOf(i))}
           <div className="colcCopy">
-            {title}
+            <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title" data-item={i} style={HEADING}>{w.title}</h2>
             {w.intro && <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i} style={HEADING}>{w.intro}</p>}
             <div className="pdmMeta" style={{ gridTemplateColumns: `${r(80)} 1fr`, rowGap: r(20), marginTop: r(8) }}>
               <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.category">{words.site.captions.category}</p>
@@ -75,7 +75,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
       const first = kind === "one";
       return (
         <div className="colcRow" data-px={first ? D.row : D.row2}>
-          {number(first ? 0 : 1)}
+          {number(partOf(i, first ? 1 : 2))}
           <div className="colcSmall">
             <Cut ratio="1" i={i} src={first ? pics.one : pics.two} field="works.items.gallery.image" sizes="85vw" />
             <div className="colcNote">
@@ -88,20 +88,21 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
     }
     case "portrait":
       return <div className="colcIn"><Cut ratio="574 / 732" i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" sizes="190vw" /></div>;
-    case "name":
-      return <div className="colcRow colcTop">{number(i)}{title}</div>;
-    case "pictures":
+    case "three":
       return (
-        <div className="colcPair">
-          <div className="colcCopy">
-            <Cut ratio="205 / 267" i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" sizes="80vw" />
-            {categories}
+        <div className="colcRow">
+          {number(partOf(i, 3))}
+          <div className="colcPair">
+            <div className="colcCopy">
+              <Cut ratio="205 / 267" i={i} src={pics.three[0]} field="works.items.gallery.image works.items.portrait" sizes="65vw" />
+              {categories}
+            </div>
+            <Cut ratio="316 / 396" i={i} src={pics.three[1]} field="works.items.gallery.image" sizes="100vw" />
           </div>
-          <Cut ratio="316 / 396" i={i} src={pics.one} field="works.items.gallery.image" sizes="130vw" />
         </div>
       );
-    case "intro":
-      return <p className="mh26 wrapText colcIntro" data-px={D.text} data-reveal="body" data-field="works.items.intro" data-item={i}>{w.intro}</p>;
+    case "story":
+      return <p className="mh26 wrapText colcStory" data-px={D.text} data-reveal="body" data-field="works.items.story" data-item={i}>{w.story}</p>;
     case "wide":
       return (
         <div className="colcIn colcCopy">
@@ -111,7 +112,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
               <span className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
             </a>
           )}
-          <Cut ratio="316 / 231" i={i} src={pics.two} field="works.items.gallery.image" sizes="100vw" />
+          <Cut ratio="316 / 231" i={i} src={pics.three[2]} field="works.items.gallery.image" sizes="100vw" />
         </div>
       );
   }
@@ -123,7 +124,7 @@ export default function CollectMobile() {
   const column = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const run = useRef<RefObject<Strip | null> | null>(null);
-  const { onEnter, onMove, onPress, next } = useCollectEntrance(section, head, tokens.motion.collect.phoneLeave, run, useOpening(), PAGE);
+  const { onEnter, onMove, onPress, next } = useCollectEntrance(section, head, tokens.motion.collect.phoneLeave, run, STARTS);
   run.current = useColumn({ section, column, head }, { slides: SLIDES, enterAt: ENTER_AT, onEnter, onMove });
 
   return (
@@ -144,7 +145,7 @@ export default function CollectMobile() {
       </div>
       <div ref={column} className="colcColumn" data-block="panels">
         {PIECES.map((p, n) => (
-          <article key={n} className={`colcPanel colcPanel--${p.kind}`} data-panel={n}><PiecePanel {...p} /></article>
+          <article key={n} className={`colcPanel colcPanel--${p.kind}${FULL(p.kind) ? " colcPanel--full" : ""}`} data-panel={n}><PiecePanel {...p} /></article>
         ))}
       </div>
     </section>

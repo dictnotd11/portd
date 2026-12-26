@@ -31,7 +31,7 @@ const LIST = ALL.items;
 /** The panel's groups. A field the spec adds later lands in "Khác". */
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Thông tin", keys: ["title", "tail", "year", "month", "kind", "scope", "live"] },
-  { title: "Nội dung", keys: ["intro", "note", "categories", "skills"] },
+  { title: "Nội dung", keys: ["intro", "note", "story", "categories", "skills"] },
   { title: "Ảnh", keys: ["image", "poster", "portrait", "gallery"] },
 ];
 const KNOWN = new Set(GROUPS.flatMap((g) => g.keys));

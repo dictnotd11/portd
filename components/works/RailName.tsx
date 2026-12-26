@@ -11,36 +11,39 @@ import { useCrossed } from "@/lib/useCrossed";
 
 const C = tokens.motion.cursor;
 /**
- * On each board, in its own px: where the lens stands (its left edge and its
- * middle), the box it is drawn in (room for the longest name and the torn
+ * On each board, in its own px: the middle of the lens and the furthest right it
+ * may reach, the box it is drawn in (room for the longest name and the torn
  * edge), and the name's size and the room round it.
  */
 const BOARDS = {
   phone: {
-    board: 390, at: { left: 40, middle: 474 }, box: { left: 28, top: 412, width: 260, height: 124 },
-    size: C.phoneLabelSize, max: C.phoneLabelMaxWidth, padX: C.phoneLabelPadX, padY: C.phoneLabelPadY,
+    board: 390, at: { x: 294, y: 456, right: 386 }, box: { left: 190, top: 380, width: 200, height: 152 },
+    tracking: -0.02, size: C.phoneLabelSize, max: C.phoneLabelMaxWidth, padX: C.phoneLabelPadX, padY: C.phoneLabelPadY,
   },
   // A tablet, or a phone on its side: the cursor's own sizes, for a finger only.
   desk: {
-    board: 1440, at: { left: 884, middle: 636 }, box: { left: 868, top: 550, width: 330, height: 172 },
-    size: C.labelSize, max: C.labelMaxWidth, padX: C.labelPadX, padY: C.labelPadY,
+    board: 1440, at: { x: 1006, y: 636, right: 1190 }, box: { left: 868, top: 550, width: 330, height: 172 },
+    tracking: -0.05, size: C.labelSize, max: C.labelMaxWidth, padX: C.labelPadX, padY: C.labelPadY,
   },
 } as const;
 
 /**
  * The cursor's name lens on the Works page under a finger (owner, 2026-12-26: *đưa
  * phần cursor hover xuống mobile nhưng không trigger khi hover mà sẽ cứ ở
- * đó*). A finger has no cursor, so the lens does not follow anything: it
- * stands at the middle poster's lower left corner, a little under it, opens
- * once the strip has run in, and stays. Another project in the middle changes
- * the name as it changes on the cursor: the old one up behind its masks, the
- * new one from below, the pink easing to the new size.
+ * đó*). A finger has no cursor, so the lens does not follow anything: on the
+ * phone it stands on the middle poster's lower right corner (Figma 117:1742).
+ * While the strip is on the move it is a small circle, the size of the
+ * cursor's head; once a poster has come to the middle it opens round that
+ * project's name (owner, 2026-12-26: *cursor sẽ thu nhỏ lại thành 1 shape
+ * tròn cho đến khi một thumbnail đã focus ở center thì mới expand ra lại*).
+ * The old name goes up behind its masks as the circle closes, the new one
+ * comes from below as it opens.
  *
  * It lies over the strip's canvas, on a layer laid out as the board is, and
  * lets the finger through to the poster.
  */
 export default function RailName({ name, on }: { name: string; on: keyof typeof BOARDS }) {
-  const { board, at: AT, box: BOX, size, max, padX, padY } = BOARDS[on];
+  const { board, at: AT, box: BOX, tracking, size, max, padX, padY } = BOARDS[on];
   const host = useRef<HTMLDivElement>(null);
   const want = useRef(name);
   want.current = name;
@@ -58,6 +61,7 @@ export default function RailName({ name, on }: { name: string; on: keyof typeof 
     const goal = { w: 0, h: 0, x: 0 };
     let node: HTMLElement | null = null;
     let shown = "";
+    let state: "none" | "circle" | "name" = "none";
     let unit = 0;
     let boil = 0;
     let last = performance.now();
@@ -69,29 +73,38 @@ export default function RailName({ name, on }: { name: string; on: keyof typeof 
       node?.remove();
       node = null;
       shown = "";
+      state = "none";
     };
-    const set = (text: string) => {
-      const replacing = !!node && !still;
-      if (node) {
-        if (replacing) sendOff(node, leaving);
-        else node.remove();
-      }
-      node = buildName(text, { size: size * unit, maxWidth: max * unit });
+    const aim = (gw: number, gh: number) => {
+      goal.w = gw;
+      goal.h = gh;
+      // Centred on its place, a wide one kept inside the board.
+      goal.x = Math.min(AT.x * unit, AT.right * unit - gw / 2) - BOX.left * unit;
+      // It opens where it stands, out of its own middle.
+      if (w.v === 0) x.set(goal.x);
+      if (still) { w.set(goal.w); h.set(goal.h); x.set(goal.x); }
+      else { w.start(C.shapeIn); h.start(C.shapeIn); x.start(C.shapeIn); }
+    };
+    /** The strip is on the move: the name leaves and the pink closes to a circle. */
+    const close = () => {
+      if (node) sendOff(node, leaving);
+      node = null;
+      shown = "";
+      state = "circle";
+      aim(C.size * unit, C.size * unit);
+    };
+    const open = (text: string) => {
+      node?.remove();
+      node = buildName(text, { size: size * unit, maxWidth: max * unit, tracking });
       el.appendChild(node);
       shown = text;
+      state = "name";
       const nw = node.offsetWidth, nh = node.offsetHeight;
-      goal.w = nw + 2 * padX * unit;
-      goal.h = nh + 2 * padY * unit;
-      goal.x = (AT.left - BOX.left) * unit + goal.w / 2;
-      node.style.transform = `translate(${goal.x - nw / 2}px, ${(AT.middle - BOX.top) * unit - nh / 2}px)`;
+      aim(nw + 2 * padX * unit, nh + 2 * padY * unit);
+      node.style.transform = `translate(${goal.x - nw / 2}px, ${(AT.y - BOX.top) * unit - nh / 2}px)`;
       maskLines(node, el.getBoundingClientRect().width / el.offsetWidth || 1);
-      if (replacing) riseName(node);
-      // It opens where it stands, out of its own middle.
-      if (still) { w.set(goal.w); h.set(goal.h); x.set(goal.x); }
-      else {
-        if (!replacing && w.v === 0) x.set(goal.x);
-        w.start(C.shapeIn); h.start(C.shapeIn); x.start(C.shapeIn);
-      }
+      // The pink is part open by the time the name comes.
+      if (!still) riseName(node, C.shapeIn * 0.4);
     };
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
@@ -100,9 +113,13 @@ export default function RailName({ name, on }: { name: string; on: keyof typeof 
       last = now;
       const u = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
       if (u !== unit) { unit = u; clear(); w.set(0); h.set(0); }
-      // Not before the strip has run in and the named project is the one in the middle (lib/useRail.ts).
-      if (!shown && !sec.hasAttribute("data-rail-home")) return;
-      if (want.current !== shown) set(want.current);
+      // Not before the strip has run in (lib/useRail.ts); then a circle until a poster is in place.
+      const centred = sec.hasAttribute("data-rail-centred");
+      if (state === "none" && !sec.hasAttribute("data-rail-home")) return;
+      if (centred ? want.current !== shown : state !== "circle") {
+        if (still || centred) open(want.current);
+        else close();
+      }
       w.step(goal.w, dt); h.step(goal.h, dt); x.step(goal.x, dt);
       if (still) { w.set(goal.w); h.set(goal.h); x.set(goal.x); }
       else boil += dt * C.jagSpeed;
@@ -110,7 +127,7 @@ export default function RailName({ name, on }: { name: string; on: keyof typeof 
       // Round while it is small, as the cursor's lens is.
       const amp = (still ? 0 : C.jag * unit) * Math.min(1, Math.max(0, Math.min(w.v, h.v) - C.size * unit) / (24 * unit));
       el.style.visibility = "visible";
-      el.style.clipPath = tornPolygon(x.v, (AT.middle - BOX.top) * unit, w.v, h.v, { pad: 0, amp, grain: C.jagScale / unit, boil, screen: true });
+      el.style.clipPath = tornPolygon(x.v, (AT.y - BOX.top) * unit, w.v, h.v, { pad: 0, amp, grain: C.jagScale / unit, boil, screen: true });
     };
     frame = requestAnimationFrame(loop);
     return () => {
@@ -118,7 +135,7 @@ export default function RailName({ name, on }: { name: string; on: keyof typeof 
       clear();
       el.style.visibility = "hidden";
     };
-  }, [crossed, on, AT, BOX, size, max, padX, padY]);
+  }, [crossed, on, AT, BOX, tracking, size, max, padX, padY]);
 
   return (
     <div className="galleryOver" aria-hidden style={{ width: r(board) }}>

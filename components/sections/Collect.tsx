@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { Picture } from "@/components/Picture";
-import { numberOf, words, works, type Work } from "@/lib/content";
+import { numberOf, partOf, words, works, type Work } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
@@ -23,6 +23,10 @@ export const ARCHIVE_NAV = goTo("archive");
 /** The board as drawn (Figma Port 2028 › Collect, 63:150 and the frames after it): one panel. */
 const W = 1440;
 const H = 800;
+/** The tall picture is not quite the frame's width (116:1729). */
+const TALL = 1298;
+/** A panel's width, design px; null is the window's. */
+const widthOf = (kind: Panel["kind"]) => (kind === "bleed" ? null : kind === "tall" ? TALL : W);
 
 /**
  * How far each piece sits from its place as its panel crosses the window,
@@ -36,49 +40,41 @@ export const DEPTH = {
 } as const;
 
 /**
- * A project is a slide, and a slide always ends on a picture that bleeds to
- * the window's edges (owner, 2026-12-22). Two layouts take turns down the
- * list: `info` then `pair` (Figma 72:1240, 72:1036), or `story` (72:1107).
+ * A project is a slide (owner, 2026-12-26; Figma Update › Collect, 116:1690):
+ * `info`, with the project's own number; `pair`, pictures X.1 and X.2; a
+ * picture as tall as the window; `story`, the X.3 pictures and the big
+ * paragraph; and a picture that bleeds to the window's edges, which always
+ * ends it. X is the project's number, not its place in a list of pictures.
  */
-export type Panel = { kind: "info" | "pair" | "story" | "bleed"; i: number };
-export const PANELS: Panel[] = works.flatMap((_, i): Panel[] =>
-  i % 2 === 0
-    ? [{ kind: "info", i }, { kind: "pair", i }, { kind: "bleed", i }]
-    : [{ kind: "story", i }, { kind: "bleed", i }],
-);
+export type Panel = { kind: "info" | "pair" | "tall" | "story" | "bleed"; i: number };
+export const PANELS: Panel[] = works.flatMap((_, i) => (["info", "pair", "tall", "story", "bleed"] as const).map((kind) => ({ kind, i })));
 
 /** The panels a project starts on: where the corner button goes. */
-const STARTS = PANELS.flatMap((p, n) => (p.kind === "info" || p.kind === "story" ? [n] : []));
-
-/** What a board tells the entrance about its panels: those a project starts on, and those told in another layout as the opening. */
-export type CollectPage = { starts: number[]; retold: (panel: number) => boolean };
-const DESK: CollectPage = { starts: STARTS, retold: (n) => PANELS[n].kind === "story" };
+const STARTS = PANELS.flatMap((p, n) => (p.kind === "info" ? [n] : []));
 
 /**
- * The corner button's part of the page (owner, 2026-12-23): *item index tiếp
- * theo sẽ thế chỗ thành slide đầu tiên, và cứ như vậy*. Pressed, the page
- * glides on to the next project, which becomes the slide the page opens on:
- * the headline and the Go to row come back down over it, and leave again as
- * the reader scrolls on. A project whose own layout (`story`) has its pictures
- * where the headline stands is told in the opening layout (`info`) for as long
- * as it is the opening, and has its own back once out of sight.
+ * A project's Ảnh chi tiết over the slide, in the order they come: X.1, X.2,
+ * the tall one, the three of X.3, the one that bleeds. With fewer than seven,
+ * the full pictures keep the last two and X.3 shows the first ones again,
+ * beside Ảnh Collect 2.
  */
-export function useOpening() {
-  const [told, setTold] = useState<number[]>([]);
-  const kindOf = (n: number) => (told.includes(n) ? "info" : PANELS[n].kind);
-  return { told, setTold, kindOf };
-}
-
-/** A project's pictures for the strip: the last one bleeds, the ones after the first fill the small frames. */
 export function picturesOf(w: Work) {
   const g = w.gallery;
-  return { one: g[1 % g.length], two: g[2 % g.length], bleed: g[g.length - 1] };
+  const n = g.length;
+  const all = n >= 7;
+  return {
+    one: g[0],
+    two: g[1 % n],
+    tall: all ? g[2] : g[Math.max(0, n - 2)],
+    three: all ? [g[3], g[4], g[5]] : [w.portrait, g[1 % n], g[0]],
+    bleed: g[n - 1],
+  };
 }
 
 const M = tokens.motion.collect;
 
 /** Each panel's entrance starts as its left edge passes this share of the window on its way in. */
-export const ENTER_AT = PANELS.map((p) => (p.kind === "bleed" ? M.bleedAt : M.enterAt));
+export const ENTER_AT = PANELS.map((p) => (p.kind === "bleed" || p.kind === "tall" ? M.bleedAt : M.enterAt));
 
 /** "12 . 2025": the month in purple, the rest faint; no month, the year alone. */
 export function dateOf(w: Work): { lead: string; rest: string } {
@@ -125,14 +121,13 @@ export function useCollectEntrance(
   head: RefObject<HTMLElement | null>,
   leave: number,
   strip: RefObject<RefObject<Strip | null> | null>,
-  { told, setTold }: ReturnType<typeof useOpening>,
-  page = DESK,
+  starts = STARTS,
 ) {
   const next = useRef<CornerNextHandle>(null);
   // From a press until the page is nearly on its new opening: 1 holds the
   // headline away, however near the next project was.
   const hold = useRef({ v: 0 });
-  const landing = useRef<{ byKey: boolean; panel: number } | null>(null);
+  const landing = useRef<{ byKey: boolean } | null>(null);
   const gates = useRef<(() => void)[]>([]);
   // Takes a panel's entrance down, wherever it has got to: its type and pictures stand as they are.
   const ends = useRef<((() => void) | undefined)[]>([]);
@@ -247,12 +242,9 @@ export function useCollectEntrance(
     if (at.landed && landing.current) {
       // The button is gone: a reader on the keyboard goes on from the Go to row.
       if (landing.current.byKey) requestAnimationFrame(() => head.current?.querySelector<HTMLElement>(".tab a")?.focus({ preventScroll: true }));
-      // What the page opened on before is out of sight now: its own layout again.
-      const { panel } = landing.current;
       landing.current = null;
-      setTold((t) => (t.some((n) => n !== panel) ? t.filter((n) => n === panel) : t));
     }
-  }, [head, leave, setTold]);
+  }, [head, leave]);
 
   const onPress = useCallback((byKey: boolean) => {
     const s = strip.current?.current;
@@ -261,7 +253,7 @@ export function useCollectEntrance(
     const still = prefersReducedMotion();
     cut.current();
     hold.current.v = 1;
-    const { panel, inView, passed, seconds } = s.open(page.starts);
+    const { passed, seconds } = s.open(starts);
     // What the glide sweeps by goes too fast for an entrance: it stands there
     // whole, or the window would pass by empty.
     for (const n of passed) {
@@ -270,7 +262,7 @@ export function useCollectEntrance(
       ends.current[n]?.();
       ends.current[n] = undefined;
     }
-    landing.current = { byKey, panel };
+    landing.current = { byKey };
     // The headline comes in as it does when the page opens, by the clock and
     // at its own pace, once the glide is slowing down (owner, 2026-12-23: run
     // by the glide it came down in a rush). A reader who has taken the page
@@ -282,30 +274,7 @@ export function useCollectEntrance(
       if (still || along.current > window.innerWidth / 2) move.current();
       else replay.current();
     });
-    if (!page.retold(panel)) return;
-    // Told in another layout: what already shows of the old one is wiped up first.
-    const old = el.querySelector<HTMLElement>(`[data-panel="${panel}"] > .colLayout`);
-    const swap = () => { setTold((t) => (t.includes(panel) ? t : [...t, panel])); };
-    if (!old || !inView || still) return swap();
-    gsap.fromTo(old, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: tokens.motion.duration.react, ease: "power2.in", onComplete: swap });
-  }, [section, setTold, strip, page]);
-
-  // A panel told in another layout: its type and pictures are armed again and played like
-  // any other's, as it comes in.
-  const was = useRef<number[]>([]);
-  useLayoutEffect(() => {
-    const changed = [...was.current, ...told].filter((n) => was.current.includes(n) !== told.includes(n));
-    was.current = told;
-    const el = section.current;
-    if (!el || el.offsetParent === null || prefersReducedMotion()) return;
-    for (const n of changed) {
-      const p = el.querySelector<HTMLElement>(`[data-panel="${n}"]`);
-      if (!p) continue;
-      early.current.delete(n);
-      ends.current[n]?.();
-      ends.current[n] = panelIntro(p, new Promise<void>((go) => { gates.current[n] = go; }));
-    }
-  }, [told, section]);
+  }, [section, strip, starts]);
 
   return { onEnter, onMove, onPress, next };
 }
@@ -350,7 +319,7 @@ function DeskPanel({ kind, i }: Panel) {
   const w = works[i];
   const pics = picturesOf(w);
   const D = DEPTH.desk;
-  if (kind === "bleed") return <Pic i={i} src={pics.bleed} field="works.items.gallery.image" pan={D.pan} sizes={BLEED_SIZES} className="colBleedPic" />;
+  if (kind === "bleed" || kind === "tall") return <Pic i={i} src={pics[kind]} field="works.items.gallery.image" pan={D.pan} sizes={BLEED_SIZES} className="colBleedPic" />;
 
   if (kind === "info") {
     const date = dateOf(w);
@@ -382,7 +351,7 @@ function DeskPanel({ kind, i }: Panel) {
   if (kind === "pair") {
     const row = (n: number, top: number, src: string, note: string, px: number) => (
       <div className="colRow" data-px={px} style={{ top: r(top), height: r(205) }}>
-        <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({numberOf(n)})</p>
+        <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({partOf(i, n)})</p>
         <Pic i={i} src={src} field="works.items.gallery.image" pan={D.pan} sizes={wide(365)} style={{ left: r(285), top: 0, width: r(205), height: r(205) }} />
         {note && <p className="t b16 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(507), top: r(1), width: r(205), ...HEADING }}>{note}</p>}
         <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(507), bottom: 0, lineHeight: 1 }}><Lines of={w.categories} /></p>
@@ -390,8 +359,8 @@ function DeskPanel({ kind, i }: Panel) {
     );
     return (
       <>
-        {row(0, 33, pics.one, w.note, D.row)}
-        {row(1, 325, pics.two, "", D.row2)}
+        {row(1, 33, pics.one, w.note, D.row)}
+        {row(2, 325, pics.two, "", D.row2)}
         <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" px={D.second} pan={D.pan} sizes={wide(1300)} style={{ left: r(839), top: r(34), width: r(574), height: r(732) }} />
       </>
     );
@@ -399,20 +368,19 @@ function DeskPanel({ kind, i }: Panel) {
 
   return (
     <>
-      <h2 className="sr-only">{w.title}</h2>
-      <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({numberOf(i)})</p>
-      <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" pan={D.pan} sizes={wide(475)} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
+      <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({partOf(i, 3)})</p>
+      <Pic i={i} src={pics.three[0]} field="works.items.gallery.image works.items.portrait" pan={D.pan} sizes={wide(475)} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
       <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440), lineHeight: 1 }}><Lines of={w.categories} /></p>
-      <Pic i={i} src={pics.one} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
+      <Pic i={i} src={pics.three[1]} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (
         <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
           <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
           <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
         </a>
       )}
-      <Pic i={i} src={pics.two} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
-      {w.intro && (
-        <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="works.items.intro" data-item={i} style={{ left: r(617), top: r(533), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.intro}</p>
+      <Pic i={i} src={pics.three[2]} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
+      {w.story && (
+        <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="works.items.story" data-item={i} style={{ left: r(617), top: r(533), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.story}</p>
       )}
     </>
   );
@@ -421,8 +389,8 @@ function DeskPanel({ kind, i }: Panel) {
 /**
  * The Collect page on the desktop board (10 · Collect).
  *
- * Every project in Works › Projects is a slide of panels the frame's size,
- * closed by a picture that bleeds; the ordinary scroll runs them sideways and
+ * Every project in Works › Projects is a slide of five panels, closed by a
+ * picture that bleeds; the ordinary scroll runs them sideways and
  * the last is followed by the first, without end (lib/useStrip.ts). The
  * headline and the Go to row are the page's opening only: they stand over
  * the first panel, leave as the scroll starts and are not there on the next
@@ -438,25 +406,22 @@ export default function Collect() {
   const strip = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const run = useRef<RefObject<Strip | null> | null>(null);
-  const opening = useOpening();
-  const { onEnter, onMove, onPress, next } = useCollectEntrance(section, head, tokens.motion.collect.leave, run, opening);
+  const { onEnter, onMove, onPress, next } = useCollectEntrance(section, head, tokens.motion.collect.leave, run);
 
   run.current = useStrip(
     { section, board, strip },
     {
       slides: PANELS.map((p) => p.i),
-      widths: PANELS.map((p) => (p.kind === "bleed" ? null : W)),
+      widths: PANELS.map((p) => widthOf(p.kind)),
       height: H,
       enterAt: ENTER_AT,
       fit: (u) => Math.max(tokens.motion.hold.smallest, Math.min(1, window.innerHeight / (H * u))),
       onEnter,
       onMove,
-      version: opening.told.join(),
     },
   );
 
-  const bleeds = works.length;
-  const vars = { "--loops": LOOPS, "--n": PANELS.length - bleeds, "--bleeds": bleeds, "--small": tokens.motion.hold.smallest } as React.CSSProperties;
+  const vars = { "--loops": LOOPS, "--n": PANELS.reduce((a, p) => a + (widthOf(p.kind) ?? 0), 0) / W, "--bleeds": works.length, "--small": tokens.motion.hold.smallest } as React.CSSProperties;
   return (
     <section ref={section} id="collect" data-section="collect" className="col" style={vars}>
       <div className="colStick">
@@ -475,8 +440,8 @@ export default function Collect() {
 
           <div ref={strip} className="colStrip" data-block="panels">
             {PANELS.map((p, n) => (
-              <article key={n} className={`colPanel${p.kind === "bleed" ? " colBleed" : ""}`} data-panel={n} style={{ left: `calc(${n} * 90rem)`, width: p.kind === "bleed" ? undefined : r(W) }}>
-                <div key={opening.kindOf(n)} className="colLayout"><DeskPanel kind={opening.kindOf(n)} i={p.i} /></div>
+              <article key={n} className={`colPanel${p.kind === "bleed" || p.kind === "tall" ? " colBleed" : ""}`} data-panel={n} style={{ left: `calc(${n} * 90rem)`, width: p.kind === "bleed" ? undefined : r(widthOf(p.kind)!) }}>
+                <div className="colLayout"><DeskPanel {...p} /></div>
               </article>
             ))}
           </div>

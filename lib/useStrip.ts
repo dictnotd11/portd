@@ -54,8 +54,6 @@ export type StripOptions = {
   onEnter: (i: number) => void;
   /** Called whenever the strip has moved. */
   onMove?: (at: StripPlace) => void;
-  /** Something about the panels' contents: a new value reads them again. */
-  version?: string;
 };
 
 /**
@@ -88,7 +86,7 @@ export function useStrip(
   },
   o: StripOptions,
 ) {
-  const key = `${o.widths.join()}|${o.enterAt.join()}|${o.version ?? ""}`;
+  const key = `${o.widths.join()}|${o.enterAt.join()}`;
   // The slide the run opens on besides its start: a panel, and which time round.
   const opening = useRef<{ panel: number; loop: number } | null>(null);
   const handle = useRef<Strip | null>(null);

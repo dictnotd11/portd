@@ -15,18 +15,18 @@ const R = tokens.motion.reel;
 let measure: CanvasRenderingContext2D | null = null;
 const pen = () => (measure ??= document.createElement("canvas").getContext("2d"));
 
-/** The name set as real text, `size` px high, in lines no wider than `maxWidth`. */
-export function buildName(text: string, { size, maxWidth }: { size: number; maxWidth: number }) {
+/** The name set as real text, `size` px high, in lines no wider than `maxWidth`, tracked by `tracking` em. */
+export function buildName(text: string, { size, maxWidth, tracking = -0.05 }: { size: number; maxWidth: number; tracking?: number }) {
   const widthOf = (str: string) => {
     const m = pen();
     if (!m) return str.length * size * 0.5;
     m.font = `400 ${size}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-sans") || "sans-serif"}`;
-    // Tracking is -0.05em, as the frame sets it.
-    return m.measureText(str).width - 0.05 * size * Math.max(0, str.length - 1);
+    return m.measureText(str).width + tracking * size * Math.max(0, str.length - 1);
   };
   const node = document.createElement("div");
   node.className = "cursorLabel";
   node.style.fontSize = `${size}px`;
+  node.style.letterSpacing = `${tracking}em`;
   node.style.setProperty("--label-out", `${C.labelOut}s`);
   node.style.setProperty("--label-in", `${D.micro}s`);
   node.style.setProperty("--label-stagger", `${S.micro}s`);
@@ -82,10 +82,10 @@ export function maskLines(node: HTMLElement, scale = 1) {
   });
 }
 
-/** A name taking another's place: it waits below its lines' edges, then rises. */
-export function riseName(node: HTMLElement) {
+/** A name taking another's place: it waits below its lines' edges for `gap` seconds, then rises. */
+export function riseName(node: HTMLElement, gap: number = R.rowGap) {
   node.classList.add("cursorLabelWait");
-  node.style.setProperty("--label-gap", `${R.rowGap}s`);
+  node.style.setProperty("--label-gap", `${gap}s`);
   requestAnimationFrame(() => requestAnimationFrame(() => node.classList.replace("cursorLabelWait", "cursorLabelIn")));
 }
 

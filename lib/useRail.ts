@@ -200,6 +200,7 @@ export function useRail(
     let offset = 0, offSpeed = 0;
     let hidden = false;
     let named = false;
+    let centred = false;
     let headingsAt = -1;
     const enterDistance = () => Math.max(4, railTuning.enterDistance);
     const begin = (now: number) => {
@@ -350,6 +351,10 @@ export function useRail(
       // may show (works/RailName.tsx).
       const home = enterAt >= 0 && offset < 0.5;
       if (home !== named) { named = home; sec.toggleAttribute("data-rail-home", home); }
+      // And it has come to its place there: on the move, the name's lens is a small circle.
+      const off = Math.abs(at - target) + offset;
+      const inPlace = home && off < (centred ? R.push.centred * 2 : R.push.centred);
+      if (inPlace !== centred) { centred = inPlace; sec.toggleAttribute("data-rail-centred", inPlace); }
       const shownAt = at + offset;
       flown = reduced ? { v: 0, a: 0, phase: 0 } : air.step(enterAt < 0 ? 0 : speed + offSpeed, dt, R.fly.lag, FLY);
       if (gate) {
@@ -443,6 +448,7 @@ export function useRail(
       offTuning();
       sec.removeAttribute("data-rail-entering");
       sec.removeAttribute("data-rail-home");
+      sec.removeAttribute("data-rail-centred");
       paint.dispose();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
