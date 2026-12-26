@@ -327,7 +327,8 @@ function DeskPanel({ kind, i }: Panel) {
 
   if (kind === "info") {
     const date = dateOf(w);
-    const scopeTop = 63 + (Math.max(1, w.categories.length) - 3) * 12;
+    // SCOPE stands 63 under CATEGORY whatever is written there, and gives way only to a fourth category
+    const scopeTop = 63 + Math.max(0, w.categories.length - 3) * 12;
     return (
       <>
         <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(279), ...HEADING }}>({numberOf(i)})</p>
@@ -377,14 +378,14 @@ function DeskPanel({ kind, i }: Panel) {
       <p className="t up12" data-reveal="body" data-field="collectList.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440) }}><Lines of={w.categories} /></p>
       <Pic i={i} src={pics.three[1]} field="collectList.items.pictures.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (
-        <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="collectList.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
+        <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="collectList.items.live" data-item={i} style={{ left: r(839), bottom: r(800 - 440) }}>
           <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
           <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
         </a>
       )}
       <Pic i={i} src={pics.three[2]} field="collectList.items.pictures.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
       {w.story && (
-        <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="collectList.items.story" data-item={i} style={{ left: r(617), top: r(533), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.story}</p>
+        <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="collectList.items.story" data-item={i} style={{ left: r(617), bottom: r(800 - 741), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.story}</p>
       )}
     </>
   );
