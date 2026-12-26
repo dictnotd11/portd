@@ -40,8 +40,8 @@ const widthOf = (kind: Panel["kind"]) => (kind === "bleed" ? null : kind === "ta
  * than the page, every picture panning inside its frame.
  */
 export const DEPTH = {
-  desk: { date: -240, row: -30, row2: -70, picture: 90, second: 60, text: -60, pan: 7 },
-  phone: { row: 10, row2: 18, text: 14, pan: 6 },
+  desk: { date: -240, row: -20, row2: -46, picture: 60, second: 40, text: -60, pan: 5 },
+  phone: { row: 7, row2: 12, text: 14, pan: 4 },
 } as const;
 
 /**
@@ -101,7 +101,7 @@ const panelIntro = (p: HTMLElement, when: Promise<unknown>, after = 0) => {
       lineSpan: E.lineSpan,
       micro: after + E.label,
       figure: after + (p.querySelector("[data-reveal]") ? E.picture : 0),
-      figureEase: tokens.motion.ease.out,
+      figureFade: E.fade,
       display: after + E.date,
     },
   });

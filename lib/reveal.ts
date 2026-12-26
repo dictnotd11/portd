@@ -35,8 +35,9 @@ gsap.registerPlugin(SplitText);
  * page whose order or pace is its own (the Archive); the house cues for
  * whatever is not given. `line` is the time between two lines of copy,
  * `lineSpan` the most there may be between the first and the last.
+ * `figureFade`: pictures fade in over this long instead of being uncovered.
  */
-export type IntroCues = Partial<Record<"display" | "eyebrow" | "body" | "line" | "lineSpan" | "micro" | "tabs" | "figure", number>> & { figureEase?: string };
+export type IntroCues = Partial<Record<"display" | "eyebrow" | "body" | "line" | "lineSpan" | "micro" | "tabs" | "figure" | "figureFade", number>>;
 export function intro(
   board: HTMLElement,
   hooks: { onHeadings?: () => void; onDone?: () => void; when?: Promise<unknown>; cues?: IntroCues } = {},
@@ -131,12 +132,16 @@ export function intro(
   // thumbnails, owner 2026-12-24): nothing of the box shows before the picture.
   const all = [...root.querySelectorAll<HTMLElement>("[data-fig]:not([data-still])")];
   const at = cues.figure ?? BEAT * M.heroCue.figure;
-  for (const [figs, from] of [
+  const fade = cues.figureFade;
+  if (fade && all.length) {
+    tl.from(all, { opacity: 0, duration: fade, ease: EASE.settle, stagger: STAGGER.group, clearProps: "opacity", immediateRender: true }, at);
+    undoMasks.push(() => gsap.set(all, { clearProps: "opacity" }));
+  } else for (const [figs, from] of [
     [all.filter((f) => f.dataset.fig !== "up"), "inset(0% 0% 100% 0%)"],
     [all.filter((f) => f.dataset.fig === "up"), "inset(100% 0% 0% 0%)"],
   ] as const) {
     if (!figs.length) continue;
-    tl.from(figs, { clipPath: from, duration: M.duration.wipe, ease: cues.figureEase ?? M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, at);
+    tl.from(figs, { clipPath: from, duration: M.duration.wipe, ease: M.ease.inOut, stagger: STAGGER.group, clearProps: "clipPath", immediateRender: true }, at);
     undoMasks.push(() => gsap.set(figs, { clearProps: "clipPath" }));
   }
   lift('[data-reveal="micro"]', cues.micro ?? BEAT * M.heroCue.micro, M.stagger.micro, DUR.micro);

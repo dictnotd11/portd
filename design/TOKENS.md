@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-386 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+387 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -573,7 +573,8 @@ When each kind of piece in a panel starts, after the entrance does (owner, 2026-
 | `motion.collect.enter.line` | 40ms | Between one line and the next (the house stagger.line is 90 ms). |
 | `motion.collect.enter.lineSpan` | 320ms | And never more than this between the first line and the last, however long the copy: a long intro must not push past the date. |
 | `motion.collect.enter.label` | 100ms | The small labels: CATEGORY, SCOPE, Available now. |
-| `motion.collect.enter.picture` | 250ms | The pictures, while the copy is running (owner, 2026-12-23), opening on ease.out so they show at once. A panel that is only a picture does not wait. |
+| `motion.collect.enter.picture` | 250ms | The pictures, while the copy is running (owner, 2026-12-23). A panel that is only a picture does not wait. |
+| `motion.collect.enter.fade` | 600ms | A picture fading in (ease.settle), frame and all: no mask (owner, 2026-12-26). Until then an edge ran down it. |
 | `motion.collect.enter.date` | 400ms | The date, last: every line of the copy has started by then. |
 
 ### motion.collect.open

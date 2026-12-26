@@ -328,6 +328,7 @@ export const tokens = {
         lineSpan: 0.32,
         label: 0.1,
         picture: 0.25,
+        fade: 0.6,
         date: 0.4,
       },
       open: {
