@@ -939,9 +939,9 @@ sections:
             hint: "Hàng CATEGORY. Mỗi dòng một thể loại, ví dụ ui/ux, website, presentation; trang tự in hoa."
             required: false
           items.scope:
-            type: text
+            type: longText
             label: Vai trò
-            hint: "Hàng SCOPE: phần việc của bạn trong project, ví dụ UI Designer."
+            hint: "Hàng SCOPE: phần việc của bạn trong project, mỗi dòng một mục, ví dụ UI Designer."
             required: false
       - id: pictures
         name: Pictures
@@ -953,7 +953,7 @@ sections:
           items.gallery:
             type: list
             label: Ảnh chi tiết
-            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Trang Collect lấy lần lượt cho: X.1, X.2, ảnh tràn chiều cao, ba ảnh X.3, ảnh tràn viền; dưới 7 ảnh thì vài ảnh dùng lại. Để trống thì trang dùng Thumbnail."
+            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Trang Collect dùng các ảnh này ở khung nào chưa có Ảnh Archive. Để trống thì trang dùng Thumbnail."
             item: Ảnh
             min: 0
           items.gallery.image:
@@ -1065,6 +1065,17 @@ sections:
               shape: portrait
               ratio: 0.784
               minWidth: 1000
+          items.archive:
+            type: list
+            label: Ảnh Archive
+            hint: "Ảnh riêng cho các khung của trang Collect, đúng thứ tự: 1 là X.1 và 2 là X.2 (vuông), 3 tràn chiều cao (1298:800), 4, 5, 6 là ba ảnh X.3 (205:267, 316:396, 316:231), 7 tràn viền (1440:800). Khung cắt khoảng 7% mỗi cạnh để ảnh trượt. Khung chưa có ảnh thì dùng Ảnh chi tiết."
+            item: Ảnh
+            min: 0
+          items.archive.image:
+            type: image
+            label: Ảnh
+            hint: "Theo tỉ lệ của khung, rộng từ 800px; ảnh 3 và 7 rộng từ 1600px."
+            folder: works
           items.note:
             type: longText
             label: Chú thích

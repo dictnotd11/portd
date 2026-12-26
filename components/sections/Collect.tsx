@@ -58,22 +58,20 @@ export const PANELS: Panel[] = works.flatMap((_, i) => (["info", "pair", "tall",
 const STARTS = PANELS.flatMap((p, n) => (p.kind === "info" ? [n] : []));
 
 /**
- * A project's Ảnh chi tiết over the slide, in the order they come: X.1, X.2,
- * the tall one, the three of X.3, the one that bleeds. With fewer than seven,
- * the full pictures keep the last two and X.3 shows the first ones again,
- * beside Ảnh Collect 2.
+ * The seven pictures of a slide, in the order they come: X.1, X.2, the tall
+ * one, the three of X.3, the one that bleeds. Each frame shows its own Ảnh
+ * Archive (owner, 2026-12-26: pictures cut to the frames); one that has none
+ * takes from Ảnh chi tiết: with fewer than seven, the full pictures keep the
+ * last two and X.3 shows the first ones again, beside Ảnh Collect 2.
  */
 export function picturesOf(w: Work) {
   const g = w.gallery;
   const n = g.length;
-  const all = n >= 7;
-  return {
-    one: g[0],
-    two: g[1 % n],
-    tall: all ? g[2] : g[Math.max(0, n - 2)],
-    three: all ? [g[3], g[4], g[5]] : [w.portrait, g[1 % n], g[0]],
-    bleed: g[n - 1],
-  };
+  const spare = n >= 7
+    ? [g[0], g[1], g[2], g[3], g[4], g[5], g[n - 1]]
+    : [g[0], g[1 % n], g[Math.max(0, n - 2)], w.portrait, g[1 % n], g[0], g[n - 1]];
+  const [one, two, tall, a, b, c, bleed] = spare.map((p, k) => w.archive[k] ?? p);
+  return { one, two, tall, three: [a, b, c], bleed };
 }
 
 const M = tokens.motion.collect;
@@ -324,7 +322,7 @@ function DeskPanel({ kind, i }: Panel) {
   const w = works[i];
   const pics = picturesOf(w);
   const D = DEPTH.desk;
-  if (kind === "bleed" || kind === "tall") return <Pic i={i} src={pics[kind]} field="works.items.gallery.image" pan={D.pan} sizes={BLEED_SIZES} className="colBleedPic" />;
+  if (kind === "bleed" || kind === "tall") return <Pic i={i} src={pics[kind]} field="works.items.archive.image works.items.gallery.image" pan={D.pan} sizes={BLEED_SIZES} className="colBleedPic" />;
 
   if (kind === "info") {
     const date = dateOf(w);
@@ -337,11 +335,11 @@ function DeskPanel({ kind, i }: Panel) {
             <h2 className="pdTrim h40 wrapText" data-reveal="body" data-field="works.items.title" data-item={i}>{w.title}</h2>
             {w.intro && <p className="pdTrim b16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i}>{w.intro}</p>}
           </div>
-          <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
+          <div className="pdMeta" style={{ height: r(scopeTop + 8 + Math.max(0, w.scope.length - 1) * 12) }}>
             <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }} data-field="site.captions.category">{words.site.captions.category}</p>
             <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(111), top: 0 }}><Lines of={w.categories} /></p>
             <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }} data-field="site.captions.scope">{words.site.captions.scope}</p>
-            <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
+            <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}><Lines of={w.scope} /></p>
           </div>
         </div>
         <Pic i={i} src={w.poster} first={i === 0} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
@@ -357,7 +355,7 @@ function DeskPanel({ kind, i }: Panel) {
     const row = (n: number, top: number, src: string, note: string, px: number) => (
       <div className="colRow" data-px={px} style={{ top: r(top), height: r(205) }}>
         <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({partOf(i, n)})</p>
-        <Pic i={i} src={src} field="works.items.gallery.image" pan={D.pan} sizes={wide(365)} style={{ left: r(285), top: 0, width: r(205), height: r(205) }} />
+        <Pic i={i} src={src} field="works.items.archive.image works.items.gallery.image" pan={D.pan} sizes={wide(365)} style={{ left: r(285), top: 0, width: r(205), height: r(205) }} />
         {note && <p className="t b16 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(507), top: r(1), width: r(205), ...HEADING }}>{note}</p>}
         <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(507), bottom: 0 }}><Lines of={w.categories} /></p>
       </div>
@@ -374,16 +372,16 @@ function DeskPanel({ kind, i }: Panel) {
   return (
     <>
       <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({partOf(i, 3)})</p>
-      <Pic i={i} src={pics.three[0]} field="works.items.gallery.image works.items.portrait" pan={D.pan} sizes={wide(475)} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
+      <Pic i={i} src={pics.three[0]} field="works.items.archive.image works.items.gallery.image works.items.portrait" pan={D.pan} sizes={wide(475)} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
       <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440) }}><Lines of={w.categories} /></p>
-      <Pic i={i} src={pics.three[1]} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
+      <Pic i={i} src={pics.three[1]} field="works.items.archive.image works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (
         <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
           <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
           <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
         </a>
       )}
-      <Pic i={i} src={pics.three[2]} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
+      <Pic i={i} src={pics.three[2]} field="works.items.archive.image works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
       {w.story && (
         <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="works.items.story" data-item={i} style={{ left: r(617), top: r(533), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.story}</p>
       )}

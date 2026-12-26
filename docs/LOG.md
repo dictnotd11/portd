@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Ha An Huy's Birthday: the owner's pictures and copy from Figma (K19)
+- Changed: **Works › Projects**, project 8: the pictures of the owner's frame (Figma Update › Collect Detail, 112:930) on the **Archive**, a Thumbnail and three Ảnh chi tiết of the project instead of the sample landscapes; name Ha An Huy’s Birthday Landing Page (the two older addresses lead to the new one), SCOPE in three lines, the note crediting the pictures. The intro and the big paragraph are still the sample copy, as in the frame. **CMS**: new list Ảnh Archive, one picture per frame of the Archive, named by frame in the Projects panel; Vai trò takes one entry per line.
+- Commits: see this push.
+- Checked (groups F, J, K), production build, Chromium: all five panels and the next project at 1440 × 800, 390 × 844, 820 × 1180; the project's page on the three; no sideways overflow, no page errors; both old addresses redirect. Projects panel: two Ảnh Archive swapped and saved on this machine, the files swapped, then put back. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + the first project whose Archive is real from end to end, and every other project can have its frames filled the same way. − seven more pictures to prepare per project; its intro and big paragraph still wait for the owner.
+
 ## 2026-12-26 · Email opens at a tap; English corrected (H25, H27, H28)
 - Changed: **Footer** and the notes of **Lively** on the phone: the address is a link that opens the mail app. **Footer**, desktop: the word contact opens it too, and the cursor no longer grows round the address. **Copy, in the CMS**: the bio, the sentence on the Hero, UI/UX written one way, AI in Design Workflow, Skills acquired, Clients find on the phone, the big paragraph of the Archive, and two project names (Mooni Promotional Website, HaAnHuy’s Birthday Landing Page). A project's address follows its name, so the two old addresses lead to the new ones (`next.config.ts`), and an apostrophe no longer cuts an address in two (`lib/slug.ts`). Small type stays in the style guide's proportion: nothing changed (H27).
 - Commits: see this push.

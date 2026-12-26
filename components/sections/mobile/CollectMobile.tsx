@@ -43,7 +43,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
   switch (kind) {
     case "tall":
     case "bleed":
-      return <Cut ratio={SHAPES[kind]} i={i} src={pics[kind]} field="works.items.gallery.image" sizes="116vw" />;
+      return <Cut ratio={SHAPES[kind]} i={i} src={pics[kind]} field="works.items.archive.image works.items.gallery.image" sizes="116vw" />;
     case "copy": {
       const date = dateOf(w);
       return (
@@ -57,7 +57,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
               <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.category">{words.site.captions.category}</p>
               {categories}
               <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.scope">{words.site.captions.scope}</p>
-              <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={i}>{w.scope}</p>
+              <p className="pdTrim mcap11 pdUp wrapText" data-reveal="micro" data-field="works.items.scope" data-item={i}><Lines of={w.scope} /></p>
             </div>
           </div>
         </div>
@@ -77,7 +77,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
         <div className="colcRow" data-px={first ? D.row : D.row2}>
           {number(partOf(i, first ? 1 : 2))}
           <div className="colcSmall">
-            <Cut ratio={SHAPES.small} i={i} src={first ? pics.one : pics.two} field="works.items.gallery.image" sizes="85vw" />
+            <Cut ratio={SHAPES.small} i={i} src={first ? pics.one : pics.two} field="works.items.archive.image works.items.gallery.image" sizes="85vw" />
             <div className="colcNote">
               {first && w.note ? <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={HEADING}>{w.note}</p> : <span />}
               {categories}
@@ -94,10 +94,10 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
           {number(partOf(i, 3))}
           <div className="colcPair">
             <div className="colcCopy">
-              <Cut ratio={SHAPES.three[0]} i={i} src={pics.three[0]} field="works.items.gallery.image works.items.portrait" sizes="65vw" />
+              <Cut ratio={SHAPES.three[0]} i={i} src={pics.three[0]} field="works.items.archive.image works.items.gallery.image works.items.portrait" sizes="65vw" />
               {categories}
             </div>
-            <Cut ratio={SHAPES.three[1]} i={i} src={pics.three[1]} field="works.items.gallery.image" sizes="100vw" />
+            <Cut ratio={SHAPES.three[1]} i={i} src={pics.three[1]} field="works.items.archive.image works.items.gallery.image" sizes="100vw" />
           </div>
         </div>
       );
@@ -112,7 +112,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
               <span className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
             </a>
           )}
-          <Cut ratio={SHAPES.three[2]} i={i} src={pics.three[2]} field="works.items.gallery.image" sizes="100vw" />
+          <Cut ratio={SHAPES.three[2]} i={i} src={pics.three[2]} field="works.items.archive.image works.items.gallery.image" sizes="100vw" />
         </div>
       );
   }

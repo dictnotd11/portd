@@ -104,7 +104,11 @@ export default function DetailMobile({ index }: { index: number }) {
               ))}
             </p>
             <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.scope">{words.site.captions.scope}</p>
-            <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="works.items.scope" data-item={index}>{w.scope}</p>
+            <p className="pdTrim mcap11 pdUp wrapText" data-reveal="micro" data-field="works.items.scope" data-item={index}>
+              {w.scope.map((c, k) => (
+                <span key={k}>{k > 0 && <br />}{c}</span>
+              ))}
+            </p>
           </div>
         </div>
       </div>
