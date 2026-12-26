@@ -34,7 +34,7 @@ export default function HeroMobile() {
     <section id="m-home" data-section="hero" className="msec heroOpen" style={{ top: 0, height: r(HEIGHT) }}>
       <p className="mt mi37" data-reveal="eyebrow" data-handed="preloader" style={{ left: r(24), top: r(24) }} data-field="hero.headline.small1">{words.hero.headline.small1}</p>
       <h1 className="mt m78" data-reveal="display" style={{ left: r(24), top: r(80) }} data-field="hero.headline.big1">{words.hero.headline.big1}</h1>
-      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(139) }} data-field="hero.headline.big2">{words.hero.headline.big2}</p>
+      <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(142) }} data-field="hero.headline.big2">{words.hero.headline.big2}</p>
 
       {/* Where to go. The character stands between the two rows.
           The rows are not masked as a whole: a mask moves a row's children

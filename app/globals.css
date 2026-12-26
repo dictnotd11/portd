@@ -1062,11 +1062,10 @@ a.railHit { cursor: pointer; }
 /* Phone: the page reads top to bottom in the 390 column. */
 .pdm { position: relative; margin: 0 auto; box-sizing: border-box; }
 .pdmHead { position: relative; }
-.pdmCount { position: relative; justify-content: flex-end; }
+.pdmCount { position: relative; align-items: flex-start; }
 .pdmRow { display: flex; align-items: flex-start; }
 .pdmInfo { position: relative; }
 .pdmMeta { display: grid; align-items: start; }
-.pdmPager { display: flex; flex-direction: column; }
 .pdmStrip { display: flex; flex-direction: column; }
 
 /* ---------- the Collect page (app/(site)/collect, 10 · Collect) ----------
@@ -1135,4 +1134,3 @@ a.railHit { cursor: pointer; }
 .pdmNavRow { align-items: flex-end; }
 .pdmNav { display: flex; align-items: flex-end; }
 .pdmNav .tab { flex: none; }
-.pdmSide { display: flex; flex-direction: column; }

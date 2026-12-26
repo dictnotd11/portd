@@ -4,6 +4,12 @@ What each piece of work changed, and what it did to the owner's work. Newest
 entry first. Every session that pushes adds one entry here in the same push:
 
 ```
+## 2026-12-26 · The site matched to the Figma page Update
+- Changed: (1) Home, both boards: Works now comes before Services (04 · Works, 05 · Services in the CMS). (2) Footer, desktop: a Go to row (HOME, ARCHIVE, WORKS) above the headline; everything under it 68 px lower. (3) A project's page on the phone: Details, the number and the copy hang from one line, 110; pictures 24 px apart; no skills and no thumbnails; PREV. / NEXT as words. (4) Phone: the serif display is 88 px (was 95), and its lines sit where the frames have them; Works' lines a little further apart; Services: (such as) and the bio in their new places, two lines and their CMS fields (Dòng đếm, Câu cuối) removed; Footer: "be a Bye" on one line, the note under it. (5) Desktop project page: CATEGORY and the skills set at 80%, as every upper caption. Left alone: the Archive page and the name on the phone's Works page, which another branch is building from the same frames.
+- Commits: see this push.
+- Checked (groups C, D, E, F, G, J): production build, Chromium only. Read back at 390: the project page and every headline line of Home and Works within 1 to 2 px of the frames. Home scrolled down and quickly back at 1440 × 900 and 390 × 664: Works, Services and Footer run as before, Services is at its default on the way back (E7, E8), no page errors. No sideways overflow at 375, 390, 820, 1024, 1366, 1440 on Home, Works, a project, Archive. text:audit and layout:probe: 0 on Home and a project (both boards) and Works on the phone. Not run: Firefox, WebKit, a real iPhone.
+- Effect: + site and Figma say the same again, and the end of Home leads back to the other pages. − two CMS fields and their text are gone; whoever knew Services as 04 finds it at 05.
+
 ## YYYY-MM-DD · <what was asked, in a few words>
 - Changed: <what is different now, by the map's names>
 - Commits: <short hashes>

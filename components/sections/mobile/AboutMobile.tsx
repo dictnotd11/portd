@@ -50,7 +50,7 @@ export default function AboutMobile({ top }: { top: number }) {
       <p className="mt m37i" style={{ left: r(186.02), top: y(892.8) }} data-field="about.headline.small2">{words.about.headline.small2}</p>
 
       <h2 className="mt m78" style={{ left: r(24), top: y(952.8) }} data-field="about.headline.big1">{words.about.headline.big1}</h2>
-      <p className="mt m90" style={{ left: r(24), top: y(1011.79) }} data-field="about.headline.big2">{words.about.headline.big2}</p>
+      <p className="mt m90" style={{ left: r(24), top: y(1014.4) }} data-field="about.headline.big2">{words.about.headline.big2}</p>
       <p className="mt m78" style={{ left: r(266.16), top: yb(1134.83) }} data-field="about.headline.big3">{words.about.headline.big3}</p>
       <p className="mt m78" style={{ left: r(66.39), top: yb(1202.83) }} data-field="about.headline.big4">{words.about.headline.big4.replace(/,$/, "")}</p>
 

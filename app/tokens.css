@@ -97,8 +97,8 @@ html { font-size: calc(100vw / 90); }
 .cardLabel { font-family: var(--font-sans); font-size: max(0.75rem, 10.5px); font-weight: var(--weight-regular); letter-spacing: -0.0375rem; line-height: 0.7; color: var(--color-maroon); }
 /* type.phone.m78 — Display, sans. */
 .m78 { font-family: var(--font-sans); font-size: 4.875rem; font-weight: var(--weight-regular); letter-spacing: -0.24375rem; line-height: 1; color: var(--color-purple); }
-/* type.phone.m90 — Display, serif. Fitted across every Cilati line on the board at once. */
-.m90 { font-family: var(--font-cilati); font-size: 5.9375rem; font-weight: var(--weight-regular); letter-spacing: -0.178125rem; line-height: 1; color: var(--color-purple); }
+/* type.phone.m90 — Display, serif (Figma mobile/heading/serif, 88 px, -3%; owner, 2026-12-26: was 95). */
+.m90 { font-family: var(--font-cilati); font-size: 5.5rem; font-weight: var(--weight-regular); letter-spacing: -0.165rem; line-height: 1; color: var(--color-purple); }
 /* type.phone.m120 — Display, serif, largest on the phone: the preloader's loading count (the desktop's d237 for the 390 board, tracking -5%). */
 .m120 { font-family: var(--font-cilati); font-size: 7.5rem; font-weight: var(--weight-regular); letter-spacing: -0.375rem; line-height: 1; color: var(--color-purple); font-style: normal; }
 /* type.phone.mi37 — Parenthetical, italic: (dict). */

@@ -72,7 +72,7 @@ The 390 board.
 | Token | Value | Use |
 | --- | --- | --- |
 | `type.phone.m78` | 4.875rem / 1 · -0.24375rem · Moraic 400 | Display, sans. · class `.m78` |
-| `type.phone.m90` | 5.9375rem / 1 · -0.178125rem · Swear Display Cilati 400 | Display, serif. Fitted across every Cilati line on the board at once. · class `.m90` |
+| `type.phone.m90` | 5.5rem / 1 · -0.165rem · Swear Display Cilati 400 | Display, serif (Figma mobile/heading/serif, 88 px, -3%; owner, 2026-12-26: was 95). · class `.m90` |
 | `type.phone.m120` | 7.5rem / 1 · -0.375rem · Swear Display Cilati 400 | Display, serif, largest on the phone: the preloader's loading count (the desktop's d237 for the 390 board, tracking -5%). · class `.m120` |
 | `type.phone.mi37` | 2.3125rem / 1 · -0.115625rem · Moraic 400 | Parenthetical, italic: (dict). · class `.mi37` |
 | `type.phone.m37` | 2.3125rem / 1 · -0.115625rem · Moraic 400 | Greeting, · class `.m37` |

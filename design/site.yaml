@@ -181,7 +181,7 @@ global:
       offPage: true
 # Tên mục CMS khi một section có nhiều mục (mặc định: số và tên section đầu tiên có ô của mục đó)
 entries:
-  worksText: 05 · Works · Chữ
+  worksText: 04 · Works · Chữ
 sections:
   - id: hero
     no: "01"
@@ -433,104 +433,12 @@ sections:
           button.project:
             type: text
             label: Project mở ra
-            hint: "Đúng Tên của project trong 05 · Works › Projects. Không khớp tên nào thì nút mở trang Works."
+            hint: "Đúng Tên của project trong 04 · Works › Projects. Không khớp tên nào thì nút mở trang Works."
           button.grade:
             type: text
             label: Điểm
-  - id: services
-    no: "04"
-    name: Services
-    onPage: Clients find Me For Services
-    desktop: components/sections/Services.tsx
-    phone: components/sections/mobile/ServicesMobile.tsx
-    blocks:
-      - id: headline
-        name: Headline
-        cms: services
-        what: Clients find Me For Services
-        fields:
-          headline:
-            type: object
-            label: Headline
-            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
-          headline.big1:
-            type: text
-            label: Chữ lớn 1
-            hint: "Chỉ có trên máy tính, điện thoại có ô riêng ở Bản điện thoại."
-            max: 24
-          headline.big2:
-            type: text
-            label: Chữ lớn 2
-            max: 8
-          headline.big3:
-            type: text
-            label: Chữ lớn 3
-            max: 8
-          headline.small1:
-            type: text
-            label: Chữ nhỏ 1
-            max: 10
-          eyebrow:
-            type: text
-            label: Nhãn thẻ
-            hint: "Dòng nhỏ trên hàng thẻ dịch vụ."
-          phone:
-            type: object
-            label: Bản điện thoại
-            hint: "Chữ chỉ hiện trên điện thoại, vì câu của máy tính dài quá khổ."
-          phone.big1:
-            type: text
-            label: Chữ lớn điện thoại
-            max: 13
-          phone.cap1:
-            type: text
-            label: Chú thích trái
-            max: 20
-          phone.cap2:
-            type: text
-            label: Dòng đếm
-            hint: "{n} tự đổi thành số service đang có."
-          phone.note:
-            type: longText
-            label: Câu cuối
-      - id: bio
-        name: Bio
-        cms: site
-        what: Đoạn Currently, … dưới headline, sửa ở 00 · Chung › Bio
-        uses: [ bio, captions.currently ]
-      - id: cards
-        name: Cards
-        cms: services
-        what: Các thẻ dịch vụ chạy ngang khi cuộn
-        fields:
-          items:
-            type: list
-            label: Services
-            hint: Service đầu tiên hiện sẵn trước khi section chạy. Thêm hay bớt thì quãng chạy tự đổi theo.
-            item: Service
-            min: 1
-            itemLabel: title
-          items.title:
-            type: text
-            label: Tên
-          items.body:
-            type: longText
-            label: Mô tả
-          items.image:
-            type: image
-            label: Ảnh
-            hint: Khung dọc, ảnh được cắt vừa khung.
-            folder: services
-            picture:
-              shape: portrait
-              minWidth: 800
-          items.alt:
-            type: text
-            label: Mô tả ảnh
-            hint: Cho người dùng trình đọc màn hình.
-            required: false
   - id: works
-    no: "05"
+    no: "04"
     name: Works
     onPage: Most Works · Websites and Apps
     desktop: components/sections/Works.tsx
@@ -630,6 +538,91 @@ sections:
               shape: landscape
               ratio: 1.545
               minWidth: 1200
+  - id: services
+    no: "05"
+    name: Services
+    onPage: Clients find Me For Services
+    desktop: components/sections/Services.tsx
+    phone: components/sections/mobile/ServicesMobile.tsx
+    blocks:
+      - id: headline
+        name: Headline
+        cms: services
+        what: Clients find Me For Services
+        fields:
+          headline:
+            type: object
+            label: Headline
+            hint: "Chữ lớn trên trang, mỗi ô là một mảng chữ đặt sẵn chỗ theo thiết kế, đánh số theo thứ tự đọc. Có giới hạn số ký tự để chữ không đè lên nhau; chữ nhiều nét rộng (W, M) thì nên ngắn hơn nữa."
+          headline.big1:
+            type: text
+            label: Chữ lớn 1
+            hint: "Chỉ có trên máy tính, điện thoại có ô riêng ở Bản điện thoại."
+            max: 24
+          headline.big2:
+            type: text
+            label: Chữ lớn 2
+            max: 8
+          headline.big3:
+            type: text
+            label: Chữ lớn 3
+            max: 8
+          headline.small1:
+            type: text
+            label: Chữ nhỏ 1
+            max: 10
+          eyebrow:
+            type: text
+            label: Nhãn thẻ
+            hint: "Dòng nhỏ trên hàng thẻ dịch vụ."
+          phone:
+            type: object
+            label: Bản điện thoại
+            hint: "Chữ chỉ hiện trên điện thoại, vì câu của máy tính dài quá khổ."
+          phone.big1:
+            type: text
+            label: Chữ lớn điện thoại
+            max: 13
+          phone.cap1:
+            type: text
+            label: Chú thích trái
+            max: 20
+      - id: bio
+        name: Bio
+        cms: site
+        what: Đoạn Currently, … dưới headline, sửa ở 00 · Chung › Bio
+        uses: [ bio, captions.currently ]
+      - id: cards
+        name: Cards
+        cms: services
+        what: Các thẻ dịch vụ chạy ngang khi cuộn
+        fields:
+          items:
+            type: list
+            label: Services
+            hint: Service đầu tiên hiện sẵn trước khi section chạy. Thêm hay bớt thì quãng chạy tự đổi theo.
+            item: Service
+            min: 1
+            itemLabel: title
+          items.title:
+            type: text
+            label: Tên
+          items.body:
+            type: longText
+            label: Mô tả
+          items.image:
+            type: image
+            label: Ảnh
+            hint: Khung dọc, ảnh được cắt vừa khung.
+            folder: services
+            picture:
+              shape: portrait
+              minWidth: 800
+          items.alt:
+            type: text
+            label: Mô tả ảnh
+            hint: Cho người dùng trình đọc màn hình.
+            required: false
   - id: lively
     no: "06"
     name: MoreWorks
@@ -747,6 +740,11 @@ sections:
             type: text
             label: Chữ nhỏ 2
             max: 8
+      - id: nav
+        name: Nav
+        cms: site
+        what: "Hàng Go to trên headline (chỉ desktop): HOME (xám), ARCHIVE, WORKS, như ở Hero. Sửa ở 00 · Chung"
+        uses: [ nav ]
       - id: card
         name: Card
         cms: contact
@@ -888,7 +886,7 @@ sections:
       - id: headline
         name: Headline
         cms: detail
-        what: "Works Details, số thứ tự 01 / 09 (số của project trên tổng số project, tự đếm theo thứ tự ở 05 · Works › Projects) và DICT / NGAN NGUYEN"
+        what: "Works Details, số thứ tự 01 / 09 (số của project trên tổng số project, tự đếm theo thứ tự ở 04 · Works › Projects) và DICT / NGAN NGUYEN"
         uses: [ name ]
         fields:
           headline:
@@ -911,7 +909,7 @@ sections:
       - id: skills
         name: Skills
         cms: works
-        what: "Cột kỹ năng của project, bên trái, ngang hàng với ảnh đầu"
+        what: "Cột kỹ năng của project, bên trái, ngang hàng với ảnh đầu (chỉ desktop)"
         fields:
           items.skills:
             type: longText
@@ -1038,7 +1036,7 @@ sections:
       - id: panels
         name: Panels
         cms: works
-        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
+        what: "Mỗi project trong 04 · Works › Projects là một slide chạy ngang, kết bằng một ảnh tràn viền (Ảnh chi tiết cuối cùng). Project lẻ: thông tin + Ảnh Collect + ngày, rồi hai ảnh nhỏ + Ảnh Collect 2. Project chẵn: ba ảnh + đoạn giới thiệu chữ lớn. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
         phone: "Phone: cùng các khung đó, xếp lại theo chiều cao màn hình; vuốt dọc để chạy ngang."
         uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery, captions.category, captions.scope ]
         fields:
