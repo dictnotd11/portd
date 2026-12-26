@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-384 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+386 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -108,7 +108,16 @@ The two drawings and when each is used. Both are drawn at a fixed size and scale
 | Token | Value | Use |
 | --- | --- | --- |
 | `board.phone.width` | 390px | The phone frame. Used below the breakpoint. |
-| `board.phone.maxWidth` | 520px | The phone board stops growing here and sits in the middle of anything wider. |
+| `board.phone.maxWidth` | 520px | The phone board stops growing with the width here and sits in the middle of anything wider; past board.phone.tablet it grows with the whole window. |
+
+### board.phone.tablet
+
+A tablet standing up: at this size the phone board is as it was drawn for one, and a larger one is that drawing scaled whole to the screen (owner, 2026-12-26).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `board.phone.tablet.width` | 820px | The width it is scaled from. |
+| `board.phone.tablet.height` | 1180px | And the height: the board grows by the smaller of the two. |
 
 ### board
 
@@ -116,7 +125,7 @@ The two drawings and when each is used. Both are drawn at a fixed size and scale
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `board.breakpoint` | 1024px | Window width at which the desktop board takes over. Below it a tablet in portrait gets the phone board. |
+| `board.breakpoint` | 1024px | Window width at which the desktop board takes over, in a window wider than tall. A window taller than wide gets the phone board at any width: a tablet standing up. |
 
 ### board.sideways
 

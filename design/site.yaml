@@ -990,7 +990,7 @@ sections:
     no: "10"
     name: Collect
     page: /collect
-    onPage: "(collect) Archived · trang /collect, cuộn ngang qua từng project"
+    onPage: "(collect) Archived · trang /collect, cuộn ngang qua từng project; trên phone và tablet dọc thì cuộn dọc"
     desktop: components/sections/Collect.tsx
     phone: components/sections/mobile/CollectMobile.tsx
     blocks:

@@ -60,13 +60,14 @@
    is 1440 wide (1440/16 = 90 rem), the phone frame 390 (24.375 rem).
    Below 1024 the phone board is used, except on a phone on its side, which
    gets the desktop board as a tablet on its side does (lib/board.ts); it stops growing at 520 wide and
-   sits in the middle of anything wider. RootScale keeps the same sums in
+   sits in the middle of anything wider, and past 820 × 1180 grows with the window.
+   A window taller than wide has it at any width. RootScale keeps the same sums in
    step with the page's own width once it mounts (100vw counts a scrollbar). */
 html { font-size: calc(100vw / 90); }
 .deskStage { display: block; }
 .mobStage { display: none; }
-@media (max-width: 1023.98px) and (orientation: portrait), (max-width: 1023.98px) and (min-height: 600.02px), (max-width: 559.98px) {
-  html { font-size: min(calc(100vw / 24.375), 21.33333333px); }
+@media (orientation: portrait), (max-width: 1023.98px) and (min-height: 600.02px), (max-width: 559.98px) {
+  html { font-size: max(min(calc(100vw / 24.375), 21.33333333px), min(calc(100vw / 38.4375), calc(100vh / 55.3125))); }
   .deskStage { display: none; }
   .mobStage { display: block; }
 }

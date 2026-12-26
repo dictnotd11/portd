@@ -32,7 +32,7 @@ const H = 800;
  */
 export const DEPTH = {
   desk: { date: -240, row: -30, row2: -70, picture: 90, second: 60, text: -60, pan: 7 },
-  phone: { date: -110, row: -14, row2: -30, picture: 40, second: 28, text: -24, pan: 6 },
+  phone: { date: -28, row: 10, row2: 18, text: 14, pan: 6 },
 } as const;
 
 /**
@@ -49,6 +49,10 @@ export const PANELS: Panel[] = works.flatMap((_, i): Panel[] =>
 
 /** The panels a project starts on: where the corner button goes. */
 const STARTS = PANELS.flatMap((p, n) => (p.kind === "info" || p.kind === "story" ? [n] : []));
+
+/** What a board tells the entrance about its panels: those a project starts on, and those told in another layout as the opening. */
+export type CollectPage = { starts: number[]; retold: (panel: number) => boolean };
+const DESK: CollectPage = { starts: STARTS, retold: (n) => PANELS[n].kind === "story" };
 
 /**
  * The corner button's part of the page (owner, 2026-12-23): *item index tiếp
@@ -122,6 +126,7 @@ export function useCollectEntrance(
   leave: number,
   strip: RefObject<RefObject<Strip | null> | null>,
   { told, setTold }: ReturnType<typeof useOpening>,
+  page = DESK,
 ) {
   const next = useRef<CornerNextHandle>(null);
   // From a press until the page is nearly on its new opening: 1 holds the
@@ -206,7 +211,7 @@ export function useCollectEntrance(
           });
           if (early.current.has(i)) gates.current[i]();
           // Opening on this panel: the headline first, then what is under it.
-          const opens = i === 0 && along.current < 1.5;
+          const opens = early.current.has(i) && along.current < 1.5;
           ends.current[i] = panelIntro(p, when, opens ? M.open.panel : 0);
         });
         el.setAttribute("data-armed", "");
@@ -256,7 +261,7 @@ export function useCollectEntrance(
     const still = prefersReducedMotion();
     cut.current();
     hold.current.v = 1;
-    const { panel, inView, passed, seconds } = s.open(STARTS);
+    const { panel, inView, passed, seconds } = s.open(page.starts);
     // What the glide sweeps by goes too fast for an entrance: it stands there
     // whole, or the window would pass by empty.
     for (const n of passed) {
@@ -277,13 +282,13 @@ export function useCollectEntrance(
       if (still || along.current > window.innerWidth / 2) move.current();
       else replay.current();
     });
-    if (PANELS[panel].kind !== "story") return;
+    if (!page.retold(panel)) return;
     // Told in another layout: what already shows of the old one is wiped up first.
     const old = el.querySelector<HTMLElement>(`[data-panel="${panel}"] > .colLayout`);
     const swap = () => { setTold((t) => (t.includes(panel) ? t : [...t, panel])); };
     if (!old || !inView || still) return swap();
     gsap.fromTo(old, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: tokens.motion.duration.react, ease: "power2.in", onComplete: swap });
-  }, [section, setTold, strip]);
+  }, [section, setTold, strip, page]);
 
   // A panel told in another layout: its type and pictures are armed again and played like
   // any other's, as it comes in.
@@ -439,6 +444,7 @@ export default function Collect() {
   run.current = useStrip(
     { section, board, strip },
     {
+      slides: PANELS.map((p) => p.i),
       widths: PANELS.map((p) => (p.kind === "bleed" ? null : W)),
       height: H,
       enterAt: ENTER_AT,

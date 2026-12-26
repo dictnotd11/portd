@@ -43,6 +43,10 @@ export const tokens = {
     phone: {
       width: 390,
       maxWidth: 520,
+      tablet: {
+        width: 820,
+        height: 1180,
+      },
     },
     breakpoint: 1024,
     sideways: {

@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   // The name under the icon when the site is pinned to an iPhone home screen.
   appleWebApp: { title: SITE_NAME },
+  // The site stays in English: browsers do not offer to translate it (owner,
+  // 2026-12-26). The faces have no Vietnamese, and a translated page swaps the
+  // text nodes the masks and letter splits hold on to.
+  other: { google: "notranslate" },
 };
 
 export const viewport: Viewport = {
@@ -44,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The inline script below writes the board's unit and the first-paint
     // hold onto <html> before React arrives; those two attributes are meant
     // to differ from the server's markup.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" translate="no" suppressHydrationWarning>
       <head>
         {/* Every face, so none is first asked for mid-scroll (lib/fonts.ts). */}
         {FACES.map((f) => (

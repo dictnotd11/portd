@@ -308,7 +308,9 @@ export default function Preview() {
   const scale = Math.min(1, inner / BOARD_W[board]);
   const offset = Math.max(0, Math.round((inner - BOARD_W[board] * scale) / 2));
   scaleRef.current = scale;
-  const frameH = Math.round((innerHeight - 190) / scale);
+  // Never as tall as it is wide: a standing window has the phone board (lib/board.ts).
+  const tall = Math.round((innerHeight - 190) / scale);
+  const frameH = board === "desktop" ? Math.min(tall, BOARD_W.desktop - 64) : tall;
   const f = info?.field;
   const where = info?.places ?? [];
   const canvasOnly = !!f && where.length > 0 && !!focus && loaded > 0 && !targets().exact;
