@@ -6,10 +6,10 @@
       "year": "2026",
       "kind": "UI/UX",
       "image": "/content/works/items/0/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/0/gallery/0/image.webp"
@@ -26,20 +26,20 @@
       ],
       "poster": "/content/works/items/0/poster.webp",
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
       "portrait": "/content/works/items/0/portrait.webp",
       "month": "12"
     },
     {
-      "title": "Mooni Website Promotional",
-      "tail": "Promotional",
+      "title": "Mooni Promotional Website",
+      "tail": "Website",
       "year": "2026",
       "kind": "UI/UX",
       "image": "/content/works/items/1/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/1/gallery/0/image.webp"
@@ -56,7 +56,7 @@
       ],
       "poster": "/content/works/items/1/poster.webp",
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
       "portrait": "/content/works/items/1/portrait.webp",
       "month": "12"
     },
@@ -66,10 +66,10 @@
       "year": "2026",
       "kind": "UI/UX",
       "image": "/content/works/items/2/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/2/gallery/0/image.webp"
@@ -85,7 +85,9 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/2/poster.webp",
+      "portrait": "/content/works/items/2/portrait.webp",
       "month": "12"
     },
     {
@@ -94,10 +96,10 @@
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/3/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/3/gallery/0/image.webp"
@@ -113,7 +115,9 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/3/poster.webp",
+      "portrait": "/content/works/items/3/portrait.webp",
       "month": "12"
     },
     {
@@ -122,10 +126,10 @@
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/4/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/4/gallery/0/image.webp"
@@ -141,7 +145,9 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/4/poster.webp",
+      "portrait": "/content/works/items/4/portrait.webp",
       "month": "12"
     },
     {
@@ -150,10 +156,10 @@
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/5/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/5/gallery/0/image.webp"
@@ -169,7 +175,9 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/5/poster.webp",
+      "portrait": "/content/works/items/5/portrait.webp",
       "month": "12"
     },
     {
@@ -178,10 +186,10 @@
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/6/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/6/gallery/0/image.webp"
@@ -197,19 +205,21 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/6/poster.webp",
+      "portrait": "/content/works/items/6/portrait.webp",
       "month": "12"
     },
     {
-      "title": "HaAnHuy’ Birthday Landing Page",
+      "title": "HaAnHuy’s Birthday Landing Page",
       "tail": "Landing Page",
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/7/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/7/gallery/0/image.webp"
@@ -225,7 +235,9 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/7/poster.webp",
+      "portrait": "/content/works/items/7/portrait.webp",
       "month": "12"
     },
     {
@@ -234,10 +246,10 @@
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/8/image.webp",
-      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. Based in Graphic Design, loving tech solution so much that bridge me to an UI/UX Designer.",
-      "categories": "uiux\nwebsite\npresentation",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
-      "skills": "uiux\nmobile app\ntypography\nwebsite",
+      "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
           "image": "/content/works/items/8/gallery/0/image.webp"
@@ -253,7 +265,9 @@
         }
       ],
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
-      "story": "A Growth Initiatives discovered during internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with new web page.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/works/items/8/poster.webp",
+      "portrait": "/content/works/items/8/portrait.webp",
       "month": "12"
     }
   ]

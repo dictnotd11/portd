@@ -865,7 +865,7 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, [data-re
    What is in them is placed, not stacked: the frame sets a wide gap between
    the name at the top and the address below it that no flow would give. */
 .mnote { position: absolute; z-index: var(--layer-figure); }
-.mnote > p { position: absolute; left: 1.5rem; margin: 0; }
+.mnote > :is(p, a) { position: absolute; left: 1.5rem; margin: 0; }
 .mnoteAddr, .mnoteBody { position: static; }
 
 /* ---------- browsers without overflow: clip ----------
