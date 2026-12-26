@@ -44,13 +44,13 @@ export default function AboutMobile({ top }: { top: number }) {
   return (
     <section id="m-about" data-section="m-about" className="msec" style={{ top: r(top), height: r(M_ABOUT_H) }}>
       <p className="mt mcap11" style={{ left: r(24), top: y(844) }} data-field="about.headline.cap1">{words.about.headline.cap1}</p>
-      <p className="mt mcap11" style={{ left: r(288.14), top: y(844) }} data-field="about.headline.cap2">{words.about.headline.cap2}</p>
+      <p className="mt mcap11" style={{ left: r(283.14), top: y(844) }} data-field="about.headline.cap2">{words.about.headline.cap2}</p>
 
       <p className="mt m37" style={{ left: r(24), top: y(892.8) }} data-field="about.headline.small1">{words.about.headline.small1}</p>
       <p className="mt m37i" style={{ left: r(186.02), top: y(892.8) }} data-field="about.headline.small2">{words.about.headline.small2}</p>
 
       <h2 className="mt m78" style={{ left: r(24), top: y(952.8) }} data-field="about.headline.big1">{words.about.headline.big1}</h2>
-      <p className="mt m90" style={{ left: r(24), top: y(1011.79) }} data-field="about.headline.big2">{words.about.headline.big2}</p>
+      <p className="mt m90" style={{ left: r(24), top: y(1014.4) }} data-field="about.headline.big2">{words.about.headline.big2}</p>
       <p className="mt m78" style={{ left: r(266.16), top: yb(1134.83) }} data-field="about.headline.big3">{words.about.headline.big3}</p>
       <p className="mt m78" style={{ left: r(66.39), top: yb(1202.83) }} data-field="about.headline.big4">{words.about.headline.big4.replace(/,$/, "")}</p>
 
@@ -69,14 +69,14 @@ export default function AboutMobile({ top }: { top: number }) {
       </div>
       </span>
 
-      <p className="mt mcap11" data-block="bio" style={{ left: r(114), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
-      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(114), top: yb(1296.4), width: r(251.9), textIndent: r(100) }}>
+      <p className="mt mcap11" data-block="bio" style={{ left: r(107.66), top: capTopAt("phone", 1296.4 + SPREAD, 780, "mbody16", "mcap11") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
+      <p className="mt mbody16 wrapText" data-block="bio" data-field="site.bio" style={{ left: r(107.66), top: yb(1296.4), width: r(259), textIndent: r(100) }}>
         {bio}
       </p>
 
       <p className="mt mcap11" data-block="button" style={{ left: r(24), top: yb(1445.46) }} data-field="about.button.cap">{words.about.button.cap}</p>
       <RedButton {...graduation} field="about.button.label about.button.project" track="GRADUATION PROJECT" className="mt" block="button" style={{ left: r(107.66), top: yb(1444.3) }}>{words.about.button.label.replace(/\s+/g, " ").toUpperCase()}</RedButton>
-      <p className="mt mcap11" data-block="button" style={{ left: r(304.77), top: yb(1445.46) }} data-field="about.button.grade">{words.about.button.grade}</p>
+      <p className="mt mcap11" data-block="button" style={{ left: r(300.9), top: yb(1445.46) }} data-field="about.button.grade">{words.about.button.grade}</p>
     </section>
   );
 }

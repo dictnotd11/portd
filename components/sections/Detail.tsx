@@ -21,8 +21,8 @@ const H = 800;
 export const STRIP = { left: 287, top: 279, width: 646, gap: 80, bottom: 48 } as const;
 /** PREV. and NEXT stand this far above the window's bottom, whatever its height (the frame's 763 of 800). */
 const PAGER_BOTTOM = 37;
-/** CATEGORY's lines are 12 px apart; SCOPE keeps the frame's distance under its last line (63 px under the first of three). */
-const LINE = 12;
+/** CATEGORY's lines are 9.6 px apart (12 px at 80%, as every upper caption); SCOPE keeps the frame's distance under its last line (63 px under the first of three). */
+const LINE = 9.6;
 
 /**
  * The Go to row of a project's page. A project's page is a detail page under
@@ -162,7 +162,7 @@ export default function Detail({ index }: { index: number }) {
           </nav>
 
           {w.skills.length > 0 && (
-            <p className="t up12" data-reveal="body" data-block="skills" data-field="works.items.skills" data-item={index} style={{ left: r(64), top: r(279), lineHeight: 0.95 }}>
+            <p className="t up12" data-reveal="body" data-block="skills" data-field="works.items.skills" data-item={index} style={{ left: r(64), top: r(279) }}>
               {w.skills.map((s, k) => (
                 <span key={k}>{k > 0 && <br />}{s}</span>
               ))}
@@ -185,7 +185,7 @@ export default function Detail({ index }: { index: number }) {
             </div>
             <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
               <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }} data-field="site.captions.category">{words.site.captions.category}</p>
-              <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={index} style={{ left: r(111), top: 0, lineHeight: 1 }}>
+              <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={index} style={{ left: r(111), top: 0 }}>
                 {w.categories.map((c, k) => (
                   <span key={k}>{k > 0 && <br />}{c}</span>
                 ))}

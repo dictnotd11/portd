@@ -45,8 +45,8 @@ export const M_ACTIVE: MSectionId[] = [
   "hero",
   "flight",
   "about",
-  "services",
   "works",
+  "services",
   "lively",
   "contact",
 ];

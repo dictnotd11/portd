@@ -370,7 +370,7 @@ html.arriving.arrivingProject .coverName__line { display: none !important; }
   .coverProj__by {
     left: 341px;
     top: calc(394px + 128px + 0.9rem / var(--k));
-    font-size: calc(0.70625rem / var(--k));
+    font-size: calc(0.75rem / var(--k));
   }
   .coverProj__by > span:nth-child(1) { width: calc(3.2rem / var(--k)); }
   .coverProj__by > span:nth-child(2) { width: calc(1rem / var(--k)); }
@@ -857,7 +857,7 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, [data-re
    Sizes solved against frame 17:178 the same way the hero's were: each is the
    size at which the string measures exactly what the frame measures it at. */
 /* The parentheticals and the one upright line beside them are all one size:
-   solved, every one of them lands within a per cent of 36.8. */
+   solved, every one of them lands within two per cent of 37. */
 .mpurple { color: var(--color-purple); }
 
 /* The notes that lie across the foot of the board. Each leans on its own and
@@ -1087,11 +1087,10 @@ a.railHit { cursor: pointer; }
 /* Phone: the page reads top to bottom in the 390 column. */
 .pdm { position: relative; margin: 0 auto; box-sizing: border-box; }
 .pdmHead { position: relative; }
-.pdmCount { position: relative; justify-content: flex-end; }
+.pdmCount { position: relative; align-items: flex-start; }
 .pdmRow { display: flex; align-items: flex-start; }
 .pdmInfo { position: relative; }
 .pdmMeta { display: grid; align-items: start; }
-.pdmPager { display: flex; flex-direction: column; }
 .pdmStrip { display: flex; flex-direction: column; }
 
 /* ---------- the Collect page (app/(site)/collect, 10 · Collect) ----------
@@ -1187,4 +1186,3 @@ a.railHit { cursor: pointer; }
 .pdmNavRow { align-items: flex-end; }
 .pdmNav { display: flex; align-items: flex-end; }
 .pdmNav .tab { flex: none; }
-.pdmSide { display: flex; flex-direction: column; }

@@ -9,8 +9,8 @@ import { type TrackGeo, arrival, pitchesOut, run, shotHeight, shotShut, shotZoom
 /**
  * Services, as drawn for 390 — and then the same track the desktop runs.
  *
- * The frame draws the headline, the bio and "Include (3) Focus Areas", and
- * stops. The desktop answers that line by holding the page and running the
+ * The frame draws the headline and the bio (Figma Port 2028 › Update › Home,
+ * 112:738, 2026-12-26), and stops. The desktop answers that line by holding the page and running the
  * services past it, and so does the phone now: the frame is the resting
  * state, the headline sinks away behind its own edges as the page is held,
  * and the three columns come in from the right one at a time, each one's
@@ -27,6 +27,8 @@ const COL = {
   pitch: 300,
   home: 24,
   width: 262,
+  /** the title and copy run a little wider than the picture, so a line holds what it did in the frame */
+  textWidth: 272,
   eyebrowY: 64,
   cardTop: 96,
   cardGap: 14,
@@ -76,26 +78,21 @@ export default function ServicesMobile({ top }: { top: number }) {
       data-section="m-services"
       data-svc={JSON.stringify(M_SVC_GEO)}
       data-run={M_SVC_RUN}
-      data-focus="17,620"
+      data-focus="17,550"
       className="msec held"
       style={{ top: r(top), height: r(M_SERVICES_H + M_SVC_RUN) }}
     >
       <div data-stick className="svcStick" style={{ height: r(M_SERVICES_H) }}>
         {/* The frame, which leaves as the page is held. */}
         <h2 className="mt m78" data-exit="1" style={{ left: r(24), top: y(1584) }} data-field="services.phone.big1">{words.services.phone.big1}</h2>
-        <p className="mt mcap11 wrapText" data-exit="2" style={{ left: r(24), top: y(1640), width: r(44) }} data-field="services.phone.cap1">{words.services.phone.cap1}</p>
-        <p className="mt m90" data-exit="2" style={{ left: r(71.33), top: y(1643) }} data-field="services.headline.big2">{words.services.headline.big2}</p>
-        <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1720) }} data-field="services.headline.big3">{words.services.headline.big3}</p>
-        <p className="mt m37i" data-exit="0" style={{ left: r(242.73), top: y(1793.8) }} data-field="services.headline.small1">{words.services.headline.small1}</p>
+        <p className="mt mcap11 wrapText" data-exit="2" style={{ left: r(24), top: y(1640), width: r(47) }} data-field="services.phone.cap1">{words.services.phone.cap1}</p>
+        <p className="mt m90" data-exit="2" style={{ left: r(74.33), top: y(1645.5) }} data-field="services.headline.big2">{words.services.headline.big2}</p>
+        <p className="mt m78" data-exit="3" style={{ left: r(110.23), top: y(1716.9) }} data-field="services.headline.big3">{words.services.headline.big3}</p>
+        <p className="mt m37i" data-exit="0" style={{ left: r(110.23), top: y(1844.7) }} data-field="services.headline.small1">{words.services.headline.small1}</p>
 
-        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: capTopAt("phone", 2018.6, 1560, "mbody14", "mcap11") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
-        <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(24), top: y(2018.6), width: r(342), textIndent: r(120) }}>
+        <p className="mt mcap11" data-exit="4" data-block="bio" style={{ left: r(24), top: capTopAt("phone", 2020, 1560, "mbody14", "mcap11") }} data-field="site.captions.currently">{words.site.captions.currently}</p>
+        <p className="mt mbody14 wrapText" data-exit="4" data-block="bio" data-field="site.bio" style={{ left: r(109), top: y(2020), width: r(277), textIndent: r(35) }}>
           {bio}
-        </p>
-
-        <p className="mt mcap11 wrapText" data-exit="4" style={{ left: r(24), top: y(2149.97), width: r(60) }} data-field="services.phone.cap2">{words.services.phone.cap2.replace("{n}", String(services.length))}</p>
-        <p className="mt mcap11 wrapText" data-exit="4" data-field="services.phone.note" style={{ left: r(232), top: y(2149.97), width: r(134) }}>
-          {words.services.phone.note}
         </p>
 
         {/* The track. Every column waits off the right edge at rest, so the
@@ -123,7 +120,7 @@ export default function ServicesMobile({ top }: { top: number }) {
                     style={{ left: r(COL.ruleX), top: r(COL.ruleTop), width: r(1), height: r(COL.ruleMax), transform: "scaleY(0)" }}
                   />
                 )}
-                <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.width), gap: r(COL.cardGap) }}>
+                <div className="svcCard" style={{ left: 0, top: r(COL.cardTop), width: r(COL.textWidth), gap: r(COL.cardGap) }}>
                   <p className="m24" data-title data-field="services.items.title" data-item={i} style={{ margin: 0, ...(fill ? {} : { clipPath: "inset(0 0 100% 0)" }) }}>
                     {s.title}
                   </p>

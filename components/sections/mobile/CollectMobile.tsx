@@ -39,7 +39,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
   const w = works[i];
   const pics = picturesOf(w);
   const number = (n: string) => <p className="pdTrim mh26" data-reveal="eyebrow" style={HEADING}>({n})</p>;
-  const categories = <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ lineHeight: 1 }}><Lines of={w.categories} /></p>;
+  const categories = <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i}><Lines of={w.categories} /></p>;
 
   /** A small picture, 160 high, what is said of it beside it, or under it where the picture is wide. */
   const small = (n: number, src: string, field: string, note = "") => (

@@ -72,22 +72,22 @@ The 390 board.
 | Token | Value | Use |
 | --- | --- | --- |
 | `type.phone.m78` | 4.875rem / 1 · -0.24375rem · Moraic 400 | Display, sans. · class `.m78` |
-| `type.phone.m90` | 5.925rem / 1 · -0.18012rem · Swear Display Cilati 400 | Display, serif. Fitted across every Cilati line on the board at once. · class `.m90` |
+| `type.phone.m90` | 5.5rem / 1 · -0.165rem · Swear Display Cilati 400 | Display, serif (Figma mobile/heading/serif, 88 px, -3%; owner, 2026-12-26: was 95). · class `.m90` |
 | `type.phone.m120` | 7.5rem / 1 · -0.375rem · Swear Display Cilati 400 | Display, serif, largest on the phone: the preloader's loading count (the desktop's d237 for the 390 board, tracking -5%). · class `.m120` |
 | `type.phone.mi37` | 2.3125rem / 1 · -0.115625rem · Moraic 400 | Parenthetical, italic: (dict). · class `.mi37` |
-| `type.phone.m37` | 2.3rem / 1 · -0.115rem · Moraic 400 | Greeting, · class `.m37` |
-| `type.phone.m37i` | 2.3rem / 1 · -0.115rem · Moraic 400 | (hello) · class `.m37i` |
-| `type.phone.m24` | 1.755rem / 1.12 · -0.0394875rem · Moraic 400 | Service and project titles. · class `.m24` |
-| `type.phone.mbody21` | 1.325rem / 1.18 · -0.0165625rem · Moraic 400 | Purple lead paragraph. · class `.mbody21` |
-| `type.phone.mbody18` | 1.11125rem / 1.15 · -0.022225rem · Moraic 400 | Hero bio. · class `.mbody18` |
-| `type.phone.mbody16` | 1.01625rem / 1.17 · -0.01270312rem · Moraic 400 | Paragraphs. · class `.mbody16` |
-| `type.phone.mbody14` | 0.89rem / 1.17 · -0.011125rem · Moraic 400 | Service copy. · class `.mbody14` |
-| `type.phone.mcap11` | 0.70625rem / 0.8 · -0.0353125rem · Moraic 400 | Captions. · class `.mcap11` |
+| `type.phone.m37` | 2.3125rem / 1 · -0.115625rem · Moraic 400 | Greeting, · class `.m37` |
+| `type.phone.m37i` | 2.3125rem / 1 · -0.115625rem · Moraic 400 | (hello) · class `.m37i` |
+| `type.phone.m24` | 1.8125rem / 1.12 · -0.03625rem · Moraic 400 | Service and project titles. · class `.m24` |
+| `type.phone.mbody21` | 1.375rem / 1.18 · -0.01375rem · Moraic 400 | Purple lead paragraph. · class `.mbody21` |
+| `type.phone.mbody18` | 1.125rem / 1.15 · -0.0225rem · Moraic 400 | Hero bio. · class `.mbody18` |
+| `type.phone.mbody16` | 1.0625rem / 1.17 · -0.010625rem · Moraic 400 | Paragraphs. · class `.mbody16` |
+| `type.phone.mbody14` | 0.9375rem / 1.17 · -0.009375rem · Moraic 400 | Service copy. · class `.mbody14` |
+| `type.phone.mcap11` | 0.75rem / 0.8 · -0.0375rem · Moraic 400 | Captions. · class `.mcap11` |
 | `type.phone.mh26` | 1.625rem / 0.9 · -0.0325rem · Moraic 400 | ExtraPoster › Intro on the phone: the desktop's h40 (40 px, −2%, 0.9) at 26 px. · class `.mh26` |
 | `type.phone.mh20` | 1.25rem / 0.9 · -0.025rem · Moraic 400 | ExtraPoster › Skills rows on the phone: the desktop's h40 at 20 px. · class `.mh20` |
-| `type.phone.label` | 0.946875rem / 1 · -0.03787rem · Swear Display 700 | Red buttons on the phone: one size, the nav's, wherever they sit. · `.mobStage .label` |
-| `type.phone.noteAddr` | 1.794rem / 1.08 · -0.03rem · Moraic 400 | The address on a note card. · class `.mnoteAddr` |
-| `type.phone.noteBody` | 0.89rem / 1.16 · -0.01875rem · Moraic 400 | The paragraph on a note card. · class `.mnoteBody` |
+| `type.phone.label` | 1rem / 1 · -0.04rem · Swear Display 700 | Red buttons on the phone: one size, the nav's, wherever they sit. · `.mobStage .label` |
+| `type.phone.noteAddr` | 1.8125rem / 1.08 · -0.03625rem · Moraic 400 | The address on a note card. · class `.mnoteAddr` |
+| `type.phone.noteBody` | 0.9375rem / 1.16 · -0.01875rem · Moraic 400 | The paragraph on a note card. · class `.mnoteBody` |
 
 ### board
 

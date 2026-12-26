@@ -339,7 +339,7 @@ function DeskPanel({ kind, i }: Panel) {
           </div>
           <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
             <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }} data-field="site.captions.category">{words.site.captions.category}</p>
-            <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(111), top: 0, lineHeight: 1 }}><Lines of={w.categories} /></p>
+            <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(111), top: 0 }}><Lines of={w.categories} /></p>
             <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }} data-field="site.captions.scope">{words.site.captions.scope}</p>
             <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
           </div>
@@ -362,7 +362,7 @@ function DeskPanel({ kind, i }: Panel) {
           <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({partOf(i, n)})</p>
           {pic(src, { left: 285, top: 0, w: 365, h: 205 }, { field: "works.items.gallery.image" })}
           {note && <p className="t b16 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(beside), top: r(1), width: r(Math.min(205, 815 - beside)), ...HEADING }}>{note}</p>}
-          <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(beside), bottom: 0, lineHeight: 1 }}><Lines of={w.categories} /></p>
+          <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(beside), bottom: 0 }}><Lines of={w.categories} /></p>
         </div>
       );
     };
@@ -379,7 +379,7 @@ function DeskPanel({ kind, i }: Panel) {
     <>
       <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({partOf(i, 3)})</p>
       {pic(pics.three[0], { left: 175, top: 44, w: 205, h: 267 }, { field: "works.items.gallery.image works.items.portrait" })}
-      <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440), lineHeight: 1 }}><Lines of={w.categories} /></p>
+      <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440) }}><Lines of={w.categories} /></p>
       {/* A wide one has the room up to the third picture, or to the live link. */}
       {pic(pics.three[1], { left: 396, top: 44, w: w.live ? 419 : 640, h: 396 }, { field: "works.items.gallery.image" })}
       {w.live && (

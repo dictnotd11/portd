@@ -136,7 +136,7 @@ export const services: { title: string; body: string; image: string; alt: string
 /**
  * The projects the Works section runs through.
  *
- * TO FILL THIS IN: open /keystatic → 05 · Works. The section reads the length of
+ * TO FILL THIS IN: open /keystatic → 04 · Works. The section reads the length of
  * this array, so adding or removing a project changes how far the carousel
  * runs, which image sits in which slot and what the row under the headline
  * says, with no other edit anywhere.
