@@ -107,7 +107,7 @@ export default function GalleryMobile() {
 
           <RailHit path={PHONE_RAIL} index={index} named={false} />
         </div>
-        <RailName name={(works[index] ?? works[0])?.title ?? ""} />
+        <RailName on="phone" name={(works[index] ?? works[0])?.title ?? ""} />
       </div>
     </section>
   );

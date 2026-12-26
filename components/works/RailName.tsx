@@ -10,13 +10,25 @@ import { tokens } from "@/lib/tokens";
 import { useCrossed } from "@/lib/useCrossed";
 
 const C = tokens.motion.cursor;
-/** Where the lens stands on the 390 board: its left edge and its middle. */
-const AT = { left: 40, middle: 474 } as const;
-/** The box it is drawn in: room for the longest name and the torn edge. */
-const BOX = { left: 28, top: 412, width: 260, height: 124 } as const;
+/**
+ * On each board, in its own px: where the lens stands (its left edge and its
+ * middle), the box it is drawn in (room for the longest name and the torn
+ * edge), and the name's size and the room round it.
+ */
+const BOARDS = {
+  phone: {
+    board: 390, at: { left: 40, middle: 474 }, box: { left: 28, top: 412, width: 260, height: 124 },
+    size: C.phoneLabelSize, max: C.phoneLabelMaxWidth, padX: C.phoneLabelPadX, padY: C.phoneLabelPadY,
+  },
+  // A tablet, or a phone on its side: the cursor's own sizes, for a finger only.
+  desk: {
+    board: 1440, at: { left: 884, middle: 636 }, box: { left: 868, top: 550, width: 330, height: 172 },
+    size: C.labelSize, max: C.labelMaxWidth, padX: C.labelPadX, padY: C.labelPadY,
+  },
+} as const;
 
 /**
- * The cursor's name lens on the phone's Works page (owner, 2026-12-26: *đưa
+ * The cursor's name lens on the Works page under a finger (owner, 2026-12-26: *đưa
  * phần cursor hover xuống mobile nhưng không trigger khi hover mà sẽ cứ ở
  * đó*). A finger has no cursor, so the lens does not follow anything: it
  * stands at the middle poster's lower left corner, a little under it, opens
@@ -27,7 +39,8 @@ const BOX = { left: 28, top: 412, width: 260, height: 124 } as const;
  * It lies over the strip's canvas, on a layer laid out as the board is, and
  * lets the finger through to the poster.
  */
-export default function RailName({ name }: { name: string }) {
+export default function RailName({ name, on }: { name: string; on: keyof typeof BOARDS }) {
+  const { board, at: AT, box: BOX, size, max, padX, padY } = BOARDS[on];
   const host = useRef<HTMLDivElement>(null);
   const want = useRef(name);
   want.current = name;
@@ -37,6 +50,8 @@ export default function RailName({ name }: { name: string }) {
     const el = host.current;
     const sec = el?.closest<HTMLElement>("[data-section]");
     if (!el || !sec || el.offsetParent === null) return;
+    // With a mouse the desktop board names the poster on the cursor.
+    if (on === "desk" && !window.matchMedia("(hover: none)").matches) return;
     const still = prefersReducedMotion();
     const w = new Glide(), h = new Glide(), x = new Glide();
     const leaving = new Set<HTMLElement>();
@@ -61,12 +76,12 @@ export default function RailName({ name }: { name: string }) {
         if (replacing) sendOff(node, leaving);
         else node.remove();
       }
-      node = buildName(text, { size: C.phoneLabelSize * unit, maxWidth: C.phoneLabelMaxWidth * unit });
+      node = buildName(text, { size: size * unit, maxWidth: max * unit });
       el.appendChild(node);
       shown = text;
       const nw = node.offsetWidth, nh = node.offsetHeight;
-      goal.w = nw + 2 * C.phoneLabelPadX * unit;
-      goal.h = nh + 2 * C.phoneLabelPadY * unit;
+      goal.w = nw + 2 * padX * unit;
+      goal.h = nh + 2 * padY * unit;
       goal.x = (AT.left - BOX.left) * unit + goal.w / 2;
       node.style.transform = `translate(${goal.x - nw / 2}px, ${(AT.middle - BOX.top) * unit - nh / 2}px)`;
       maskLines(node, el.getBoundingClientRect().width / el.offsetWidth || 1);
@@ -103,13 +118,14 @@ export default function RailName({ name }: { name: string }) {
       clear();
       el.style.visibility = "hidden";
     };
-  }, [crossed]);
+  }, [crossed, on, AT, BOX, size, max, padX, padY]);
 
   return (
-    <div className="galleryOver" aria-hidden>
+    <div className="galleryOver" aria-hidden style={{ width: r(board) }}>
       <div
         ref={host}
         className="railName"
+        data-pad={`${padX},${padY}`}
         style={{ left: r(BOX.left), top: r(BOX.top), width: r(BOX.width), height: r(BOX.height) }}
       />
     </div>

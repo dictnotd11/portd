@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BREAKPOINT } from "./board";
+import { DESK_MEDIA } from "./board";
 
 /**
  * How many times the window has gone from one board to the other since the
@@ -17,7 +17,7 @@ import { BREAKPOINT } from "./board";
 export function useCrossed(): number {
   const [times, setTimes] = useState(0);
   useEffect(() => {
-    const mq = window.matchMedia(`(min-width: ${BREAKPOINT}px)`);
+    const mq = window.matchMedia(DESK_MEDIA);
     const on = () => setTimes((n) => n + 1);
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);

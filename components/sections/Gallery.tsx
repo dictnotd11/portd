@@ -15,6 +15,7 @@ import { r } from "@/lib/px";
 import Pinky from "../Pinky";
 import Tab from "../Tab";
 import RailHit from "../works/RailHit";
+import RailName from "../works/RailName";
 import { fontsReady } from "@/lib/fonts";
 
 const RUN = tokens.motion.rail.desktopRun;
@@ -112,6 +113,7 @@ export default function Gallery() {
 
           <RailHit path={DESK_RAIL} index={index} />
         </div>
+        <RailName on="desk" name={(works[index] ?? works[0])?.title ?? ""} />
       </div>
     </section>
   );

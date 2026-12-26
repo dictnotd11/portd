@@ -164,6 +164,16 @@ const vars = tokens
   .filter((t) => ["color", "fontFamily", "fontWeight"].includes(t.type) || t.name.startsWith("layer.") || t.name.startsWith("motion.duration.") || t.name.startsWith("motion.ease.") || t.name.startsWith("motion.stagger."))
   .map((t) => `  ${cssVar(t.name)}: ${css(t)};`);
 
+const px = (name) => resolve(byName.get(name).raw).value;
+const REM = px("board.rem");
+const DESK = px("board.desktop.width");
+const PHONE = px("board.phone.width");
+const PHONE_MAX = px("board.phone.maxWidth");
+const BREAK = px("board.breakpoint");
+const SIDE_H = px("board.sideways.maxHeight");
+const SIDE_W = px("board.sideways.minWidth");
+// Everything DESK_MEDIA (lib/board.ts) is not.
+const PHONE_MEDIA = `(max-width: ${BREAK - 0.02}px) and (orientation: portrait), (max-width: ${BREAK - 0.02}px) and (min-height: ${SIDE_H + 0.02}px), (max-width: ${SIDE_W - 0.02}px)`;
 const type = tokens.filter((t) => t.type === "typography").map((t) => {
   const sel = t.ext.selector ?? (t.ext.class ? `.${t.ext.class}` : null);
   if (!sel) throw new Error(`${t.name}: a type style needs a class or a selector in $extensions.${EXT}`);
@@ -172,7 +182,7 @@ const type = tokens.filter((t) => t.type === "typography").map((t) => {
   const decl = [
     ["font-family", sub("fontFamily", "fontFamily")],
     ["font-size", t.ext.minSize
-      ? `max(${sub("fontSize", "dimension")}, ${num(resolve(t.ext.minSize).value)}px)`
+      ? `max(${sub("fontSize", "dimension")}, min(${num(resolve(t.ext.minSize).value)}px, ${num(resolve(t.ext.minSize).value / ((BREAK / DESK) * REM))}rem))`
       : sub("fontSize", "dimension")],
     ["font-weight", sub("fontWeight", "fontWeight")],
     ["letter-spacing", sub("letterSpacing", "dimension")],
@@ -184,12 +194,6 @@ const type = tokens.filter((t) => t.type === "typography").map((t) => {
   return `/* ${t.name}${t.desc ? ` — ${t.desc}` : ""} */\n${sel} { ${decl.map(([p, x]) => `${p}: ${x};`).join(" ")} }`;
 });
 
-const px = (name) => resolve(byName.get(name).raw).value;
-const REM = px("board.rem");
-const DESK = px("board.desktop.width");
-const PHONE = px("board.phone.width");
-const PHONE_MAX = px("board.phone.maxWidth");
-const BREAK = px("board.breakpoint");
 const cssOut = `/* ${HEAD} */
 
 :root {
@@ -198,13 +202,14 @@ ${vars.join("\n")}
 
 /* The board. One rem is ${REM} design pixels at any width: the desktop frame
    is ${DESK} wide (${DESK}/${REM} = ${num(DESK / REM)} rem), the phone frame ${PHONE} (${num(PHONE / REM)} rem).
-   Below ${BREAK} the phone board is used; it stops growing at ${PHONE_MAX} wide and
+   Below ${BREAK} the phone board is used, except on a phone on its side, which
+   gets the desktop board as a tablet on its side does (lib/board.ts); it stops growing at ${PHONE_MAX} wide and
    sits in the middle of anything wider. RootScale keeps the same sums in
    step with the page's own width once it mounts (100vw counts a scrollbar). */
 html { font-size: calc(100vw / ${num(DESK / REM)}); }
 .deskStage { display: block; }
 .mobStage { display: none; }
-@media (max-width: ${BREAK - 1}px) {
+@media ${PHONE_MEDIA} {
   html { font-size: min(calc(100vw / ${num(PHONE / REM)}), ${num((PHONE_MAX / PHONE) * REM)}px); }
   .deskStage { display: none; }
   .mobStage { display: block; }

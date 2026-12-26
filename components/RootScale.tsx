@@ -15,7 +15,7 @@ export default function RootScale() {
     const el = document.documentElement;
     const fit = () => {
       const w = el.clientWidth;
-      if (w) el.style.fontSize = `${rootSize(w)}px`;
+      if (w) el.style.fontSize = `${rootSize(w, window.innerHeight)}px`;
     };
     fit();
     const ro = new ResizeObserver(fit);

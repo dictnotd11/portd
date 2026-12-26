@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { BREAKPOINT } from "@/lib/board";
+import { DESK_MEDIA } from "@/lib/board";
 import { prefersReducedMotion } from "@/lib/motion";
 import { onScreen } from "@/lib/onscreen";
 import { wireBoard } from "@/lib/scroll";
@@ -45,7 +45,7 @@ export default function ScrollMotion({ root }: { root: React.RefObject<HTMLEleme
     };
 
     fontsReady().then(wire);
-    const mq = window.matchMedia(`(min-width: ${BREAKPOINT}px)`);
+    const mq = window.matchMedia(DESK_MEDIA);
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
     mq.addEventListener("change", wire);
     rm.addEventListener("change", wire);

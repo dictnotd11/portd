@@ -1081,10 +1081,13 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
 
   const step = () => {
     if (stale) {
-      if (stood) stood.at = performance.now();
+      if (stood && mode === "held") stood.at = performance.now();
       return;
     }
-    if (mode === "held" && ready) stood = { k: goal, at: performance.now() };
+    // Still opening, it has no project of its own yet: the one the page is at.
+    // Unnoted, the page being put right after a turn read as a push, and the
+    // reel ended on the last project (H18).
+    if (mode === "held") stood = { k: ready ? goal : clampTo(Math.round(headed())), at: performance.now() };
     if (held?.moving) return;
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
     const to = look(Math.max(dt, 0.004));

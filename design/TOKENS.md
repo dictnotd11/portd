@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-382 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+384 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -117,7 +117,21 @@ The two drawings and when each is used. Both are drawn at a fixed size and scale
 | Token | Value | Use |
 | --- | --- | --- |
 | `board.breakpoint` | 1024px | Window width at which the desktop board takes over. Below it a tablet in portrait gets the phone board. |
-| `board.minType` | 10.5px | The smallest a caption is drawn, in screen pixels. Between 1024 and about 1280 wide the desktop board is scaled so far down that its 12px captions would be 8.5px; styles marked minSize stop shrinking here. |
+
+### board.sideways
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `board.sideways.maxHeight` | 600px | A phone on its side is a small tablet on its side (owner, 2026-12-26): a window wider than tall and no taller than this gets the desktop board, scaled to its width, below the breakpoint too. |
+| `board.sideways.minWidth` | 560px | The narrowest such window: under it (two apps side by side on a phone) the phone board stays. |
+
+### board
+
+The two drawings and when each is used. Both are drawn at a fixed size and scaled to the window.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `board.minType` | 10.5px | The smallest a caption is drawn, in screen pixels. Between 1024 and about 1280 wide the desktop board is scaled so far down that its 12px captions would be 8.5px; styles marked minSize stop shrinking here. In a narrower window (a phone on its side) they keep the size they have beside the rest at the breakpoint and scale with it. |
 
 ### layer
 

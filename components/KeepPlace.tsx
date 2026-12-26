@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isDesk } from "@/lib/board";
 import { aimOf, jumpTo } from "@/lib/smoothScroll";
 
 /**
@@ -28,11 +29,13 @@ export default function KeepPlace() {
     const held = (h: number) => h > window.innerHeight * 1.5;
 
     let width = document.documentElement.clientWidth;
+    const deskNow = () => isDesk(document.documentElement.clientWidth, window.innerHeight);
+    let desk = deskNow();
     let place: Place | null = null;
     let settling = 0;
 
     const read = () => {
-      if (settling || document.documentElement.clientWidth !== width) return;
+      if (settling || document.documentElement.clientWidth !== width || deskNow() !== desk) return;
       const mid = window.innerHeight / 2;
       const s = shown().find((el) => { const b = el.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; });
       if (!s) return;
@@ -55,8 +58,10 @@ export default function KeepPlace() {
     const letGo = () => { window.clearTimeout(settling); settling = 0; };
     const onResize = () => {
       const w = document.documentElement.clientWidth;
-      if (w === width && !settling) return;
+      const d = deskNow();
+      if (w === width && d === desk && !settling) return;
       width = w;
+      desk = d;
       window.clearTimeout(settling);
       settling = window.setTimeout(() => { put(); letGo(); read(); }, SETTLED);
       requestAnimationFrame(() => { if (settling) put(); });
