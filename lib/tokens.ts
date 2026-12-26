@@ -102,7 +102,6 @@ export const tokens = {
       tabs: 4.4,
       tabStagger: 0.07,
       figure: 1.2,
-      pinky: 0.6,
     },
     mask: {
       clear: 155,

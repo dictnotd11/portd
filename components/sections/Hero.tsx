@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { email, intro as introCopy, nav, words } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { intro } from "@/lib/reveal";
-import Pinky from "../Pinky";
+import PinkyAppear from "../PinkyAppear";
 import Posters from "../Posters";
 import Tab from "../Tab";
 import { HEIGHTS } from "./meta";
@@ -81,7 +81,7 @@ export default function Hero({ top }: { top: number }) {
         {words.site.hola}
       </a>
 
-      <Pinky left={639} top={243} enter="jump" />
+      <PinkyAppear left={639} top={243} />
 
       <Posters />
     </section>

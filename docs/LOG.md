@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Pinky appears one way, everywhere: one component (A22)
+- Changed: `components/PinkyAppear.tsx` replaces `Pinky.tsx` and its variants; Home (both boards) and the Works page use it, with place and size only. On Works, desktop, she no longer peeks first: she jumps straight out turning round once and falls as fast as on Home, and the posters on the right come on as she lands. Token `heroCue.pinky` is gone.
+- Commits: see this push.
+- Checked (group A, F3, F11), production build, Chromium. Works opened, reloaded and from Archive at 1440 × 800, 1366 × 650, 1440 × 900: hole to landing 1.35 to 1.4 s, the posters start as she lands; filmed at 1440 × 800. Works on the phone has no Pinky: its posters come as soon as before. Home again: from Works, Archive, a project, Back, both boards; first visit and `/?preloader` at 3 sizes; reduced motion; widening. No page errors, no sideways overflow. The cached Back was only simulated. Not run: Firefox, WebKit, a real Mac Safari or iPhone, text:audit, layout:probe (no type or layout changed).
+- Effect: + a change to how she appears is made once and shows everywhere. − on Works, desktop, the posters start about 0.9 s later than before.
+
 ## 2026-12-26 · Hero: Pinky jumps however Home is opened (A21)
 - Changed: on Home, both boards, Pinky jumps out of her hole every time the preloader does not run, not on a reload only: from Works, Archive or a project's page the hole opens the moment the pink is gone, and on Back as on a reload. The posters wait for her landing each time.
 - Commits: see this push.

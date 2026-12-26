@@ -12,7 +12,7 @@ import { onRailTuning, railTuning } from "./railTuning";
 import { r as rem } from "./px";
 import { tokens } from "./tokens";
 import { BREAKPOINT } from "./board";
-import { arrivedAt } from "./arrival";
+import { arrivedAt, beforeLanding } from "./arrival";
 import { loadArt } from "@/lib/art";
 import { fly, flightState, type Fly } from "./paperFly";
 import { shiftBy } from "./smoothScroll";
@@ -304,6 +304,9 @@ export function useRail(
       // Under the page transition, and until a moment after the headings
       // have risen, the strip is not there (should the entrance never report,
       // it comes `enter.wait` after the page arrived).
+      // Where Pinky jumps, it also waits for her to land; she jumps again on a
+      // page back from the browser's cache, and the strip comes on again.
+      if (enterAt >= 0 && !reduced && beforeLanding()) { enterAt = -1; gate = false; headingsAt = now; }
       if (enterAt < 0) {
         at = guide = target; speed = guideSpeed = 0; lean = curlAir = 0;
         const from = arrivedAt();
@@ -314,7 +317,7 @@ export function useRail(
         // the display type had finished.
         if (headingsAt < 0 && from >= 0 && (sec.hasAttribute("data-armed") || sec.hasAttribute("data-headings") || sec.hasAttribute("data-entered"))) headingsAt = now;
         const ready = headingsAt >= 0 && now - headingsAt >= railTuning.enterAfter * 1000;
-        if (from >= 0 && (ready || now - Math.max(born, from) > R.enter.wait * 1000)) begin(now);
+        if (from >= 0 && !beforeLanding() && (ready || now - Math.max(born, from) > R.enter.wait * 1000)) begin(now);
       }
       offset = offSpeed = 0;
       if (enterAt >= 0 && !reduced) {

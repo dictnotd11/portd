@@ -77,9 +77,10 @@ export function arrivedAt(): number {
 }
 
 /**
- * The Hero opened without the preloader: Pinky jumps out of her hole (components/Pinky.tsx) and
- * the Hero's posters shoot out only when she touches the ground (owner,
- * 2026-12-24), as they do after the preloader. The type does not wait. The
+ * A page with Pinky on it, opened without the preloader: she jumps out of her
+ * hole (components/PinkyAppear.tsx) and the page's posters (the Hero's deck,
+ * the Works rail) come on only when she touches the ground (owner, 2026-12-24;
+ * every page, 2026-12-26), as they do after the preloader. The type does not wait. The
  * head script's `pinkyJump` lets go by itself after 15 s, so a jump that
  * never runs cannot keep the posters away.
  */

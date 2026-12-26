@@ -3,7 +3,7 @@ import { EYE, eyeToFile } from "./pinkyArt";
 
 /**
  * Pinky's jump out of the hole, as the preloader makes it (components/
- * Preloader.tsx) and the Hero on a reload (components/Pinky.tsx): what the two
+ * Preloader.tsx) and every page without it (components/PinkyAppear.tsx): what the two
  * share, so they cannot drift apart.
  */
 const P = tokens.motion.preloader;

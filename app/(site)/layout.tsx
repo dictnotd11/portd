@@ -117,11 +117,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "&&(f||(!location.hash&&(!n||n.type==='navigate')&&!sessionStorage.getItem('" + PRELOAD_KEY + "')))){" +
               "sessionStorage.setItem('" + PRELOAD_KEY + "','1');e.classList.add('preloading');" +
               "setTimeout(function(){e.classList.remove('preloading')},15000);}" +
-              // Opened any other way (reloaded, from another page, back), the
-              // preloader does not run, but Pinky still jumps out of her hole
-              // (components/Pinky.tsx; owner, 2026-12-24 and 26). Under the
-              // pink the hole waits for it to be gone (`pinkyWait`).
-              "else if(location.pathname==='/'){e.classList.add('pinkyJump');" +
+              // Any page opened without the preloader: if Pinky is on it she
+              // jumps out of her hole (components/PinkyAppear.tsx; owner,
+              // 2026-12-24 and 26). Under the pink the hole waits for it to
+              // be gone (`pinkyWait`).
+              "else{e.classList.add('pinkyJump');" +
               "if(e.classList.contains('arriving'))e.classList.add('pinkyWait');" +
               "e.pinkyTimer=setTimeout(function(){e.classList.remove('pinkyJump','pinkyWait')},15000);}}catch(_){}" +
               "}})();",
