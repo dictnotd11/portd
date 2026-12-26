@@ -13,6 +13,13 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · CMS: Collect has a list of its own; one design; menu by page (H29–H33)
+- Changed: **CMS**. New **Danh sách Collect** beside **Danh sách Project**: the Collect page reads only the first, the Work page, Home's Works and each project's page only the second. Every slide was carried over as it stood (Ha An Huy's nine pictures too), and the fields that served only that page left the projects (Tháng, Ảnh Collect, Ảnh Collect 2, Ảnh Archive, Chú thích, Đoạn chữ lớn, Link live). Ảnh Archive is now Ảnh theo khung, and each picture says which frame it fills. Both tables and the preview panel sit in Keystatic's page and follow its light or dark theme; the menu and the Dashboard are grouped Homepage, Work, Collect, Trang 404, Dùng chung. 04 · Works · Chữ is now 04 · Works.
+- Also: a second reorder in a row is saved (H32); the preview no longer covers Save (H33); edits not saved are kept when another entry is opened.
+- Commits: see this push.
+- Checked (groups F, H, J, K), production build, Chromium. Site, old against new at 1440 × 900 and 390 × 844: Collect, two projects, Works, Home: same words, places, pictures (by their bytes), links, heights; Collect and the projects the same pixels, Works and Home but for Pinky moving. CMS on this machine, dark and light: no page load and no light frame between entries; edit, save, put back, reorder there and back, a project saved without touching Collect, a new item without picture refused. Live mode against a stand-in for GitHub: the list opens, one save is one commit of one file. Not run: Firefox, WebKit, a save in the live CMS.
+- Effect: + the two pages are edited apart, and the CMS reads as one tool. − a name or a year used on both pages is changed in two places; 8.2 MB of pictures in the Collect folder, some of them copies of a project's.
+
 ## 2026-12-26 · Ha An Huy's Birthday: the owner's pictures and copy from Figma (K19)
 - Changed: **Works › Projects**, project 8: the pictures of the owner's frame (Figma Update › Collect Detail, 112:930) on the **Archive**, a Thumbnail and three Ảnh chi tiết of the project instead of the sample landscapes; name Ha An Huy’s Birthday Landing Page (the two older addresses lead to the new one), SCOPE in three lines, the note crediting the pictures. The intro and the big paragraph are still the sample copy, as in the frame. **CMS**: new list Ảnh Archive, one picture per frame of the Archive, named by frame in the Projects panel; Vai trò takes one entry per line.
 - Commits: see this push.

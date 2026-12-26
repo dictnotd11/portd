@@ -1,56 +1,39 @@
-// Reading and saving content/works.json for the Projects table.
+// Reading and saving a list's file (content/<entry>.json) for its table.
 //
 // Live: the file is read from main through GitHub (not from the deployed
 // bundle, which can be a build behind) and saved as one commit with its new
 // pictures, with the sign-in Keystatic keeps. The commit goes through the
 // page's fetch, so the CMS notices see it like a Keystatic save: the four
 // steps to the website, the build, the content warnings.
-// Local (`npm run dev`): /api/cms/works reads and writes the files on disk.
+// Local (`npm run dev`): /api/cms/list/<entry> reads and writes the files on disk.
 
 import config from "../../../keystatic.config";
 import { BRANCH, REPO } from "../notices/github";
 import { SignedOut, b64, graphql, token } from "../../map/save";
+import type { ListDef } from "./lists";
 
 export { SignedOut };
 
 export const live = config.storage.kind === "github";
 const [owner, name] = REPO.split("/");
-const FILE = "content/works.json";
 
-export type Gallery = { image: string }[];
-/** One project as the file holds it. Optional fields may be missing. */
-export type Project = {
-  title: string;
-  year: string;
-  kind: string;
-  image: string;
-  month?: string;
-  tail?: string;
-  intro?: string;
-  categories?: string;
-  scope?: string;
-  skills?: string;
-  gallery?: Gallery;
-  /** The Collect page's own pictures, by frame. */
-  archive?: Gallery;
-  poster?: string | null;
-  portrait?: string | null;
-  note?: string;
-  story?: string;
-  live?: string;
-  [k: string]: unknown;
-};
+export type Pictures = { image: string }[];
+/** One row as the file holds it. Optional fields may be missing. */
+export type Item = { title: string; [k: string]: unknown };
 
-export type Snapshot = { text: string; head: string | null; items: Project[] };
+/** A row's list of pictures. */
+export const picturesIn = (p: Item, list: string) => (p[list] as Pictures | undefined) ?? [];
+
+export type Snapshot = { text: string; head: string | null; items: Item[] };
 
 export class Stale extends Error {}
 
-const parse = (text: string): Project[] => (JSON.parse(text) as { items: Project[] }).items ?? [];
+const parse = (text: string): Item[] => (JSON.parse(text) as { items: Item[] }).items ?? [];
 
-export async function load(): Promise<Snapshot> {
+export async function load(def: ListDef): Promise<Snapshot> {
   if (!live) {
-    const res = await fetch("/api/cms/works", { cache: "no-store" });
-    if (!res.ok) throw new Error(`Không đọc được content/works.json (HTTP ${res.status})`);
+    const res = await fetch(`/api/cms/list/${def.entry}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Không đọc được ${def.file} (HTTP ${res.status})`);
     const { text } = (await res.json()) as { text: string };
     return { text, head: null, items: parse(text) };
   }
@@ -60,20 +43,19 @@ export async function load(): Promise<Snapshot> {
     t,
     `query($owner:String!,$name:String!,$ref:String!,$expr:String!){repository(owner:$owner,name:$name){
       ref(qualifiedName:$ref){target{oid}} object(expression:$expr){... on Blob{text}}}}`,
-    { owner, name, ref: `refs/heads/${BRANCH}`, expr: `${BRANCH}:${FILE}` },
+    { owner, name, ref: `refs/heads/${BRANCH}`, expr: `${BRANCH}:${def.file}` },
   );
   const text = r.repository.object?.text;
-  if (!text) throw new Error("Không đọc được content/works.json trên main.");
+  if (!text) throw new Error(`Không đọc được ${def.file} trên main.`);
   return { text, head: r.repository.ref.target.oid, items: parse(text) };
 }
 
 /** The file's text, the way Keystatic writes it: two spaces, a newline at the end, no empty optional fields. */
-export function serialize(items: Project[]): string {
+export function serialize(items: Item[]): string {
   const clean = items.map((p) => {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(p)) {
       if (v === undefined || v === null || v === "") continue;
-      if (Array.isArray(v) && k !== "gallery" && !v.length) continue;
       out[k] = v;
     }
     return out;
@@ -86,14 +68,14 @@ export type Upload = { path: string; base64: string };
 
 /**
  * Saves the whole list. `base` is the file as it was read; if main has a
- * different works.json now (someone saved in between), nothing is written and
+ * different file now (someone saved in between), nothing is written and
  * Stale is thrown, so no one's change is overwritten. A commit that only lost
  * the race to an unrelated commit is retried once on the new head.
  */
-export async function save(base: Snapshot, items: Project[], add: Upload[], remove: string[], headline: string): Promise<string | null> {
+export async function save(def: ListDef, base: Snapshot, items: Item[], add: Upload[], remove: string[], headline: string): Promise<string | null> {
   const text = serialize(items);
   if (!live) {
-    const res = await fetch("/api/cms/works", {
+    const res = await fetch(`/api/cms/list/${def.entry}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ base: base.text, text, add, remove }),
@@ -105,7 +87,7 @@ export async function save(base: Snapshot, items: Project[], add: Upload[], remo
   const t = await token();
   if (!t) throw new SignedOut();
   for (let attempt = 0; ; attempt++) {
-    const now = attempt === 0 && base.head ? base : await load();
+    const now = attempt === 0 && base.head ? base : await load(def);
     if (now.text !== base.text) throw new Stale();
     try {
       const done = await graphql<{ createCommitOnBranch: { ref: { target: { oid: string } } } }>(
@@ -114,10 +96,10 @@ export async function save(base: Snapshot, items: Project[], add: Upload[], remo
         {
           input: {
             branch: { repositoryNameWithOwner: REPO, branchName: BRANCH },
-            message: { headline, body: "Edited in the Projects table (/keystatic/projects)." },
+            message: { headline, body: `Edited in the CMS, ${def.title}.` },
             expectedHeadOid: now.head,
             fileChanges: {
-              additions: [{ path: FILE, contents: b64(text) }, ...add.map((a) => ({ path: a.path, contents: a.base64 }))],
+              additions: [{ path: def.file, contents: b64(text) }, ...add.map((a) => ({ path: a.path, contents: a.base64 }))],
               deletions: remove.map((p) => ({ path: p })),
             },
           },
@@ -155,14 +137,12 @@ export function fileBase64(file: File): Promise<string> {
 const EXT: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/avif": "avif", "image/svg+xml": "svg" };
 export const extOf = (f: File) => EXT[f.type] ?? (f.name.split(".").pop() || "img").toLowerCase();
 
-/** Every picture path a list of projects points at. */
-export function picturesOf(items: Project[]): Set<string> {
+/** Every picture path the rows point at. */
+export function picturesOf(def: ListDef, items: Item[]): Set<string> {
   const out = new Set<string>();
   for (const p of items) {
-    if (p.image) out.add(p.image);
-    if (p.poster) out.add(p.poster);
-    if (p.portrait) out.add(p.portrait);
-    for (const g of [...(p.gallery ?? []), ...(p.archive ?? [])]) if (g.image) out.add(g.image);
+    for (const k of def.images) if (p[k]) out.add(String(p[k]));
+    for (const list of def.lists) for (const g of picturesIn(p, list)) if (g.image) out.add(g.image);
   }
   return out;
 }

@@ -1,49 +1,29 @@
 "use client";
 
-// The Projects table: Works' projects as a Framer-style collection (owner,
-// 2026-12-22). A sidebar of collections with counts, a table of rows (drag to
-// reorder, tick to select, thumbnail, year, type, categories, role, pictures,
-// status), a toolbar (add, sort, filter, search). Clicking a row pushes a
-// panel in from the right — beside the table, not over it — with every field
-// of that project and its own Lưu. Reorder and delete save at once, like
-// Framer; editing a project saves from its panel.
+// One list of the CMS as a table, like Framer's (owner, 2026-12-22): rows to
+// drag, tick and open, a toolbar (add, sort, filter, search). Clicking a row
+// pushes a panel in from the right, beside the table, not over it, with every
+// field of that row and its own Lưu. Reorder and delete save at once; editing
+// a row saves from its panel. Danh sách Project and Danh sách Collect are the
+// same table over two files (lists.ts, owner, 2026-12-26).
 //
-// Fields, labels, hints, required and picture rules all come from the spec
-// (design/site.yaml through lib/sections.ts), like Keystatic's own form.
+// It sits inside Keystatic's page (ListHost.tsx) and wears Keystatic's colours
+// and type (lists.css). Fields, labels, hints, required and picture rules all
+// come from the spec (design/site.yaml through lib/sections.ts), like
+// Keystatic's own form.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ENTRIES, fieldsOf, titleOf, type Field } from "../../../lib/sections";
-import { slugOf } from "../../../lib/slug";
+import type { Field } from "../../../lib/sections";
 import { checkPicture, profileOf } from "../notices/Notices";
 import { show, dismiss } from "../notices/store";
 import { SITE } from "../notices/github";
-import { live, load, pictureUrl, save, SignedOut, Stale, type Project, type Snapshot } from "./data";
+import { live, load, picturesIn, pictureUrl, save, SignedOut, Stale, type Item, type Pictures, type Snapshot } from "./data";
+import type { ListDef } from "./lists";
 import { plan, type Pending, type Row } from "./plan";
 
-// ── The spec ──────────────────────────────────────────────────────────────
-
-const ALL = fieldsOf("works");
-const F = (k: string): Field | undefined => ALL[`items.${k}`];
-const label = (k: string, fallback: string) => F(k)?.label ?? fallback;
-const required = (k: string) => (F(k) ? F(k)!.required !== false : false);
-const LIST = ALL.items;
-
-/** The panel's groups. A field the spec adds later lands in "Khác". */
-const GROUPS: { title: string; keys: string[] }[] = [
-  { title: "Thông tin", keys: ["title", "tail", "year", "month", "kind", "scope", "live"] },
-  { title: "Nội dung", keys: ["intro", "note", "story", "categories", "skills"] },
-  { title: "Ảnh", keys: ["image", "poster", "portrait", "archive", "gallery"] },
-];
-const KNOWN = new Set(GROUPS.flatMap((g) => g.keys));
-const OTHER = Object.keys(ALL)
-  .filter((k) => k.startsWith("items.") && k.split(".").length === 2)
-  .map((k) => k.slice(6))
-  .filter((k) => !KNOWN.has(k) && ALL[`items.${k}`].type !== "option");
-if (OTHER.length) GROUPS.push({ title: "Khác", keys: OTHER });
-
-const TEXT_KEYS = Object.keys(ALL)
-  .filter((k) => k.startsWith("items.") && k.split(".").length === 2 && ["text", "longText", "url"].includes(ALL[k].type))
-  .map((k) => k.slice(6));
+const labelOf = (def: ListDef, k: string) => def.fields[k]?.label ?? k;
+const required = (def: ListDef, k: string) => !!def.fields[k] && def.fields[k].required !== false;
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 // ── Small helpers ─────────────────────────────────────────────────────────
 
@@ -54,19 +34,16 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 type Status = { tone: "ok" | "temp" | "missing"; text: string; detail: string[] };
 
-function statusOf(p: Project): Status {
-  const missing = TEXT_KEYS.concat(["image"]).filter((k) => required(k) && !String(p[k] ?? "").trim());
-  if (missing.length) return { tone: "missing", text: "Thiếu", detail: missing.map((k) => label(k, k)) };
-  const temp = TEXT_KEYS.filter((k) => lines(String(p[k] ?? "")).some((l) => PLACEHOLDER.test(l)));
-  if (temp.length) return { tone: "temp", text: `Chữ tạm · ${temp.length}`, detail: temp.map((k) => label(k, k)) };
+function statusOf(def: ListDef, p: Item): Status {
+  const missing = [...def.texts, ...def.images].filter((k) => required(def, k) && !String(p[k] ?? "").trim());
+  if (missing.length) return { tone: "missing", text: "Thiếu", detail: missing.map((k) => labelOf(def, k)) };
+  const temp = def.texts.filter((k) => lines(String(p[k] ?? "")).some((l) => PLACEHOLDER.test(l)));
+  if (temp.length) return { tone: "temp", text: `Chữ tạm · ${temp.length}`, detail: temp.map((k) => labelOf(def, k)) };
   return { tone: "ok", text: "Đủ", detail: [] };
 }
 
-const entryHref = (id: string, classic = false) =>
-  `${live ? "/keystatic/branch/main" : "/keystatic"}/singleton/${id}${classic ? "?classic=1" : ""}`;
-
 type Sort = "order" | "title" | "year";
-type Filter = { kind: string | null; status: Status["tone"] | null };
+type Filter = { value: string | null; status: Status["tone"] | null };
 
 // ── Picture field ─────────────────────────────────────────────────────────
 
@@ -109,19 +86,20 @@ function PictureField({
   );
 }
 
-/** The project's two lists of pictures. */
-type List = "gallery" | "archive";
-/** What each of Ảnh Archive fills on the Collect page, in order. */
-const FRAMES = ["X.1", "X.2", "tràn cao", "X.3", "X.3", "X.3", "tràn viền"];
-
 // ── The panel ─────────────────────────────────────────────────────────────
 
-type Draft = { p: Project; pending: Pending };
+type Draft = { p: Item; pending: Pending };
+
+// Edits not saved when another entry of the CMS is opened: kept here and put
+// back when the reader returns, as Keystatic keeps its own drafts.
+type Stash = { base: Item | null; draft: Draft };
+const stash = new Map<string, Stash>();
+export const hasStash = () => stash.size > 0;
 
 function Panel({
-  row, isNew, index, count, head, saving, onChange, onSave, onReset, onClose, onStep, draft,
+  def, row, isNew, index, count, head, saving, onChange, onSave, onReset, onClose, onStep, draft,
 }: {
-  row: Row | null; isNew: boolean; index: number; count: number; head: string | null; saving: boolean;
+  def: ListDef; row: Row | null; isNew: boolean; index: number; count: number; head: string | null; saving: boolean;
   draft: Draft; onChange: (d: Draft) => void; onSave: () => void; onReset: () => void; onClose: () => void;
   onStep: (dir: -1 | 1) => void;
 }) {
@@ -137,10 +115,10 @@ function Panel({
     onChange({ ...draft, pending: { ...draft.pending, [slot]: { file: f, url: URL.createObjectURL(f) } } });
   };
 
-  const setList = (list: List, g: { image: string }[], pending: Pending) => onChange({ p: { ...draft.p, [list]: g }, pending });
+  const setList = (list: string, g: Pictures, pending: Pending) => onChange({ p: { ...draft.p, [list]: g }, pending });
   /** A list's slots are by position; moving a picture moves its pending file with it. */
-  const remapList = (list: List, order: number[]) => {
-    const now = draft.p[list] ?? [];
+  const remapList = (list: string, order: number[]) => {
+    const now = picturesIn(draft.p, list);
     const pending: Pending = {};
     for (const [k, v] of Object.entries(draft.pending)) if (!k.startsWith(`${list}.`)) pending[k] = v;
     order.forEach((from, to) => {
@@ -150,9 +128,7 @@ function Panel({
     setList(list, order.map((i) => now[i]), pending);
   };
 
-  const invalid = [...TEXT_KEYS, "image"].filter(
-    (k) => required(k) && !(k === "image" ? draft.p.image || draft.pending.image : String(draft.p[k] ?? "").trim()),
-  );
+  const invalid = [...def.texts, ...def.images].filter((k) => required(def, k) && !draft.pending[k] && !String(draft.p[k] ?? "").trim());
   const trySave = () => {
     setTried(true);
     if (invalid.length) {
@@ -163,7 +139,7 @@ function Panel({
         id: "pa-invalid",
         tone: "warning",
         title: "Chưa lưu: còn ô bắt buộc trống",
-        body: [`${invalid.map((k) => label(k, k)).join(", ")}. Đã cuộn tới ô đầu tiên.`],
+        body: [`${invalid.map((k) => labelOf(def, k)).join(", ")}. Đã cuộn tới ô đầu tiên.`],
       });
       return;
     }
@@ -182,7 +158,7 @@ function Panel({
   });
 
   const renderField = (k: string) => {
-    const f = F(k);
+    const f = def.fields[k];
     if (!f) return null;
     const bad = tried && invalid.includes(k);
     const temp = lines(String(draft.p[k] ?? "")).some((l) => PLACEHOLDER.test(l));
@@ -234,9 +210,9 @@ function Panel({
           {hint}
         </div>
       );
-    if (f.type === "list" && (k === "gallery" || k === "archive")) {
-      const gf = ALL[`items.${k}.image`];
-      const pictures = draft.p[k] ?? [];
+    if (f.type === "list") {
+      const gf = def.inside[k];
+      const pictures = picturesIn(draft.p, k);
       return (
         <div key={k} className="pa-field" data-key={k}>
           <div className="pa-field__head">
@@ -250,7 +226,7 @@ function Panel({
                 <PictureField field={gf} value={g.image} chosen={draft.pending[`${k}.${i}`]} head={head} compact onChoose={(file) => choose(`${k}.${i}`, file)} />
                 <div className="pa-gallery__tools">
                   <button type="button" aria-label="Lên trước" disabled={i === 0} onClick={() => remapList(k, pictures.map((_, j) => (j === i - 1 ? i : j === i ? i - 1 : j)))}>←</button>
-                  <span>{i + 1}{k === "archive" && FRAMES[i] ? ` · ${FRAMES[i]}` : ""}</span>
+                  <span>{i + 1}{def.place ? ` · ${def.place(k, i, pictures.length)}` : ""}</span>
                   <button type="button" aria-label="Ra sau" disabled={i === pictures.length - 1} onClick={() => remapList(k, pictures.map((_, j) => (j === i ? i + 1 : j === i + 1 ? i : j)))}>→</button>
                   <button type="button" aria-label="Xoá ảnh này" onClick={() => remapList(k, pictures.map((_, j) => j).filter((j) => j !== i))}>×</button>
                 </div>
@@ -283,28 +259,27 @@ function Panel({
     return null;
   };
 
-  const title = draft.p.title || (isNew ? "Project mới" : "Chưa đặt tên");
-  const slug = row && !isNew ? slugOf(row.p.title) : null;
+  const title = draft.p.title || (isNew ? `${cap(def.noun)} mới` : "Chưa đặt tên");
   return (
     <aside className="pa-panel" aria-label={`Sửa ${title}`}>
       <header className="pa-panel__head">
         <div className="pa-panel__title">
-          <span className="pa-panel__eyebrow">{isNew ? "Thêm project" : `Project ${index + 1}/${count}`}</span>
+          <span className="pa-panel__eyebrow">{isNew ? `Thêm ${def.noun}` : `${cap(def.noun)} ${index + 1}/${count}`}</span>
           <strong>{title}</strong>
         </div>
         <div className="pa-panel__nav">
           {!isNew ? (
             <>
-              <button type="button" aria-label="Project trước" onClick={() => onStep(-1)} disabled={index <= 0}>↑</button>
-              <button type="button" aria-label="Project sau" onClick={() => onStep(1)} disabled={index >= count - 1}>↓</button>
+              <button type="button" aria-label={`${cap(def.noun)} trước`} onClick={() => onStep(-1)} disabled={index <= 0}>↑</button>
+              <button type="button" aria-label={`${cap(def.noun)} sau`} onClick={() => onStep(1)} disabled={index >= count - 1}>↓</button>
             </>
           ) : null}
-          {slug ? <a href={`${live ? SITE : ""}/works/${slug}`} target="_blank" rel="noreferrer">Xem trang ↗</a> : null}
+          {row && !isNew ? <a href={`${live ? SITE : ""}${def.page(row.p.title)}`} target="_blank" rel="noreferrer">Xem trang ↗</a> : null}
           <button type="button" aria-label="Đóng" onClick={onClose}>×</button>
         </div>
       </header>
       <div className="pa-panel__body" ref={body}>
-        {GROUPS.map((g) => (
+        {def.groups.map((g) => (
           <section key={g.title} className="pa-group">
             <h3>{g.title}</h3>
             {g.keys.map(renderField)}
@@ -318,7 +293,7 @@ function Panel({
         <div>
           {dirty && !isNew ? <button type="button" className="pa-btn" onClick={onReset} disabled={saving}>Huỷ thay đổi</button> : null}
           <button type="button" className="pa-btn pa-btn--primary" onClick={trySave} disabled={!dirty || saving}>
-            {isNew ? "Thêm project" : "Lưu"}
+            {isNew ? `Thêm ${def.noun}` : "Lưu"}
           </button>
         </div>
       </footer>
@@ -326,9 +301,23 @@ function Panel({
   );
 }
 
+/** One column of a row: tags for a list of words or the kind, a count for pictures, else the words. */
+function Cell({ def, k, p }: { def: ListDef; k: string; p: Item }) {
+  if (def.fields[k]?.type === "list") return <td>{picturesIn(p, k).length}</td>;
+  const text = String(p[k] ?? "");
+  if (k !== "categories" && k !== "kind") return <td className={PLACEHOLDER.test(text) ? "pa-muted" : ""}>{text}</td>;
+  const all = lines(text);
+  return (
+    <td className="pa-c-tags">
+      {all.slice(0, 3).map((c) => <span key={c} className={`pa-tag${PLACEHOLDER.test(c) ? " is-temp" : ""}`}>{c}</span>)}
+      {all.length > 3 ? <span className="pa-tag">+{all.length - 3}</span> : null}
+    </td>
+  );
+}
+
 // ── The page ──────────────────────────────────────────────────────────────
 
-export default function ProjectsAdmin() {
+export default function ListAdmin({ def }: { def: ListDef }) {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -342,7 +331,7 @@ export default function ProjectsAdmin() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [sort, setSort] = useState<Sort>("order");
-  const [filter, setFilter] = useState<Filter>({ kind: null, status: null });
+  const [filter, setFilter] = useState<Filter>({ value: null, status: null });
   const [menu, setMenu] = useState<"sort" | "filter" | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -357,9 +346,10 @@ export default function ProjectsAdmin() {
     return next;
   }, []);
 
-  const refresh = useCallback(async (keep?: Row[]) => {
+  const refresh = useCallback(async (keep?: Row[], gone?: () => boolean) => {
     try {
-      const s = await load();
+      const s = await load(def);
+      if (gone?.()) return null;
       const next = adopt(s, keep);
       setError(null);
       setSignedOut(false);
@@ -369,15 +359,41 @@ export default function ProjectsAdmin() {
       else setError(String((e as Error).message ?? e));
       return null;
     }
-  }, [adopt]);
+  }, [adopt, def]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    let left = false;
+    void refresh(undefined, () => left).then((loaded) => {
+      const kept = stash.get(def.entry);
+      if (!loaded || !kept) return;
+      stash.delete(def.entry);
+      const r = kept.base ? loaded.find((x) => same(x.p, kept.base)) ?? loaded.find((x) => x.p.title === kept.base!.title) : undefined;
+      setIsNew(!r);
+      setOpenId(r?.id ?? null);
+      setDraft(kept.draft);
+    });
+    return () => { left = true; };
+  }, [refresh, def]);
 
   const open = rows.find((r) => r.id === openId) ?? null;
   const openIndex = open ? rows.indexOf(open) : -1;
   const dirty = !!draft && (isNew || (open ? !same(open.p, draft.p) || Object.keys(draft.pending).length > 0 : false));
 
-  // Leaving the page with work not saved.
+  // Another entry opened with work not saved: keep it for the way back.
+  const leaving = useRef<Stash | null>(null);
+  leaving.current = dirty && draft && !saving ? { base: open?.p ?? null, draft } : null;
+  useEffect(() => () => {
+    if (!leaving.current) return;
+    stash.set(def.entry, leaving.current);
+    show({
+      id: "pa-kept",
+      tone: "warning",
+      title: `${leaving.current.draft.p.title || cap(def.noun)}: chưa lưu`,
+      body: [`Phần đang sửa vẫn được giữ. Mở lại ${def.title} để sửa tiếp và bấm Lưu.`],
+    });
+  }, [def]);
+
+  // Leaving the CMS with work not saved.
   useEffect(() => {
     if (!dirty && !orderDirty) return;
     const guard = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
@@ -399,7 +415,7 @@ export default function ProjectsAdmin() {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("mousedown", onDown); };
   });
 
-  const okToLeave = () => !dirty || window.confirm("Project này có thay đổi chưa lưu. Bỏ các thay đổi đó?");
+  const okToLeave = () => !dirty || window.confirm(`${cap(def.noun)} này có thay đổi chưa lưu. Bỏ các thay đổi đó?`);
 
   const openRow = (r: Row) => {
     if (r.id === openId && !isNew) return;
@@ -416,7 +432,7 @@ export default function ProjectsAdmin() {
   };
   const addNew = () => {
     if (!okToLeave()) return;
-    const blank: Project = { title: "", year: String(new Date().getFullYear()), kind: "", image: "", gallery: [] };
+    const blank: Item = { title: "", year: String(new Date().getFullYear()) };
     setOpenId(null);
     setIsNew(true);
     setDraft({ p: blank, pending: {} });
@@ -433,17 +449,19 @@ export default function ProjectsAdmin() {
     setSaving(true);
     const local = !live;
     try {
-      const { items, add, remove } = await plan(next, snap.items, snap.head);
-      await save(snap, items, add, remove, headline);
-      if (local) show({ id: "deploy", tone: "success", title: "Đã lưu vào file trên máy", body: ["Chế độ local: thay đổi nằm trong content/works.json, chưa lên web cho đến khi commit và push."] });
-      afterOk?.(await refresh(next));
+      const { items, add, remove } = await plan(def, next, snap.items, snap.head);
+      await save(def, snap, items, add, remove, headline);
+      if (local) show({ id: "deploy", tone: "success", title: "Đã lưu vào file trên máy", body: [`Chế độ local: thay đổi nằm trong ${def.file}, chưa lên web cho đến khi commit và push.`] });
+      // Read again after every save, a reorder and a delete too (afterOk?.(await …) skipped it for those).
+      const saved = await refresh(next);
+      afterOk?.(saved);
     } catch (e) {
       dismiss("saving");
       if (e instanceof Stale) {
         show({
           id: "pa-stale",
           tone: "warning",
-          title: "Works vừa được lưu ở nơi khác",
+          title: `${def.title} vừa được lưu ở nơi khác`,
           body: ["Đã tải bản mới nhất. Phần bạn đang sửa trong panel vẫn giữ nguyên, bấm Lưu lần nữa."],
         });
         await refresh(rows);
@@ -460,11 +478,11 @@ export default function ProjectsAdmin() {
 
   const saveDraft = () => {
     if (!draft) return;
-    const title = draft.p.title.trim() || "project";
+    const title = draft.p.title.trim() || def.commit;
     if (isNew) {
       const row: Row = { id: uid(), p: { ...draft.p, title: draft.p.title.trim() }, pending: draft.pending };
       const next = [...rows, row];
-      void commit(next, `Add project ${title}`, (saved) => {
+      void commit(next, `Add ${def.commit} ${title}`, (saved) => {
         const r = saved?.[saved.length - 1];
         setIsNew(false);
         if (r) { setOpenId(r.id); setDraft({ p: structuredClone(r.p), pending: {} }); }
@@ -476,7 +494,7 @@ export default function ProjectsAdmin() {
     const next = rows.map((r) => (r.id === open.id ? { ...r, p: draft.p, pending: draft.pending } : r));
     // Point the draft at what was saved (picture paths are renamed by plan()).
     const at = rows.indexOf(open);
-    void commit(next, `Update project ${title}`, (saved) => {
+    void commit(next, `Update ${def.commit} ${title}`, (saved) => {
       const r = saved?.[at];
       if (r) { setOpenId(r.id); setDraft({ p: structuredClone(r.p), pending: {} }); }
     });
@@ -486,8 +504,8 @@ export default function ProjectsAdmin() {
 
   const removeSelected = () => {
     const next = rows.filter((r) => !selected.has(r.id));
-    if (next.length < (LIST?.min ?? 1)) {
-      show({ id: "pa-min", tone: "warning", title: `Works cần ít nhất ${LIST?.min ?? 1} project`, body: ["Thêm project mới trước rồi hãy xoá."] });
+    if (next.length < def.min) {
+      show({ id: "pa-min", tone: "warning", title: `${def.title} cần ít nhất ${def.min} ${def.noun}`, body: [`Thêm ${def.noun} mới trước rồi hãy xoá.`] });
       return;
     }
     const n = rows.length - next.length;
@@ -495,7 +513,7 @@ export default function ProjectsAdmin() {
     setConfirmDelete(false);
     setSelected(new Set());
     setRows(next);
-    void commit(next, `Delete ${n} project${n > 1 ? "s" : ""}`);
+    void commit(next, `Delete ${n} ${def.commit}${n > 1 ? "s" : ""}`);
   };
 
   // Reorder saves on its own, a moment after the last drop, so several drags are one commit.
@@ -509,63 +527,36 @@ export default function ProjectsAdmin() {
     clearTimeout(orderTimer.current);
     orderTimer.current = setTimeout(() => {
       setOrderDirty(false);
-      void commit(next, "Reorder projects");
+      void commit(next, `Reorder ${def.title}`);
     }, 1200);
   };
 
   // ── View ──
 
-  const kinds = useMemo(() => [...new Set(rows.map((r) => r.p.kind).filter(Boolean))], [rows]);
+  const values = useMemo(() => [...new Set(rows.map((r) => String(r.p[def.filter] ?? "")).filter(Boolean))], [rows, def]);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     let out = rows.filter((r) => {
-      if (filter.kind && r.p.kind !== filter.kind) return false;
-      if (filter.status && statusOf(r.p).tone !== filter.status) return false;
+      if (filter.value && r.p[def.filter] !== filter.value) return false;
+      if (filter.status && statusOf(def, r.p).tone !== filter.status) return false;
       if (!q) return true;
-      return [r.p.title, r.p.kind, r.p.year, r.p.scope, r.p.categories].some((x) => String(x ?? "").toLowerCase().includes(q));
+      return [r.p.title, r.p[def.filter], r.p.year, r.p.scope, r.p.categories].some((x) => String(x ?? "").toLowerCase().includes(q));
     });
     if (sort === "title") out = [...out].sort((a, b) => a.p.title.localeCompare(b.p.title, "vi"));
     if (sort === "year") out = [...out].sort((a, b) => String(b.p.year).localeCompare(String(a.p.year)));
     return out;
-  }, [rows, query, filter, sort]);
-  const canDrag = sort === "order" && !query && !filter.kind && !filter.status && !saving;
+  }, [rows, query, filter, sort, def]);
+  const canDrag = sort === "order" && !query && !filter.value && !filter.status && !saving;
   const panelOpen = !!draft;
   const allChecked = shown.length > 0 && shown.every((r) => selected.has(r.id));
 
-  const others = Object.keys(ENTRIES).filter((id) => id !== "works");
-
   return (
     <div className={`pa${panelOpen ? " has-panel" : ""}`}>
-      <header className="pa-top">
-        <a className="pa-brand" href="/keystatic">CMS</a>
-        <div className="pa-top__center">
-          Dict portfolio <span className="pa-branch">⑂ main</span>
-        </div>
-        <a className="pa-top__site" href={live ? SITE : "/"} target="_blank" rel="noreferrer">Xem website ↗</a>
-      </header>
-
-      <nav className="pa-side" aria-label="Các mục">
-        <p className="pa-side__label">Collections</p>
-        <a className="pa-side__item is-active" href="/keystatic/projects">
-          <span>{LIST?.label ?? "Projects"}</span>
-          <span className="pa-side__count">{rows.length || ""}</span>
-        </a>
-        <p className="pa-side__label">Các mục khác</p>
-        {others.map((id) => (
-          <a key={id} className="pa-side__item" href={entryHref(id)}>
-            <span>{titleOf(id)}</span>
-          </a>
-        ))}
-        <a className="pa-side__item pa-side__classic" href={entryHref("works", true)}>
-          <span>Works (form cũ)</span>
-        </a>
-      </nav>
-
-      <main className="pa-main">
+      <div className="pa-main">
         <div className="pa-table-wrap">
           <div className="pa-tools">
             <div className="pa-tools__left">
-              <button type="button" className="pa-icon" title="Thêm project" onClick={addNew} disabled={!snap}>＋</button>
+              <button type="button" className="pa-icon" title={`Thêm ${def.noun}`} aria-label={`Thêm ${def.noun}`} onClick={addNew} disabled={!snap}>＋</button>
               <div className="pa-menu-wrap">
                 <button type="button" className={`pa-icon${sort !== "order" ? " is-on" : ""}`} title="Sắp xếp" onClick={() => setMenu(menu === "sort" ? null : "sort")}>⇅</button>
                 {menu === "sort" ? (
@@ -579,13 +570,13 @@ export default function ProjectsAdmin() {
                 ) : null}
               </div>
               <div className="pa-menu-wrap">
-                <button type="button" className={`pa-icon${filter.kind || filter.status ? " is-on" : ""}`} title="Lọc" onClick={() => setMenu(menu === "filter" ? null : "filter")}>☰</button>
+                <button type="button" className={`pa-icon${filter.value || filter.status ? " is-on" : ""}`} title="Lọc" onClick={() => setMenu(menu === "filter" ? null : "filter")}>☰</button>
                 {menu === "filter" ? (
                   <div className="pa-menu" role="menu">
-                    <p>{label("kind", "Loại")}</p>
-                    <button type="button" onClick={() => setFilter({ ...filter, kind: null })}>{!filter.kind ? "✓ " : ""}Tất cả</button>
-                    {kinds.map((k) => (
-                      <button key={k} type="button" onClick={() => setFilter({ ...filter, kind: k })}>{filter.kind === k ? "✓ " : ""}{k}</button>
+                    <p>{labelOf(def, def.filter)}</p>
+                    <button type="button" onClick={() => setFilter({ ...filter, value: null })}>{!filter.value ? "✓ " : ""}Tất cả</button>
+                    {values.map((k) => (
+                      <button key={k} type="button" onClick={() => setFilter({ ...filter, value: k })}>{filter.value === k ? "✓ " : ""}{k}</button>
                     ))}
                     <p>Trạng thái</p>
                     {([[null, "Tất cả"], ["ok", "Đủ"], ["temp", "Còn chữ tạm"], ["missing", "Thiếu ô bắt buộc"]] as [Filter["status"], string][]).map(([v, t]) => (
@@ -597,16 +588,17 @@ export default function ProjectsAdmin() {
               <div className={`pa-search${searchOpen || query ? " is-open" : ""}`}>
                 <button type="button" className="pa-icon" title="Tìm" onClick={() => setSearchOpen(true)}>⌕</button>
                 {searchOpen || query ? (
-                  <input autoFocus placeholder="Tìm project…" value={query} onChange={(e) => setQuery(e.target.value)} onBlur={() => !query && setSearchOpen(false)} />
+                  <input autoFocus placeholder={`Tìm ${def.noun}…`} value={query} onChange={(e) => setQuery(e.target.value)} onBlur={() => !query && setSearchOpen(false)} />
                 ) : null}
               </div>
             </div>
             <div className="pa-tools__right">
+              {!selected.size ? <span className="pa-total">{rows.length ? `${rows.length} ${def.noun}` : ""}</span> : null}
               {orderDirty ? <span className="pa-chip">Sẽ lưu thứ tự…</span> : null}
               {selected.size ? (
                 confirmDelete ? (
                   <span className="pa-confirm">
-                    Xoá {selected.size} project? Ảnh của chúng cũng bị xoá.
+                    Xoá {selected.size} {def.noun}? Ảnh của chúng cũng bị xoá.
                     <button type="button" className="pa-btn pa-btn--danger" onClick={removeSelected} disabled={saving}>Xoá</button>
                     <button type="button" className="pa-btn" onClick={() => setConfirmDelete(false)}>Thôi</button>
                   </span>
@@ -623,7 +615,7 @@ export default function ProjectsAdmin() {
 
           {signedOut ? (
             <div className="pa-empty">
-              <p>Đăng nhập GitHub để sửa Works.</p>
+              <p>Đăng nhập GitHub để sửa {def.title}.</p>
               <a className="pa-btn pa-btn--primary" href="/keystatic">Đăng nhập</a>
             </div>
           ) : error ? (
@@ -632,7 +624,7 @@ export default function ProjectsAdmin() {
               <button type="button" className="pa-btn" onClick={() => void refresh()}>Thử lại</button>
             </div>
           ) : !snap ? (
-            <div className="pa-empty"><p>Đang tải Works…</p></div>
+            <div className="pa-empty"><p>Đang tải {def.title}…</p></div>
           ) : (
             <table className="pa-table">
               <thead>
@@ -641,19 +633,15 @@ export default function ProjectsAdmin() {
                   <th className="pa-c-check">
                     <input type="checkbox" aria-label="Chọn tất cả" checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(shown.map((r) => r.id)))} />
                   </th>
-                  <th>{label("title", "Tên")}</th>
-                  <th>{label("year", "Năm")}</th>
-                  <th>{label("kind", "Loại")}</th>
-                  <th>{label("categories", "Thể loại")}</th>
-                  <th>{label("scope", "Vai trò")}</th>
-                  <th>{label("gallery", "Ảnh chi tiết")}</th>
+                  <th>{labelOf(def, "title")}</th>
+                  {def.columns.map((k) => <th key={k}>{labelOf(def, k)}</th>)}
                   <th>Trạng thái</th>
                 </tr>
               </thead>
               <tbody onDragLeave={() => setDropAt(null)}>
                 {shown.map((r) => {
                   const i = rows.indexOf(r);
-                  const st = statusOf(r.p);
+                  const st = statusOf(def, r.p);
                   const isOpen = r.id === openId;
                   return (
                     <tr
@@ -696,18 +684,13 @@ export default function ProjectsAdmin() {
                           }}
                         />
                       </td>
-                      <td className="pa-c-title">
-                        <span className="pa-thumb">{r.p.image ? <img src={pictureUrl(r.p.image, snap.head)} alt="" loading="lazy" /> : null}</span>
+                      <td>
+                        <div className="pa-c-title">
+                        <span className="pa-thumb">{r.p[def.thumb] ? <img src={pictureUrl(String(r.p[def.thumb]), snap.head)} alt="" loading="lazy" /> : null}</span>
                         <span className="pa-title">{r.p.title || "Chưa đặt tên"}</span>
+                        </div>
                       </td>
-                      <td className={PLACEHOLDER.test(r.p.year) ? "pa-muted" : ""}>{r.p.year}</td>
-                      <td>{r.p.kind ? <span className={`pa-tag${PLACEHOLDER.test(r.p.kind) ? " is-temp" : ""}`}>{r.p.kind}</span> : null}</td>
-                      <td className="pa-c-tags">
-                        {lines(r.p.categories).slice(0, 3).map((c) => <span key={c} className={`pa-tag${PLACEHOLDER.test(c) ? " is-temp" : ""}`}>{c}</span>)}
-                        {lines(r.p.categories).length > 3 ? <span className="pa-tag">+{lines(r.p.categories).length - 3}</span> : null}
-                      </td>
-                      <td className={PLACEHOLDER.test(r.p.scope ?? "") ? "pa-muted" : ""}>{r.p.scope}</td>
-                      <td>{(r.p.gallery ?? []).length}</td>
+                      {def.columns.map((k) => <Cell key={k} def={def} k={k} p={r.p} />)}
                       <td>
                         <span className={`pa-status pa-status--${st.tone}`} title={st.detail.length ? st.detail.join(", ") : "Đủ thông tin"}>{st.text}</span>
                       </td>
@@ -717,12 +700,13 @@ export default function ProjectsAdmin() {
               </tbody>
             </table>
           )}
-          {snap && !shown.length && rows.length ? <div className="pa-empty"><p>Không có project nào khớp.</p></div> : null}
+          {snap && !shown.length && rows.length ? <div className="pa-empty"><p>Không có {def.noun} nào khớp.</p></div> : null}
         </div>
 
         <div className="pa-panel-slot" aria-hidden={!panelOpen}>
           {draft ? (
             <Panel
+              def={def}
               row={open}
               isNew={isNew}
               index={openIndex}
@@ -738,7 +722,7 @@ export default function ProjectsAdmin() {
             />
           ) : null}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

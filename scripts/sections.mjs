@@ -21,12 +21,13 @@ const CONTAINERS = new Set(["object", "list", "select"]);
 // ── Collect every CMS entry's fields ───────────────────────────────────────
 // An entry is one file in content/. Its fields are owned by blocks (`fields`);
 // 00 · Chung's live in `global`.
+const named = (id) => { const n = spec.entries?.[id]; return typeof n === "string" ? { title: n } : (n ?? {}); };
 const entries = new Map([["site", { title: `${spec.global.no} · ${spec.global.name}`, fields: { ...spec.global.fields } }]]);
 for (const s of spec.sections) {
   for (const b of s.blocks) {
     if (!b.fields) continue;
     if (!b.cms) fail(`${s.id} › ${b.id}: has fields but no cms`);
-    const e = entries.get(b.cms) ?? { title: spec.entries?.[b.cms] ?? `${s.no} · ${s.name}`, fields: {} };
+    const e = entries.get(b.cms) ?? { title: named(b.cms).title ?? `${s.no} · ${s.name}`, path: s.page ?? "/", fields: {} };
     for (const [k, f] of Object.entries(b.fields)) {
       if (e.fields[k]) fail(`${b.cms}.${k}: owned by two blocks`);
       e.fields[k] = f;
@@ -34,6 +35,20 @@ for (const s of spec.sections) {
     entries.set(b.cms, e);
   }
 }
+
+// ── The CMS menu ───────────────────────────────────────────────────────────
+// One group per page of the site (`pages`), then what every page shares. An
+// entry named into a group (entries.<id>.page) opens it.
+const nav = spec.pages.map((p) => ({ name: p.name, paths: p.paths, entries: [] }));
+for (const [id, e] of entries) {
+  if (id === "site") continue;
+  const own = named(id).page;
+  const group = nav.find((g) => (own ? g.name === own : g.paths.includes(e.path)));
+  if (!group) fail(`${id}: no page in pages is ${own ?? e.path}, so the CMS menu has no place for it`);
+  else if (own) group.entries.unshift(id);
+  else group.entries.push(id);
+}
+nav.push({ name: "Dùng chung", paths: [], entries: ["site"] });
 
 // ── Check each field ───────────────────────────────────────────────────────
 for (const [entry, e] of entries) {
@@ -130,6 +145,7 @@ if (process.argv.includes("--check")) {
 
 out.$description = `Generated from ${SRC} by npm run sections. Do not edit: edit the YAML.`;
 out.entries = Object.fromEntries([...entries].map(([id, e]) => [id, { title: e.title, file: `content/${id}.json` }]));
+out.nav = nav;
 writeFileSync("design/sections.json", JSON.stringify(out, null, 2) + "\n");
 
 // ── The table for people ───────────────────────────────────────────────────

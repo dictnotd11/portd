@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type RefObject } from "react";
-import { numberOf, partOf, words, works } from "@/lib/content";
+import { collectItems, numberOf, partOf, words } from "@/lib/content";
 import { useColumn } from "@/lib/useColumn";
 import type { Strip } from "@/lib/useStrip";
 import { tokens } from "@/lib/tokens";
@@ -21,7 +21,7 @@ import { ARCHIVE_NAV, DEPTH, Lines, Pic, SHAPES, dateOf, picturesOf, useCollectE
  */
 type Piece = "copy" | "poster" | "one" | "two" | "portrait" | "tall" | "three" | "wide" | "story" | "bleed";
 const ALL: Piece[] = ["copy", "poster", "one", "two", "portrait", "tall", "three", "wide", "story", "bleed"];
-const PIECES = works.flatMap((w, i) => ALL.filter((k) => k !== "story" || w.story).map((kind) => ({ kind, i })));
+const PIECES = collectItems.flatMap((w, i) => ALL.filter((k) => k !== "story" || w.story).map((kind) => ({ kind, i })));
 const SLIDES = PIECES.map((p) => p.i);
 const STARTS = PIECES.flatMap((p, n) => (p.kind === "copy" ? [n] : []));
 const FULL = (kind: Piece) => kind === "tall" || kind === "bleed";
@@ -35,15 +35,15 @@ const D = DEPTH.phone;
 const Cut = ({ ratio, ...o }: { ratio: string } & Omit<React.ComponentProps<typeof Pic>, "pan">) => <Pic pan={D.pan} {...o} style={{ aspectRatio: ratio, ...o.style }} />;
 
 function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
-  const w = works[i];
+  const w = collectItems[i];
   const pics = picturesOf(w);
   const number = (n: string) => <p className="pdTrim mh26" data-reveal="eyebrow" style={HEADING}>({n})</p>;
-  const categories = <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="works.items.categories" data-item={i}><Lines of={w.categories} /></p>;
+  const categories = <p className="pdTrim mcap11 pdUp" data-reveal="body" data-field="collectList.items.categories" data-item={i}><Lines of={w.categories} /></p>;
 
   switch (kind) {
     case "tall":
     case "bleed":
-      return <Cut ratio={SHAPES[kind]} i={i} src={pics[kind]} field="works.items.archive.image works.items.gallery.image" sizes="116vw" />;
+      return <Cut ratio={SHAPES[kind]} i={i} src={pics[kind]} field="collectList.items.pictures.image" sizes="116vw" />;
     case "copy": {
       const date = dateOf(w);
       return (
@@ -51,17 +51,17 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
         <div className="colcRow colcTop">
           {number(numberOf(i))}
           <div className="colcCopy">
-            <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="works.items.title" data-item={i} style={HEADING}>{w.title}</h2>
-            {w.intro && <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.intro" data-item={i} style={HEADING}>{w.intro}</p>}
+            <h2 className="pdTrim mh26 wrapText" data-reveal="body" data-field="collectList.items.title" data-item={i} style={HEADING}>{w.title}</h2>
+            {w.intro && <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="collectList.items.intro" data-item={i} style={HEADING}>{w.intro}</p>}
             <div className="pdmMeta" style={{ gridTemplateColumns: `${r(80)} 1fr`, rowGap: r(20), marginTop: r(8) }}>
               <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.category">{words.site.captions.category}</p>
               {categories}
               <p className="pdTrim mcap11 pdUp" data-reveal="micro" data-field="site.captions.scope">{words.site.captions.scope}</p>
-              <p className="pdTrim mcap11 pdUp wrapText" data-reveal="micro" data-field="works.items.scope" data-item={i}><Lines of={w.scope} /></p>
+              <p className="pdTrim mcap11 pdUp wrapText" data-reveal="micro" data-field="collectList.items.scope" data-item={i}><Lines of={w.scope} /></p>
             </div>
           </div>
         </div>
-        <div className="colcDate" data-field="works.items.month works.items.year" data-item={i}>
+        <div className="colcDate" data-field="collectList.items.month collectList.items.year" data-item={i}>
           <p className="pdTrim m90" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim m90" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
         </div>
@@ -69,7 +69,7 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
       );
     }
     case "poster":
-      return <Cut ratio={SHAPES.poster} i={i} src={w.poster} first={i === 0} field="works.items.poster works.items.image" sizes="230vw" />;
+      return <Cut ratio={SHAPES.poster} i={i} src={w.poster} first={i === 0} field="collectList.items.poster" sizes="230vw" />;
     case "one":
     case "two": {
       const first = kind === "one";
@@ -77,9 +77,9 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
         <div className="colcRow" data-px={first ? D.row : D.row2}>
           {number(partOf(i, first ? 1 : 2))}
           <div className="colcSmall">
-            <Cut ratio={SHAPES.small} i={i} src={first ? pics.one : pics.two} field="works.items.archive.image works.items.gallery.image" sizes="85vw" />
+            <Cut ratio={SHAPES.small} i={i} src={first ? pics.one : pics.two} field="collectList.items.pictures.image" sizes="85vw" />
             <div className="colcNote">
-              {first && w.note ? <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={HEADING}>{w.note}</p> : <span />}
+              {first && w.note ? <p className="pdTrim mbody14 wrapText" data-reveal="body" data-field="collectList.items.note" data-item={i} style={HEADING}>{w.note}</p> : <span />}
               {categories}
             </div>
           </div>
@@ -87,32 +87,32 @@ function PiecePanel({ kind, i }: { kind: Piece; i: number }) {
       );
     }
     case "portrait":
-      return <Cut ratio={SHAPES.portrait} i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" sizes="210vw" />;
+      return <Cut ratio={SHAPES.portrait} i={i} src={w.portrait} field="collectList.items.portrait" sizes="210vw" />;
     case "three":
       return (
         <div className="colcRow">
           {number(partOf(i, 3))}
           <div className="colcPair">
             <div className="colcCopy">
-              <Cut ratio={SHAPES.three[0]} i={i} src={pics.three[0]} field="works.items.archive.image works.items.gallery.image works.items.portrait" sizes="65vw" />
+              <Cut ratio={SHAPES.three[0]} i={i} src={pics.three[0]} field="collectList.items.pictures.image collectList.items.portrait" sizes="65vw" />
               {categories}
             </div>
-            <Cut ratio={SHAPES.three[1]} i={i} src={pics.three[1]} field="works.items.archive.image works.items.gallery.image" sizes="100vw" />
+            <Cut ratio={SHAPES.three[1]} i={i} src={pics.three[1]} field="collectList.items.pictures.image" sizes="100vw" />
           </div>
         </div>
       );
     case "story":
-      return <p className="mh26 wrapText colcStory" data-px={D.text} data-reveal="body" data-field="works.items.story" data-item={i}>{w.story}</p>;
+      return <p className="mh26 wrapText colcStory" data-px={D.text} data-reveal="body" data-field="collectList.items.story" data-item={i}>{w.story}</p>;
     case "wide":
       return (
         <div className="colcIn colcCopy">
           {w.live && (
-            <a className="colcLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i}>
+            <a className="colcLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="collectList.items.live" data-item={i}>
               <span className="pdTrim mbody16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
               <span className="pdTrim mcap11 pdUp" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
             </a>
           )}
-          <Cut ratio={SHAPES.three[2]} i={i} src={pics.three[2]} field="works.items.archive.image works.items.gallery.image" sizes="100vw" />
+          <Cut ratio={SHAPES.three[2]} i={i} src={pics.three[2]} field="collectList.items.pictures.image" sizes="100vw" />
         </div>
       );
   }

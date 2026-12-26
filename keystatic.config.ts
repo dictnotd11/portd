@@ -1,5 +1,5 @@
 import { config, fields, singleton, type ComponentSchema } from "@keystatic/core";
-import { ENTRIES, fieldsOf, titleOf, type Field } from "./lib/sections";
+import { ENTRIES, NAV, fieldsOf, titleOf, type Field } from "./lib/sections";
 
 /**
  * The CMS behind /keystatic, built from the website's spec, design/site.yaml.
@@ -82,13 +82,13 @@ const entry = (id: string) => {
 };
 
 const ids = Object.keys(ENTRIES);
-const parts = ids.filter((id) => id !== "site");
 
 export default config({
   storage,
   ui: {
     brand: { name: "Dict portfolio" },
-    navigation: { "Section": parts, "Dùng chung": ["site"] },
+    // One group per page of the site (owner, 2026-12-26), from `pages` in the spec.
+    navigation: Object.fromEntries(NAV.map((g) => [g.name, g.entries])),
   },
   singletons: Object.fromEntries(ids.map((id) => [id, entry(id)])),
 });

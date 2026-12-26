@@ -18,8 +18,9 @@
 // The page in the frame holds still (lib/cmsPreview.ts): every section rests,
 // every word is in place, nothing is counted in analytics.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ENTRIES, fieldsOf, type Field, type Place } from "../../../lib/sections";
+import { listAt } from "../lists/lists";
 import { PREVIEW_NAME } from "../../../lib/cmsPreview";
 
 type Board = "desktop" | "phone";
@@ -33,9 +34,11 @@ const OPEN_KEY = "portd.cmsPreview.open";
 const BOARD_KEY = "portd.cmsPreview.board";
 const PINK = "#e11768";
 
-const PAGE_NAME: Record<string, string> = { "/": "Trang chủ", "/works": "Trang Works", "/works/01": "Trang chi tiết", "/collect": "Trang Archive", "/not-here": "Trang 404" };
+const PAGE_NAME: Record<string, string> = { "/": "Homepage", "/works": "Work", "/works/01": "Trang chi tiết", "/collect": "Collect", "/not-here": "Trang 404" };
 
+/** The entry whose form is open. A list has its table there, with a panel of its own: no room for this one. */
 const entryOfUrl = () => {
+  if (listAt(location.pathname, location.search)) return null;
   const m = location.pathname.match(/\/singleton\/([^/?#]+)/);
   return m && ENTRIES[m[1]] ? m[1] : null;
 };
@@ -97,15 +100,17 @@ export default function Preview() {
       });
     };
     tick();
-    const t = setInterval(tick, 400);
+    // With the page, before it is painted: a panel that came or went later moved the form under the reader.
+    const mo = new MutationObserver(tick);
+    mo.observe(document.body, { subtree: true, childList: true });
     const size = () => setWidth(Math.round(Math.min(760, Math.max(420, innerWidth * 0.42))));
     size();
     addEventListener("resize", size);
-    return () => { clearInterval(t); removeEventListener("resize", size); };
+    return () => { mo.disconnect(); removeEventListener("resize", size); };
   }, []);
 
   const show = open && !!entry;
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("cmsPvOpen", show);
     document.documentElement.style.setProperty("--pv-w", `${width}px`);
   }, [show, width]);

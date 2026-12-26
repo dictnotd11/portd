@@ -101,7 +101,7 @@ export function contentWarnings(files: Map<string, Saved>): string[] {
     const holes = works.flatMap((w) =>
       (["year", "kind", "title"] as const).filter((k) => PLACEHOLDER.test(w[k] ?? "")).map((k) => `${w.title || "?"}: ${k === "year" ? "Năm" : k === "kind" ? "Loại" : "Tên"}`),
     );
-    if (holes.length) out.push(`Works › Projects còn ${holes.length} ô đang là chữ tạm trong ngoặc: ${holes.slice(0, 4).join(", ")}${holes.length > 4 ? "…" : ""}.`);
+    if (holes.length) out.push(`Danh sách Project còn ${holes.length} ô đang là chữ tạm trong ngoặc: ${holes.slice(0, 4).join(", ")}${holes.length > 4 ? "…" : ""}.`);
     const NAMES = { intro: "Giới thiệu", scope: "Vai trò", categories: "Thể loại", skills: "Kỹ năng" } as const;
     const empty = works.flatMap((w) =>
       (Object.keys(NAMES) as (keyof typeof NAMES)[])
@@ -111,6 +111,14 @@ export function contentWarnings(files: Map<string, Saved>): string[] {
     if (empty.length) out.push(`09 · Detail: ${empty.length} ô của trang chi tiết còn trống hoặc là chữ tạm: ${empty.slice(0, 4).join(", ")}${empty.length > 4 ? "…" : ""}.`);
     const noPics = (works as unknown as { gallery?: unknown[] }[]).filter((w) => !w.gallery?.length).length;
     if (noPics) out.push(`09 · Detail: ${noPics} project chưa có Ảnh chi tiết, trang của chúng tạm dùng Thumbnail.`);
+  }
+
+  const slides = items("content/collectList.json");
+  if (slides) {
+    const holes = slides.flatMap((w) => ["title", "year", "intro", "categories", "scope", "note", "story"].filter((k) => PLACEHOLDER.test((w[k] ?? "").trim())).map(() => w.title || "?"));
+    if (holes.length) out.push(`Danh sách Collect còn ${holes.length} ô đang là chữ tạm trong ngoặc: ${[...new Set(holes)].slice(0, 4).join(", ")}.`);
+    const few = (slides as unknown as { title: string; pictures?: unknown[] }[]).filter((w) => (w.pictures?.length ?? 0) < 7);
+    if (few.length) out.push(`Danh sách Collect: ${few.length} mục chưa đủ 7 Ảnh theo khung, nên có ảnh hiện hai lần: ${few.slice(0, 3).map((w) => w.title).join(", ")}${few.length > 3 ? "…" : ""}.`);
   }
 
   const services = items("content/services.json");

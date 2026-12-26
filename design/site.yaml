@@ -24,7 +24,9 @@
 #       uses         ô của mục cms mà block này dùng lại; key "items" nghĩa là items và mọi ô con
 #       what, phone  mô tả cho người, phone là khác biệt trên board điện thoại
 #
-#   entries       tên mục CMS khi section có nhiều mục
+#   entries       tên mục CMS khi section có nhiều mục; page: nhóm trang trong menu CMS nếu khác
+#                 trang của section, mục đó đứng đầu nhóm
+#   pages[]       nhóm trong menu CMS: name, paths là page của các section thuộc nhóm
 #
 # MỘT Ô NHẬP (field)
 #   type       text      một dòng chữ
@@ -181,7 +183,20 @@ global:
       offPage: true
 # Tên mục CMS khi một section có nhiều mục (mặc định: số và tên section đầu tiên có ô của mục đó)
 entries:
-  worksText: 04 · Works · Chữ
+  worksText: 04 · Works
+  works: { title: Danh sách Project, page: Work }
+  collectList: { title: Danh sách Collect, page: Collect }
+
+# Menu CMS: mỗi trang của website là một nhóm, theo thứ tự này.
+pages:
+  - name: Homepage
+    paths: [ / ]
+  - name: Work
+    paths: [ /works, /works/01 ]
+  - name: Collect
+    paths: [ /collect ]
+  - name: Trang 404
+    paths: [ /not-here ]
 sections:
   - id: hero
     no: "01"
@@ -433,7 +448,7 @@ sections:
           button.project:
             type: text
             label: Project mở ra
-            hint: "Đúng Tên của project trong 04 · Works › Projects. Không khớp tên nào thì nút mở trang Works."
+            hint: "Đúng Tên của project trong Danh sách Project. Không khớp tên nào thì nút mở trang Works."
           button.grade:
             type: text
             label: Điểm
@@ -873,7 +888,7 @@ sections:
       - id: posters
         name: Posters
         cms: works
-        what: Mỗi project trong 04 · Works › Projects là một tờ poster bay trên dải. Tờ giữa là project đang xem, bấm vào để mở; cuộn để đẩy sang project kế tiếp. Ảnh và link lấy từ đó, không có ô riêng.
+        what: Mỗi project trong Danh sách Project là một tờ poster bay trên dải. Tờ giữa là project đang xem, bấm vào để mở; cuộn để đẩy sang project kế tiếp. Ảnh và link lấy từ đó, không có ô riêng.
         uses: [ items ]
   - id: detail
     no: "09"
@@ -886,7 +901,7 @@ sections:
       - id: headline
         name: Headline
         cms: detail
-        what: "Works Details, số thứ tự 01 / 09 (số của project trên tổng số project, tự đếm theo thứ tự ở 04 · Works › Projects) và DICT / NGAN NGUYEN"
+        what: "Works Details, số thứ tự 01 / 09 (số của project trên tổng số project, tự đếm theo thứ tự ở Danh sách Project) và DICT / NGAN NGUYEN"
         uses: [ name ]
         fields:
           headline:
@@ -953,7 +968,7 @@ sections:
           items.gallery:
             type: list
             label: Ảnh chi tiết
-            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Trang Collect dùng các ảnh này ở khung nào chưa có Ảnh Archive. Để trống thì trang dùng Thumbnail."
+            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Để trống thì trang dùng Thumbnail."
             item: Ảnh
             min: 0
           items.gallery.image:
@@ -1035,71 +1050,98 @@ sections:
         what: "Dấu × trên mảng hồng ở góc phải dưới; hiện khi đã cuộn hơn nửa màn hình khỏi slide đầu. Bấm thì cuộn mượt tới project kế tiếp, project đó thành slide đầu: headline và Go to hiện lại"
       - id: panels
         name: Panels
-        cms: works
-        what: "Mỗi project trong 04 · Works › Projects là một slide chạy ngang gồm năm khung: thông tin (số thứ tự project, tên, ngày, Ảnh Collect); ảnh X.1 và X.2 cùng Ảnh Collect 2; một ảnh tràn chiều cao; ảnh X.3 với Đoạn chữ lớn; một ảnh tràn viền (Ảnh chi tiết cuối cùng). Phone giữ tỉ lệ khung ảnh của desktop. X là số của project. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
+        cms: collectList
+        what: "Mỗi mục trong Danh sách Collect là một slide chạy ngang gồm năm khung: thông tin (số thứ tự, tên, ngày, Ảnh Collect); ảnh X.1 và X.2 cùng Ảnh Collect 2; một ảnh tràn chiều cao; ba ảnh X.3 với Đoạn chữ lớn; một ảnh tràn viền. Phone giữ tỉ lệ khung ảnh của desktop. X là số thứ tự của mục. Hết mục cuối thì quay lại mục đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được. Danh sách này độc lập với Danh sách Project của trang Work."
         phone: "Phone và tablet dọc: cùng các khung đó, xếp dọc, cuộn xuống."
-        uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery, captions.category, captions.scope ]
+        uses: [ captions.category, captions.scope ]
         fields:
+          items:
+            type: list
+            label: Collect
+            hint: "Mỗi mục là một slide của trang Collect, theo thứ tự này. Không liên quan tới Danh sách Project."
+            item: Mục
+            min: 1
+            itemLabel: title
+          items.title:
+            type: text
+            label: Tên
+          items.year:
+            type: text
+            label: Năm
           items.month:
             type: text
             label: Tháng
-            hint: "Số tháng in to màu tím trước năm ở trang Collect, ví dụ 12 thành 12 . 2025. Để trống thì chỉ in năm."
+            hint: "Số tháng in to màu tím trước năm, ví dụ 12 thành 12 . 2025. Để trống thì chỉ in năm."
+            required: false
+          items.intro:
+            type: longText
+            label: Giới thiệu
+            hint: "Đoạn giới thiệu dưới tên, khoảng 3–5 dòng."
+            required: false
+          items.categories:
+            type: longText
+            label: Thể loại
+            hint: "Hàng CATEGORY. Mỗi dòng một thể loại, trang tự in hoa."
+            required: false
+          items.scope:
+            type: longText
+            label: Vai trò
+            hint: "Hàng SCOPE, mỗi dòng một mục, ví dụ UI Designer."
+            required: false
+          items.note:
+            type: longText
+            label: Chú thích
+            hint: "Câu ngắn cạnh ảnh nhỏ X.1, khoảng 3 dòng."
+            required: false
+          items.story:
+            type: longText
+            label: Đoạn chữ lớn
+            hint: "Đoạn chữ 40px cạnh các ảnh X.3, tối đa khoảng 6 dòng. Để trống thì ẩn."
+            required: false
+          items.live:
+            type: url
+            label: Link live
+            hint: "Địa chỉ bản đang chạy: hiện Available now, LIVE VERSION, bấm được. Để trống thì ẩn."
             required: false
           items.poster:
             type: image
             label: Ảnh Collect
-            hint: "Ảnh dọc ở trang Collect, tỉ lệ 537:737 (khoảng 3:4). Để trống thì trang dùng Thumbnail, cắt giữa."
-            folder: works
-            required: false
+            hint: "Ảnh dọc lớn cạnh thông tin, tỉ lệ 537:732 (khoảng 3:4)."
+            folder: collect
             picture:
               shape: portrait
-              ratio: 0.7286
+              ratio: 0.7336
               minWidth: 1000
           items.portrait:
             type: image
             label: Ảnh Collect 2
-            hint: "Ảnh dọc thứ hai ở trang Collect, tỉ lệ 574:732. Để trống thì trang dùng Ảnh chi tiết đầu tiên, cắt giữa."
-            folder: works
+            hint: "Ảnh dọc thứ hai, cạnh X.1 và X.2, tỉ lệ 574:732. Để trống thì dùng ảnh đầu của Ảnh theo khung."
+            folder: collect
             required: false
             picture:
               shape: portrait
               ratio: 0.784
               minWidth: 1000
-          items.archive:
+          items.pictures:
             type: list
-            label: Ảnh Archive
-            hint: "Ảnh riêng cho các khung của trang Collect, đúng thứ tự: 1 là X.1 và 2 là X.2 (vuông), 3 tràn chiều cao (1298:800), 4, 5, 6 là ba ảnh X.3 (205:267, 316:396, 316:231), 7 tràn viền (1440:800). Khung cắt khoảng 7% mỗi cạnh để ảnh trượt. Khung chưa có ảnh thì dùng Ảnh chi tiết."
+            label: Ảnh theo khung
+            hint: "Đủ 7 ảnh thì mỗi khung một ảnh, đúng thứ tự: 1 là X.1 và 2 là X.2 (vuông), 3 tràn chiều cao (1298:800), 4, 5, 6 là ba ảnh X.3 (205:267, 316:396, 316:231), 7 tràn viền (1440:800). Khung cắt khoảng 7% mỗi cạnh để ảnh trượt. Ít hơn 7 ảnh thì hai ảnh cuối vào khung tràn, các khung nhỏ dùng lại ảnh đầu."
             item: Ảnh
             min: 0
-          items.archive.image:
+          items.pictures.image:
             type: image
             label: Ảnh
-            hint: "Theo tỉ lệ của khung, rộng từ 800px; ảnh 3 và 7 rộng từ 1600px."
-            folder: works
-          items.note:
-            type: longText
-            label: Chú thích
-            hint: "Câu ngắn cạnh ảnh nhỏ X.1 ở trang Collect, khoảng 3 dòng."
-            required: false
-          items.story:
-            type: longText
-            label: Đoạn chữ lớn
-            hint: "Đoạn chữ 40px cạnh các ảnh X.3 ở trang Collect, tối đa khoảng 6 dòng. Để trống thì ẩn."
-            required: false
-          items.live:
-            type: url
-            label: Link live
-            hint: "Địa chỉ bản đang chạy: hiện Available now, LIVE VERSION ở trang Collect, bấm được. Để trống thì ẩn."
-            required: false
+            hint: "Theo tỉ lệ của khung, rộng từ 800px; ảnh vào hai khung tràn rộng từ 1600px."
+            folder: collect
       - id: live
         name: Live
         cms: collect
-        what: "Hai dòng Available now, LIVE VERSION ở project có Link live"
+        what: "Hai dòng Available now, LIVE VERSION ở mục có Link live"
         fields:
           live:
             type: object
             label: Link live
-            hint: "Hai dòng của link bản đang chạy, chỉ hiện ở project có Link live."
+            hint: "Hai dòng của link bản đang chạy, chỉ hiện ở mục có Link live."
           live.cap:
             type: text
             label: Dòng trên
