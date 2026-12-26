@@ -16,7 +16,6 @@ import { tokens } from "@/lib/tokens";
 import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
 import { SITE_URL, shareImage, siteAbout, siteName, siteTitle } from "@/lib/site";
 import { BUILT_SHA, loadContent } from "@/lib/contentServer";
-import { SERVED } from "@/lib/contentNow";
 import ContentNow from "@/components/ContentNow";
 import { PREVIEW_NAME } from "@/lib/cmsPreview";
 
@@ -57,8 +56,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // to differ from the server's markup.
     <html lang="en" translate="no" data-content={now?.sha ?? BUILT_SHA} suppressHydrationWarning>
       <head>
-        {/* What the CMS has saved since the build, before any of the site's code runs (lib/contentNow.ts). */}
-        {now && <script dangerouslySetInnerHTML={{ __html: `window.${SERVED}=${JSON.stringify(now).replace(/</g, "\\u003c")}` }} />}
         {/* Every face, so none is first asked for mid-scroll (lib/fonts.ts). */}
         {FACES.map((f) => (
           <link key={f.file} rel="preload" fetchPriority="high" href={`/fonts/${f.file}`} as="font" type="font/woff2" crossOrigin="" />
@@ -142,7 +139,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        <ContentNow>
+        <ContentNow now={now}>
         <RootScale />
         <Anchors />
         <SmoothScroll />

@@ -89,7 +89,8 @@ design draws and nothing animates.
 Copy and pictures are edited at **`/keystatic`** (Keystatic):
 
 - Live site: `https://portd-nu.vercel.app/keystatic` — sign in with GitHub;
-  every Save is a commit to `main`, and Vercel redeploys in 1–2 minutes.
+  every Save is a commit to `main`, and the site shows it in seconds, without a
+  build (docs/STANDARDS.md › CMS).
 - Local: `npm run dev`, then `http://localhost:3000/keystatic` — Save writes
   the files on disk; commit them as usual.
 
@@ -107,7 +108,7 @@ live, failed with the Vercel log, slow, replaced by a newer save), Save held
 back by empty fields, nothing to save, unsaved changes (pill and a guard on
 leaving), the conflict dialog, editing a branch other than main, the network,
 each picture chosen (weight, format, ratio, resolution), and content worth a
-second look after a save. Build results come from the statuses Vercel writes
+second look after a save. A Save of content is followed to the pages themselves; build results come from the statuses Vercel writes
 on each GitHub commit and from `/api/cms/live`, which names the commit the
 site serves; no Vercel token is involved.
 

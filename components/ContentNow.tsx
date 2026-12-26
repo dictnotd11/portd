@@ -1,13 +1,13 @@
 "use client";
 
-import { takeContent } from "@/lib/contentNow";
+import { takeContent, type Served } from "@/lib/contentNow";
 
 /**
- * Round everything the site draws: before any of it is drawn, the content is
- * the one the server has just read (lib/contentNow.ts). In the browser it is
- * already so, and nothing happens.
+ * Round everything the site draws: before any of it is drawn, on the server
+ * and again in the browser, the content becomes `now`, what the CMS has saved
+ * since the build (null: nothing, the build's own stands). lib/contentNow.ts.
  */
-export default function ContentNow({ children }: { children: React.ReactNode }) {
-  takeContent();
+export default function ContentNow({ now, children }: { now: Served | null; children: React.ReactNode }) {
+  takeContent(now);
   return children;
 }

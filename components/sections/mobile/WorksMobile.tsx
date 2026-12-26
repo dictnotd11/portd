@@ -50,11 +50,11 @@ export const M_WORKS_H = 701.91 + GROW;
 const BAND = { left: 24, top: 548 + GROW, width: 342, height: 88 } as const;
 
 /** Every project, plus a copy of the last before the first and the first after the last. */
-const SLOTS = [
+let SLOTS: { i: number; w: (typeof works)[number] }[] = fromContent(() => [
   { i: -1, w: works[works.length - 1] },
   ...works.map((w, i) => ({ i, w })),
   { i: works.length, w: works[0] },
-];
+], (x) => (SLOTS = x));
 
 export default function WorksMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 2340);

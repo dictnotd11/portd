@@ -7,6 +7,8 @@
 //      CMS does not know (it would be lost at the next save), a required field
 //      with nothing in it, words longer than the field's max;
 //   3. a field shows nowhere (no data-field), or a data-field names no field.
+//   4. a module works something out from the content once and keeps it: the
+//      content changes under a running site (lib/contentNow.ts).
 // Not looked at: aria-label (read aloud, not seen), the owner's own tools and
 // /lab, and drawings that are part of the design (/figma/*.svg).
 // Run after scripts/sections.mjs, which writes design/sections.json.
@@ -72,6 +74,30 @@ for (const file of [...site, "lib/sitemap.ts", "lib/site.ts", "app/manifest.ts"]
     ts.forEachChild(n, walk);
   };
   walk(src);
+}
+
+// ── 4. Content kept from when a module loaded ─────────────────────────────
+const sources = [...site, ...[...readdirSync(join(root, "lib")).map((f) => `lib/${f}`), ...["components/sections", "components/sections/mobile"].flatMap((d) => readdirSync(join(root, d)).map((f) => `${d}/${f}`))].filter((f) => /[^.]\.ts$/.test(f))]
+  .map((file) => ts.createSourceFile(file, readFileSync(join(root, file), "utf8"), ts.ScriptTarget.Latest, true));
+/** Every name that changes with the content: `let x = fromContent(…)`, and what makes the Go to row. */
+const alive = new Set(["raw", "goTo"]);
+const tops = (src) => src.statements.filter(ts.isVariableStatement).flatMap((s) => [...s.declarationList.declarations]);
+const renewed = (d) => d.initializer && ts.isCallExpression(d.initializer) && d.initializer.expression.getText() === "fromContent";
+for (const src of sources) for (const d of tops(src)) if (renewed(d)) alive.add(d.name.getText());
+for (const src of sources) {
+  // Only names this file has from elsewhere, or renews itself: `intro` is also an entrance (lib/reveal.ts).
+  const mine = new Set(tops(src).filter(renewed).map((d) => d.name.getText()));
+  for (const s of src.statements) if (ts.isImportDeclaration(s) && !/reveal"$/.test(s.moduleSpecifier.getText()) && s.importClause?.namedBindings && ts.isNamedImports(s.importClause.namedBindings))
+    for (const e of s.importClause.namedBindings.elements) if (alive.has((e.propertyName ?? e.name).text)) mine.add(e.name.text);
+  const uses = (n) => (ts.isFunctionLike(n) ? null : ts.isIdentifier(n) && mine.has(n.text) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n) ? n.text : ts.forEachChild(n, uses) ?? null);
+  for (const d of tops(src)) {
+    if (!d.initializer || renewed(d) || src.fileName === "lib/contentNow.ts") continue;
+    // A function run on the spot is worked out on the spot too.
+    let from = d.initializer;
+    if (ts.isCallExpression(from) && ts.isParenthesizedExpression(from.expression) && ts.isFunctionLike(from.expression.expression)) from = from.expression.expression.body;
+    const name = uses(from);
+    if (name) problems.push(`${src.fileName}: ${d.name.getText()} keeps ${name} as it was when the module loaded, and a Save would not reach it: let ${d.name.getText()} = fromContent(() => …) (lib/contentNow.ts), or read it inside the component`);
+  }
 }
 
 // ── 2. The files in content/ against the spec ──────────────────────────────

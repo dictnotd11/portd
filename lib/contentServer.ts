@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { cache } from "react";
 import built from "./builtFiles.json";
-import { BUILT, SERVED, takeContent, type Raw, type Served } from "./contentNow";
+import { BUILT, takeContent, type Raw, type Served } from "./contentNow";
 import { filesOf, headOf, pictureOf, textsOf } from "./repoHead";
 import { ENTRIES, fieldsOf } from "./sections";
 import { isCode, problemsIn } from "@/scripts/content-rules.mjs";
@@ -108,8 +108,8 @@ export async function shownSha(): Promise<string> {
 /**
  * Before a page is drawn: the content as it is now, for everything that draws
  * (lib/contentNow.ts). Every page, layout and metadata of the site waits for
- * it first. Returns what the browser needs to do the same, null when the
- * build's own content stands.
+ * it first. Returns it for the components
+ * (components/ContentNow.tsx), null when the build's own content stands.
  */
 export const loadContent = cache(async (): Promise<Served | null> => {
   const sha = await shownSha();
@@ -122,8 +122,7 @@ export const loadContent = cache(async (): Promise<Served | null> => {
       console.error(e);
     }
   }
-  (globalThis as unknown as Record<string, Served | undefined>)[SERVED] = now ?? undefined;
-  takeContent();
+  takeContent(now);
   return now;
 });
 

@@ -4,9 +4,9 @@
  *
  * The files in /content are built in, and stand until the CMS saves after the
  * build. From then on the server reads the saved files from GitHub
- * (lib/contentServer.ts) and leaves them on `globalThis`: there for the
- * server's own drawing, and in the page's <head> for the browser, before any
- * of the site's code runs. This module takes them from there.
+ * (lib/contentServer.ts) and this module takes them before anything is drawn:
+ * for the pages' own code in loadContent, for the components in
+ * components/ContentNow.tsx, on the server and in the browser.
  *
  * Whatever is worked out from the content when a module loads (`works`, a
  * run's length…) goes through `fromContent`, which works it out again when
@@ -30,15 +30,12 @@ import worksText from "@/content/worksText.json";
 export const BUILT = { site, about, hero, services, works, collectList, lively, flight, contact, gallery, detail, collect, notFound, worksText };
 export type Raw = typeof BUILT;
 
-/** What the server left: the commit the content is from, and its files. */
+/** Content saved after the build: the commit it is from, and its files. */
 export type Served = { sha: string; raw: Raw };
-/** The name it is left under. */
-export const SERVED = "__portdContent";
-const served = () => (globalThis as unknown as Record<string, Served | undefined>)[SERVED];
 
 /** The files as they are now. */
-export let raw: Raw = served()?.raw ?? BUILT;
-let at = served()?.sha;
+export let raw: Raw = BUILT;
+let at: string | undefined;
 
 const again: (() => void)[] = [];
 
@@ -48,9 +45,8 @@ export function fromContent<T>(make: () => T, set: (v: T) => void): T {
   return make();
 }
 
-/** Takes what the server left, if it is not what is standing already. */
-export function takeContent() {
-  const now = served();
+/** Makes `now` the content (null: the build's own), if it is not already. */
+export function takeContent(now: Served | null) {
   if (now?.sha === at) return;
   at = now?.sha;
   raw = now?.raw ?? BUILT;

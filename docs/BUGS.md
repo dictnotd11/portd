@@ -207,6 +207,7 @@ Open or waiting (2026-12-26):
 | H31 | Thiết kế · Element: nút, menu | 2026-12-26 (owner) | *hiện tại navigate quá khó khăn, nhóm các section theo page đi*: one flat list of 13 entries in the CMS | CMS | Đã sửa (see this push): groups Homepage, Work, Collect, Trang 404, Dùng chung |
 | H32 | Kỹ thuật · Công cụ | 2026-12-26 (found) | In the Projects table a second reorder or delete in a row was refused with Works vừa được lưu ở nơi khác and undone: the list was not read again after the first | CMS | Đã sửa (see this push): read again after every save; two drags there and back leave the files byte for byte the same |
 | H33 | Thiết kế · Element: nút, menu | 2026-12-26 (found) | The preview panel lay over the last 33 px of every CMS form and cut its Save button | CMS | Đã sửa (see this push) |
+| H34 | Kỹ thuật · Công cụ | 2026-12-27 (owner) | *cơ chế save của nó giống đẩy một lệnh*: every Save waited 42 to 56 s for Vercel to build the whole website, a reorder as much as a new layout | CMS | Đã sửa (see this push): the website takes the content from GitHub itself, no build |
 | — | Kỹ thuật | 2026-12-22 sweep, with smooth scroll | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works`, wheel round trip | both | Sạch |
 | — | Kỹ thuật | 2026-12-19 sweep | No page errors, no sideways overflow, no gap under the Footer, no broken pictures, reload keeps its place: 6 sizes × 3 engines, `/` and `/works` | both | Sạch |
 
