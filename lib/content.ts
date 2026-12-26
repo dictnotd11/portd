@@ -172,6 +172,8 @@ export type Work = {
   portrait: string;
   /** The line beside the Collect page's first small picture, or "". */
   note: string;
+  /** The Collect page's big paragraph (Đoạn chữ lớn), or "". */
+  story: string;
   /** The live site's address, or "". */
   live: string;
   /**
@@ -209,7 +211,7 @@ type RawWork = {
   intro?: string; categories?: string; scope?: string; skills?: string;
   gallery?: { image?: string }[];
   month?: string; poster?: string | null; tail?: string;
-  portrait?: string | null; note?: string; live?: string;
+  portrait?: string | null; note?: string; story?: string; live?: string;
 };
 
 // Keystatic leaves an optional field out of the file when it is empty.
@@ -239,6 +241,7 @@ export const works: Work[] = (() => {
       poster: w.poster ? v(w.poster) : image,
       portrait: w.portrait ? v(w.portrait) : pictures[0] ?? image,
       note: (w.note ?? "").trim(),
+      story: (w.story ?? "").trim(),
       live: (w.live ?? "").trim(),
       ...splitName(w.title, w.tail),
     };
@@ -258,6 +261,8 @@ export const graduation: { href: string; pageName?: string; pageTail?: string } 
 
 /** A project's number as the detail page prints it: 1 → "01". */
 export const numberOf = (i: number) => String(i + 1).padStart(2, "0");
+/** A picture's number inside project `i` (owner, 2026-12-26): "1.1", "1.2", "1.3". */
+export const partOf = (i: number, n: number) => `${i + 1}.${n}`;
 
 export const notes: {
   tone: "lime" | "cream";

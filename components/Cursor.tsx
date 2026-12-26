@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
-import { breakLines } from "@/lib/cursorLabel";
+import { buildName, maskLines, riseName, sendOff } from "@/lib/cursorName";
+import { Glide } from "@/lib/glide";
 import { jumpTo, settle } from "@/lib/smoothScroll";
 
 /**
@@ -46,9 +47,7 @@ import { jumpTo, settle } from "@/lib/smoothScroll";
  * turned down the trail is dropped and the head simply sits on the pointer.
  */
 const C = tokens.motion.cursor;
-const D = tokens.motion.duration;
 const S = tokens.motion.stagger;
-const R = tokens.motion.reel;
 const HOT = "a, button, [role='button'], label, summary, .label, [data-cursor='hot'], [data-tilt], [data-cardrail]";
 // Every red label is wrapped, the ones with no case study yet included: they
 // look and roll like every other button, so the cursor treats them the same.
@@ -60,31 +59,6 @@ const MELT = "[data-cursor='melt']";
 // as over bare page.
 const PLAIN = "[data-cursor='plain']";
 const OFF = `[data-cursor='off'], ${MELT}, ${PLAIN}`;
-
-/* Smooth change of shape (owner, 2026-12-22: "không cần cố làm nó liquid mà
-   chỉ cần smooth việc đổi shape"). One number — the lens's width or height,
-   a blob's scale — eased to its goal on a cubic
-   that starts from the speed it already has and ends at rest. A run starts
-   only when the cursor is given something new to do (`start`): a goal that
-   merely moves (a button under a scroll) is followed inside the run. Starting
-   again on every move of the goal kept the ease in its slow first moment, and
-   the lens hung behind a moving pointer (BUGS H7). */
-class Glide {
-  v = 0; vel = 0;
-  private from = 0; private v0 = 0; private t = 0; private dur = 0;
-  /** Take a value as it is, at rest. */
-  set(v: number) { this.v = v; this.vel = 0; this.t = this.dur = 0; }
-  start(dur: number) { this.from = this.v; this.v0 = this.vel; this.t = 0; this.dur = dur; }
-  /** Returns whether the run is still on. */
-  step(goal: number, dt: number) {
-    this.t = Math.min(this.dur, this.t + dt);
-    if (this.t >= this.dur) { this.v = goal; this.vel = 0; return false; }
-    const p = this.t / this.dur, D = this.dur, p2 = p * p, p3 = p2 * p;
-    this.v = (2 * p3 - 3 * p2 + 1) * this.from + (p3 - 2 * p2 + p) * this.v0 * D + (-2 * p3 + 3 * p2) * goal;
-    this.vel = ((6 * p2 - 6 * p) * this.from + (3 * p2 - 4 * p + 1) * this.v0 * D + (-6 * p2 + 6 * p) * goal) / D;
-    return true;
-  }
-}
 
 export default function Cursor() {
   const layer = useRef<HTMLDivElement>(null);
@@ -136,6 +110,9 @@ export default function Cursor() {
         }
         const none = x0 > x1;
         host.style.visibility = none ? "hidden" : "visible";
+        // Chromium can still draw the filter of a hidden, empty layer: a black
+        // square stood where the trail had been (bug H21).
+        host.style.filter = none ? "none" : "";
         if (none) return;
         x0 = Math.floor(x0); y0 = Math.floor(y0);
         const w = Math.ceil((x1 - x0) / 64) * 64, h = Math.ceil((y1 - y0) / 64) * 64;
@@ -195,85 +172,7 @@ export default function Cursor() {
       let labelText = "";
       let labelNode: HTMLElement | null = null;
       const labelBox = { w: 0, h: 0 };
-      let measure: CanvasRenderingContext2D | null = null;
-      const widthOf = (str: string) => {
-        if (!measure) measure = document.createElement("canvas").getContext("2d");
-        if (!measure) return str.length * C.labelSize * 0.5;
-        measure.font = `400 ${C.labelSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-sans") || "sans-serif"}`;
-        // Tracking is -0.05em, as the frame sets it.
-        return measure.measureText(str).width - 0.05 * C.labelSize * Math.max(0, str.length - 1);
-      };
-      /**
-       * Each line of the name is its own mask (owner, 2026-12-22: the name's
-       * leave was not the site's leave). Its top edge closes on the line's
-       * own ink, so a line on its way up never shows over the line above;
-       * its lower edge is let down for descenders. `--out` is how far up the
-       * line must go to be wholly behind that top edge.
-       */
-      const maskLines = (node: HTMLElement) => {
-        const lines = [...node.querySelectorAll<HTMLElement>(":scope > .cursorLabelLine")];
-        if (!measure) measure = document.createElement("canvas").getContext("2d");
-        lines.forEach((line, i) => {
-          const text = line.firstElementChild as HTMLElement;
-          const box = line.getBoundingClientRect();
-          const r = document.createRange();
-          r.selectNodeContents(text);
-          const q = [...r.getClientRects()][0];
-          let inkTop = 0, inkBottom = box.height;
-          if (q && measure) {
-            const cs = getComputedStyle(text);
-            measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-            const m = measure.measureText(text.textContent ?? "");
-            const base = q.top + (q.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
-            inkTop = base - m.actualBoundingBoxAscent - box.top;
-            inkBottom = base + m.actualBoundingBoxDescent - box.top;
-          }
-          const top = Math.min(0, inkTop - 0.5);
-          // The lower edge right under the line's own ink (lib/maskup.ts, edgeUnder).
-          const under = inkBottom + 1.5;
-          line.style.clipPath = `inset(${top.toFixed(1)}px -0.3em ${(box.height - under).toFixed(1)}px -0.3em)`;
-          line.style.setProperty("--out", `${(-(inkBottom - top + 1)).toFixed(1)}px`);
-          line.style.setProperty("--in", `${(under - inkTop + 1).toFixed(1)}px`);
-          line.style.setProperty("--i", String(i));
-        });
-        return lines.length;
-      };
-      const buildLabel = (text: string) => {
-        const node = document.createElement("div");
-        node.className = "cursorLabel";
-        node.style.fontSize = `${C.labelSize}px`;
-        node.style.setProperty("--label-out", `${C.labelOut}s`);
-        node.style.setProperty("--label-in", `${D.micro}s`);
-        node.style.setProperty("--label-stagger", `${S.micro}s`);
-        node.replaceChildren(
-          ...breakLines(text, widthOf, C.labelMaxWidth).map((line) => {
-            const mask = document.createElement("span");
-            mask.className = "cursorLabelLine";
-            const span = document.createElement("span");
-            span.className = "cursorLabelText";
-            span.textContent = line;
-            mask.appendChild(span);
-            return mask;
-          }),
-        );
-        return node;
-      };
-      /** Sends a shown name up behind its lines' top edges, then removes it. */
-      const sendOff = (node: HTMLElement, at: string) => {
-        node.style.transform = at;
-        // A line that had not finished rising goes back down the way it came,
-        // never up across the spot the new name is about to take.
-        node.querySelectorAll<HTMLElement>(":scope > .cursorLabelLine").forEach((line) => {
-          const t = line.firstElementChild as HTMLElement | null;
-          const y = t ? new DOMMatrixReadOnly(getComputedStyle(t).transform).m42 || parseFloat(getComputedStyle(t).translate.split(" ")[1] ?? "0") : 0;
-          if (y > 0.5) line.style.setProperty("--out", line.style.getPropertyValue("--in"));
-        });
-        const n = node.querySelectorAll(":scope > .cursorLabelLine").length;
-        node.classList.remove("cursorLabelIn", "cursorLabelWait");
-        node.classList.add("cursorLabelOut");
-        leaving.add(node);
-        window.setTimeout(() => { node.remove(); leaving.delete(node); }, (C.labelOut + S.micro * Math.max(0, n - 1)) * 1000 + 40);
-      };
+      const setting = { size: C.labelSize, maxWidth: C.labelMaxWidth };
       const setLabel = (text: string) => {
         if (text === labelText && labelNode) return;
         // A name already showing under a still pointer (the page scrolled to
@@ -281,20 +180,17 @@ export default function Cursor() {
         // moment later, as one text taking another's place does on the site.
         const replacing = !!(labelNode && labelText && !still);
         if (labelNode) {
-          if (replacing) sendOff(labelNode, labelNode.style.transform);
+          if (replacing) sendOff(labelNode, leaving);
           else labelNode.remove();
         }
-        labelNode = buildLabel(text);
+        labelNode = buildName(text, setting);
         ink.appendChild(labelNode);
         labelText = text;
         labelBox.w = labelNode.offsetWidth;
         labelBox.h = labelNode.offsetHeight;
         maskLines(labelNode);
         if (replacing) {
-          const node = labelNode;
-          node.classList.add("cursorLabelWait");
-          node.style.setProperty("--label-gap", `${R.rowGap}s`);
-          requestAnimationFrame(() => requestAnimationFrame(() => node.classList.replace("cursorLabelWait", "cursorLabelIn")));
+          riseName(labelNode);
         }
       };
       let outTimer = 0;
@@ -322,7 +218,7 @@ export default function Cursor() {
         holdH = labelBox.h + 2 * C.labelPadY;
         // Each line up behind its own top edge, top line first, on
         // ease.settle so it moves on the first frame; the node goes with it.
-        sendOff(labelNode, labelNode.style.transform);
+        sendOff(labelNode, leaving);
         labelNode = null;
         labelText = "";
       };

@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { words } from "@/lib/content";
+
+// Next reads the title off this page once it has loaded, not off not-found.tsx:
+// without it the tab went back to the home page's name (bug H19).
+export const metadata: Metadata = { title: words.notFound.seo.title };
 
 /**
  * Any address the site has no page for. The site, the CMS and /map each have

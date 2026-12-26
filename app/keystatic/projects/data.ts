@@ -34,6 +34,7 @@ export type Project = {
   poster?: string | null;
   portrait?: string | null;
   note?: string;
+  story?: string;
   live?: string;
   [k: string]: unknown;
 };

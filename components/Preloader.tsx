@@ -11,7 +11,7 @@ import { PHONE_PATH, type PosterPath } from "@/lib/posters";
 import { fontsReady } from "@/lib/fonts";
 import { liftOf, maskUp } from "@/lib/maskup";
 import { r } from "@/lib/px";
-import { BREAKPOINT } from "@/lib/board";
+import { DESK_MEDIA } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { DUR, EASE } from "@/lib/motion";
 import { ART_MID, FOOT, HOLE_ART, holeClip, shadowAttr } from "@/lib/pinkyArt";
@@ -305,7 +305,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
   useEffect(() => {
     // Both boards are in the page; only the one on screen runs (globals.css
     // shows one of them by the breakpoint).
-    if (window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches !== (board === "desk")) return;
+    if (window.matchMedia(DESK_MEDIA).matches !== (board === "desk")) return;
     const el = root.current;
     const html = document.documentElement;
     if (!el || !html.classList.contains("preloading")) return;

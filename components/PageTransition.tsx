@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { words } from "@/lib/content";
 import { COVER_KEY, markArrived, underCover } from "@/lib/arrival";
-import { BREAKPOINT } from "@/lib/board";
+import { DESK_MEDIA } from "@/lib/board";
+import { drawnScale } from "@/lib/drawnScale";
 import { drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
@@ -192,7 +193,7 @@ function projectScale(host: HTMLElement): number {
   const box = host.querySelector<HTMLElement>(".coverProj");
   if (!box) return 1;
   box.style.setProperty("--k", "1");
-  const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
+  const phone = !window.matchMedia(DESK_MEDIA).matches;
   const u = phone ? 1 : (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
   const left = box.getBoundingClientRect().left + 76 * u;
   let right = left;
@@ -211,7 +212,7 @@ function projectScale(host: HTMLElement): number {
  * in place of the head's stand-in. Returns the pieces that move.
  */
 function setName(host: HTMLElement, name: string, tail?: string): HTMLElement[] {
-  const phone = !window.matchMedia(`(min-width: ${BREAKPOINT}px)`).matches;
+  const phone = !window.matchMedia(DESK_MEDIA).matches;
   host.querySelectorAll(".coverName__line, .coverProj__line").forEach((l) => l.replaceChildren());
   const project = !!(name && tail);
   host.classList.toggle("coverName--proj", project);
@@ -291,6 +292,8 @@ function tapOut(link: HTMLAnchorElement, b: { left: number; top: number; width: 
 function nameOut(): HTMLElement[] {
   const label = [...document.querySelectorAll<HTMLElement>(".cursorLabel:not(.cursorLabelOut)")].find((n) => n.getClientRects().length);
   if (!label) return [];
+  // The standing lens can be on a board drawn smaller (a phone on its side).
+  const k = drawnScale(label);
   const lines = [...label.querySelectorAll<HTMLElement>(":scope > .cursorLabelLine")];
   const masks = lines.map((line, i) => {
     const text = line.firstElementChild as HTMLElement | null;
@@ -300,7 +303,8 @@ function nameOut(): HTMLElement[] {
     mask.className = "tapWord";
     mask.setAttribute("aria-hidden", "true");
     Object.assign(mask.style, {
-      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width / k}px`, height: `${r.height / k}px`,
+      transform: k === 1 ? "" : `scale(${k})`, transformOrigin: "0 0",
       fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
       letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textAlign: "left",
       clipPath: line.style.clipPath || "",
@@ -316,8 +320,8 @@ function nameOut(): HTMLElement[] {
     const first = (el: Node) => { const rg = document.createRange(); rg.selectNodeContents(el); return rg.getClientRects()[0]; };
     const want = text ? first(text) : null, got = first(word);
     if (want && got) {
-      word.style.marginTop = `${(want.top - got.top).toFixed(2)}px`;
-      word.style.marginLeft = `${(want.left - got.left).toFixed(2)}px`;
+      word.style.marginTop = `${((want.top - got.top) / k).toFixed(2)}px`;
+      word.style.marginLeft = `${((want.left - got.left) / k).toFixed(2)}px`;
     }
     return mask;
   });
@@ -588,11 +592,21 @@ export default function PageTransition() {
         }
       } else {
         const b = wordBox(hit.link);
+        const standing = document.querySelector<HTMLElement>(".railName .cursorLabel:not(.cursorLabelOut)");
         const small = b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight;
         if (small) {
           from = { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width + 2 * C.wrapPadX, h: b.height + 2 * C.wrapPadY };
           const mask = tapOut(hit.link, b);
           if (mask) tapped = { mask, link: hit.link };
+        } else if (hit.link.classList.contains("railHit") && standing) {
+          // The Works page under a finger: the project's name stands on its own lens
+          // (works/RailName.tsx), and the pink floods out from that.
+          const n = standing.getBoundingClientRect();
+          const k = n.height / Math.max(1, standing.offsetHeight);
+          const u = k * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+          const [px, py] = (standing.parentElement?.dataset.pad ?? "0,0").split(",").map(Number);
+          from = { x: n.left + n.width / 2, y: n.top + n.height / 2, w: n.width + 2 * px * u, h: n.height + 2 * py * u };
+          named = nameOut();
         } else {
           const r = hit.link.getBoundingClientRect();
           const keyed = e.detail === 0;

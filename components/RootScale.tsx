@@ -13,9 +13,17 @@ import { rootSize } from "@/lib/board";
 export default function RootScale() {
   useEffect(() => {
     const el = document.documentElement;
+    // On a tablet the browser's bars come and go with the scroll: a little
+    // less or more height there is not a new window.
+    const finger = window.matchMedia("(hover: none)");
+    let at = { w: 0, h: 0 };
     const fit = () => {
       const w = el.clientWidth;
-      if (w) el.style.fontSize = `${rootSize(w)}px`;
+      if (!w) return;
+      const h = window.innerHeight;
+      if (finger.matches && w === at.w && w > h === at.w > at.h && Math.abs(h - at.h) < at.h * 0.15) return;
+      at = { w, h };
+      el.style.fontSize = `${rootSize(w, h)}px`;
     };
     fit();
     const ro = new ResizeObserver(fit);

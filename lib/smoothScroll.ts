@@ -226,7 +226,8 @@ const locks = new Set<string>();
 const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);
 const block = (e: Event) => {
   if (e instanceof KeyboardEvent && !KEYS.has(e.key)) return;
-  e.preventDefault();
+  // A finger already scrolling the page cannot be stopped; asking only logs an error.
+  if (e.cancelable) e.preventDefault();
   // Lenis listens on the window too; it must not see these either.
   e.stopImmediatePropagation();
 };
