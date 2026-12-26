@@ -749,11 +749,13 @@ img { display: block; }
 /* Pinky's entrance on /works (components/Pinky.tsx): the drawing comes up out
    of the hole and lands; the file is not drawn until it takes over. */
 .pinkyRive[data-enter="page"]:not([data-entered]) { visibility: hidden; }
-/* On the Hero only a reload plays it (the head script's `pinkyJump`), the hole
-   opening from the first paint as the preloader's does. */
-html.pinkyJump .pinkyRive[data-enter="reload"] { visibility: hidden; }
-html:not(.pinkyJump) .pinkyStage[data-enter="reload"] { display: none; }
-html.pinkyJump .pinkyStage[data-enter="reload"] .pinkyHole { transform-box: fill-box; transform-origin: center; animation: plHole var(--pl-hole, 0.35s) linear both; }
+/* On the Hero she plays it whenever the preloader does not (the head script's
+   `pinkyJump`), the hole opening from the first paint as the preloader's does,
+   or once the page transition's pink is gone (`pinkyWait`). */
+html.pinkyJump .pinkyRive[data-enter="jump"] { visibility: hidden; }
+html:not(.pinkyJump) .pinkyStage[data-enter="jump"] { display: none; }
+html.pinkyWait .pinkyHole { visibility: hidden; }
+html.pinkyJump:not(.pinkyWait) .pinkyStage[data-enter="jump"] .pinkyHole { transform-box: fill-box; transform-origin: center; animation: plHole var(--pl-hole, 0.35s) linear both; }
 .pinkyStage { position: absolute; z-index: var(--layer-character); overflow: visible; pointer-events: none; }
 .pinkyHole { fill: var(--color-hole); }
 

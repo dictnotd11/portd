@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Hero: Pinky jumps however Home is opened (A21)
+- Changed: on Home, both boards, Pinky jumps out of her hole every time the preloader does not run, not on a reload only: from Works, Archive or a project's page the hole opens the moment the pink is gone, and on Back as on a reload. The posters wait for her landing each time.
+- Commits: see this push.
+- Checked (group A, F3, F11), production build, Chromium. Works, Archive and a project to Home, and Back, at 1440 × 800 or 390 × 664 (Works → Home at both): the hole never shows under the pink, pink gone to landing 1.4 s, first poster 0.03 to 0.2 s after landing; Works → Home filmed on both boards. The preloader still plays on a first visit and on `/?preloader`; reloads at 5 sizes, reduced motion, widening mid-jump, three quick reloads: right, no page errors, no sideways overflow. A page handed back from the browser's own cache was tried only by sending the page that event, as the test browser kept no page. Not run: Firefox, WebKit, a real Mac Safari or iPhone, text:audit, layout:probe (no type or layout changed).
+- Effect: + Home opens the same way from everywhere. − from another page the posters start about 1.4 s later than before.
+
 ## 2026-12-24 · ExtraPoster: Skills comes up row after row (I11)
 - Changed: in ExtraPoster, both boards, MOST FAVORITE PROJECTS comes up first, then its six rows one after the other, and in each row the number, the title, then the rule. Before, the six rows came up almost at once. Rows 180 ms apart (was 50), `motion.flight.copy.rowStagger`; new tokens `rowsAt` (400 ms), `rowStep` (80 ms). How long each word takes to rise is unchanged.
 - Commits: see this push.
