@@ -1,14 +1,21 @@
-// Which commit the site is serving right now. The CMS notices compare it with
-// the commit a Save made, to say "the website now shows your change" only when
-// it is true. VERCEL_GIT_COMMIT_SHA is set by Vercel on every deployment;
-// locally there is none, and the notices then skip deploy tracking.
+// What the site is serving right now, for the CMS notices: they say "the
+// website now shows your change" only when it is true. `sha` is the commit
+// the deployment is from (VERCEL_GIT_COMMIT_SHA, set by Vercel; locally there
+// is none, and the notices then follow nothing), `content` the commit its
+// content is from, newer than `sha` after a Save, and `whole` whether the
+// deployment also runs that commit's code.
+import { BUILT_SHA, sameCode, shownSha } from "@/lib/contentServer";
+
 export const dynamic = "force-dynamic";
 
-export function GET() {
+export async function GET() {
+  const content = await shownSha();
   return Response.json(
     {
-      sha: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+      sha: BUILT_SHA || null,
       env: process.env.VERCEL_ENV ?? "local",
+      content: content || null,
+      whole: await sameCode(content).catch(() => content === BUILT_SHA),
     },
     { headers: { "cache-control": "no-store" } },
   );

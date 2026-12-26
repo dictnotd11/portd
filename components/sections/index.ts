@@ -1,3 +1,4 @@
+import { fromContent } from "@/lib/contentNow";
 import About from "./About";
 import Contact from "./Contact";
 import Hero from "./Hero";
@@ -17,10 +18,10 @@ export { ACTIVE, HEIGHTS } from "./meta";
  * is going to be before any script runs, so nothing moves under the reader
  * once it does and the browser can put a reloaded page back where it was.
  */
-const ROOM: Partial<Record<SectionId, number>> = { flight: FLIGHT_RUN, services: SVC_RUN, works: WORKS_RUN };
+let ROOM: Partial<Record<SectionId, number>> = fromContent(() => ({ flight: FLIGHT_RUN, services: SVC_RUN, works: WORKS_RUN }), (x) => (ROOM = x));
 const tall = (id: SectionId) => HEIGHTS[id] + (ROOM[id] ?? 0);
 
-export const stageHeight = ACTIVE.reduce((h, id) => h + tall(id), 0);
+export let stageHeight: number = fromContent(() => ACTIVE.reduce((h, id) => h + tall(id), 0), (x) => (stageHeight = x));
 export type { SectionId } from "./meta";
 
 const COMPONENTS: Record<SectionId, React.ComponentType<{ top: number }>> = {

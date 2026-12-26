@@ -5,6 +5,7 @@
  * reflow of the desktop one. The heights are the frame's own, so the stage
  * is exactly as tall as the design and every section sits where it is drawn.
  */
+import { fromContent } from "@/lib/contentNow";
 import { HEIGHT as M_HERO_H } from "../HeroMobile";
 import { M_ABOUT_H } from "./AboutMobile";
 import { M_WORKS_H, M_REEL_RUN } from "./WorksMobile";
@@ -28,13 +29,13 @@ import { PHONE_FLIGHT_H } from "@/lib/flight";
 export const M_HEIGHTS = {
   hero: M_HERO_H,
   // PHONE_FLIGHT_H in lib/flight.ts (Intro, the posters' band, Skills), plus the scroll it holds for.
-  flight: PHONE_FLIGHT_H + M_FLIGHT_RUN,
+  get flight() { return PHONE_FLIGHT_H + M_FLIGHT_RUN; },
   // The frame's 780, opened up (owner, 2026-12-22; components/sections/mobile/AboutMobile.tsx).
   about: M_ABOUT_H,
   // The two that hold the page are as tall as what they draw plus the scroll
   // they hold it for; see components/sections/index.ts.
-  services: M_SERVICES_H + M_SVC_RUN,
-  works: M_WORKS_H + M_REEL_RUN,
+  get services() { return M_SERVICES_H + M_SVC_RUN; },
+  get works() { return M_WORKS_H + M_REEL_RUN; },
   lively: 680, // 800 until MoreWorks › Bio was taken out (2026-12-16); the notes end at ~600.
   contact: 800,
 } as const;
@@ -52,7 +53,7 @@ export const M_ACTIVE: MSectionId[] = [
 ];
 
 export const M_WIDTH = 390;
-export const mStageHeight = M_ACTIVE.reduce((h, id) => h + M_HEIGHTS[id], 0);
+export let mStageHeight: number = fromContent(() => M_ACTIVE.reduce((h, id) => h + M_HEIGHTS[id], 0), (x) => (mStageHeight = x));
 
 /** Where each section starts on the board. */
 export function mLayout(): { id: MSectionId; top: number }[] {

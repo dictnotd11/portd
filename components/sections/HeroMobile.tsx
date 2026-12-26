@@ -1,3 +1,5 @@
+import { fromContent } from "@/lib/contentNow";
+import type { GoTo } from "@/lib/sitemap";
 import { email, intro, nav, socials, words } from "@/lib/content";
 import { PHONE_PATH } from "@/lib/posters";
 import PinkyAppear from "../PinkyAppear";
@@ -24,10 +26,10 @@ export const HEIGHT = PHONE_PATH.board.h;
  */
 const ROW = { left: 92.4, width: 273.6 } as const;
 
-const PLACES = [
+let PLACES: Pick<GoTo, "label" | "href" | "field">[] = fromContent(() => [
   { label: words.site.nav.about, href: "#m-about", field: "site.nav.about" },
   ...nav.filter((n) => n.id !== "home"),
-];
+], (x) => (PLACES = x));
 
 export default function HeroMobile() {
   return (

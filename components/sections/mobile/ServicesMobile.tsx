@@ -1,3 +1,4 @@
+import { fromContent } from "@/lib/contentNow";
 import { tokens } from "@/lib/tokens";
 import { Picture } from "@/components/Picture";
 import { bio, services, words } from "@/lib/content";
@@ -42,7 +43,7 @@ const COL = {
   ruleMax: 520,
 } as const;
 
-export const M_SVC_GEO: TrackGeo = {
+export let M_SVC_GEO: TrackGeo = fromContent(() => ({
   x0: COL.x0,
   pitch: COL.pitch,
   home: COL.home,
@@ -63,9 +64,9 @@ export const M_SVC_GEO: TrackGeo = {
   pace: tokens.motion.services.phonePace,
   dwell: tokens.motion.services.phoneDwell,
   enter: tokens.motion.services.phoneEnter,
-};
+}), (x) => (M_SVC_GEO = x));
 
-export const M_SVC_RUN = run(M_SVC_GEO);
+export let M_SVC_RUN: number = fromContent(() => run(M_SVC_GEO), (x) => (M_SVC_RUN = x));
 
 /** The section is the frame's own height; the run is room made below it. */
 export const M_SERVICES_H = 780;

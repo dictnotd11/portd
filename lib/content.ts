@@ -1,22 +1,9 @@
-import { goTo } from "./sitemap";
+import { fromContent, raw } from "./contentNow";
+import { goTo, type GoTo } from "./sitemap";
 // All copy for the site lives in /content, one JSON file per part of the page,
 // and is edited at /keystatic (see keystatic.config.ts). This module is the
 // one place the sections read it from; nothing below should hold copy itself.
 
-import siteData from "@/content/site.json";
-import aboutData from "@/content/about.json";
-import heroData from "@/content/hero.json";
-import servicesData from "@/content/services.json";
-import worksData from "@/content/works.json";
-import collectListData from "@/content/collectList.json";
-import notesData from "@/content/lively.json";
-import flightData from "@/content/flight.json";
-import contactData from "@/content/contact.json";
-import galleryData from "@/content/gallery.json";
-import detailData from "@/content/detail.json";
-import collectData from "@/content/collect.json";
-import notFoundData from "@/content/notFound.json";
-import worksTextData from "@/content/worksText.json";
 import versions from "./contentVersions.json";
 
 /**
@@ -36,6 +23,22 @@ export const pictureUrl = v;
 const trimmed = <T,>(x: T): T =>
   (typeof x === "string" ? x.trim() : Array.isArray(x) ? x.map(trimmed) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, trimmed(y)])) : x) as T;
 
+const wordsNow = () => trimmed({
+  site: { name: raw.site.name, nav: raw.site.nav, hola: raw.site.hola, captions: raw.site.captions, seo: raw.site.seo },
+  hero: { headline: raw.hero.headline },
+  flight: { introCap: raw.flight.introCap, skillsCap: raw.flight.skillsCap },
+  about: { headline: raw.about.headline, button: raw.about.button },
+  services: { headline: raw.services.headline, eyebrow: raw.services.eyebrow, phone: raw.services.phone },
+  worksText: raw.worksText,
+  lively: { headline: raw.lively.headline, phoneLabel: raw.lively.phoneLabel },
+  contact: raw.contact,
+  gallery: { headline: raw.gallery.headline, phone: raw.gallery.phone, seo: raw.gallery.seo },
+  detail: raw.detail,
+  collect: raw.collect,
+  notFound: raw.notFound,
+});
+type Words = ReturnType<typeof wordsNow>;
+
 /**
  * The words set by hand on the pages: headlines, labels, buttons, tabs and
  * page titles. One key per CMS entry, the entry's own keys under it, so
@@ -43,37 +46,24 @@ const trimmed = <T,>(x: T): T =>
  * design/site.yaml. `npm run cms:check` (before every build) stops a word
  * written in a component instead.
  */
-export const words = trimmed({
-  site: { name: siteData.name, nav: siteData.nav, hola: siteData.hola, captions: siteData.captions, seo: siteData.seo },
-  hero: { headline: heroData.headline },
-  flight: { introCap: flightData.introCap, skillsCap: flightData.skillsCap },
-  about: { headline: aboutData.headline, button: aboutData.button },
-  services: { headline: servicesData.headline, eyebrow: servicesData.eyebrow, phone: servicesData.phone },
-  worksText: worksTextData,
-  lively: { headline: notesData.headline, phoneLabel: notesData.phoneLabel },
-  contact: contactData,
-  gallery: { headline: galleryData.headline, phone: galleryData.phone, seo: galleryData.seo },
-  detail: detailData,
-  collect: collectData,
-  notFound: notFoundData,
-});
+export let words: Words = fromContent(wordsNow, (x) => (words = x));
 
 /** The hero's own line. The About section's longer bio is `bio`. */
-export const intro = {
-  lead: `${heroData.intro.lead.trim()} `,
-  quiet: heroData.intro.quiet.trim(),
-  rest: ` ${heroData.intro.rest.trim()}`,
-};
+export let intro: { lead: string; quiet: string; rest: string } = fromContent(() => ({
+  lead: `${raw.hero.intro.lead.trim()} `,
+  quiet: raw.hero.intro.quiet.trim(),
+  rest: ` ${raw.hero.intro.rest.trim()}`,
+}), (x) => (intro = x));
 
-export const bio: string = siteData.bio;
+export let bio: string = fromContent(() => raw.site.bio, (x) => (bio = x));
 
 /** The picture in About, on both boards. */
-export const about: { photo: string; photoAlt: string } = { photo: v(aboutData.photo), photoAlt: aboutData.photoAlt };
+export let about: { photo: string; photoAlt: string } = fromContent(() => ({ photo: v(raw.about.photo), photoAlt: raw.about.photoAlt }), (x) => (about = x));
 
 /** The small portrait on the Works page (desktop only). */
-export const worksPhoto = { photo: v(galleryData.photo), photoAlt: galleryData.photoAlt };
+export let worksPhoto: { photo: string; photoAlt: string } = fromContent(() => ({ photo: v(raw.gallery.photo), photoAlt: raw.gallery.photoAlt }), (x) => (worksPhoto = x));
 
-export const nav = goTo("home");
+export let nav: GoTo[] = fromContent(() => goTo("home"), (x) => (nav = x));
 
 /**
  * What the flying posters in the hero carry. A poster picks up the next entry
@@ -90,24 +80,24 @@ export const nav = goTo("home");
  * asking for a picture, not a colour to show when there is none — a sheet
  * with nothing on it is simply not drawn.
  */
-export const posters: { title: string; image: string }[] = heroData.items.map((p) => ({ ...p, image: v(p.image) }));
+export let posters: { title: string; image: string }[] = fromContent(() => raw.hero.items.map((p) => ({ ...p, image: v(p.image) })), (x) => (posters = x));
 
-export const socials: { label: string; href: string }[] = siteData.socials;
+export let socials: { label: string; href: string }[] = fromContent(() => raw.site.socials, (x) => (socials = x));
 
-export const email: string = siteData.email;
+export let email: string = fromContent(() => raw.site.email, (x) => (email = x));
 /**
  * The address as the cards set it, in two lines cut at the name's last dot:
  * ngannguyen11 / .design@ on the desktop, ngannguyen11. / design@ on the
  * phone. A name with no dot is one line.
  */
-export const emailLines: { desk: string[]; phone: string[] } = (() => {
+export let emailLines: { desk: string[]; phone: string[] } = fromContent(() => {
   const name = `${email.split("@")[0]}@`;
   const dot = name.lastIndexOf(".");
   return dot > 0
     ? { desk: [name.slice(0, dot), name.slice(dot)], phone: [name.slice(0, dot + 1), name.slice(dot + 1)] }
     : { desk: [name], phone: [name] };
-})();
-export const zalo: string = siteData.zalo;
+}, (x) => (emailLines = x));
+export let zalo: string = fromContent(() => raw.site.zalo, (x) => (zalo = x));
 
 /**
  * The services the section runs through, left to right.
@@ -127,12 +117,11 @@ export const zalo: string = siteData.zalo;
  */
 // Keystatic leaves an optional field out of the file when it is empty, so
 // every optional field is read with a default here, never trusted to exist.
-export const services: { title: string; body: string; image: string; alt: string }[] =
-  (servicesData.items as { title: string; body: string; image: string; alt?: string }[]).map((s) => ({
+export let services: { title: string; body: string; image: string; alt: string }[] = fromContent(() => (raw.services.items as { title: string; body: string; image: string; alt?: string }[]).map((s) => ({
     ...s,
     image: v(s.image),
     alt: s.alt ?? "",
-  }));
+  })), (x) => (services = x));
 
 /**
  * The projects the Works section runs through.
@@ -205,9 +194,9 @@ type RawWork = {
 const listed = (l?: { image?: string }[]) => (l ?? []).map((g) => g.image).filter((x): x is string => !!x).map(v);
 
 // Keystatic leaves an optional field out of the file when it is empty.
-export const works: Work[] = (() => {
+export let works: Work[] = fromContent(() => {
   const seen = new Map<string, number>();
-  return (worksData.items as RawWork[]).map((w) => {
+  return (raw.works.items as RawWork[]).map((w) => {
     // Two projects with one name still get a page each.
     const base = slugOf(w.title);
     const n = (seen.get(base) ?? 0) + 1;
@@ -230,7 +219,7 @@ export const works: Work[] = (() => {
       ...splitName(w.title, w.tail),
     };
   });
-})();
+}, (x) => (works = x));
 
 /**
  * One slide of the Collect page (/keystatic → Danh sách Collect). A list of
@@ -265,7 +254,7 @@ type RawCollect = {
   portrait?: string | null; pictures?: { image?: string }[];
 };
 
-export const collectItems: CollectItem[] = (collectListData.items as RawCollect[]).map((c) => {
+export let collectItems: CollectItem[] = fromContent(() => (raw.collectList.items as RawCollect[]).map((c) => {
   const poster = v(c.poster);
   const pictures = listed(c.pictures);
   return {
@@ -282,7 +271,7 @@ export const collectItems: CollectItem[] = (collectListData.items as RawCollect[
     portrait: c.portrait ? v(c.portrait) : pictures[0] ?? poster,
     pictures: pictures.length ? pictures : [poster],
   };
-});
+}), (x) => (collectItems = x));
 
 /**
  * Where About's button goes (owner, 2026-12-23: GRADUATION PROJECT opens the
@@ -290,30 +279,30 @@ export const collectItems: CollectItem[] = (collectListData.items as RawCollect[
  * Button, whatever its place in the list. No project of that name: the button
  * opens the Works page, never nothing.
  */
-const graduationWork = works.find((w) => w.slug === slugOf(words.about.button.project));
-export const graduation: { href: string; pageName?: string; pageTail?: string } = graduationWork
+let graduationWork: Work | undefined = fromContent(() => works.find((w) => w.slug === slugOf(words.about.button.project)), (x) => (graduationWork = x));
+export let graduation: { href: string; pageName?: string; pageTail?: string } = fromContent(() => graduationWork
   ? { href: graduationWork.href, pageName: graduationWork.head, pageTail: graduationWork.tail }
-  : { href: "/works" };
+  : { href: "/works" }, (x) => (graduation = x));
 
 /** A project's number as the detail page prints it: 1 → "01". */
 export const numberOf = (i: number) => String(i + 1).padStart(2, "0");
 /** A picture's number inside project `i` (owner, 2026-12-26): "1.1", "1.2", "1.3". */
 export const partOf = (i: number, n: number) => `${i + 1}.${n}`;
 
-export const notes: {
+export let notes: {
   tone: "lime" | "cream";
   label: string;
   /** A line break here is a line break on the card. */
   title: string;
   body: string;
-}[] = notesData.items.map((n) => ({ ...n, tone: n.tone === "cream" ? "cream" : "lime" }));
+}[] = fromContent(() => raw.lively.items.map((n) => ({ ...n, tone: n.tone === "cream" ? "cream" : "lime" })), (x) => (notes = x));
 
 /**
  * ExtraPoster's copy (/keystatic → 02 · ExtraPoster): the intro on the left
  * and the numbered list on the right, which come up as the posters run
  * through (lib/flightCopy.ts). The numbers are the list's order.
  */
-export const flight: { intro: string; skills: string[] } = {
-  intro: (flightData.intro ?? "").trim(),
-  skills: (flightData.skills ?? []).map((s) => (s.title ?? "").trim()).filter(Boolean),
-};
+export let flight: { intro: string; skills: string[] } = fromContent(() => ({
+  intro: (raw.flight.intro ?? "").trim(),
+  skills: (raw.flight.skills ?? []).map((s) => (s.title ?? "").trim()).filter(Boolean),
+}), (x) => (flight = x));

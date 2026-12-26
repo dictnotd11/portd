@@ -1,3 +1,4 @@
+import { fromContent } from "@/lib/contentNow";
 import { tokens } from "@/lib/tokens";
 import { words, works } from "@/lib/content";
 import { canvasOf } from "@/lib/pictures";
@@ -31,7 +32,7 @@ const SMALL = 0.72;
 /** Centre to centre: a neighbour's inner edge sits 20 inside the screen. */
 const PITCH = 390 - 20 - SLOT.cx + (SLOT.w * SMALL) / 2;
 
-export const M_REEL_GEO: ReelGeo = {
+export let M_REEL_GEO: ReelGeo = fromContent(() => ({
   pitch: PITCH,
   small: SMALL,
   count: works.length,
@@ -39,9 +40,9 @@ export const M_REEL_GEO: ReelGeo = {
   hold: tokens.motion.reel.hold,
   spread: tokens.motion.reel.spread,
   stagger: 0,
-};
+}), (x) => (M_REEL_GEO = x));
 
-export const M_REEL_RUN = reelRun(M_REEL_GEO);
+export let M_REEL_RUN: number = fromContent(() => reelRun(M_REEL_GEO), (x) => (M_REEL_RUN = x));
 
 /** The frame's height plus the taller slots; the run is room made below it. */
 export const M_WORKS_H = 701.91 + GROW;

@@ -1,9 +1,10 @@
 "use client";
 
+import { fromContent } from "@/lib/contentNow";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Picture } from "@/components/Picture";
 import { numberOf, words, works } from "@/lib/content";
-import { goTo } from "@/lib/sitemap";
+import { goTo, type GoTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
@@ -29,7 +30,7 @@ const LINE = 9.6;
  * WORKS (lib/sitemap.ts), so WORKS is the grey one and still opens the list;
  * HOME and ARCHIVE are pink (owner, 2026-12-22; Figma 39:69 had HOME grey).
  */
-export const DETAIL_NAV = goTo("detail");
+export let DETAIL_NAV: GoTo[] = fromContent(() => goTo("detail"), (x) => (DETAIL_NAV = x));
 
 /** The project before and after `i`, the list read round in a ring. */
 export const neighbours = (i: number) => {

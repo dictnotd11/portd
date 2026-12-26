@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import {
   STEPS,
   headCommit,
-  liveSha,
+  liveNow,
   mmss,
   phaseOf,
   stepOf,
@@ -62,7 +62,7 @@ export default function OwnerDeployStatus() {
       }
       let next = IDLE;
       try {
-        const live = await liveSha();
+        const live = await liveNow();
         if (!live) return; // not a deployment: nothing to follow
         const head = await headCommit();
         const { phase, build } = await phaseOf(head.sha, live);

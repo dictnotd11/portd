@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
+import { problemsIn } from "./content-rules.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const problems = [];
@@ -77,25 +78,12 @@ for (const file of [...site, "lib/sitemap.ts", "lib/site.ts", "app/manifest.ts"]
 for (const [id, all] of Object.entries(entries)) {
   const at = `content/${id}.json`;
   if (!existsSync(join(root, at))) { problems.push(`${at} is missing: the CMS has an entry for it`); continue; }
-  const check = (value, key, here) => {
-    const f = all[key];
-    if (f.type === "object" || f.type === "list") {
-      const kids = Object.keys(all).filter((k) => k.startsWith(`${key}.`) && !k.slice(key.length + 1).includes("."));
-      const rows = f.type === "list" ? (value ?? []) : [value ?? {}];
-      rows.forEach((row, i) => group(row, kids, f.type === "list" ? `${here}[${i + 1}]` : here));
-      return;
-    }
-    const empty = value === undefined || value === null || (typeof value === "string" && !value.trim());
-    if (empty && f.required !== false) problems.push(`${at}: ${here} (${f.label}) is empty and the CMS requires it`);
-    if (f.type === "text" && f.max && String(value ?? "").length > f.max) problems.push(`${at}: ${here} (${f.label}) is ${value.length} characters, the most that fits is ${f.max}`);
-    if (f.type === "image" && value && !existsSync(join(root, "public", value))) problems.push(`${at}: ${here} points at ${value}, which is not in public/`);
-  };
-  const group = (obj, keys, here) => {
-    const names = new Map(keys.map((k) => [k.slice(k.lastIndexOf(".") + 1), k]));
-    for (const k of Object.keys(obj)) if (!names.has(k)) problems.push(`${at}: ${here ? `${here}.` : ""}${k} is not a field in design/site.yaml, the CMS would drop it at the next save`);
-    for (const [name, k] of names) check(obj[name], k, here ? `${here}.${name}` : name);
-  };
-  group(JSON.parse(readFileSync(join(root, at), "utf8")), Object.keys(all).filter((k) => !k.includes(".")), "");
+  for (const p of problemsIn(JSON.parse(readFileSync(join(root, at), "utf8")), all, (path) => existsSync(join(root, "public", path)))) {
+    if (p.what === "unknown") problems.push(`${at}: ${p.here} is not a field in design/site.yaml, the CMS would drop it at the next save`);
+    if (p.what === "empty") problems.push(`${at}: ${p.here} (${p.label}) is empty and the CMS requires it`);
+    if (p.what === "long") problems.push(`${at}: ${p.here} (${p.label}) is longer than fits: ${p.said} characters`);
+    if (p.what === "missing") problems.push(`${at}: ${p.here} points at ${p.said}, which is not in public/`);
+  }
 }
 for (const f of readdirSync(join(root, "content"))) if (!entries[f.replace(/\.json$/, "")]) problems.push(`content/${f} has no entry in the CMS`);
 
