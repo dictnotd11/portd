@@ -211,14 +211,14 @@
       "month": "12"
     },
     {
-      "title": "HaAnHuy’s Birthday Landing Page",
+      "title": "Ha An Huy’s Birthday Landing Page",
       "tail": "Landing Page",
       "year": "2025",
       "kind": "UI/UX",
       "image": "/content/works/items/7/image.webp",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
       "categories": "ui/ux\nwebsite\npresentation",
-      "scope": "ui designer",
+      "scope": "ui designer\ninteraction design\nweb development (built with framer)",
       "skills": "ui/ux\nmobile app\ntypography\nwebsite",
       "gallery": [
         {
@@ -229,16 +229,36 @@
         },
         {
           "image": "/content/works/items/7/gallery/2/image.webp"
-        },
-        {
-          "image": "/content/works/items/7/gallery/3/image.webp"
         }
       ],
-      "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
+      "note": "Image given by Creative Team from Ha An Huy",
       "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
       "poster": "/content/works/items/7/poster.webp",
       "portrait": "/content/works/items/7/portrait.webp",
-      "month": "12"
+      "month": "12",
+      "archive": [
+        {
+          "image": "/content/works/items/7/archive/0/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/archive/1/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/archive/2/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/archive/3/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/archive/4/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/archive/5/image.webp"
+        },
+        {
+          "image": "/content/works/items/7/archive/6/image.webp"
+        }
+      ]
     },
     {
       "title": "Corelia Academy Application",

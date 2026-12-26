@@ -2,7 +2,7 @@
 //
 // Pictures keep the names Keystatic itself gives them, by the project's place
 // in the list (STANDARDS › CMS): public/content/works/items/<n>/image.<ext>,
-// …/poster.<ext>, …/gallery/<k>/image.<ext>. So the Projects table and
+// …/poster.<ext>, …/gallery/<k>/image.<ext>, …/archive/<k>/image.<ext>. So the Projects table and
 // Keystatic's own Works form (?classic) always find each other's pictures. A
 // project that moved (reorder, delete above it) has its pictures written again
 // under its new number, read from where they are now; whatever nobody points
@@ -49,12 +49,15 @@ export async function plan(rows: Row[], before: Project[], head: string | null) 
     const portrait = await place("portrait", p.portrait ?? null, "portrait");
     if (portrait) p.portrait = portrait;
     else delete p.portrait;
-    const gallery = [];
-    for (const [k, g] of (p.gallery ?? []).entries()) {
-      const at = await place(`gallery.${k}`, g.image || null, `gallery/${k}/image`);
-      if (at) gallery.push({ ...g, image: at });
+    for (const list of ["gallery", "archive"] as const) {
+      const out = [];
+      for (const [k, g] of (p[list] ?? []).entries()) {
+        const at = await place(`${list}.${k}`, g.image || null, `${list}/${k}/image`);
+        if (at) out.push({ ...g, image: at });
+      }
+      if (out.length || list === "gallery") p[list] = out;
+      else delete p[list];
     }
-    p.gallery = gallery;
     items.push(p);
   }
 

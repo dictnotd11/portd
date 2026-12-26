@@ -31,6 +31,8 @@ export type Project = {
   scope?: string;
   skills?: string;
   gallery?: Gallery;
+  /** The Collect page's own pictures, by frame. */
+  archive?: Gallery;
   poster?: string | null;
   portrait?: string | null;
   note?: string;
@@ -160,7 +162,7 @@ export function picturesOf(items: Project[]): Set<string> {
     if (p.image) out.add(p.image);
     if (p.poster) out.add(p.poster);
     if (p.portrait) out.add(p.portrait);
-    for (const g of p.gallery ?? []) if (g.image) out.add(g.image);
+    for (const g of [...(p.gallery ?? []), ...(p.archive ?? [])]) if (g.image) out.add(g.image);
   }
   return out;
 }

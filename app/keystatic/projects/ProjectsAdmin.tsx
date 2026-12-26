@@ -32,7 +32,7 @@ const LIST = ALL.items;
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Thông tin", keys: ["title", "tail", "year", "month", "kind", "scope", "live"] },
   { title: "Nội dung", keys: ["intro", "note", "story", "categories", "skills"] },
-  { title: "Ảnh", keys: ["image", "poster", "portrait", "gallery"] },
+  { title: "Ảnh", keys: ["image", "poster", "portrait", "archive", "gallery"] },
 ];
 const KNOWN = new Set(GROUPS.flatMap((g) => g.keys));
 const OTHER = Object.keys(ALL)
@@ -109,6 +109,11 @@ function PictureField({
   );
 }
 
+/** The project's two lists of pictures. */
+type List = "gallery" | "archive";
+/** What each of Ảnh Archive fills on the Collect page, in order. */
+const FRAMES = ["X.1", "X.2", "tràn cao", "X.3", "X.3", "X.3", "tràn viền"];
+
 // ── The panel ─────────────────────────────────────────────────────────────
 
 type Draft = { p: Project; pending: Pending };
@@ -132,17 +137,17 @@ function Panel({
     onChange({ ...draft, pending: { ...draft.pending, [slot]: { file: f, url: URL.createObjectURL(f) } } });
   };
 
-  const gallery = draft.p.gallery ?? [];
-  const setGallery = (g: { image: string }[], pending: Pending) => onChange({ p: { ...draft.p, gallery: g }, pending });
-  /** Gallery slots are by position; moving a picture moves its pending file with it. */
-  const remapGallery = (order: number[]) => {
+  const setList = (list: List, g: { image: string }[], pending: Pending) => onChange({ p: { ...draft.p, [list]: g }, pending });
+  /** A list's slots are by position; moving a picture moves its pending file with it. */
+  const remapList = (list: List, order: number[]) => {
+    const now = draft.p[list] ?? [];
     const pending: Pending = {};
-    for (const [k, v] of Object.entries(draft.pending)) if (!k.startsWith("gallery.")) pending[k] = v;
+    for (const [k, v] of Object.entries(draft.pending)) if (!k.startsWith(`${list}.`)) pending[k] = v;
     order.forEach((from, to) => {
-      const v = draft.pending[`gallery.${from}`];
-      if (v) pending[`gallery.${to}`] = v;
+      const v = draft.pending[`${list}.${from}`];
+      if (v) pending[`${list}.${to}`] = v;
     });
-    setGallery(order.map((i) => gallery[i]), pending);
+    setList(list, order.map((i) => now[i]), pending);
   };
 
   const invalid = [...TEXT_KEYS, "image"].filter(
@@ -229,24 +234,25 @@ function Panel({
           {hint}
         </div>
       );
-    if (f.type === "list" && k === "gallery") {
-      const gf = ALL["items.gallery.image"];
+    if (f.type === "list" && (k === "gallery" || k === "archive")) {
+      const gf = ALL[`items.${k}.image`];
+      const pictures = draft.p[k] ?? [];
       return (
         <div key={k} className="pa-field" data-key={k}>
           <div className="pa-field__head">
             <label>{f.label}</label>
-            <span className="pa-count">{gallery.length}</span>
+            <span className="pa-count">{pictures.length}</span>
           </div>
           {hint}
           <div className="pa-gallery">
-            {gallery.map((g, i) => (
+            {pictures.map((g, i) => (
               <div key={i} className="pa-gallery__item">
-                <PictureField field={gf} value={g.image} chosen={draft.pending[`gallery.${i}`]} head={head} compact onChoose={(file) => choose(`gallery.${i}`, file)} />
+                <PictureField field={gf} value={g.image} chosen={draft.pending[`${k}.${i}`]} head={head} compact onChoose={(file) => choose(`${k}.${i}`, file)} />
                 <div className="pa-gallery__tools">
-                  <button type="button" aria-label="Lên trước" disabled={i === 0} onClick={() => remapGallery(gallery.map((_, j) => (j === i - 1 ? i : j === i ? i - 1 : j)))}>←</button>
-                  <span>{i + 1}</span>
-                  <button type="button" aria-label="Ra sau" disabled={i === gallery.length - 1} onClick={() => remapGallery(gallery.map((_, j) => (j === i ? i + 1 : j === i + 1 ? i : j)))}>→</button>
-                  <button type="button" aria-label="Xoá ảnh này" onClick={() => remapGallery(gallery.map((_, j) => j).filter((j) => j !== i))}>×</button>
+                  <button type="button" aria-label="Lên trước" disabled={i === 0} onClick={() => remapList(k, pictures.map((_, j) => (j === i - 1 ? i : j === i ? i - 1 : j)))}>←</button>
+                  <span>{i + 1}{k === "archive" && FRAMES[i] ? ` · ${FRAMES[i]}` : ""}</span>
+                  <button type="button" aria-label="Ra sau" disabled={i === pictures.length - 1} onClick={() => remapList(k, pictures.map((_, j) => (j === i ? i + 1 : j === i + 1 ? i : j)))}>→</button>
+                  <button type="button" aria-label="Xoá ảnh này" onClick={() => remapList(k, pictures.map((_, j) => j).filter((j) => j !== i))}>×</button>
                 </div>
               </div>
             ))}
@@ -263,9 +269,9 @@ function Panel({
                   const pending = { ...draft.pending };
                   files.forEach((file, n) => {
                     void checkPicture(file, gf ? profileOf(gf) ?? null : null);
-                    pending[`gallery.${gallery.length + n}`] = { file, url: URL.createObjectURL(file) };
+                    pending[`${k}.${pictures.length + n}`] = { file, url: URL.createObjectURL(file) };
                   });
-                  setGallery([...gallery, ...files.map(() => ({ image: "" }))], pending);
+                  setList(k, [...pictures, ...files.map(() => ({ image: "" }))], pending);
                 }}
               />
               <span>+ Thêm ảnh</span>

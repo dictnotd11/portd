@@ -183,7 +183,7 @@ export default function Detail({ index }: { index: number }) {
                 <p className="pdTrim b16 wrapText" data-reveal="body" data-field="works.items.intro" data-item={index}>{w.intro}</p>
               )}
             </div>
-            <div className="pdMeta" style={{ height: r(scopeTop + 8) }}>
+            <div className="pdMeta" style={{ height: r(scopeTop + 8 + Math.max(0, w.scope.length - 1) * LINE) }}>
               <p className="t up12" data-reveal="micro" style={{ left: 0, top: 0 }} data-field="site.captions.category">{words.site.captions.category}</p>
               <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={index} style={{ left: r(111), top: 0 }}>
                 {w.categories.map((c, k) => (
@@ -191,7 +191,11 @@ export default function Detail({ index }: { index: number }) {
                 ))}
               </p>
               <p className="t up12" data-reveal="micro" style={{ left: 0, top: r(scopeTop) }} data-field="site.captions.scope">{words.site.captions.scope}</p>
-              <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={index} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
+              <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={index} style={{ left: r(111), top: r(scopeTop) }}>
+                {w.scope.map((c, k) => (
+                  <span key={k}>{k > 0 && <br />}{c}</span>
+                ))}
+              </p>
             </div>
           </div>
 

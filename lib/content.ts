@@ -160,10 +160,13 @@ export type Work = {
   image: string;
   intro: string;
   categories: string[];
-  scope: string;
+  /** One line each. */
+  scope: string[];
   skills: string[];
   /** The 16:9 pictures down its page, never empty. */
   gallery: string[];
+  /** The Collect page's own pictures, by frame (Ảnh Archive); a frame without one takes from `gallery`. */
+  archive: string[];
   /** The month printed before the year on the Collect page ("12"), or "". */
   month: string;
   /** The portrait picture on the Collect page: Ảnh Collect, or the thumbnail. */
@@ -209,7 +212,7 @@ const linesOf = (s: string | undefined) => (s ?? "").split("\n").map((l) => l.tr
 type RawWork = {
   title: string; year: string; kind: string; image: string;
   intro?: string; categories?: string; scope?: string; skills?: string;
-  gallery?: { image?: string }[];
+  gallery?: { image?: string }[]; archive?: { image?: string }[];
   month?: string; poster?: string | null; tail?: string;
   portrait?: string | null; note?: string; story?: string; live?: string;
 };
@@ -224,7 +227,8 @@ export const works: Work[] = (() => {
     seen.set(base, n);
     const slug = n > 1 ? `${base}-${n}` : base;
     const image = v(w.image);
-    const pictures = (w.gallery ?? []).map((g) => g.image).filter((x): x is string => !!x).map(v);
+    const listed = (l?: { image?: string }[]) => (l ?? []).map((g) => g.image).filter((x): x is string => !!x).map(v);
+    const pictures = listed(w.gallery);
     return {
       year: w.year,
       kind: w.kind,
@@ -234,9 +238,10 @@ export const works: Work[] = (() => {
       image,
       intro: (w.intro ?? "").trim(),
       categories: linesOf(w.categories),
-      scope: (w.scope ?? "").trim(),
+      scope: linesOf(w.scope),
       skills: linesOf(w.skills),
       gallery: pictures.length ? pictures : [image],
+      archive: listed(w.archive),
       month: (w.month ?? "").trim(),
       poster: w.poster ? v(w.poster) : image,
       portrait: w.portrait ? v(w.portrait) : pictures[0] ?? image,
