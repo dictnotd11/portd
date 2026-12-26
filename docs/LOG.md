@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · Archive: spelling and grammar of the words
+- Changed: **Danh sách Collect**, words only. Item 2 is MediSync Medical Magazine (was Medisync … Megazine; MediSync as the magazine prints it). Ha An Huy: the note reads Images provided by Ha An Huy’s creative team; growth initiative in lower case. Ngon Dang: find event information. Founder DNA: deploy it; the founder type that matches their mindset. Phe La: one comma. UpYouth: apply the new brand guidelines; a tech ecosystem for Vietnam’s young startup community; Brian, a Forbes 30 Under 30 Asia honoree. One kind of apostrophe (’) everywhere. The Figma frames still carry the old words.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium: every word of the page read again, the changed panels at 1440 × 800, 390 × 844, 820 × 1180; no sideways overflow, no page errors. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + the page reads as correct English. − sample copy remains: the big paragraph of Ha An Huy and MediSync is about Founder DNA, and their intro and several notes are the Master’s sentence.
+
 ## 2026-12-27 · Archive: words placed and written as in the owner's reworked frames (K23)
 - Changed: the Archive on the desktop, every project: Đoạn chữ lớn is held by its foot (741) and grows upwards, it hung from 533; Available now ends at 440 with the pictures of X.3, 30 px lower; SCOPE stands 63 under CATEGORY with two categories too, it was 51. **Danh sách Collect**, words of the frames: intro and Đoạn chữ lớn of Ngon Dang, Founder DNA, Phe La and UpYouth; SCOPE of Founder DNA, Phe La and UpYouth takes web development, Ha An Huy's loses (built with framer); Phe La Website Redesign is Phe La Website. The phone keeps its layout (its frame, 124:46, did not change) and takes the words.
 - Not as in the frames, on purpose: Phe La's intro is Vietnamese there and is put in English; Ha An Huy's big paragraph there is about Whine Typeface, so the sample stays; Phe La's Available now stands at 383 there and at 413 in the other six; numbers stay X.1 to X.3.
