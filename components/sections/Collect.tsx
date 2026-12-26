@@ -41,8 +41,8 @@ const widthOf = (kind: Panel["kind"]) => (kind === "bleed" ? null : kind === "ta
  * than the page, every picture panning inside its frame.
  */
 export const DEPTH = {
-  desk: { date: -240, row: -20, row2: -46, picture: 60, second: 40, text: -60, pan: 5 },
-  phone: { row: 7, row2: 12, text: 14, pan: 4 },
+  desk: { date: -60, row: -6, row2: -14, picture: 18, second: 12, text: -18, pan: 1.5 },
+  phone: { row: 2, row2: 4, text: 4, pan: 1.5 },
 } as const;
 
 /**

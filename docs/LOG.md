@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · Archive: the parallax much lighter (K22)
+- Changed: on the Archive, both boards, everything that drifts moves 70 to 75% less (phone 60 to 70%): the date 240 → 60 px, Ảnh Collect 60 → 18, Ảnh Collect 2 40 → 12, the small pictures 20 / 46 → 6 / 14, the big text 60 → 18, the pan inside a frame 5% → 1.5% (phone 4% → 1.5%). Every piece at rest stands where it stood. `DEPTH` in `components/sections/Collect.tsx`.
+- Commits: see this push.
+- Checked (group K: K7, K13, K20, K21, K22), production build, Chromium: 1440 × 800, 1366 × 650, 390 × 664, 820 × 1180, with and without reduced motion: the drift measured while scrolling, pictures still fade in with no mask and none left half faded, the corner button's landing shown whole, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real iPhone or Mac, text:audit (no text or mask changed); the other K entries (their code untouched).
+- Effect: + the page reads calmly, pieces no longer slide against each other. − the depth of the first design is nearly gone; the date no longer comes out from behind the full picture.
+
 ## 2026-12-27 · Archive: UpYouth Website, the owner's pictures from Figma
 - Changed: **Danh sách Collect**, item 5: Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frame (Figma Update › Collect Detail, 117:2992) instead of the four older pictures. The name is UpYouth Website and the categories are UI/UX and Website, as in the frame. The tall picture (meeting room and the site's window over it) is one file; the cards design has 16% more background for the pan, and Ảnh Collect 8% more blue on the right, so the laptop is not cut. Intro, note and big paragraph are still the sample copy, as in the frame. **Danh sách Project** is untouched: UpYouth Website Revamp there.
 - Commits: see this push.
