@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, socials, words, works } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
 import { PHONE_RAIL, runOf } from "@/lib/rail";
 import { useRail } from "@/lib/useRail";
@@ -12,6 +13,7 @@ import { r } from "@/lib/px";
 import RedButton from "../../RedButton";
 import Tab from "../../Tab";
 import RailHit from "../../works/RailHit";
+import RailName from "../../works/RailName";
 import { WORKS_NAV } from "../Gallery";
 import { fontsReady } from "@/lib/fonts";
 
@@ -35,9 +37,12 @@ export default function GalleryMobile() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const index = useRail(PHONE_RAIL, RUN, "phoneStep", { section, board, canvas });
 
+  const crossed = useCrossed();
   useEffect(() => {
     const el = section.current;
     if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    // Turned from the other board: the page is open already, its type stands.
+    if (crossed) return el.setAttribute("data-entered", "");
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     fontsReady().then(() => {
@@ -52,7 +57,7 @@ export default function GalleryMobile() {
       cancelled = true;
       cleanup?.();
     };
-  }, []);
+  }, [crossed]);
 
   return (
     <section
@@ -100,8 +105,9 @@ export default function GalleryMobile() {
 
           <a className="sr-only" href={`mailto:${email}`}>{email}</a>
 
-          <RailHit path={PHONE_RAIL} index={index} />
+          <RailHit path={PHONE_RAIL} index={index} named={false} />
         </div>
+        <RailName on="phone" name={(works[index] ?? works[0])?.title ?? ""} />
       </div>
     </section>
   );

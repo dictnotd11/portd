@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "./motion";
-import { aimOf, glideTo, strollTo, nudge, shiftBy } from "./smoothScroll";
+import { aimOf, glideTo, jumpTo, strollTo, nudge, shiftBy } from "./smoothScroll";
 import { tokens } from "./tokens";
+import { useCrossed } from "./useCrossed";
 
 /**
- * A page that reads sideways and never ends (10 · Collect), driven by the
+ * A page that reads sideways and never ends (10 · Collect, the desktop
+ * board; the phone board reads down, lib/useColumn.ts), driven by the
  * ordinary scroll.
  *
  * The section is as tall as the window plus LOOPS times the deck of panels,
@@ -38,20 +40,20 @@ import { tokens } from "./tokens";
 export const LOOPS = 5;
 
 export type StripOptions = {
+  /** The project each panel belongs to. */
+  slides: number[];
   /** Each panel's width, design px; null bleeds to the window's edges. */
   widths: (number | null)[];
   /** The board's scale for this design unit (CSS px per design px). */
   fit: (unit: number) => number;
-  /** The board's height in design px (centred in the window), or null to fill it. */
-  height: number | null;
+  /** The board's height in design px (centred in the window). */
+  height: number;
   /** Each panel's entrance plays when its left edge is this far across the window. */
   enterAt: number[];
   /** Called once per panel, the first time it comes in. */
   onEnter: (i: number) => void;
   /** Called whenever the strip has moved. */
   onMove?: (at: StripPlace) => void;
-  /** Something about the panels' contents: a new value reads them again. */
-  version?: string;
 };
 
 /**
@@ -73,6 +75,9 @@ export type Strip = {
   open: (among: number[]) => { panel: number; inView: boolean; passed: number[]; seconds: number };
 };
 
+/** The project the page stands on and how much of it has gone by, kept for the other board when the window crosses to it. */
+export const standing: { at: { slide: number; share: number; start: boolean } | null } = { at: null };
+
 export function useStrip(
   refs: {
     section: RefObject<HTMLElement | null>;
@@ -81,10 +86,12 @@ export function useStrip(
   },
   o: StripOptions,
 ) {
-  const key = `${o.widths.join()}|${o.enterAt.join()}|${o.version ?? ""}`;
+  const key = `${o.widths.join()}|${o.enterAt.join()}`;
   // The slide the run opens on besides its start: a panel, and which time round.
   const opening = useRef<{ panel: number; loop: number } | null>(null);
   const handle = useRef<Strip | null>(null);
+  const crossed = useCrossed();
+  const met = useRef(0);
   useEffect(() => {
     const section = refs.section.current;
     const board = refs.board.current;
@@ -124,7 +131,7 @@ export function useStrip(
       s = u * k;
       const vw = section.clientWidth;
       const vh = window.innerHeight;
-      const top = o.height === null ? 0 : Math.max(0, (vh - o.height * s) / 2);
+      const top = Math.max(0, (vh - o.height * s) / 2);
       wide = o.widths.map((w) => w ?? vw / s);
       deck = 0;
       start = wide.map((w) => (deck += w) - w);
@@ -138,14 +145,26 @@ export function useStrip(
       shown = NaN;
     };
 
+    /** A project's first panel and how much of the deck it takes. */
+    const slideOf = (n: number) => {
+      const first = o.slides.indexOf(o.slides[n]);
+      return { first, size: wide.reduce((a, w, i) => a + (o.slides[i] === o.slides[n] ? w : 0), 0) };
+    };
+
     /** How far along the whole run the page is, design px. */
     const along = () => Math.max(0, Math.min(deck * LOOPS, -section.getBoundingClientRect().top / s));
 
     const update = () => {
+      if (section.offsetParent === null) return; // the other board is showing now
       const raw = along();
       if (raw === shown) return;
       shown = raw;
       const x = raw % deck;
+      {
+        const n = start.filter((from) => from <= x + 2).length - 1;
+        const { first, size } = slideOf(n);
+        standing.at = { slide: o.slides[n], share: Math.max(0, x - start[first]) / size, start: raw < 1.5 };
+      }
       strip.style.transform = `translate3d(${(-x * u).toFixed(2)}px,0,0)`;
       const vw = section.clientWidth;
       const own = opening.current;
@@ -208,6 +227,7 @@ export function useStrip(
     };
     // A new size: the page stays on the panel it was at, as far into it.
     const refit = () => {
+      if (section.offsetParent === null) return;
       const old = s;
       const at = old ? along() : 0;
       const loop = Math.floor(at / (deck || 1));
@@ -285,7 +305,16 @@ export function useStrip(
       },
     };
 
+    // Turned to the other board, it opens where this one stood (the second
+    // time round, where the headline is not), or at the start if it stood there.
+    const from = crossed && crossed !== met.current ? standing.at : null;
+    met.current = crossed;
     refit();
+    if (from) {
+      const { first, size } = slideOf(o.slides.indexOf(from.slide));
+      jumpTo(from.start ? 0 : window.scrollY + section.getBoundingClientRect().top + (deck + start[first] + from.share * size) * s);
+      update();
+    }
     strip.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", refit);
@@ -305,6 +334,6 @@ export function useStrip(
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, crossed]);
   return handle;
 }

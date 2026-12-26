@@ -43,8 +43,16 @@ export const tokens = {
     phone: {
       width: 390,
       maxWidth: 520,
+      tablet: {
+        width: 820,
+        height: 1180,
+      },
     },
     breakpoint: 1024,
+    sideways: {
+      maxHeight: 600,
+      minWidth: 560,
+    },
     minType: 10.5,
   },
   layer: {
@@ -241,6 +249,10 @@ export const tokens = {
       labelMaxWidth: 190,
       labelPadX: 32,
       labelPadY: 28,
+      phoneLabelSize: 20,
+      phoneLabelMaxWidth: 144,
+      phoneLabelPadX: 24,
+      phoneLabelPadY: 26,
       topIdle: 0.08,
       topIn: 0.2,
       topSize: 64,
@@ -413,6 +425,7 @@ export const tokens = {
         maxSpeed: 14,
         chase: 6,
         leanLag: 0.16,
+        centred: 0.06,
       },
       bob: {
         y: 8,

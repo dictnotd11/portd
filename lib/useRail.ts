@@ -11,6 +11,7 @@ import { makePainter } from "./railGL";
 import { onRailTuning, railTuning } from "./railTuning";
 import { r as rem } from "./px";
 import { tokens } from "./tokens";
+import { useCrossed } from "./useCrossed";
 import { BREAKPOINT } from "./board";
 import { arrivedAt, beforeLanding } from "./arrival";
 import { loadArt } from "@/lib/art";
@@ -80,6 +81,9 @@ type Refs = {
  * is the window's size whatever the board does, and a sheet runs off the
  * screen's own edge, not the board's.
  */
+/** The project on the strip, kept for the other board when the window crosses to it. */
+let standing = -1;
+
 export function useRail(
   path: RailPath,
   runIn: { lead: number; step: number; tail: number },
@@ -87,6 +91,7 @@ export function useRail(
   { section, board, canvas }: Refs,
 ) {
   const [index, setIndex] = useState(0);
+  const crossed = useCrossed();
 
   useEffect(() => {
     const sec = section.current, brd = board.current, el = canvas.current;
@@ -111,7 +116,11 @@ export function useRail(
     let lift = 0;
     let dpr = 1;
     const stick = el.parentElement as HTMLElement;
+    /** The window changed size: the page stays on its project (a phone turned). */
+    let keep = () => {};
     const fit = () => {
+      if (sec.offsetParent === null) return; // the other board is showing now
+      const was = unit;
       unit = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
       const vh = window.innerHeight;
       const sideways = window.innerWidth > vh && window.innerWidth < BREAKPOINT;
@@ -125,6 +134,8 @@ export function useRail(
         k = Math.max(sideways ? 0 : tokens.motion.hold.smallest, Math.min(1, room / (H * unit)));
       }
       brd.style.transform = `translate(-50%, -50%)${k < 0.999 ? ` scale(${k.toFixed(4)})` : ""}`;
+      // What lies over the canvas is laid out as the board is (works/RailName.tsx).
+      stick.style.setProperty("--fit", k.toFixed(4));
       // A layer that sticks above the window's top edge needs that much
       // scroll before the hold begins.
       lift = Math.max(0, -parseFloat(getComputedStyle(stick).top) || 0);
@@ -132,6 +143,7 @@ export function useRail(
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
       if (w !== el.width || h !== el.height) { el.width = w; el.height = h; }
+      if (unit !== was) keep();
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -154,7 +166,9 @@ export function useRail(
     // By the difference, so a smooth-scroll glide under way goes on from the new place.
     const jump = (y: number) => shiftBy(y - window.scrollY);
     // Open in the middle, on the project the page was on (a reload keeps it).
-    {
+    // Turned to the other board, it opens on the project that stood on this one.
+    if (crossed && standing >= 0) jump(scrollFor(middle + (standing % n)));
+    else {
       const p = aimRaw();
       if (p < n || p >= total - n) jump(scrollFor(middle + (p % n)));
     }
@@ -172,6 +186,7 @@ export function useRail(
     let guideSpeed = 0;
     let lean = 0;
     let shownIndex = -1;
+    keep = () => jump(scrollFor(target));
     const born = performance.now();
 
     // --- the entrance -----------------------------------------------------
@@ -184,6 +199,8 @@ export function useRail(
     let head = 0, tail = 0;
     let offset = 0, offSpeed = 0;
     let hidden = false;
+    let named = false;
+    let centred = false;
     let headingsAt = -1;
     const enterDistance = () => Math.max(4, railTuning.enterDistance);
     const begin = (now: number) => {
@@ -219,6 +236,8 @@ export function useRail(
     });
 
     const frame = () => {
+      // The other board is showing now, and the scroll is that one's.
+      if (sec.offsetParent === null) return;
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -239,6 +258,7 @@ export function useRail(
       target = raw;
       const shown = ((target % n) + n) % n;
       if (shown !== shownIndex) { shownIndex = shown; setIndex(shown); }
+      standing = shown;
       if (!onScreen) return;
 
       // Each of the two springs is quicker than one would be, so the whole
@@ -327,6 +347,14 @@ export function useRail(
         offset = D * (1 - p) * (1 - p);
         offSpeed = (-2 * D / T) * (1 - p);
       }
+      // The sheet in the middle is now the project the page is on: its name
+      // may show (works/RailName.tsx).
+      const home = enterAt >= 0 && offset < 0.5;
+      if (home !== named) { named = home; sec.toggleAttribute("data-rail-home", home); }
+      // And it has come to its place there: on the move, the name's lens is a small circle.
+      const off = Math.abs(at - target) + offset;
+      const inPlace = home && off < (centred ? R.push.centred * 2 : R.push.centred);
+      if (inPlace !== centred) { centred = inPlace; sec.toggleAttribute("data-rail-centred", inPlace); }
       const shownAt = at + offset;
       flown = reduced ? { v: 0, a: 0, phase: 0 } : air.step(enterAt < 0 ? 0 : speed + offSpeed, dt, R.fly.lag, FLY);
       if (gate) {
@@ -419,6 +447,8 @@ export function useRail(
       clearTimeout(replay);
       offTuning();
       sec.removeAttribute("data-rail-entering");
+      sec.removeAttribute("data-rail-home");
+      sec.removeAttribute("data-rail-centred");
       paint.dispose();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
@@ -427,7 +457,7 @@ export function useRail(
       brd.style.transform = "";
       sec.classList.remove("pin");
     };
-  }, [path, runIn, stepKey, section, board, canvas]);
+  }, [path, runIn, stepKey, section, board, canvas, crossed]);
 
   return index;
 }

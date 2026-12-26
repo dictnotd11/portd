@@ -10,6 +10,7 @@ import { paperMesh } from "./paper3d";
 import { makePainter } from "./railGL";
 import { railTuning } from "./railTuning";
 import { tokens } from "./tokens";
+import { useCrossed } from "./useCrossed";
 import { arrivedAt } from "./arrival";
 import { loadArt } from "./art";
 import { handedOn } from "./handoff";
@@ -76,6 +77,7 @@ export function useFlight(
     band?: React.RefObject<HTMLElement | null>;
   },
 ) {
+  const crossed = useCrossed();
   useEffect(() => {
     const sec = refs.section.current, board = refs.stick.current, el = refs.canvas.current;
     const origin = refs.band?.current ?? board;
@@ -247,6 +249,7 @@ export function useFlight(
     };
 
     const frame = () => {
+      if (sec.offsetParent === null) return; // the other board is showing now
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -353,5 +356,5 @@ export function useFlight(
       ro.disconnect();
       io.disconnect();
     };
-  }, [path, refs.section, refs.stick, refs.canvas, refs.band]);
+  }, [path, refs.section, refs.stick, refs.canvas, refs.band, crossed]);
 }

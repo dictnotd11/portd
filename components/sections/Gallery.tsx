@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { email, intro as introCopy, words, worksPhoto } from "@/lib/content";
 import { goTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
 import { DESK_RAIL, runOf } from "@/lib/rail";
 import { useRail } from "@/lib/useRail";
@@ -14,6 +15,7 @@ import { r } from "@/lib/px";
 import PinkyAppear from "../PinkyAppear";
 import Tab from "../Tab";
 import RailHit from "../works/RailHit";
+import RailName from "../works/RailName";
 import { fontsReady } from "@/lib/fonts";
 
 const RUN = tokens.motion.rail.desktopRun;
@@ -36,9 +38,12 @@ export default function Gallery() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const index = useRail(DESK_RAIL, RUN, "desktopStep", { section, board, canvas });
 
+  const crossed = useCrossed();
   useEffect(() => {
     const el = section.current;
     if (!el || prefersReducedMotion() || el.offsetParent === null) return;
+    // Turned from the other board: the page is open already, its type stands.
+    if (crossed) return el.setAttribute("data-entered", "");
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     fontsReady().then(() => {
@@ -53,7 +58,7 @@ export default function Gallery() {
       cancelled = true;
       cleanup?.();
     };
-  }, []);
+  }, [crossed]);
 
   return (
     <section
@@ -108,6 +113,7 @@ export default function Gallery() {
 
           <RailHit path={DESK_RAIL} index={index} />
         </div>
+        <RailName on="desk" name={(works[index] ?? works[0])?.title ?? ""} />
       </div>
     </section>
   );

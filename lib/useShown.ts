@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { BREAKPOINT } from "./board";
+import { DESK_MEDIA } from "./board";
 
 /**
  * Whether an element is on the board being shown.
@@ -16,7 +16,7 @@ export function useShown(ref: RefObject<HTMLElement | null>): boolean {
   useEffect(() => {
     const check = () => setShown(!!ref.current && ref.current.getClientRects().length > 0);
     check();
-    const mq = window.matchMedia(`(min-width: ${BREAKPOINT}px)`);
+    const mq = window.matchMedia(DESK_MEDIA);
     mq.addEventListener("change", check);
     return () => mq.removeEventListener("change", check);
   }, [ref]);
