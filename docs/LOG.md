@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Archive: Ngon Dang Website and Phe La Website, the owner's pictures from Figma
+- Changed: **Danh sách Collect**. New item 4, Ngon Dang Website; Phe La Website Redesign is now 5 and the ones after it move down one (OneApp 6 … Corelia Academy 10). Both have Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frames (Figma Update › Collect Detail, 117:2810 and 117:2918), and the categories written there. Phe La's tall picture is the owner's composition in one file (card and person over the grass), with 16% more background for the pan. Intro, note and big paragraph are still the sample copy, as in the frames. Danh sách Project is untouched.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium: every panel of both items and the start of the next at 1440 × 800, 390 × 844, 820 × 1180; no sideways overflow, no page errors, no picture missing. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + three projects of the Archive are now real in pictures. − their copy still waits for the owner; Ngon Dang has no page under Work.
+
 ## 2026-12-26 · CMS: Collect has a list of its own; one design; menu by page (H29–H33)
 - Changed: **CMS**. New **Danh sách Collect** beside **Danh sách Project**: the Collect page reads only the first, the Work page, Home's Works and each project's page only the second. Every slide was carried over as it stood (Ha An Huy's nine pictures too), and the fields that served only that page left the projects (Tháng, Ảnh Collect, Ảnh Collect 2, Ảnh Archive, Chú thích, Đoạn chữ lớn, Link live). Ảnh Archive is now Ảnh theo khung, and each picture says which frame it fills. Both tables and the preview panel sit in Keystatic's page and follow its light or dark theme; the menu and the Dashboard are grouped Homepage, Work, Collect, Trang 404, Dùng chung. 04 · Works · Chữ is now 04 · Works.
 - Also: a second reorder in a row is saved (H32); the preview no longer covers Save (H33); edits not saved are kept when another entry is opened.

@@ -79,11 +79,11 @@
       ]
     },
     {
-      "title": "Phe La Website Redesign",
+      "title": "Ngon Dang Website",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
-      "categories": "ui/ux\nwebsite\npresentation",
+      "categories": "ui/ux\nwebsite\ncampaign",
       "scope": "ui designer",
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
       "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
@@ -101,15 +101,24 @@
         },
         {
           "image": "/content/collect/items/3/pictures/3/image.webp"
+        },
+        {
+          "image": "/content/collect/items/3/pictures/4/image.webp"
+        },
+        {
+          "image": "/content/collect/items/3/pictures/5/image.webp"
+        },
+        {
+          "image": "/content/collect/items/3/pictures/6/image.webp"
         }
       ]
     },
     {
-      "title": "OneApp Web3 Application",
+      "title": "Phe La Website Redesign",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
-      "categories": "ui/ux\nwebsite\npresentation",
+      "categories": "ui/ux\nwebsite",
       "scope": "ui designer",
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
       "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
@@ -127,11 +136,20 @@
         },
         {
           "image": "/content/collect/items/4/pictures/3/image.webp"
+        },
+        {
+          "image": "/content/collect/items/4/pictures/4/image.webp"
+        },
+        {
+          "image": "/content/collect/items/4/pictures/5/image.webp"
+        },
+        {
+          "image": "/content/collect/items/4/pictures/6/image.webp"
         }
       ]
     },
     {
-      "title": "UpYouth Website Revamp",
+      "title": "OneApp Web3 Application",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
@@ -157,7 +175,7 @@
       ]
     },
     {
-      "title": "Vietnam Dental Care and Travel",
+      "title": "UpYouth Website Revamp",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
@@ -183,13 +201,13 @@
       ]
     },
     {
-      "title": "Ha An Huy’s Birthday Landing Page",
+      "title": "Vietnam Dental Care and Travel",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
       "categories": "ui/ux\nwebsite\npresentation",
-      "scope": "ui designer\ninteraction design\nweb development (built with framer)",
-      "note": "Image given by Creative Team from Ha An Huy",
+      "scope": "ui designer",
+      "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
       "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
       "poster": "/content/collect/items/7/poster.webp",
       "portrait": "/content/collect/items/7/portrait.webp",
@@ -205,26 +223,17 @@
         },
         {
           "image": "/content/collect/items/7/pictures/3/image.webp"
-        },
-        {
-          "image": "/content/collect/items/7/pictures/4/image.webp"
-        },
-        {
-          "image": "/content/collect/items/7/pictures/5/image.webp"
-        },
-        {
-          "image": "/content/collect/items/7/pictures/6/image.webp"
         }
       ]
     },
     {
-      "title": "Corelia Academy Application",
+      "title": "Ha An Huy’s Birthday Landing Page",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
       "categories": "ui/ux\nwebsite\npresentation",
-      "scope": "ui designer",
-      "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
+      "scope": "ui designer\ninteraction design\nweb development (built with framer)",
+      "note": "Image given by Creative Team from Ha An Huy",
       "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
       "poster": "/content/collect/items/8/poster.webp",
       "portrait": "/content/collect/items/8/portrait.webp",
@@ -240,6 +249,41 @@
         },
         {
           "image": "/content/collect/items/8/pictures/3/image.webp"
+        },
+        {
+          "image": "/content/collect/items/8/pictures/4/image.webp"
+        },
+        {
+          "image": "/content/collect/items/8/pictures/5/image.webp"
+        },
+        {
+          "image": "/content/collect/items/8/pictures/6/image.webp"
+        }
+      ]
+    },
+    {
+      "title": "Corelia Academy Application",
+      "year": "2025",
+      "month": "12",
+      "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
+      "categories": "ui/ux\nwebsite\npresentation",
+      "scope": "ui designer",
+      "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
+      "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
+      "poster": "/content/collect/items/9/poster.webp",
+      "portrait": "/content/collect/items/9/portrait.webp",
+      "pictures": [
+        {
+          "image": "/content/collect/items/9/pictures/0/image.webp"
+        },
+        {
+          "image": "/content/collect/items/9/pictures/1/image.webp"
+        },
+        {
+          "image": "/content/collect/items/9/pictures/2/image.webp"
+        },
+        {
+          "image": "/content/collect/items/9/pictures/3/image.webp"
         }
       ]
     }
