@@ -1,22 +1,30 @@
-/* The Projects table (ProjectsAdmin.tsx): a Framer-style collection view.
-   Plain CSS and system type: the admin has none of the site's styles. */
+/* A list of the CMS as a table (ListAdmin.tsx), inside Keystatic's page. Every
+   colour, the type and the corners are Keystatic's own variables (--kui-*), so
+   the table is light or dark with the rest of the CMS (owner, 2026-12-26:
+   one design for the whole CMS). Never write a colour here. */
+
+/* Under the table: Keystatic's form, and in its header the buttons that work
+   on that form. The menu button and the title stay. */
+html[data-cms-list] #keystatic-main-panel > :not(header):not(.pa-host),
+html[data-cms-list] #keystatic-main-panel > header > div > :not(:first-child):not(h1):not(:has(h1)) { display: none !important; }
+html[data-cms-list] #keystatic-main-panel { display: flex; flex-direction: column; }
+html[data-cms-list] #keystatic-main-panel > header { flex: none; }
+.pa-host { flex: 1; min-height: 0; }
 
 .pa {
-  --pa-line: #ececec;
-  --pa-ink: #1b1b1b;
-  --pa-soft: #6b6b6b;
-  --pa-faint: #a3a3a3;
-  --pa-fill: #f5f5f5;
-  --pa-blue: #0a84ff;
+  --pa-line: var(--kui-color-border-muted);
+  --pa-edge: var(--kui-color-alias-border-idle);
+  --pa-back: var(--kui-color-background-canvas);
+  --pa-ink: var(--kui-color-foreground-neutral-emphasis);
+  --pa-soft: var(--kui-color-foreground-neutral);
+  --pa-faint: var(--kui-color-foreground-neutral-secondary);
+  --pa-fill: var(--kui-color-background-surface-secondary);
+  --pa-blue: var(--kui-color-background-accent-emphasis);
   --pa-panel: min(480px, 44vw);
-  position: fixed;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 232px 1fr;
-  grid-template-rows: 56px 1fr;
-  background: #fff;
+  height: 100%;
+  background: var(--pa-back);
   color: var(--pa-ink);
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 14px/1.4 var(--kui-typography-font-family-base, system-ui, sans-serif);
 }
 .pa button, .pa input, .pa textarea { font: inherit; color: inherit; }
 .pa a { color: inherit; }
@@ -63,6 +71,7 @@
 /* Main: the table and the panel side by side. The panel pushes the table. */
 .pa-main {
   display: grid;
+  height: 100%;
   grid-template-columns: minmax(0, 1fr) 0;
   min-height: 0;
   transition: grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -83,7 +92,7 @@
   gap: 12px;
   height: 52px;
   padding: 0 16px;
-  background: #fff;
+  background: var(--pa-back);
   border-bottom: 1px solid var(--pa-line);
 }
 .pa-tools__left, .pa-tools__right { display: flex; align-items: center; gap: 4px; }
@@ -107,8 +116,8 @@
   min-width: 220px;
   padding: 6px;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--pa-line);
+  background: var(--pa-back);
+  box-shadow: 0 8px 30px var(--kui-color-shadow-regular), 0 0 0 1px var(--pa-line);
 }
 .pa-menu p { margin: 6px 8px 2px; font-size: 11px; color: var(--pa-faint); text-transform: uppercase; letter-spacing: 0.04em; }
 .pa-menu button {
@@ -132,15 +141,17 @@
   outline: none;
 }
 .pa-search input:focus { border-color: var(--pa-blue); }
+.pa-total { font-size: 13px; color: var(--pa-faint); }
 .pa-confirm { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pa-soft); }
 
 /* Buttons and chips */
 .pa-btn {
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--pa-line);
-  border-radius: 8px;
-  background: #fff;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--pa-edge);
+  border-radius: 999px;
+  font-weight: 500;
+  background: var(--pa-back);
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
@@ -148,11 +159,11 @@
 }
 .pa-btn:hover { background: var(--pa-fill); }
 .pa-btn:disabled { opacity: 0.45; cursor: default; }
-.pa-btn--primary { background: var(--pa-ink); border-color: var(--pa-ink); color: #fff !important; }
-.pa-btn--primary:hover { background: #333; }
-.pa-btn--danger { background: #ff3b30; border-color: #ff3b30; color: #fff !important; }
+.pa .pa-btn--primary { background: var(--pa-blue); border-color: transparent; color: var(--kui-color-foreground-on-emphasis); }
+.pa .pa-btn--primary:hover { background: color-mix(in srgb, var(--pa-blue), var(--pa-ink) 12%); }
+.pa .pa-btn--danger { background: var(--kui-color-background-critical-emphasis); border-color: transparent; color: var(--kui-color-foreground-on-emphasis); }
 .pa-chip { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--pa-fill); color: var(--pa-soft); }
-.pa-chip--temp { background: #fff4e0; color: #a05a00; }
+.pa-chip--temp { background: var(--kui-color-background-caution); color: var(--kui-color-foreground-caution); }
 
 /* Table */
 .pa-table { width: 100%; border-collapse: collapse; }
@@ -160,7 +171,7 @@
   position: sticky;
   top: 52px;
   z-index: 2;
-  background: #fff;
+  background: var(--pa-back);
   text-align: left;
   font-weight: 400;
   color: var(--pa-soft);
@@ -174,15 +185,16 @@
   height: 64px;
   border-bottom: 1px solid var(--pa-line);
   white-space: nowrap;
-  max-width: 260px;
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .pa-table td + td, .pa-table th + th { border-left: 1px solid var(--pa-line); }
+.pa-table td:has(> .pa-c-title), .pa-table .pa-c-tags { max-width: 340px; }
 .pa-table .pa-c-handle + td, .pa-table .pa-c-handle + th { border-left: 0; }
 .pa-table tbody tr { cursor: pointer; }
-.pa-table tbody tr:hover td { background: #fafafa; }
-.pa-table tbody tr.is-open td { background: #f0f6ff; }
+.pa-table tbody tr:hover td { background: var(--kui-color-alias-background-hovered); }
+.pa-table tbody tr.is-open td { background: var(--kui-color-alias-background-selected); }
 .pa-table tbody tr.is-dragging { opacity: 0.4; }
 .pa-table tbody tr.drop-before td { box-shadow: inset 0 2px 0 var(--pa-blue); }
 .pa-table tbody tr.drop-after td { box-shadow: inset 0 -2px 0 var(--pa-blue); }
@@ -191,7 +203,7 @@
 .pa-handle { cursor: grab; color: var(--pa-faint); padding: 6px 2px; user-select: none; }
 .pa-handle:hover { color: var(--pa-ink); }
 .pa-handle.is-off { cursor: not-allowed; opacity: 0.35; }
-.pa-c-title { display: flex; align-items: center; gap: 12px; max-width: none !important; }
+.pa-c-title { display: flex; align-items: center; gap: 12px; }
 .pa-thumb {
   flex: none;
   width: 62px;
@@ -209,14 +221,14 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: var(--pa-fill);
-  color: #4a4a4a;
+  color: var(--pa-soft);
   font-size: 13px;
 }
 .pa-tag.is-temp { color: var(--pa-faint); font-style: italic; }
 .pa-status { font-size: 13px; padding: 3px 8px; border-radius: 6px; }
-.pa-status--ok { color: #0a7d32; background: #e8f7ee; }
-.pa-status--temp { color: #a05a00; background: #fff4e0; }
-.pa-status--missing { color: #c4271c; background: #fdecea; }
+.pa-status--ok { color: var(--kui-color-foreground-positive); background: var(--kui-color-background-positive); }
+.pa-status--temp { color: var(--kui-color-foreground-caution); background: var(--kui-color-background-caution); }
+.pa-status--missing { color: var(--kui-color-foreground-critical); background: var(--kui-color-background-critical); }
 .pa-empty { padding: 48px 24px; text-align: center; color: var(--pa-soft); display: grid; gap: 12px; justify-items: center; }
 
 /* Panel */
@@ -261,20 +273,20 @@
 .pa-field { margin-bottom: 14px; }
 .pa-field__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .pa-field__head label { font-size: 13px; font-weight: 500; }
-.pa-field__head i { color: #c4271c; font-style: normal; }
+.pa-field__head i { color: var(--kui-color-foreground-critical); font-style: normal; }
 .pa-field__hint { margin: 6px 0 0; font-size: 12px; color: var(--pa-faint); }
 .pa-field input:not([type="file"]):not([type="checkbox"]), .pa-field textarea {
   box-sizing: border-box;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--pa-line);
-  border-radius: 8px;
-  background: #fff;
+  padding: 6px 12px;
+  border: 1px solid var(--pa-edge);
+  border-radius: 4px;
+  background: var(--pa-back);
   outline: none;
   resize: vertical;
 }
-.pa-field input:focus, .pa-field textarea:focus { border-color: var(--pa-blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.15); }
-.pa-field.is-bad input, .pa-field.is-bad textarea, .pa-field.is-bad .pa-pic__frame { border-color: #ff3b30; }
+.pa-field input:focus, .pa-field textarea:focus { border-color: var(--pa-blue); box-shadow: 0 0 0 1px var(--pa-blue); }
+.pa-field.is-bad input, .pa-field.is-bad textarea, .pa-field.is-bad .pa-pic__frame { border-color: var(--kui-color-alias-border-invalid); }
 .pa-count { font-size: 12px; color: var(--pa-faint); }
 .pa-panel__foot {
   display: flex;
@@ -283,11 +295,11 @@
   gap: 12px;
   padding: 12px 16px;
   border-top: 1px solid var(--pa-line);
-  background: #fff;
+  background: var(--pa-back);
 }
 .pa-panel__foot > div { display: flex; gap: 8px; }
 .pa-panel__state { font-size: 13px; color: var(--pa-faint); }
-.pa-panel__state.is-dirty { color: #a05a00; }
+.pa-panel__state.is-dirty { color: var(--kui-color-foreground-caution); }
 
 /* Pictures */
 .pa-pic__frame {
@@ -297,7 +309,7 @@
   width: 100%;
   max-height: 260px;
   padding: 0;
-  border: 1px dashed #d4d4d4;
+  border: 1px dashed var(--pa-edge);
   border-radius: 8px;
   background: var(--pa-fill);
   overflow: hidden;
@@ -306,7 +318,7 @@
   font-size: 13px;
 }
 .pa-pic__frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pa-pic.is-over .pa-pic__frame { border-color: var(--pa-blue); background: #eef5ff; }
+.pa-pic.is-over .pa-pic__frame { border-color: var(--pa-blue); background: var(--kui-color-background-accent); }
 .pa-pic__new {
   position: absolute;
   left: 6px;
@@ -329,7 +341,7 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1.778;
-  border: 1px dashed #d4d4d4;
+  border: 1px dashed var(--pa-edge);
   border-radius: 8px;
   color: var(--pa-soft);
   cursor: pointer;
@@ -339,8 +351,6 @@
 
 /* Narrow windows: the panel takes the whole main area. */
 @media (max-width: 900px) {
-  .pa { grid-template-columns: 1fr; }
-  .pa-side { display: none; }
   .pa.has-panel .pa-main { grid-template-columns: 0 1fr; }
   .pa { --pa-panel: 100vw; }
 }

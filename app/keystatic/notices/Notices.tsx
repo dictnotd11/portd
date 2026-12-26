@@ -19,6 +19,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import config from "../../../keystatic.config";
 import { ENTRIES, fieldsOf, titleOf, type Field } from "../../../lib/sections";
+import { listAt } from "../lists/lists";
 import { BRANCH } from "./github";
 import { dismiss, getToasts, show, subscribe, type Toast } from "./store";
 import { checkOnOpen, state } from "./watch";
@@ -164,11 +165,6 @@ function useWatchPage() {
     let raf = 0;
     const read = () => {
       raf = 0;
-      // Works is edited in the Projects table; ?classic keeps Keystatic's form.
-      if (/\/singleton\/works\/?$/.test(location.pathname) && !location.search.includes("classic")) {
-        location.replace("/keystatic/projects");
-        return;
-      }
       setUnsaved(hasUnsaved());
 
       const dialog = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some((d) =>
@@ -244,7 +240,7 @@ function useWatchPage() {
       if (b && b.textContent?.trim() === "Save") afterSave(Date.now());
     };
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && location.pathname.includes("/singleton/"))
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && location.pathname.includes("/singleton/") && !listAt(location.pathname, location.search))
         afterSave(Date.now());
     };
 
@@ -255,7 +251,7 @@ function useWatchPage() {
     };
     const onChange = (e: Event) => {
       const t = e.target as HTMLInputElement | null;
-      // A page that checks its own pictures (the Projects table) says so.
+      // A page that checks its own pictures (a list's table) says so.
       if (t?.type === "file" && !t.closest("[data-own-check]")) onFiles(t.files);
     };
     const onDrop = (e: DragEvent) => {

@@ -8,6 +8,7 @@ import aboutData from "@/content/about.json";
 import heroData from "@/content/hero.json";
 import servicesData from "@/content/services.json";
 import worksData from "@/content/works.json";
+import collectListData from "@/content/collectList.json";
 import notesData from "@/content/lively.json";
 import flightData from "@/content/flight.json";
 import contactData from "@/content/contact.json";
@@ -136,7 +137,7 @@ export const services: { title: string; body: string; image: string; alt: string
 /**
  * The projects the Works section runs through.
  *
- * TO FILL THIS IN: open /keystatic → 04 · Works. The section reads the length of
+ * TO FILL THIS IN: open /keystatic → Danh sách Project. The section reads the length of
  * this array, so adding or removing a project changes how far the carousel
  * runs, which image sits in which slot and what the row under the headline
  * says, with no other edit anywhere.
@@ -165,20 +166,6 @@ export type Work = {
   skills: string[];
   /** The 16:9 pictures down its page, never empty. */
   gallery: string[];
-  /** The Collect page's own pictures, by frame (Ảnh Archive); a frame without one takes from `gallery`. */
-  archive: string[];
-  /** The month printed before the year on the Collect page ("12"), or "". */
-  month: string;
-  /** The portrait picture on the Collect page: Ảnh Collect, or the thumbnail. */
-  poster: string;
-  /** The Collect page's second portrait (Ảnh Collect 2), or the first Ảnh chi tiết. */
-  portrait: string;
-  /** The line beside the Collect page's first small picture, or "". */
-  note: string;
-  /** The Collect page's big paragraph (Đoạn chữ lớn), or "". */
-  story: string;
-  /** The live site's address, or "". */
-  live: string;
   /**
    * The name in its two lines (Dòng 2 của tên): `head` stays in Moraic,
    * `tail` goes down a line and into Swear on the page transition to the
@@ -212,10 +199,10 @@ const linesOf = (s: string | undefined) => (s ?? "").split("\n").map((l) => l.tr
 type RawWork = {
   title: string; year: string; kind: string; image: string;
   intro?: string; categories?: string; scope?: string; skills?: string;
-  gallery?: { image?: string }[]; archive?: { image?: string }[];
-  month?: string; poster?: string | null; tail?: string;
-  portrait?: string | null; note?: string; story?: string; live?: string;
+  gallery?: { image?: string }[]; tail?: string;
 };
+/** A list of pictures → their addresses, the empty rows left out. */
+const listed = (l?: { image?: string }[]) => (l ?? []).map((g) => g.image).filter((x): x is string => !!x).map(v);
 
 // Keystatic leaves an optional field out of the file when it is empty.
 export const works: Work[] = (() => {
@@ -227,7 +214,6 @@ export const works: Work[] = (() => {
     seen.set(base, n);
     const slug = n > 1 ? `${base}-${n}` : base;
     const image = v(w.image);
-    const listed = (l?: { image?: string }[]) => (l ?? []).map((g) => g.image).filter((x): x is string => !!x).map(v);
     const pictures = listed(w.gallery);
     return {
       year: w.year,
@@ -241,17 +227,62 @@ export const works: Work[] = (() => {
       scope: linesOf(w.scope),
       skills: linesOf(w.skills),
       gallery: pictures.length ? pictures : [image],
-      archive: listed(w.archive),
-      month: (w.month ?? "").trim(),
-      poster: w.poster ? v(w.poster) : image,
-      portrait: w.portrait ? v(w.portrait) : pictures[0] ?? image,
-      note: (w.note ?? "").trim(),
-      story: (w.story ?? "").trim(),
-      live: (w.live ?? "").trim(),
       ...splitName(w.title, w.tail),
     };
   });
 })();
+
+/**
+ * One slide of the Collect page (/keystatic → Danh sách Collect). A list of
+ * its own (owner, 2026-12-26: Project and Collect come from two sources):
+ * nothing here is read from `works`, nor the reverse.
+ */
+export type CollectItem = {
+  title: string;
+  year: string;
+  /** The month printed before the year ("12"), or "". */
+  month: string;
+  intro: string;
+  categories: string[];
+  scope: string[];
+  /** The line beside the first small picture, or "". */
+  note: string;
+  /** The big paragraph (Đoạn chữ lớn), or "". */
+  story: string;
+  /** The live site's address, or "". */
+  live: string;
+  /** Ảnh Collect, the big portrait beside the copy. */
+  poster: string;
+  /** Ảnh Collect 2, or the first of `pictures`. */
+  portrait: string;
+  /** Ảnh theo khung, never empty: `picturesOf` in Collect.tsx says which frame takes which. */
+  pictures: string[];
+};
+
+type RawCollect = {
+  title: string; year: string; poster: string; month?: string;
+  intro?: string; categories?: string; scope?: string; note?: string; story?: string; live?: string;
+  portrait?: string | null; pictures?: { image?: string }[];
+};
+
+export const collectItems: CollectItem[] = (collectListData.items as RawCollect[]).map((c) => {
+  const poster = v(c.poster);
+  const pictures = listed(c.pictures);
+  return {
+    title: c.title,
+    year: c.year,
+    month: (c.month ?? "").trim(),
+    intro: (c.intro ?? "").trim(),
+    categories: linesOf(c.categories),
+    scope: linesOf(c.scope),
+    note: (c.note ?? "").trim(),
+    story: (c.story ?? "").trim(),
+    live: (c.live ?? "").trim(),
+    poster,
+    portrait: c.portrait ? v(c.portrait) : pictures[0] ?? poster,
+    pictures: pictures.length ? pictures : [poster],
+  };
+});
 
 /**
  * Where About's button goes (owner, 2026-12-23: GRADUATION PROJECT opens the

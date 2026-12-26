@@ -41,6 +41,9 @@ const byId = new Map<string, (typeof map.sections)[number]>(map.sections.map((s)
 /** The CMS entries, in page order: one file in content/ each. "site" is 00 · Chung. */
 export const ENTRIES = map.entries as Record<string, { title: string; file: string }>;
 
+/** The CMS menu: a group per page of the site, its entries in order. */
+export const NAV = map.nav as { name: string; paths: string[]; entries: string[] }[];
+
 /** "01 · Hero" — how an entry is titled in the CMS. */
 export const titleOf = (id: string) => ENTRIES[id]?.title ?? id;
 
