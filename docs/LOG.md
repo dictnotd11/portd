@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Archive: the date with the copy, every picture whole (K17)
+- Changed: **Archive**. Phone board: the date stands under CATEGORY and SCOPE, before Ảnh Collect; Ảnh Collect runs from edge to edge; the wide picture comes before the big paragraph (the owner's changes to the frame 124:46). Both boards: no picture is cropped any more, each has its file's own proportions; the desktop's two full pictures are as tall as the window and as wide as they are. The picture no longer slides inside its frame (that cut 14% of it); whole pictures still drift.
+- Commits: see this push.
+- Checked (group K), production build. All 81 pictures at nine sizes from 320 × 568 to 1920 × 1080: within 0.7% of the file's proportions (whole pixels), no sideways overflow, no page errors. Corner button on both boards, the end of the run, back, reload, 24 turns, arrow keys, reduced motion; Firefox and WebKitGTK at 520 × 850 and 1440 × 900; text masks 0 findings on both boards. Not run: a real iPhone or iPad.
+- Effect: + pictures read as they were made, and a project on the phone is about 4.3 screens instead of 5.5. − projects 3 to 9 have no upright Ảnh Collect: their wide Thumbnail leaves the lower half of that place empty on the desktop until one is uploaded.
+
 ## 2026-12-26 · Archive: every project whole, five panels; the Works page's name lens moved, a circle while the posters move (K16, F16)
 - Changed: **Archive**, both boards: every project has all five panels of the owner's frame (116:1690): its information, pictures X.1 and X.2, a tall picture, X.3 with the big paragraph, and the picture that fills the window. Before, odd projects had the first half and even ones the second. The number beside a name is the project's; the pictures' are X.1, X.2, X.3. A new CMS field, Đoạn chữ lớn (05 · Works › Projects), holds the big paragraph; all nine carry the frame's sample text. The corner button no longer retells a project in another layout: all start on their information. **Works page**, phone: the pink name lens stands on the middle poster's lower right corner (Figma 117:1742), 20 px type; it closes to a circle while the posters move and opens once one is in the middle (tablet and phone on their side too, at their own place).
 - Commits: see this push.

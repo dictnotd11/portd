@@ -139,12 +139,12 @@ try {
         // As it is shown: a phone photo turned by its EXIF note swaps its sides.
         const { width, height, orientation = 1, pages = 1 } = await sharp(file).metadata();
         if (pages > 1) continue; // animated
-        const wide = orientation >= 5 ? height : width;
+        const wide = orientation >= 5 ? height : width, high = orientation >= 5 ? width : height;
         const top = Math.min(wide, WIDEST);
         const made = [];
         for (const w of [...STEPS.filter((s) => s < top * 0.9), top]) if (await copy(file, hash, w, wide, "avif")) made.push(w);
         const canvas = wide > CANVAS && (await copy(file, hash, CANVAS, wide, "webp"));
-        sizes[hash] = { wide, made, ...(canvas ? { canvas } : {}) };
+        sizes[hash] = { wide, high, made, ...(canvas ? { canvas } : {}) };
       } catch (e) {
         console.warn(`content: ${path} is sent as it is (${e.message})`);
       }

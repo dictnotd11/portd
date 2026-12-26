@@ -955,7 +955,7 @@ sections:
           items.gallery:
             type: list
             label: Ảnh chi tiết
-            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Trang Collect lấy lần lượt cho: X.1, X.2, ảnh tràn chiều cao, ba ảnh X.3, ảnh tràn viền; dưới 7 ảnh thì vài ảnh dùng lại. Để trống thì trang dùng Thumbnail."
+            hint: "Ảnh 16:9 xếp dọc ở trang chi tiết, theo thứ tự này. Trang Collect lấy lần lượt cho: X.1, X.2, ảnh cao bằng màn hình, ba ảnh X.3, ảnh kết; dưới 7 ảnh thì vài ảnh dùng lại. Để trống thì trang dùng Thumbnail."
             item: Ảnh
             min: 0
           items.gallery.image:
@@ -1038,7 +1038,7 @@ sections:
       - id: panels
         name: Panels
         cms: works
-        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang gồm năm khung: thông tin (số thứ tự project, tên, ngày, Ảnh Collect); ảnh X.1 và X.2 cùng Ảnh Collect 2; một ảnh tràn chiều cao; ảnh X.3 với Đoạn chữ lớn; một ảnh tràn viền (Ảnh chi tiết cuối cùng). X là số của project. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
+        what: "Mỗi project trong 05 · Works › Projects là một slide chạy ngang gồm năm khung: thông tin (số thứ tự project, tên, ngày, Ảnh Collect); ảnh X.1 và X.2 cùng Ảnh Collect 2; một ảnh cao bằng màn hình; ảnh X.3 với Đoạn chữ lớn; một ảnh cao bằng màn hình (Ảnh chi tiết cuối cùng). Mọi ảnh hiện trọn, đúng tỉ lệ của ảnh. X là số của project. Hết project cuối thì quay lại project đầu, không có điểm dừng. Ảnh chỉ để xem, không bấm được."
         phone: "Phone và tablet dọc: cùng các khung đó, xếp dọc, cuộn xuống."
         uses: [ items.title, items.year, items.intro, items.categories, items.scope, items.image, items.gallery, captions.category, captions.scope ]
         fields:
@@ -1050,7 +1050,7 @@ sections:
           items.poster:
             type: image
             label: Ảnh Collect
-            hint: "Ảnh dọc ở trang Collect, tỉ lệ 537:737 (khoảng 3:4). Để trống thì trang dùng Thumbnail, cắt giữa."
+            hint: "Ảnh ở trang Collect, hiện trọn theo tỉ lệ của ảnh. Ảnh dọc khoảng 3:4 thì lấp đầy chỗ của nó. Để trống thì trang dùng Thumbnail."
             folder: works
             required: false
             picture:
@@ -1060,7 +1060,7 @@ sections:
           items.portrait:
             type: image
             label: Ảnh Collect 2
-            hint: "Ảnh dọc thứ hai ở trang Collect, tỉ lệ 574:732. Để trống thì trang dùng Ảnh chi tiết đầu tiên, cắt giữa."
+            hint: "Ảnh thứ hai ở trang Collect, hiện trọn theo tỉ lệ của ảnh. Ảnh dọc khoảng 4:5 thì lấp đầy chỗ của nó. Để trống thì trang dùng Ảnh chi tiết đầu tiên."
             folder: works
             required: false
             picture:
