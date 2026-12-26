@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · Archive: UpYouth Website, the owner's pictures from Figma
+- Changed: **Danh sách Collect**, item 5: Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frame (Figma Update › Collect Detail, 117:2992) instead of the four older pictures. The name is UpYouth Website and the categories are UI/UX and Website, as in the frame. The tall picture (meeting room and the site's window over it) is one file; the cards design has 16% more background for the pan, and Ảnh Collect 8% more blue on the right, so the laptop is not cut. Intro, note and big paragraph are still the sample copy, as in the frame. **Danh sách Project** is untouched: UpYouth Website Revamp there.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium: every panel of the item and the end of Phe La at 1440 × 800, 390 × 844, 820 × 1180; no sideways overflow, no page errors, no picture missing. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + all five projects of the Archive are now real in pictures. − UpYouth's intro, note and big paragraph wait for the owner (the paragraph is about Founder DNA).
+
 ## 2026-12-27 · Archive: Founder DNA, the owner's pictures from Figma, in the order of the Figma numbers
 - Changed: **Danh sách Collect**. New item 3, Founder DNA, with Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frame (Figma Update › Collect Detail, 117:2864). The order follows the numbers on the frames: Ha An Huy (01), Ngon Dang (04), Founder DNA (05), Phe La (06), UpYouth (07); Medisync (02) and Whine Typeface (03) are not on the site, so the site counts 01 to 05. Phe La's and UpYouth's pictures moved one folder down with them. Ảnh Collect 2 has 16% more background for the pan. The big paragraph is the frame's own sentence, in the English already corrected on the site; intro and note are still the sample copy.
 - Commits: see this push.

@@ -141,11 +141,11 @@
       ]
     },
     {
-      "title": "UpYouth Website Revamp",
+      "title": "UpYouth Website",
       "year": "2025",
       "month": "12",
       "intro": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University, right after graduation. My base is Graphic Design, and a love of tech solutions led me to UI/UX design.",
-      "categories": "ui/ux\nwebsite\npresentation",
+      "categories": "ui/ux\nwebsite",
       "scope": "ui designer",
       "note": "I am pursuing a Master's degree in Applied Fine Arts at Van Lang University.",
       "story": "A Growth Initiative discovered during an internal Hackathon that turned the term “founder” into a friendly experience as a simple touchpoint with a new web page.",
@@ -163,6 +163,15 @@
         },
         {
           "image": "/content/collect/items/4/pictures/3/image.webp"
+        },
+        {
+          "image": "/content/collect/items/4/pictures/4/image.webp"
+        },
+        {
+          "image": "/content/collect/items/4/pictures/5/image.webp"
+        },
+        {
+          "image": "/content/collect/items/4/pictures/6/image.webp"
         }
       ]
     }
