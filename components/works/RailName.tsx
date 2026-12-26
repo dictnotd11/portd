@@ -17,7 +17,7 @@ const C = tokens.motion.cursor;
  */
 const BOARDS = {
   phone: {
-    board: 390, at: { x: 294, y: 456, right: 386 }, box: { left: 190, top: 380, width: 200, height: 152 },
+    board: 390, at: { x: 294, y: 456, right: 386 }, box: { left: 180, top: 380, width: 210, height: 152 },
     tracking: -0.02, size: C.phoneLabelSize, max: C.phoneLabelMaxWidth, padX: C.phoneLabelPadX, padY: C.phoneLabelPadY,
   },
   // A tablet, or a phone on its side: the cursor's own sizes, for a finger only.

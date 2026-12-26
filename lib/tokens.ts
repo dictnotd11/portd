@@ -250,7 +250,7 @@ export const tokens = {
       labelPadX: 32,
       labelPadY: 28,
       phoneLabelSize: 20,
-      phoneLabelMaxWidth: 136,
+      phoneLabelMaxWidth: 144,
       phoneLabelPadX: 24,
       phoneLabelPadY: 26,
       topIdle: 0.08,
