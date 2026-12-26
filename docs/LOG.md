@@ -19,6 +19,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Archive: the phone's picture frames have the desktop's shapes (K17)
+- Changed: **Archive**. Takes back the previous entry's pictures in their files' own shapes, a misreading. Desktop: the frames of 116:1690 again, cut and panning as before. Phone board: every frame in the desktop frame's shape; the two full pictures are 390 × 240 and 390 × 217, no longer the window's height. The date, the order and the margins of the previous entry stay. Figma, Mobile - dọc (124:46): the same shapes, the empty places under the full pictures closed (4591 → 3494 high).
+- Commits: see this push.
+- Checked (group K), production build: the nine frames of a project measured at 320 × 568, 390 × 844, 820 × 1180, 1024 × 1366 (within 0.6% of the desktop's shapes), and the desktop board at 1440 × 800, 1920 × 1080, 1180 × 820, 844 × 390; every picture covers its frame, no sideways overflow, no page errors. Phone: corner button twice, the end of the run, back, reload, turns. Text masks 0 findings on both boards. Firefox and WebKitGTK at 520 × 850 and 1440 × 900. Not run: a real iPhone or iPad.
+- Effect: + one composition on both boards, and a project on the phone is about 4.2 screens. − a 16:9 upload loses its sides in the upright and square frames.
+
 ## 2026-12-26 · Archive: the date with the copy, every picture whole (K17)
 - Changed: **Archive**. Phone board: the date stands under CATEGORY and SCOPE, before Ảnh Collect; Ảnh Collect runs from edge to edge; the wide picture comes before the big paragraph (the owner's changes to the frame 124:46). Both boards: no picture is cropped any more, each has its file's own proportions; the desktop's two full pictures are as tall as the window and as wide as they are. The picture no longer slides inside its frame (that cut 14% of it); whole pictures still drift.
 - Also, after merging main (Figma page Update): the category lines on both boards stand at the 80% line height of the frames, no longer 100%.

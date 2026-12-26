@@ -12,7 +12,6 @@ import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
 import { isGuided } from "@/lib/smoothScroll";
 import { LOOPS, useStrip, type Strip, type StripPlace } from "@/lib/useStrip";
-import { ratioOf } from "@/lib/pictures";
 import { r } from "@/lib/px";
 import { CornerNext, type CornerNextHandle } from "../CornerNext";
 import Tab from "../Tab";
@@ -24,27 +23,33 @@ export const ARCHIVE_NAV = goTo("archive");
 /** The board as drawn (Figma Port 2028 › Collect, 63:150 and the frames after it): one panel. */
 const W = 1440;
 const H = 800;
-/** A full picture's shape where the build could not read it. */
-const FULL = 16 / 9;
-/** A panel's width: design px, or a full picture's own shape at the window's height. */
-const widthOf = ({ kind, i }: Panel) => (kind === "bleed" || kind === "tall" ? { ratio: ratioOf(picturesOf(works[i])[kind], FULL) } : W);
+/** The shape of each picture's frame, wide / high, as the desktop frame draws it: the phone board keeps them (owner, 2026-12-26). */
+export const SHAPES = {
+  poster: "537 / 732", small: "1", portrait: "574 / 732", tall: "1298 / 800",
+  three: ["205 / 267", "316 / 396", "316 / 231"], bleed: "1440 / 800",
+} as const;
+/** The tall picture is not quite the frame's width (116:1729). */
+const TALL = 1298;
+/** A panel's width, design px; null is the window's. */
+const widthOf = (kind: Panel["kind"]) => (kind === "bleed" ? null : kind === "tall" ? TALL : W);
 
 /**
  * How far each piece sits from its place as its panel crosses the window,
  * design px at the window's edge (lib/useStrip.ts): the date furthest back,
  * the copy beside the small pictures a little back, the tall pictures nearer
- * than the page. A picture moves whole, never inside a frame that cuts it.
+ * than the page, every picture panning inside its frame.
  */
 export const DEPTH = {
-  desk: { date: -240, row: -30, row2: -70, picture: 90, second: 60, text: -60 },
-  phone: { row: 10, row2: 18, text: 14, picture: 12, second: 16 },
+  desk: { date: -240, row: -30, row2: -70, picture: 90, second: 60, text: -60, pan: 7 },
+  phone: { row: 10, row2: 18, text: 14, pan: 6 },
 } as const;
 
 /**
  * A project is a slide (owner, 2026-12-26; Figma Update › Collect, 116:1690):
  * `info`, with the project's own number; `pair`, pictures X.1 and X.2; a
  * picture as tall as the window; `story`, the X.3 pictures and the big
- * paragraph; and another picture as tall as the window, which always ends it. X is the project's number, not its place in a list of pictures.
+ * paragraph; and a picture that bleeds to the window's edges, which always
+ * ends it. X is the project's number, not its place in a list of pictures.
  */
 export type Panel = { kind: "info" | "pair" | "tall" | "story" | "bleed"; i: number };
 export const PANELS: Panel[] = works.flatMap((_, i) => (["info", "pair", "tall", "story", "bleed"] as const).map((kind) => ({ kind, i })));
@@ -280,19 +285,24 @@ export function useCollectEntrance(
 }
 
 /**
- * A picture, whole and in its own shape (owner, 2026-12-26: *tất cả các ảnh bạn
- * giữ nguyên tỉ lệ ảnh giùm*): the frame takes the picture's proportions, nothing
- * is cut. It is not a link and the cursor keeps its shape over it (owner,
- * 2026-12-23): the Archive is for looking. `sizes`: how wide it is drawn, for
- * the browser to pick its copy by. Off the window they load as the strip nears
- * them (lib/useStrip.ts). `first`: the picture the page opens on, asked for
- * with the page and before the rest.
+ * A picture in a frame. It is not a link and the cursor keeps its shape over
+ * it (owner, 2026-12-23): the Archive is for looking.
+ * `sizes`: how wide the picture is drawn, for the browser to pick its copy by
+ * (a frame shows it by cover, so that is more than the frame). Off the window
+ * they load as the strip nears them (lib/useStrip.ts). `first`: the picture the
+ * page opens on, asked for with the page and before the rest.
  */
-export function Pic({ i, src, field, px, sizes, first = false, className = "", style }: {
-  i: number; src: string; field: string; px?: number; sizes: string; first?: boolean; className?: string; style?: React.CSSProperties;
+export function Pic({ i, src, field, pan, px, sizes, first = false, className = "", style }: {
+  i: number; src: string; field: string; pan: number; px?: number; sizes: string; first?: boolean; className?: string; style?: React.CSSProperties;
 }) {
   return (
-    <div className={`colPic ${className}`} data-fig data-px={px} style={style}>
+    <div
+      className={`colPic ${className}`}
+      data-fig
+      data-px={px}
+      data-pan={pan}
+      style={style}
+    >
       <Picture src={src} sizes={sizes} alt="" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} data-field={field} data-item={i} />
     </div>
   );
@@ -303,15 +313,10 @@ export const Lines = ({ of }: { of: string[] }) => (
   <>{of.map((c, k) => <span key={k}>{k > 0 && <br />}{c}</span>)}</>
 );
 
+/** A picture that bleeds: the window's width and the pan, more in a tall window. */
+export const BLEED_SIZES = "max(116vw, 100vh)";
 /** Drawn `n` of the 1440 board's px wide. */
 const wide = (n: number) => `${((n / W) * 100).toFixed(1)}vw`;
-
-/** The largest a picture gets inside a box of the frame, design px, in its own shape. */
-const inside = (src: string, w: number, h: number) => {
-  const ratio = ratioOf(src, w / h);
-  const width = Math.min(w, h * ratio);
-  return { width, height: width / ratio };
-};
 
 const HEADING = { color: "var(--color-heading)" } as const;
 
@@ -319,12 +324,7 @@ function DeskPanel({ kind, i }: Panel) {
   const w = works[i];
   const pics = picturesOf(w);
   const D = DEPTH.desk;
-  if (kind === "bleed" || kind === "tall") return <Pic i={i} src={pics[kind]} field="works.items.gallery.image" sizes={`${Math.round(ratioOf(pics[kind], FULL) * 100)}vh`} className="colBleedPic" />;
-  /** A picture at `left`, `top` (or standing on `bottom`), as large as the box lets it be. */
-  const pic = (src: string, box: { left: number; top?: number; bottom?: number; w: number; h: number }, o: { field: string; px?: number; first?: boolean }) => {
-    const { width, height } = inside(src, box.w, box.h);
-    return <Pic i={i} src={src} {...o} sizes={wide(width)} style={{ left: r(box.left), top: r(box.top ?? box.bottom! - height), width: r(width), height: r(height) }} />;
-  };
+  if (kind === "bleed" || kind === "tall") return <Pic i={i} src={pics[kind]} field="works.items.gallery.image" pan={D.pan} sizes={BLEED_SIZES} className="colBleedPic" />;
 
   if (kind === "info") {
     const date = dateOf(w);
@@ -344,7 +344,7 @@ function DeskPanel({ kind, i }: Panel) {
             <p className="t up12" data-reveal="micro" data-field="works.items.scope" data-item={i} style={{ left: r(111), top: r(scopeTop) }}>{w.scope}</p>
           </div>
         </div>
-        {pic(w.poster, { left: 839, top: 34, w: 537, h: 732 }, { field: "works.items.poster works.items.image", px: D.picture, first: i === 0 })}
+        <Pic i={i} src={w.poster} first={i === 0} field="works.items.poster works.items.image" px={D.picture} pan={D.pan} sizes={wide(1170)} style={{ left: r(839), top: r(34), width: r(537), height: r(732) }} />
         <div className="colDate" data-px={D.date} data-field="works.items.month works.items.year" data-item={i} style={{ left: r(64), bottom: r(34), gap: r(13) }}>
           <p className="pdTrim d160" data-reveal="display">{date.lead}</p>
           {date.rest && <p className="pdTrim d160" data-reveal="display" style={{ color: "var(--color-faint)" }}>{date.rest}</p>}
@@ -354,23 +354,19 @@ function DeskPanel({ kind, i }: Panel) {
   }
 
   if (kind === "pair") {
-    // Both as high as the row; the note stands beside, however wide the picture is.
-    const row = (n: number, top: number, src: string, note: string, px: number) => {
-      const beside = 285 + inside(src, 365, 205).width + 17;
-      return (
-        <div className="colRow" data-px={px} style={{ top: r(top), height: r(205) }}>
-          <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({partOf(i, n)})</p>
-          {pic(src, { left: 285, top: 0, w: 365, h: 205 }, { field: "works.items.gallery.image" })}
-          {note && <p className="t b16 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(beside), top: r(1), width: r(Math.min(205, 815 - beside)), ...HEADING }}>{note}</p>}
-          <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(beside), bottom: 0 }}><Lines of={w.categories} /></p>
-        </div>
-      );
-    };
+    const row = (n: number, top: number, src: string, note: string, px: number) => (
+      <div className="colRow" data-px={px} style={{ top: r(top), height: r(205) }}>
+        <p className="t h40" data-reveal="eyebrow" style={{ left: r(175), top: 0, ...HEADING }}>({partOf(i, n)})</p>
+        <Pic i={i} src={src} field="works.items.gallery.image" pan={D.pan} sizes={wide(365)} style={{ left: r(285), top: 0, width: r(205), height: r(205) }} />
+        {note && <p className="t b16 wrapText" data-reveal="body" data-field="works.items.note" data-item={i} style={{ left: r(507), top: r(1), width: r(205), ...HEADING }}>{note}</p>}
+        <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(507), bottom: 0 }}><Lines of={w.categories} /></p>
+      </div>
+    );
     return (
       <>
         {row(1, 33, pics.one, w.note, D.row)}
         {row(2, 325, pics.two, "", D.row2)}
-        {pic(w.portrait, { left: 839, top: 34, w: 574, h: 732 }, { field: "works.items.portrait works.items.gallery.image", px: D.second })}
+        <Pic i={i} src={w.portrait} field="works.items.portrait works.items.gallery.image" px={D.second} pan={D.pan} sizes={wide(1300)} style={{ left: r(839), top: r(34), width: r(574), height: r(732) }} />
       </>
     );
   }
@@ -378,17 +374,16 @@ function DeskPanel({ kind, i }: Panel) {
   return (
     <>
       <p className="t h40" data-reveal="eyebrow" style={{ left: r(64), top: r(44), ...HEADING }}>({partOf(i, 3)})</p>
-      {pic(pics.three[0], { left: 175, top: 44, w: 205, h: 267 }, { field: "works.items.gallery.image works.items.portrait" })}
+      <Pic i={i} src={pics.three[0]} field="works.items.gallery.image works.items.portrait" pan={D.pan} sizes={wide(475)} style={{ left: r(175), top: r(44), width: r(205), height: r(267) }} />
       <p className="t up12" data-reveal="body" data-field="works.items.categories" data-item={i} style={{ left: r(175), bottom: r(800 - 440) }}><Lines of={w.categories} /></p>
-      {/* A wide one has the room up to the third picture, or to the live link. */}
-      {pic(pics.three[1], { left: 396, top: 44, w: w.live ? 419 : 640, h: 396 }, { field: "works.items.gallery.image" })}
+      <Pic i={i} src={pics.three[1]} field="works.items.gallery.image" pan={D.pan} sizes={wide(704)} style={{ left: r(396), top: r(44), width: r(316), height: r(396) }} />
       {w.live && (
         <a className="colLive" data-block="live" href={w.live} target="_blank" rel="noreferrer" data-click={`LIVE · ${w.title}`} data-field="works.items.live" data-item={i} style={{ left: r(839), top: r(383) }}>
           <span className="pdTrim b16" data-reveal="micro" style={{ display: "block", ...HEADING }} data-field="collect.live.cap">{words.collect.live.cap}</span>
           <span className="pdTrim up12" data-reveal="micro" style={{ display: "block", marginTop: r(8) }} data-field="collect.live.label">{words.collect.live.label}</span>
         </a>
       )}
-      {pic(pics.three[2], { left: 1060, bottom: 440, w: 316, h: 231 }, { field: "works.items.gallery.image", px: D.picture })}
+      <Pic i={i} src={pics.three[2]} field="works.items.gallery.image" px={D.picture} pan={D.pan} sizes={wide(411)} style={{ left: r(1060), top: r(209), width: r(316), height: r(231) }} />
       {w.story && (
         <p className="t h40 wrapText" data-px={D.text} data-reveal="body" data-field="works.items.story" data-item={i} style={{ left: r(617), top: r(533), width: r(759), textIndent: r(218), color: "var(--color-black)" }}>{w.story}</p>
       )}
@@ -400,15 +395,15 @@ function DeskPanel({ kind, i }: Panel) {
  * The Collect page on the desktop board (10 · Collect).
  *
  * Every project in Works › Projects is a slide of five panels, closed by a
- * picture as tall as the window; the ordinary scroll runs them sideways and
+ * picture that bleeds; the ordinary scroll runs them sideways and
  * the last is followed by the first, without end (lib/useStrip.ts). The
  * headline and the Go to row are the page's opening only: they stand over
  * the first panel, leave as the scroll starts and are not there on the next
  * time round (Figma 72:1240).
  *
  * A window too short for 800 scales the board down (`--k`), and the strip
- * then fills the wider design width it leaves; a full picture always has the
- * window's height, and the width its own shape gives it.
+ * then fills the wider design width it leaves; a bleeding picture always
+ * fills the window.
  */
 export default function Collect() {
   const section = useRef<HTMLElement>(null);
@@ -422,7 +417,7 @@ export default function Collect() {
     { section, board, strip },
     {
       slides: PANELS.map((p) => p.i),
-      widths: PANELS.map(widthOf),
+      widths: PANELS.map((p) => widthOf(p.kind)),
       height: H,
       enterAt: ENTER_AT,
       fit: (u) => Math.max(tokens.motion.hold.smallest, Math.min(1, window.innerHeight / (H * u))),
@@ -431,14 +426,7 @@ export default function Collect() {
     },
   );
 
-  const widths = PANELS.map(widthOf);
-  const sum = (of: (w: (typeof widths)[number]) => number) => widths.reduce<number>((a, w) => a + of(w), 0);
-  const vars = {
-    "--loops": LOOPS,
-    "--n": sum((w) => (typeof w === "number" ? w / W : 0)),
-    "--ratios": sum((w) => (typeof w === "number" ? 0 : w.ratio)).toFixed(4),
-    "--small": tokens.motion.hold.smallest,
-  } as React.CSSProperties;
+  const vars = { "--loops": LOOPS, "--n": PANELS.reduce((a, p) => a + (widthOf(p.kind) ?? 0), 0) / W, "--bleeds": works.length, "--small": tokens.motion.hold.smallest } as React.CSSProperties;
   return (
     <section ref={section} id="collect" data-section="collect" className="col" style={vars}>
       <div className="colStick">
@@ -456,19 +444,11 @@ export default function Collect() {
           </div>
 
           <div ref={strip} className="colStrip" data-block="panels">
-            {PANELS.map((p, n) => {
-              const w = widths[n];
-              return (
-                <article
-                  key={n}
-                  className={`colPanel${typeof w === "number" ? "" : " colBleed"}`}
-                  data-panel={n}
-                  style={{ left: `calc(${n} * 90rem)`, ...(typeof w === "number" ? { width: r(w) } : ({ "--ratio": w.ratio.toFixed(4) } as React.CSSProperties)) }}
-                >
-                  <div className="colLayout"><DeskPanel {...p} /></div>
-                </article>
-              );
-            })}
+            {PANELS.map((p, n) => (
+              <article key={n} className={`colPanel${p.kind === "bleed" || p.kind === "tall" ? " colBleed" : ""}`} data-panel={n} style={{ left: `calc(${n} * 90rem)`, width: p.kind === "bleed" ? undefined : r(widthOf(p.kind)!) }}>
+                <div className="colLayout"><DeskPanel {...p} /></div>
+              </article>
+            ))}
           </div>
         </div>
         <CornerNext handle={next} size={tokens.motion.collect.nextSize} spread={tokens.motion.collect.nextSpread} cross={28} x={70} y={63} onPress={onPress} />

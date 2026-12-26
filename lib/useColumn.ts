@@ -22,7 +22,8 @@ import { LOOPS, standing, type Strip, type StripPlace } from "./useStrip";
  * `head` stands at the top of the slide the page opens on, and scrolls away
  * with it. Parallax: `c` is 0 with a panel in the middle of the window, +1
  * and −1 as it leaves at the bottom and at the top; `data-px="s"` sits s·c
- * design px lower.
+ * design px lower, and the picture in a `data-pan="a"` frame pans a·c per
+ * cent the other way.
  */
 export type ColumnOptions = {
   /** The project each panel belongs to. */
@@ -59,6 +60,7 @@ export function useColumn(
     const N = panels.length;
     const layers = panels.map((p) => ({
       px: [...p.querySelectorAll<HTMLElement>("[data-px]")].map((el) => ({ el, s: Number(el.dataset.px) || 0, at: NaN })),
+      pan: [...p.querySelectorAll<HTMLElement>("[data-pan]")].map((el) => ({ el: (el.querySelector("img") ?? el) as HTMLElement, a: Number(el.dataset.pan) || 0, at: NaN })),
     }));
     const waiting = panels.map((p) => [...p.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')]);
     const entered = new Set<number>();
@@ -137,6 +139,10 @@ export function useColumn(
         for (const l of layers[i].px) {
           const v = Math.round(l.s * c * u * 100) / 100;
           if (v !== l.at) { l.at = v; l.el.style.translate = v ? `0 ${v}px` : ""; }
+        }
+        for (const l of layers[i].pan) {
+          const v = Math.round(-l.a * c * 100) / 100;
+          if (v !== l.at) { l.at = v; l.el.style.translate = v ? `0 ${v}%` : ""; }
         }
       }
     };

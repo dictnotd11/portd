@@ -27,21 +27,23 @@ import { useCrossed } from "./useCrossed";
  * makes it the opening from then on (the corner button). `onMove` says how far
  * the page is from the nearest one.
  *
- * WIDTHS. A panel is `widths[i]` design px wide, or a picture as tall as the
- * window, whatever the board's scale, and as wide as its shape makes it.
+ * WIDTHS. A panel is `widths[i]` design px wide, or null for a picture that
+ * bleeds: exactly the window's width and height, whatever the board's scale.
  *
  * Parallax, as in the reference magazine (kenh14's MCK emagazine): `p` is 0
  * with the panel's left edge on the window's (the frame's own place), +1 with
  * it at the window's right edge on its way in, −1 once it is wholly gone
- * left. A piece marked `data-px="s"` sits s·p design px from its place. Reduced motion: the strip runs, nothing at its own depth.
+ * left. A piece marked `data-px="s"` sits s·p design px from its place, and
+ * the picture in a frame marked `data-pan="a"` pans a·p per cent the other
+ * way. Reduced motion: the strip runs, nothing at its own depth.
  */
 export const LOOPS = 5;
 
 export type StripOptions = {
   /** The project each panel belongs to. */
   slides: number[];
-  /** Each panel's width, design px, or the shape of a picture as tall as the window. */
-  widths: (number | { ratio: number })[];
+  /** Each panel's width, design px; null bleeds to the window's edges. */
+  widths: (number | null)[];
   /** The board's scale for this design unit (CSS px per design px). */
   fit: (unit: number) => number;
   /** The board's height in design px (centred in the window). */
@@ -84,7 +86,7 @@ export function useStrip(
   },
   o: StripOptions,
 ) {
-  const key = `${JSON.stringify(o.widths)}|${o.enterAt.join()}`;
+  const key = `${o.widths.join()}|${o.enterAt.join()}`;
   // The slide the run opens on besides its start: a panel, and which time round.
   const opening = useRef<{ panel: number; loop: number } | null>(null);
   const handle = useRef<Strip | null>(null);
@@ -101,6 +103,11 @@ export function useStrip(
     const N = panels.length;
     const layers = panels.map((p) => ({
       px: [...p.querySelectorAll<HTMLElement>("[data-px]")].map((el) => ({ el, s: Number(el.dataset.px) || 0, at: NaN })),
+      pan: [...p.querySelectorAll<HTMLElement>("[data-pan]")].map((el) => ({
+        el: (el.querySelector("img") ?? el) as HTMLElement,
+        a: Number(el.dataset.pan) || 0,
+        at: NaN,
+      })),
     }));
     const entered = new Set<number>();
     // The pictures are `loading="lazy"`, and the layer's clip hides them from
@@ -122,13 +129,15 @@ export function useStrip(
       u = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
       const k = o.fit(u);
       s = u * k;
+      const vw = section.clientWidth;
       const vh = window.innerHeight;
       const top = Math.max(0, (vh - o.height * s) / 2);
-      wide = o.widths.map((w) => (typeof w === "number" ? w : (vh / s) * w.ratio));
+      wide = o.widths.map((w) => w ?? vw / s);
       deck = 0;
       start = wide.map((w) => (deck += w) - w);
       section.style.height = `${Math.round(vh + deck * s * LOOPS)}px`;
       section.style.setProperty("--k", k.toFixed(4));
+      section.style.setProperty("--bleed-w", `${(vw / k).toFixed(2)}px`);
       section.style.setProperty("--bleed-h", `${(vh / k).toFixed(2)}px`);
       section.style.setProperty("--bleed-t", `${(-top / k).toFixed(2)}px`);
       board.style.top = `${top}px`;
@@ -187,6 +196,13 @@ export function useStrip(
           if (v !== l.at) {
             l.at = v;
             l.el.style.translate = v ? `${v}px 0` : "";
+          }
+        }
+        for (const l of layers[i].pan) {
+          const v = Math.round(-l.a * p * 100) / 100;
+          if (v !== l.at) {
+            l.at = v;
+            l.el.style.translate = v ? `${v}% 0` : "";
           }
         }
       }
