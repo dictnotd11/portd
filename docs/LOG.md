@@ -4,6 +4,15 @@ What each piece of work changed, and what it did to the owner's work. Newest
 entry first. Every session that pushes adds one entry here in the same push:
 
 ```
+## YYYY-MM-DD · <what was asked, in a few words>
+- Changed: <what is different now, by the map's names>
+- Commits: <short hashes>
+- Checked: <how it was verified, or what could not be checked and why>
+- Effect: + <what got better for the owner> / − <cost, risk or open item>
+```
+
+Rules that came out of the work go to `docs/STANDARDS.md`, not here.
+
 ## 2026-12-26 · Email opens at a tap; English corrected (H25, H27, H28)
 - Changed: **Footer** and the notes of **Lively** on the phone: the address is a link that opens the mail app. **Footer**, desktop: the word contact opens it too, and the cursor no longer grows round the address. **Copy, in the CMS**: the bio, the sentence on the Hero, UI/UX written one way, AI in Design Workflow, Skills acquired, Clients find on the phone, the big paragraph of the Archive, and two project names (Mooni Promotional Website, HaAnHuy’s Birthday Landing Page). A project's address follows its name, so the two old addresses lead to the new ones (`next.config.ts`), and an apostrophe no longer cuts an address in two (`lib/slug.ts`). Small type stays in the style guide's proportion: nothing changed (H27).
 - Commits: see this push.
@@ -15,21 +24,6 @@ entry first. Every session that pushes adds one entry here in the same push:
 - Commits: see this push.
 - Checked (group K), production build, Chromium: projects 3 and 7 looked at on 1440 × 800 and 390 × 844; every picture loads, no sideways overflow, no page errors there and at 1180 × 820. Only content changed, so Firefox and WebKit were not run again. Not run: a real iPhone or iPad.
 - Effect: + it is plain which projects still need pictures. − the purple one shows twice in a project (large, and small at X.3) until it has seven Ảnh chi tiết; a project renamed keeps its old name on the placeholder.
-
-## 2026-12-26 · The site matched to the Figma page Update
-- Changed: (1) Home, both boards: Works now comes before Services (04 · Works, 05 · Services in the CMS). (2) Footer, desktop: a Go to row (HOME, ARCHIVE, WORKS) above the headline; everything under it 68 px lower. (3) A project's page on the phone: Details, the number and the copy hang from one line, 110; pictures 24 px apart; no skills and no thumbnails; PREV. / NEXT as words. (4) Phone: the serif display is 88 px (was 95), and its lines sit where the frames have them; Works' lines a little further apart; Services: (such as) and the bio in their new places, two lines and their CMS fields (Dòng đếm, Câu cuối) removed; Footer: "be a Bye" on one line, the note under it. (5) Desktop project page: CATEGORY and the skills set at 80%, as every upper caption. Left alone: the Archive page and the name on the phone's Works page, which another branch is building from the same frames.
-- Commits: see this push.
-- Checked (groups C, D, E, F, G, J): production build, Chromium only. Read back at 390: the project page and every headline line of Home and Works within 1 to 2 px of the frames. Home scrolled down and quickly back at 1440 × 900 and 390 × 664: Works, Services and Footer run as before, Services is at its default on the way back (E7, E8), no page errors. No sideways overflow at 375, 390, 820, 1024, 1366, 1440 on Home, Works, a project, Archive. text:audit and layout:probe: 0 on Home and a project (both boards) and Works on the phone. Not run: Firefox, WebKit, a real iPhone.
-- Effect: + site and Figma say the same again, and the end of Home leads back to the other pages. − two CMS fields and their text are gone; whoever knew Services as 04 finds it at 05.
-
-## YYYY-MM-DD · <what was asked, in a few words>
-- Changed: <what is different now, by the map's names>
-- Commits: <short hashes>
-- Checked: <how it was verified, or what could not be checked and why>
-- Effect: + <what got better for the owner> / − <cost, risk or open item>
-```
-
-Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
 ## 2026-12-26 · Archive: the phone's picture frames have the desktop's shapes (K17)
 - Changed: **Archive**. Takes back the previous entry's pictures in their files' own shapes, a misreading. Desktop: the frames of 116:1690 again, cut and panning as before. Phone board: every frame in the desktop frame's shape; the two full pictures are 390 × 240 and 390 × 217, no longer the window's height. The date, the order and the margins of the previous entry stay. Figma, Mobile - dọc (124:46): the same shapes, the empty places under the full pictures closed (4591 → 3494 high).
@@ -73,6 +67,12 @@ Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 - Commits: see this push.
 - Checked (groups A, B, C, F, H, I, J, K), production build. Chromium: 14 window sizes, 5 page types; four turns at 1180 × 820, 390 × 664 and 1100 → 1000 wide from eight places on Home: same section, same depth (within 0.06 of its height), same project in Works; swipes on ExtraPoster, Works, the Archive; every Go to tab, VIEW 9 of 9; End, Home, reload, back; reduced motion; preloader; text masks 0 findings on Home, Works, Archive. Firefox 162 and WebKitGTK 2.52: 5 pages × 3 sizes, no page errors, no sideways overflow, no broken pictures, the width change on Home and Works. Not run: a real iPhone, iPad or Mac Safari, Vietnamese titles during their entrance, layout:probe on the Archive.
 - Effect: + a tablet can be turned at any time without losing posters or the place. − after a turn, the place is put right in about half a second, so the page can be seen to settle.
+## 2026-12-26 · The site matched to the Figma page Update
+- Changed: (1) Home, both boards: Works now comes before Services (04 · Works, 05 · Services in the CMS). (2) Footer, desktop: a Go to row (HOME, ARCHIVE, WORKS) above the headline; everything under it 68 px lower. (3) A project's page on the phone: Details, the number and the copy hang from one line, 110; pictures 24 px apart; no skills and no thumbnails; PREV. / NEXT as words. (4) Phone: the serif display is 88 px (was 95), and its lines sit where the frames have them; Works' lines a little further apart; Services: (such as) and the bio in their new places, two lines and their CMS fields (Dòng đếm, Câu cuối) removed; Footer: "be a Bye" on one line, the note under it. (5) Desktop project page: CATEGORY and the skills set at 80%, as every upper caption. Left alone: the Archive page and the name on the phone's Works page, which another branch is building from the same frames.
+- Commits: see this push.
+- Checked (groups C, D, E, F, G, J): production build, Chromium only. Read back at 390: the project page and every headline line of Home and Works within 1 to 2 px of the frames. Home scrolled down and quickly back at 1440 × 900 and 390 × 664: Works, Services and Footer run as before, Services is at its default on the way back (E7, E8), no page errors. No sideways overflow at 375, 390, 820, 1024, 1366, 1440 on Home, Works, a project, Archive. text:audit and layout:probe: 0 on Home and a project (both boards) and Works on the phone. Not run: Firefox, WebKit, a real iPhone.
+- Effect: + site and Figma say the same again, and the end of Home leads back to the other pages. − two CMS fields and their text are gone; whoever knew Services as 04 finds it at 05.
+
 ## 2026-12-26 · Figma: phone frames of Works/detail and Collect, text styles on the page Update
 - Changed: in Figma only. Page Update has a Mobile frame in Works/detail (390 wide) and in Collect (the strip's first five panels, 3000 × 839), laid out as the site's phone board, with the words and pictures of the desktop frames beside them. Every text of the page uses a text style, but for 12 indented paragraphs (style detached) and the project's name in Works on Home (32 px, no style of that size). In the phone frames of Home and Archive, words cut into letters or lines are one text again. The two `body/intro` styles no longer carry an indent. No code changed.
 - Commits: see this push (docs only).
