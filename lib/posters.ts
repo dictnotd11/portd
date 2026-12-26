@@ -135,8 +135,11 @@ let EPOCH = -1;
 export const deckClock = () => {
   // Under the page transition the deck holds its drawn place; its flight
   // starts when the pink has drawn back (lib/arrival.ts).
-  // On a reload it starts as Pinky lands.
-  if (arrivedAt() < 0 || beforeLanding()) return 0;
+  // Without the preloader it starts as Pinky lands, each time she jumps.
+  if (arrivedAt() < 0 || beforeLanding()) {
+    EPOCH = -1;
+    return 0;
+  }
   const now = performance.now();
   if (EPOCH < 0) EPOCH = now;
   return (now - EPOCH) / 1000;
