@@ -13,6 +13,13 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · Archive: words placed and written as in the owner's reworked frames (K23)
+- Changed: the Archive on the desktop, every project: Đoạn chữ lớn is held by its foot (741) and grows upwards, it hung from 533; Available now ends at 440 with the pictures of X.3, 30 px lower; SCOPE stands 63 under CATEGORY with two categories too, it was 51. **Danh sách Collect**, words of the frames: intro and Đoạn chữ lớn of Ngon Dang, Founder DNA, Phe La and UpYouth; SCOPE of Founder DNA, Phe La and UpYouth takes web development, Ha An Huy's loses (built with framer); Phe La Website Redesign is Phe La Website. The phone keeps its layout (its frame, 124:46, did not change) and takes the words.
+- Not as in the frames, on purpose: Phe La's intro is Vietnamese there and is put in English; Ha An Huy's big paragraph there is about Whine Typeface, so the sample stays; Phe La's Available now stands at 383 there and at 413 in the other six; numbers stay X.1 to X.3.
+- Commits: see this push.
+- Checked (group K: K16, K19, K22, K23), production build with cms:check, Chromium: every text's place at 1440 × 800 against the frames, within 1 px; the big paragraph at 1366 × 650 and 1920 × 1080; 390 × 844, 360 × 640, 820 × 1180: no text past an edge, no sideways overflow, no page errors. Available now measured with a trial link. Not run: Firefox, WebKit, a real iPhone or Mac, the other K entries (their code untouched).
+- Effect: + four projects read with their real copy, and texts of any length end on one line. − Ha An Huy and Medisync still have sample copy, every Chú thích but Ha An Huy's too, and Available now shows only once Link live is filled.
+
 ## 2026-12-27 · Archive: Medisync, the owner's pictures from Figma
 - Changed: **Danh sách Collect**, new item 2, Medisync Medical Megazine, with Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frame (Figma Update › Collect Detail, 114:1498), at its Figma number (02), so the site counts 01 to 06. Ngon Dang, Founder DNA, Phe La and UpYouth moved one place and one picture folder down, nothing else in them changed. The designs that are read whole have 16% more background for the pan. X.2 lost a thin white strip on its right side. Name, categories and scope are the frame's; intro, note and big paragraph are still the sample copy.
 - Commits: see this push.
