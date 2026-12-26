@@ -588,11 +588,20 @@ export default function PageTransition() {
         }
       } else {
         const b = wordBox(hit.link);
+        const standing = document.querySelector<HTMLElement>(".railName .cursorLabel:not(.cursorLabelOut)");
         const small = b.width > 0 && b.width <= C.wrapMaxWidth && b.height <= C.wrapMaxHeight;
         if (small) {
           from = { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width + 2 * C.wrapPadX, h: b.height + 2 * C.wrapPadY };
           const mask = tapOut(hit.link, b);
           if (mask) tapped = { mask, link: hit.link };
+        } else if (hit.link.classList.contains("railHit") && standing) {
+          // The phone's Works page: the project's name stands on its own lens
+          // (works/RailName.tsx), and the pink floods out from that.
+          const n = standing.getBoundingClientRect();
+          const k = n.height / Math.max(1, standing.offsetHeight);
+          const u = k * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+          from = { x: n.left + n.width / 2, y: n.top + n.height / 2, w: n.width + 2 * C.phoneLabelPadX * u, h: n.height + 2 * C.phoneLabelPadY * u };
+          named = nameOut();
         } else {
           const r = hit.link.getBoundingClientRect();
           const keyed = e.detail === 0;

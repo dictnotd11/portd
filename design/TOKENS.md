@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-378 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+382 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -437,6 +437,10 @@ The pink trail cursor, measured off the Framer site's Circle Cursor. Sizes are s
 | `motion.cursor.labelMaxWidth` | 190 | The widest a line of that name runs before it breaks, in screen px. |
 | `motion.cursor.labelPadX` | 32 | The lens's room left and right of the name, in screen px (owner, 2026-12-24: the frame's 48 was too big). |
 | `motion.cursor.labelPadY` | 28 | The lens's room above and below the name, in screen px (owner, 2026-12-24: 44 was too big). |
+| `motion.cursor.phoneLabelSize` | 18 | The same lens on the phone's Works page, where it stands at the middle poster's lower left corner (owner, 2026-12-26): the name's size, in px of the 390 board. |
+| `motion.cursor.phoneLabelMaxWidth` | 144 | The widest a line of the phone's name runs before it breaks, in px of the 390 board. |
+| `motion.cursor.phoneLabelPadX` | 24 | The phone lens's room left and right of the name, in px of the 390 board. |
+| `motion.cursor.phoneLabelPadY` | 21 | The phone lens's room above and below the name, in px of the 390 board. |
 | `motion.cursor.topIdle` | 80ms | Scroll to top (owner, 2026-12-22): once the page has been read to the end of the Footer, a pointer that has stood still this long, over nothing clickable, starts turning into the scroll-to-top cursor. |
 | `motion.cursor.topIn` | 200ms | The cursor's change from the trail to the scroll-to-top lens with its arrow, and back the moment the pointer moves (owner: 0.2 s). |
 | `motion.cursor.topSize` | 64 | The scroll-to-top lens across, in screen px: a little bigger than the trail's 36 px head. |

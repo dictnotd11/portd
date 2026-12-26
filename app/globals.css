@@ -434,7 +434,7 @@ html.preloading .preloader__holeOpen { animation: plHole var(--pl-hole, 0.35s) l
 
 /* Leaving: once a button is pressed the cursor and the button's word on its
    lens go at once; the pink under it carries on from the lens's shape. */
-html.leaving .cursor { opacity: 0; }
+html.leaving .cursor, html.leaving .railName { opacity: 0; }
 
 /* The nav points at sections of this one long board, so the jump is a glide. */
 img { display: block; }
@@ -972,6 +972,19 @@ html.mwait [data-section]:not([data-armed]) :is(p, h1, h2, h3, a, .tab, [data-re
   pointer-events: none;
   z-index: var(--layer-posters);
 }
+/* The phone's name lens (components/works/RailName.tsx): over the canvas, on
+   the board's own grid. The script cuts its torn outline. */
+.galleryOver {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(390rem / 16);
+  height: var(--bh);
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+  z-index: var(--layer-posters);
+  pointer-events: none;
+}
+.railName { position: absolute; visibility: hidden; background: var(--color-pink); }
 .galleryPhoto { position: absolute; object-fit: cover; background: var(--color-pink); }
 .railHit { display: block; z-index: var(--layer-figure); }
 a.railHit { cursor: pointer; }

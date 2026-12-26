@@ -134,6 +134,8 @@ export function useRail(
         k = Math.max(sideways ? 0 : tokens.motion.hold.smallest, Math.min(1, room / (H * unit)));
       }
       brd.style.transform = `translate(-50%, -50%)${k < 0.999 ? ` scale(${k.toFixed(4)})` : ""}`;
+      // What lies over the canvas is laid out as the board is (works/RailName.tsx).
+      stick.style.setProperty("--fit", k.toFixed(4));
       // A layer that sticks above the window's top edge needs that much
       // scroll before the hold begins.
       lift = Math.max(0, -parseFloat(getComputedStyle(stick).top) || 0);
@@ -197,6 +199,7 @@ export function useRail(
     let head = 0, tail = 0;
     let offset = 0, offSpeed = 0;
     let hidden = false;
+    let named = false;
     let headingsAt = -1;
     const enterDistance = () => Math.max(4, railTuning.enterDistance);
     const begin = (now: number) => {
@@ -340,6 +343,10 @@ export function useRail(
         offset = D * (1 - p) * (1 - p);
         offSpeed = (-2 * D / T) * (1 - p);
       }
+      // The sheet in the middle is now the project the page is on: its name
+      // may show (works/RailName.tsx).
+      const home = enterAt >= 0 && offset < 0.5;
+      if (home !== named) { named = home; sec.toggleAttribute("data-rail-home", home); }
       const shownAt = at + offset;
       flown = reduced ? { v: 0, a: 0, phase: 0 } : air.step(enterAt < 0 ? 0 : speed + offSpeed, dt, R.fly.lag, FLY);
       if (gate) {
@@ -432,6 +439,7 @@ export function useRail(
       clearTimeout(replay);
       offTuning();
       sec.removeAttribute("data-rail-entering");
+      sec.removeAttribute("data-rail-home");
       paint.dispose();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);

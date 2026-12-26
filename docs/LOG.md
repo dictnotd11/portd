@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-26 · Works page on the phone: the project's name on its own lens (F16)
+- Changed: under a finger the Works page now says which project is in the middle. The cursor's pink lens stands at the middle poster's lower left corner, a little under it, opens as the named poster comes to the middle, and stays there; another project changes the name, the old one up behind its masks, the new one from below. Pressing the poster floods the pink out of that lens, its name leaving first, as on the desktop. The name's making and masks moved out of `components/Cursor.tsx` into `lib/cursorName.ts` (and `lib/glide.ts`), shared by both.
+- Commits: see this push.
+- Checked (groups F, H), production build. Chromium 390 × 844: each of the 9 names matches its project, films of the opening, a change and a press; 289 frames of fast scrolling both ways, no two names over each other; 360 × 640, 375 × 553, 820 × 1180, 844 × 390, reduced motion; tablet turned both ways keeps the name; desktop cursor filmed again (name, change under a still pointer, leaving, press). Firefox and WebKitGTK at 520 × 850. Not run: a real iPhone.
+- Effect: + no guessing which project a poster is. − the lens covers the poster's lower left corner.
+
 ## 2026-12-26 · 84 test cases run on every page, technical faults fixed (H18–H24)
 - Changed: turning a tablet or phone, or dragging the window across 1024 px, keeps the reader's place: Home its section and project, the Works page its posters and project, the Archive its slide. The 404 keeps its own tab title. Text buttons answer a finger on at least 24 px. Gone: a black square by the arrow cursor at the foot of Home, two captions flashing on the Hero before the entrance, accents set beside their letter in Vietnamese titles, touch errors in the console. The Archive's first picture is asked for with the page. Nothing in the design moves.
 - Commits: see this push.

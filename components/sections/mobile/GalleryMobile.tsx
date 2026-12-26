@@ -13,6 +13,7 @@ import { r } from "@/lib/px";
 import RedButton from "../../RedButton";
 import Tab from "../../Tab";
 import RailHit from "../../works/RailHit";
+import RailName from "../../works/RailName";
 import { WORKS_NAV } from "../Gallery";
 import { fontsReady } from "@/lib/fonts";
 
@@ -104,8 +105,9 @@ export default function GalleryMobile() {
 
           <a className="sr-only" href={`mailto:${email}`}>{email}</a>
 
-          <RailHit path={PHONE_RAIL} index={index} />
+          <RailHit path={PHONE_RAIL} index={index} named={false} />
         </div>
+        <RailName name={(works[index] ?? works[0])?.title ?? ""} />
       </div>
     </section>
   );

@@ -38,7 +38,7 @@ Open or waiting (2026-12-26):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I11 (the owner to look at the rows of Skills); F12–F15 (the owner to try the snap in Works › Projects); from the 84 test cases, waiting for the owner's call: H25 (email on the phone), F16 (project names under a finger), H26 (1024 × 1366), H27 (small type), H28 (English copy) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I11 (the owner to look at the rows of Skills); F12–F15 (the owner to try the snap in Works › Projects); F16 (the owner to look at the name on the phone); from the 84 test cases, waiting for the owner's call: H25 (email on the phone), H26 (1024 × 1366), H27 (small type), H28 (English copy) |
 
 ## Which group a task belongs to
 
@@ -143,7 +143,7 @@ Open or waiting (2026-12-26):
 | F13 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects, after F12's first fix: "lướt thì bị khựng, cứ giật giật, cụm content chuyển thì bị giật mất tùm lum" | both | Đã sửa, chờ chủ xem (see this push): the reel leapt a whole project at each half way and stood in between, and a row still leaving was hidden in one frame when the next change came; now it runs evenly with the scroll and lands once, and no row is cut |
 | F14 | Thiết kế · Element: note, thẻ, ảnh dự án | 2026-12-24 (first settled 2026-12-16) | Works › Projects: "khi scroll nhanh và liên tục thì info dự án cứ bị chồng overlap, lỗi này tôi từng nói rồi" | both | Đã sửa, chờ chủ xem (see this push): F13 let a leaving row finish while the next one rose; now each place in the row holds one project's piece at a time |
 | F15 | Thiết kế · Element: poster | 2026-12-24 | Works › Projects: "phải drag một khoảng dài mới chuyển project được" | both | Đã sửa, chờ chủ xem (see this push): about 20 px instead of 85, from anywhere in the section; found on the way: a drag did nothing just before the page was held or while the row opened, and one begun there could skip a project |
-| F16 | Thiết kế · Element: poster | 2026-12-26 (found) | On the Works page a project's name is only on the cursor: under a finger, tablet and phone, it is never seen | touch | Chờ quyết định |
+| F16 | Thiết kế · Element: poster | 2026-12-26 (found) | On the Works page a project's name is only on the cursor: under a finger, tablet and phone, it is never seen | touch | Đã sửa, chờ chủ xem (see this push): the owner's choice (2026-12-26), the cursor's name lens stands at the middle poster's lower left corner and changes with the project |
 
 ## G. MoreWorks and Footer
 
