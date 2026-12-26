@@ -254,7 +254,7 @@ sections:
       - id: intro
         name: Intro
         cms: hero
-        what: "Câu giới thiệu: Dict (aka Ngan) is an UIUX Designer…"
+        what: "Câu giới thiệu: Dict (aka Ngan) is a UI/UX Designer…"
         uses: [ captions.about, name ]
         fields:
           intro:
@@ -936,7 +936,7 @@ sections:
           items.categories:
             type: longText
             label: Thể loại
-            hint: "Hàng CATEGORY. Mỗi dòng một thể loại, ví dụ uiux, website, presentation; trang tự in hoa."
+            hint: "Hàng CATEGORY. Mỗi dòng một thể loại, ví dụ ui/ux, website, presentation; trang tự in hoa."
             required: false
           items.scope:
             type: text

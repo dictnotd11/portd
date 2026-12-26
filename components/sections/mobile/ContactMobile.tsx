@@ -1,4 +1,4 @@
-import { email, socials, words } from "@/lib/content";
+import { socials, words } from "@/lib/content";
 import { r } from "@/lib/px";
 import RedButton from "@/components/RedButton";
 import NoteCard, { type Note } from "./NoteCard";
@@ -48,7 +48,6 @@ export default function ContactMobile({ top }: { top: number }) {
           </span>
         ))}
       </nav>
-      <a className="sr-only" href={`mailto:${email}`}>{email}</a>
     </section>
   );
 }

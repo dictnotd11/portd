@@ -42,14 +42,16 @@ export default function Contact({ top }: { top: number }) {
         <div data-tilt style={{
           display: "flex", flexDirection: "column", gap: r(24), alignItems: "flex-end",
         }}>
-        <p className="label" style={{ margin: 0, width: "100%", textAlign: "right" }} data-field="contact.card.title">{words.contact.card.title}</p>
+        {/* The word and the address both write to me (owner, 2026-12-26). */}
+        <a className="label" href={`mailto:${email}`} style={{ margin: 0 }} data-field="contact.card.title">{words.contact.card.title}</a>
         <div style={{
           width: "100%", background: "var(--color-cream)", color: "var(--color-maroon)", overflow: "hidden",
           display: "flex", gap: r(81), alignItems: "flex-start", padding: `${r(26)} ${r(23)}`,
         }}>
           <p className="cap12" style={{ margin: 0, color: "var(--color-maroon)" }} data-field="contact.card.label">{words.contact.card.label}</p>
           <div style={{ width: r(260), display: "flex", flexDirection: "column", gap: r(32) }}>
-            <a href={`mailto:${email}`} data-field="site.email" className="h40" style={{ display: "flex", flexDirection: "column", gap: r(8) }}>
+            {/* The cursor passes over the address as over bare page: a click is enough (owner, 2026-12-26). */}
+            <a href={`mailto:${email}`} data-cursor="plain" data-field="site.email" className="h40" style={{ display: "flex", flexDirection: "column", gap: r(8) }}>
               {emailLines.desk.map((line, i) => <span key={i}>{line}</span>)}
             </a>
             {/* The width is the design's and must be stated: as a flex item

@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // A project's address follows its name: links to the two names corrected on
+  // 2026-12-26 still open them.
+  async redirects() {
+    return [
+      { source: "/works/mooni-website-promotional", destination: "/works/mooni-promotional-website", permanent: true },
+      { source: "/works/haanhuy-birthday-landing-page", destination: "/works/haanhuys-birthday-landing-page", permanent: true },
+    ];
+  },
   // The fonts never change under the same name (scripts/check-fonts.mjs
   // enforces it), so a browser keeps them a year and never asks again. With
   // Vercel's default (max-age=0, must-revalidate) every page change waited on

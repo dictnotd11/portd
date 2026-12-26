@@ -4,6 +4,12 @@ What each piece of work changed, and what it did to the owner's work. Newest
 entry first. Every session that pushes adds one entry here in the same push:
 
 ```
+## 2026-12-26 · Email opens at a tap; English corrected (H25, H27, H28)
+- Changed: **Footer** and the notes of **Lively** on the phone: the address is a link that opens the mail app. **Footer**, desktop: the word contact opens it too, and the cursor no longer grows round the address. **Copy, in the CMS**: the bio, the sentence on the Hero, UI/UX written one way, AI in Design Workflow, Skills acquired, Clients find on the phone, the big paragraph of the Archive, and two project names (Mooni Promotional Website, HaAnHuy’s Birthday Landing Page). A project's address follows its name, so the two old addresses lead to the new ones (`next.config.ts`), and an apostrophe no longer cuts an address in two (`lib/slug.ts`). Small type stays in the style guide's proportion: nothing changed (H27).
+- Commits: see this push.
+- Checked (groups C, H), production build, Chromium: a tap at 390 and 320 wide and a click at 1440 open mailto; the cursor filmed still on the address and on contact; Hero, About, Services, ExtraPoster, Footer, Works and a project page looked at on both boards; both old addresses redirect; text masks 0 findings on Home, Works, a project (both boards or the one touched) and the Archive on the phone. Not run: Firefox, WebKit; a real mail app.
+- Effect: + a recruiter on a phone reaches the owner in one tap. − the Figma frames still carry the old sentences.
+
 ## 2026-12-26 · Archive: placeholder pictures for projects 3 to 9 (K18); the Figma phone frame as the site
 - Changed: **Archive**. Projects 3 to 9 have a placeholder in Ảnh Collect (grey, 1200 × 1636) and in Ảnh Collect 2 (purple, 1200 × 1530): the project's name and Picture coming soon, in the site's type. They are ordinary uploads in the CMS (`content/works.json`), so a real picture replaces one in its own field. Before, those places showed the Thumbnail and the first Ảnh chi tiết, cut. **Figma**, Mobile - dọc (124:46), to the merged site: the copy 280 wide, the intro in the heading colour, the date 44 under SCOPE, both upright pictures at the top of their frames; 3455 high.
 - Commits: see this push.

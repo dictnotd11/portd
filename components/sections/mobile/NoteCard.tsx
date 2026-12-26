@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { r } from "@/lib/px";
-import { bio, emailLines, notes, words } from "@/lib/content";
+import { bio, email, emailLines, notes, words } from "@/lib/content";
 
 /**
  * One of the notes that lie across the foot of the board.
@@ -43,7 +43,7 @@ export default function NoteCard({ note, top, index }: { note: Note; top: number
       }}
     >
       <p className="mt mcap11 mnoteFrom" data-field={index === undefined ? "contact.card.phoneLabel" : "lively.phoneLabel"} style={{ top: r(note.from) }}>{index === undefined ? words.contact.card.phoneLabel : words.lively.phoneLabel}</p>
-      <p className="mt mnoteAddr" data-field="site.email" style={{ top: r(note.addr) }}>{emailLines.phone.map((line, i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</p>
+      <a className="mt mnoteAddr" href={`mailto:${email}`} aria-label={email} data-field="site.email" style={{ top: r(note.addr) }}>{emailLines.phone.map((line, i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</a>
       <p className="mt mnoteBody wrapText" {...(index === undefined ? { "data-field": "site.bio" } : { "data-field": "lively.items.body", "data-item": index % notes.length })} style={{ top: r(note.body), width: r(note.text) }}>{index === undefined ? bio : notes[index % notes.length].body}</p>
     </div>
   );
