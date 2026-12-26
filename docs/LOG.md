@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · Archive: Medisync, the owner's pictures from Figma
+- Changed: **Danh sách Collect**, new item 2, Medisync Medical Megazine, with Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frame (Figma Update › Collect Detail, 114:1498), at its Figma number (02), so the site counts 01 to 06. Ngon Dang, Founder DNA, Phe La and UpYouth moved one place and one picture folder down, nothing else in them changed. The designs that are read whole have 16% more background for the pan. X.2 lost a thin white strip on its right side. Name, categories and scope are the frame's; intro, note and big paragraph are still the sample copy.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium: every panel of the item, the end of Ha An Huy and the start of Ngon Dang at 1440 × 800, 390 × 844, 820 × 1180; no sideways overflow, no page errors, no picture missing. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + six projects of the Archive are now real in pictures; only Whine Typeface (03) of the owner's frames is not on the site. − Medisync's intro, note and big paragraph wait for the owner (the paragraph is about Founder DNA), and the name is spelt Megazine, as in the frame.
+
 ## 2026-12-27 · Archive: the parallax much lighter (K22)
 - Changed: on the Archive, both boards, everything that drifts moves 70 to 75% less (phone 60 to 70%): the date 240 → 60 px, Ảnh Collect 60 → 18, Ảnh Collect 2 40 → 12, the small pictures 20 / 46 → 6 / 14, the big text 60 → 18, the pan inside a frame 5% → 1.5% (phone 4% → 1.5%). Every piece at rest stands where it stood. `DEPTH` in `components/sections/Collect.tsx`.
 - Commits: see this push.
