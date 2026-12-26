@@ -23,6 +23,8 @@ and picture a reader sees, on every page and both boards, is a field at
 `content/<entry>.json` (its value) → `lib/content.ts` (`words`) → the desktop
 and phone components, with `data-field`. Never type it in a component.
 `npm run cms:check` runs before every build and stops it when the two differ.
+A Save shows on the site without a build (2026-12-27), so nothing may keep
+content in a module-level `const`: `fromContent` (`lib/contentNow.ts`).
 
 When you finish a piece of work, in the same push:
 - add an entry at the top of `docs/LOG.md` (format at the top of that file),

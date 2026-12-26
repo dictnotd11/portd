@@ -1,9 +1,11 @@
 // Watches what Keystatic sends when you press Save, and what happens after:
-// the commit on GitHub, the Vercel build, and the moment the website serves it.
+// the commit on GitHub, and the moment the website shows it.
 // Keystatic itself says almost nothing about any of this.
 
-import { SITE, buildOf, ghToken, headCommit, headSha, includedIn, liveSha, mmss, phaseOf, rawFetch, short, stepLines } from "./github";
+import { ENTRIES } from "../../../lib/sections";
+import { SITE, buildOf, ghToken, headCommit, headSha, includedIn, liveNow, mmss, pagesShow, phaseOf, publish, rawFetch, short, stepLines } from "./github";
 import { show, dismiss } from "./store";
+import type { Problem } from "../../../lib/contentServer";
 
 declare global {
   interface Window {
@@ -164,6 +166,9 @@ function tabTitle(text: string | null, holdMs = 0) {
   if (text && holdMs) titleReset = setTimeout(() => tabTitle(null), holdMs);
 }
 
+/** content/works.json → "Danh sách Project", as the CMS menu has it. */
+const titleOfFile = (file: string) => Object.values(ENTRIES).find((e) => e.file === file)?.title ?? file;
+
 const PHASE_LINE = {
   queued: "Chờ Vercel nhận bản lưu",
   building: "Vercel đang build website",
@@ -171,8 +176,86 @@ const PHASE_LINE = {
   canceled: "Vercel đang build website",
 } as const;
 
+const UP = ["Đã lưu lên GitHub", "Website nhận nội dung mới", "Các trang hiện nội dung mới"];
+const upLines = (at: number) => UP.map((label, i) => `${i < at ? "✓" : i === at ? "●" : "○"} ${i + 1}. ${label}`);
+
+const WRONG: Record<Problem["what"], string> = {
+  empty: "đang trống mà bắt buộc phải có",
+  long: "dài hơn chỗ dành cho nó",
+  missing: "trỏ tới một ảnh không có",
+  unknown: "là ô mà CMS không biết",
+};
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** How long the site may take before the save is followed as a build instead. */
+const GIVE_UP = 60_000;
+
+/**
+ * Follows `sha` to the website. The site takes the content itself, in
+ * seconds (lib/contentServer.ts), and "đã cập nhật" is said only once its
+ * pages carry it. A save it cannot take that way waits for Vercel's build.
+ */
+export async function track(sha: string, opening = false, since = Date.now()) {
+  if (tracking?.timer) clearTimeout(tracking.timer);
+  const own = (tracking = { sha, since, slowWarned: false } as NonNullable<typeof tracking>);
+  dismiss("deploy-failed");
+  dismiss("deploy-slow");
+  const began = Date.now();
+  const title = opening ? "Bản lưu gần nhất chưa lên website" : "Đã lưu · website đang cập nhật";
+  const progress = (at: number) => show({ id: "deploy", tone: "progress", title, body: [...upLines(at), "Thường mất vài giây. Bạn cứ sửa tiếp."] });
+  progress(1);
+  while (tracking === own && Date.now() - began < GIVE_UP) {
+    try {
+      const up = await publish(sha);
+      if (tracking !== own) return;
+      if (up.state === "build") break;
+      if (up.state === "local") {
+        tracking = null;
+        return show({ id: "deploy", tone: "success", title: "Đã lưu", body: ["Đang chạy CMS trên máy (local), nên không theo dõi được website."] });
+      }
+      if (up.state === "refused") {
+        tracking = null;
+        dismiss("deploy");
+        return show({
+          id: "deploy-failed",
+          tone: "error",
+          title: "Đã lưu, nhưng website chưa nhận: có ô chưa đúng",
+          body: [
+            ...up.problems.slice(0, 4).map((p) => `${titleOfFile(p.file)}: ${p.label} (${p.here}) ${WRONG[p.what]}.`),
+            "Website vẫn chạy bản cũ. Sửa ô này rồi bấm Lưu lần nữa.",
+          ],
+        });
+      }
+      progress(2);
+      for (let i = 0; i < 8 && tracking === own; i++) {
+        if (await pagesShow(up.sha)) {
+          if (tracking !== own) return;
+          tracking = null;
+          show({
+            id: "deploy",
+            tone: "success",
+            title: "Website đã cập nhật",
+            body: [
+              ...upLines(UP.length),
+              opening ? "Tải lại trang web là thấy." : `Lên web sau ${((Date.now() - since) / 1000).toFixed(1).replace(".", ",")} giây. Tải lại trang web là thấy.`,
+              ...(up.pictures ? ["Ảnh mới đang hiện bản gốc. Bản nhẹ hơn tự thay vào sau khoảng 1 phút."] : []),
+            ],
+            actions: [{ label: "Xem website", href: `${SITE}/?v=${short(sha)}` }],
+          });
+          tabTitle("✓ Đã cập nhật web", 15000);
+          return;
+        }
+        await wait(700);
+      }
+    } catch {
+      await wait(2000); // GitHub or the site did not answer: ask again
+    }
+  }
+  if (tracking === own) trackBuild(sha, opening, since);
+}
+
 /** Follows `sha` step by step until the website serves it, its build fails, or a newer save replaces it. */
-export function track(sha: string, opening = false, since = Date.now()) {
+function trackBuild(sha: string, opening = false, since = Date.now()) {
   if (tracking?.timer) clearTimeout(tracking.timer);
   tracking = { sha, since, slowWarned: false };
   dismiss("deploy-failed");
@@ -198,7 +281,7 @@ export function track(sha: string, opening = false, since = Date.now()) {
     if (!t || t.sha !== sha) return;
     const waited = Date.now() - t.since;
     try {
-      const live = await liveSha();
+      const live = await liveNow();
       if (!live) {
         show({
           id: "deploy",
@@ -245,7 +328,7 @@ export function track(sha: string, opening = false, since = Date.now()) {
       if (phase === "canceled") {
         const head = await headSha();
         if (head !== sha) {
-          track(head, opening, t.since);
+          void track(head, opening, t.since);
           return;
         }
       }
@@ -276,9 +359,9 @@ export function track(sha: string, opening = false, since = Date.now()) {
 /** On opening the admin: is the last save still building, or did it fail? */
 export async function checkOnOpen() {
   try {
-    const [live, headInfo] = await Promise.all([liveSha(), headCommit()]);
+    const [live, headInfo] = await Promise.all([liveNow(), headCommit()]);
     const head = headInfo.sha;
-    if (!live || (await includedIn(head, live))) return;
+    if (!live || (await includedIn(head, live.whole ? live.content : live.sha))) return;
     const build = await buildOf(head);
     if (build.state === "failure") {
       show({
@@ -295,7 +378,7 @@ export async function checkOnOpen() {
         ],
       });
     } else {
-      track(head, true, headInfo.at);
+      void track(head, true, headInfo.at);
     }
   } catch {
     /* no answer from GitHub or the site: say nothing rather than guess */
@@ -343,8 +426,8 @@ async function onCommitResponse(status: number, text: string | null, body: strin
         /* fall through: no commit to follow */
       }
     }
-    if (oid) track(oid);
-    else show({ id: "deploy", tone: "success", title: "Đã lưu lên GitHub", body: ["Website sẽ cập nhật sau khoảng 1 phút."] });
+    if (oid) void track(oid, false, state.lastSaveAt || Date.now());
+    else show({ id: "deploy", tone: "success", title: "Đã lưu lên GitHub", body: ["Website sẽ cập nhật sau ít giây."] });
     warnContent(savedFiles(body, true));
     return;
   }

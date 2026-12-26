@@ -32,17 +32,23 @@ import { join, relative, sep } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const base = join(root, "public");
 const out = {};
+/** Git's own id of a file, to know a picture again wherever the CMS has moved it (lib/contentServer.ts). */
+const gitId = (bytes) => createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+const ids = {};
 const walk = (dir) => {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) walk(p);
     else if (/\.(webp|avif|png|jpe?g|gif|svg)$/i.test(n)) {
-      out["/" + relative(base, p).split(sep).join("/")] = createHash("sha256").update(readFileSync(p)).digest("hex").slice(0, 10);
+      const bytes = readFileSync(p), path = "/" + relative(base, p).split(sep).join("/");
+      out[path] = createHash("sha256").update(bytes).digest("hex").slice(0, 10);
+      ids[gitId(bytes)] ??= `${path}?v=${out[path]}`;
     }
   }
 };
 walk(join(base, "content"));
 writeFileSync(join(root, "lib/contentVersions.json"), JSON.stringify(out, null, 2) + "\n");
+writeFileSync(join(root, "lib/builtFiles.json"), JSON.stringify({ spec: gitId(readFileSync(join(root, "design/site.yaml"))), pictures: ids }, null, 2) + "\n");
 console.log(`content: ${Object.keys(out).length} pictures versioned.`);
 
 const STEPS = [480, 960, 1440, 1920];

@@ -1,5 +1,6 @@
 "use client";
 
+import { fromContent } from "@/lib/contentNow";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { Picture } from "@/components/Picture";
@@ -15,10 +16,10 @@ import { LOOPS, useStrip, type Strip, type StripPlace } from "@/lib/useStrip";
 import { r } from "@/lib/px";
 import { CornerNext, type CornerNextHandle } from "../CornerNext";
 import Tab from "../Tab";
-import { goTo } from "@/lib/sitemap";
+import { goTo, type GoTo } from "@/lib/sitemap";
 
 /** The Go to row of the Collect page: ARCHIVE is the page you are on (lib/sitemap.ts). */
-export const ARCHIVE_NAV = goTo("archive");
+export let ARCHIVE_NAV: GoTo[] = fromContent(() => goTo("archive"), (x) => (ARCHIVE_NAV = x));
 
 /** The board as drawn (Figma Port 2028 › Collect, 63:150 and the frames after it): one panel. */
 const W = 1440;
@@ -52,10 +53,10 @@ export const DEPTH = {
  * ends it. X is the project's number, not its place in a list of pictures.
  */
 export type Panel = { kind: "info" | "pair" | "tall" | "story" | "bleed"; i: number };
-export const PANELS: Panel[] = collectItems.flatMap((_, i) => (["info", "pair", "tall", "story", "bleed"] as const).map((kind) => ({ kind, i })));
+export let PANELS: Panel[] = fromContent(() => collectItems.flatMap((_, i) => (["info", "pair", "tall", "story", "bleed"] as const).map((kind) => ({ kind, i }))), (x) => (PANELS = x));
 
 /** The panels a project starts on: where the corner button goes. */
-const STARTS = PANELS.flatMap((p, n) => (p.kind === "info" ? [n] : []));
+let STARTS: number[] = fromContent(() => PANELS.flatMap((p, n) => (p.kind === "info" ? [n] : [])), (x) => (STARTS = x));
 
 /**
  * The seven pictures of a slide, in the order they come: X.1, X.2, the tall
@@ -77,7 +78,7 @@ export function picturesOf(w: CollectItem) {
 const M = tokens.motion.collect;
 
 /** Each panel's entrance starts as its left edge passes this share of the window on its way in. */
-export const ENTER_AT = PANELS.map((p) => (p.kind === "bleed" || p.kind === "tall" ? M.bleedAt : M.enterAt));
+export let ENTER_AT: number[] = fromContent(() => PANELS.map((p) => (p.kind === "bleed" || p.kind === "tall" ? M.bleedAt : M.enterAt)), (x) => (ENTER_AT = x));
 
 /** "12 . 2025": the month in purple, the rest faint; no month, the year alone. */
 export function dateOf(w: CollectItem): { lead: string; rest: string } {

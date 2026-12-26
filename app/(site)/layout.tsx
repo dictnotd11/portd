@@ -14,28 +14,33 @@ import RootScale from "@/components/RootScale";
 import { ROOT_SIZE_JS } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
 import { COVER_KEY, PRELOAD_KEY } from "@/lib/arrival";
-import { SHARE_IMAGE, SITE_ABOUT, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { SITE_URL, shareImage, siteAbout, siteName, siteTitle } from "@/lib/site";
+import { BUILT_SHA, loadContent } from "@/lib/contentServer";
+import ContentNow from "@/components/ContentNow";
 import { PREVIEW_NAME } from "@/lib/cmsPreview";
 
-export const metadata: Metadata = {
+/** Without a Save heard of, a page visited looks for newer content once a minute (lib/contentServer.ts). */
+export const revalidate = 60;
+
+export const generateMetadata = async (): Promise<Metadata> => (await loadContent(), {
   metadataBase: new URL(SITE_URL),
-  title: SITE_TITLE,
-  description: SITE_ABOUT,
+  title: siteTitle(),
+  description: siteAbout(),
   openGraph: {
-    title: SITE_TITLE,
-    description: SITE_ABOUT,
+    title: siteTitle(),
+    description: siteAbout(),
     type: "website",
-    siteName: SITE_NAME,
-    images: [SHARE_IMAGE],
+    siteName: siteName(),
+    images: [shareImage()],
   },
   twitter: { card: "summary_large_image" },
   // The name under the icon when the site is pinned to an iPhone home screen.
-  appleWebApp: { title: SITE_NAME },
+  appleWebApp: { title: siteName() },
   // The site stays in English: browsers do not offer to translate it (owner,
   // 2026-12-26). The faces have no Vietnamese, and a translated page swaps the
   // text nodes the masks and letter splits hold on to.
   other: { google: "notranslate" },
-};
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -43,12 +48,13 @@ export const viewport: Viewport = {
   themeColor: tokens.color.bg,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const now = await loadContent();
   return (
     // The inline script below writes the board's unit and the first-paint
     // hold onto <html> before React arrives; those two attributes are meant
     // to differ from the server's markup.
-    <html lang="en" translate="no" suppressHydrationWarning>
+    <html lang="en" translate="no" data-content={now?.sha ?? BUILT_SHA} suppressHydrationWarning>
       <head>
         {/* Every face, so none is first asked for mid-scroll (lib/fonts.ts). */}
         {FACES.map((f) => (
@@ -133,6 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <ContentNow now={now}>
         <RootScale />
         <Anchors />
         <SmoothScroll />
@@ -143,6 +150,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClickTracking />
         <OwnerDeployStatus />
         <SiteAnalytics />
+        </ContentNow>
       </body>
     </html>
   );

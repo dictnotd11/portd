@@ -7,12 +7,15 @@
 //      CMS does not know (it would be lost at the next save), a required field
 //      with nothing in it, words longer than the field's max;
 //   3. a field shows nowhere (no data-field), or a data-field names no field.
+//   4. a module works something out from the content once and keeps it: the
+//      content changes under a running site (lib/contentNow.ts).
 // Not looked at: aria-label (read aloud, not seen), the owner's own tools and
 // /lab, and drawings that are part of the design (/figma/*.svg).
 // Run after scripts/sections.mjs, which writes design/sections.json.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
+import { problemsIn } from "./content-rules.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const problems = [];
@@ -73,29 +76,40 @@ for (const file of [...site, "lib/sitemap.ts", "lib/site.ts", "app/manifest.ts"]
   walk(src);
 }
 
+// ── 4. Content kept from when a module loaded ─────────────────────────────
+const sources = [...site, ...[...readdirSync(join(root, "lib")).map((f) => `lib/${f}`), ...["components/sections", "components/sections/mobile"].flatMap((d) => readdirSync(join(root, d)).map((f) => `${d}/${f}`))].filter((f) => /[^.]\.ts$/.test(f))]
+  .map((file) => ts.createSourceFile(file, readFileSync(join(root, file), "utf8"), ts.ScriptTarget.Latest, true));
+/** Every name that changes with the content: `let x = fromContent(…)`, and what makes the Go to row. */
+const alive = new Set(["raw", "goTo"]);
+const tops = (src) => src.statements.filter(ts.isVariableStatement).flatMap((s) => [...s.declarationList.declarations]);
+const renewed = (d) => d.initializer && ts.isCallExpression(d.initializer) && d.initializer.expression.getText() === "fromContent";
+for (const src of sources) for (const d of tops(src)) if (renewed(d)) alive.add(d.name.getText());
+for (const src of sources) {
+  // Only names this file has from elsewhere, or renews itself: `intro` is also an entrance (lib/reveal.ts).
+  const mine = new Set(tops(src).filter(renewed).map((d) => d.name.getText()));
+  for (const s of src.statements) if (ts.isImportDeclaration(s) && !/reveal"$/.test(s.moduleSpecifier.getText()) && s.importClause?.namedBindings && ts.isNamedImports(s.importClause.namedBindings))
+    for (const e of s.importClause.namedBindings.elements) if (alive.has((e.propertyName ?? e.name).text)) mine.add(e.name.text);
+  const uses = (n) => (ts.isFunctionLike(n) ? null : ts.isIdentifier(n) && mine.has(n.text) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n) ? n.text : ts.forEachChild(n, uses) ?? null);
+  for (const d of tops(src)) {
+    if (!d.initializer || renewed(d) || src.fileName === "lib/contentNow.ts") continue;
+    // A function run on the spot is worked out on the spot too.
+    let from = d.initializer;
+    if (ts.isCallExpression(from) && ts.isParenthesizedExpression(from.expression) && ts.isFunctionLike(from.expression.expression)) from = from.expression.expression.body;
+    const name = uses(from);
+    if (name) problems.push(`${src.fileName}: ${d.name.getText()} keeps ${name} as it was when the module loaded, and a Save would not reach it: let ${d.name.getText()} = fromContent(() => …) (lib/contentNow.ts), or read it inside the component`);
+  }
+}
+
 // ── 2. The files in content/ against the spec ──────────────────────────────
 for (const [id, all] of Object.entries(entries)) {
   const at = `content/${id}.json`;
   if (!existsSync(join(root, at))) { problems.push(`${at} is missing: the CMS has an entry for it`); continue; }
-  const check = (value, key, here) => {
-    const f = all[key];
-    if (f.type === "object" || f.type === "list") {
-      const kids = Object.keys(all).filter((k) => k.startsWith(`${key}.`) && !k.slice(key.length + 1).includes("."));
-      const rows = f.type === "list" ? (value ?? []) : [value ?? {}];
-      rows.forEach((row, i) => group(row, kids, f.type === "list" ? `${here}[${i + 1}]` : here));
-      return;
-    }
-    const empty = value === undefined || value === null || (typeof value === "string" && !value.trim());
-    if (empty && f.required !== false) problems.push(`${at}: ${here} (${f.label}) is empty and the CMS requires it`);
-    if (f.type === "text" && f.max && String(value ?? "").length > f.max) problems.push(`${at}: ${here} (${f.label}) is ${value.length} characters, the most that fits is ${f.max}`);
-    if (f.type === "image" && value && !existsSync(join(root, "public", value))) problems.push(`${at}: ${here} points at ${value}, which is not in public/`);
-  };
-  const group = (obj, keys, here) => {
-    const names = new Map(keys.map((k) => [k.slice(k.lastIndexOf(".") + 1), k]));
-    for (const k of Object.keys(obj)) if (!names.has(k)) problems.push(`${at}: ${here ? `${here}.` : ""}${k} is not a field in design/site.yaml, the CMS would drop it at the next save`);
-    for (const [name, k] of names) check(obj[name], k, here ? `${here}.${name}` : name);
-  };
-  group(JSON.parse(readFileSync(join(root, at), "utf8")), Object.keys(all).filter((k) => !k.includes(".")), "");
+  for (const p of problemsIn(JSON.parse(readFileSync(join(root, at), "utf8")), all, (path) => existsSync(join(root, "public", path)))) {
+    if (p.what === "unknown") problems.push(`${at}: ${p.here} is not a field in design/site.yaml, the CMS would drop it at the next save`);
+    if (p.what === "empty") problems.push(`${at}: ${p.here} (${p.label}) is empty and the CMS requires it`);
+    if (p.what === "long") problems.push(`${at}: ${p.here} (${p.label}) is longer than fits: ${p.said} characters`);
+    if (p.what === "missing") problems.push(`${at}: ${p.here} points at ${p.said}, which is not in public/`);
+  }
 }
 for (const f of readdirSync(join(root, "content"))) if (!entries[f.replace(/\.json$/, "")]) problems.push(`content/${f} has no entry in the CMS`);
 

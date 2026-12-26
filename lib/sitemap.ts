@@ -5,7 +5,7 @@
  * (/keystatic → 00 · Chung → Nav).
  */
 
-import site from "@/content/site.json";
+import { raw } from "./contentNow";
 
 export type PageId = "home" | "archive" | "works" | "detail";
 
@@ -19,9 +19,9 @@ export type Page = {
 };
 
 export const PAGES: Record<PageId, Page> = {
-  home: { path: "/", label: site.nav.home, parent: null },
-  archive: { path: "/collect", label: site.nav.archive, parent: null },
-  works: { path: "/works", label: site.nav.works, parent: null },
+  home: { path: "/", get label() { return raw.site.nav.home; }, parent: null },
+  archive: { path: "/collect", get label() { return raw.site.nav.archive; }, parent: null },
+  works: { path: "/works", get label() { return raw.site.nav.works; }, parent: null },
   detail: { path: "/works/[slug]", label: null, parent: "works" },
 };
 

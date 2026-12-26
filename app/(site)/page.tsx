@@ -3,11 +3,13 @@ import Desktop from "@/components/Desktop";
 import KeepPlace from "@/components/KeepPlace";
 import Mobile from "@/components/Mobile";
 import Preloader from "@/components/Preloader";
+import { loadContent } from "@/lib/contentServer";
 import RailTuner from "@/components/works/RailTuner";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default function Page() {
+export default async function Page() {
+  await loadContent();
   return (
     <main id="home">
       <Desktop />

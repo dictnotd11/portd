@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { words } from "@/lib/content";
-import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { shareImage, siteName } from "@/lib/site";
+import { loadContent } from "@/lib/contentServer";
 import Gallery from "@/components/sections/Gallery";
 import GalleryMobile from "@/components/sections/mobile/GalleryMobile";
 import RailTuner from "@/components/works/RailTuner";
 
-const { title: TITLE, description: ABOUT } = words.gallery.seo;
-
-export const metadata: Metadata = {
-  title: TITLE,
-  description: ABOUT,
-  alternates: { canonical: "/works" },
-  openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: SITE_NAME, images: [SHARE_IMAGE] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  await loadContent();
+  const { title, description } = words.gallery.seo;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/works" },
+    openGraph: { title, description, type: "website", siteName: siteName(), images: [shareImage()] },
+  };
+}
 
 /** The Works page: one held section per board, only one of them shown. */
-export default function WorksPage() {
+export default async function WorksPage() {
+  await loadContent();
   return (
     <main>
       <div className="deskStage">

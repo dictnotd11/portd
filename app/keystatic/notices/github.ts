@@ -1,6 +1,10 @@
 // GitHub and Vercel signals the notices read. No Vercel token is needed:
 // Vercel writes each build's result onto the commit as a GitHub status, and
-// the site itself says which commit it serves (/api/cms/live).
+// the site itself says which commit it serves (/api/cms/live). A save of
+// content goes up without a build (publish, below); one of numbers or names
+// (the tuning panels, /map) still waits for Vercel.
+
+import type { Published } from "../../../lib/contentServer";
 
 export const REPO = "dictnotd11/portd";
 export const BRANCH = "main";
@@ -38,10 +42,31 @@ export async function gh<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function liveSha(): Promise<string | null> {
+/** What the site serves: the commit it was built from, the one its content is from, and whether its code is that one's too. */
+export type Live = { sha: string; content: string; whole: boolean };
+
+/** Null where there is no deployment (a computer). */
+export async function liveNow(): Promise<Live | null> {
   const res = await rawFetch(`/api/cms/live?t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) return null;
-  return ((await res.json()) as { sha: string | null }).sha;
+  const now = (await res.json()) as { sha: string | null; content: string; whole: boolean };
+  return now.sha ? { sha: now.sha, content: now.content, whole: now.whole } : null;
+}
+
+/** Asks the site to take the content of the commit a save has just made (app/api/cms/publish). */
+export async function publish(sha: string): Promise<Published | { state: "local" }> {
+  const res = await rawFetch("/api/cms/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sha }) });
+  if (!res.ok) throw new Error(`publish: HTTP ${res.status}`);
+  return res.json();
+}
+
+/** The pages a reader starts from. */
+const FRONT = ["/", "/works", "/collect"];
+
+/** True when the pages themselves, as a reader gets them, carry the content of `sha`. */
+export async function pagesShow(sha: string): Promise<boolean> {
+  const all = await Promise.all(FRONT.map(async (p) => (await rawFetch(p, { cache: "no-store" })).text()));
+  return all.every((html) => html.includes(`data-content="${sha}"`));
 }
 
 export async function headCommit(): Promise<{ sha: string; at: number }> {
@@ -53,7 +78,7 @@ export async function headSha(): Promise<string> {
   return (await headCommit()).sha;
 }
 
-/** True when `sha` is already part of what `live` serves. */
+/** True when `sha` is `live` or came before it. */
 export async function includedIn(sha: string, live: string): Promise<boolean> {
   if (sha === live) return true;
   const c = await gh<{ status: string }>(`/repos/${REPO}/compare/${sha}...${live}`);
@@ -100,8 +125,8 @@ export const STEPS = ["Đã lưu lên GitHub", "Vercel nhận bản lưu", "Buil
 export const stepOf = (phase: Phase) =>
   ({ queued: 1, building: 2, switching: 3, live: 4, failed: 2, canceled: 2 })[phase];
 
-export async function phaseOf(sha: string, live: string): Promise<{ phase: Phase; build: BuildState }> {
-  if (await includedIn(sha, live)) return { phase: "live", build: { state: "success" } };
+export async function phaseOf(sha: string, live: Live): Promise<{ phase: Phase; build: BuildState }> {
+  if (await includedIn(sha, live.whole ? live.content : live.sha)) return { phase: "live", build: { state: "success" } };
   const build = await buildOf(sha);
   const phase: Phase =
     build.state === "none"

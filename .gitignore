@@ -23,6 +23,7 @@ design/sections.json
 
 # Hashes of public/content pictures, written by scripts/content-versions.mjs before dev and build.
 lib/contentVersions.json
+lib/builtFiles.json
 
 # Smaller copies of the projects' pictures and their list, written by the same script.
 public/sized

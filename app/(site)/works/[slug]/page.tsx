@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Detail from "@/components/sections/Detail";
 import DetailMobile from "@/components/sections/mobile/DetailMobile";
-import { SITE_NAME } from "@/lib/site";
+import { siteName } from "@/lib/site";
+import { loadContent } from "@/lib/contentServer";
 import { numberOf, works } from "@/lib/content";
 
 /**
@@ -27,19 +28,21 @@ const find = (slug: string) => {
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await loadContent();
   const i = find((await params).slug);
   if (i < 0) return {};
   const w = works[i];
   const intro = w.intro && !/^\(.*\)$/.test(w.intro) ? w.intro : `${w.title}, a project by Ngan Nguyen (Dict).`;
   return {
-    title: `${w.title} — ${SITE_NAME}`,
+    title: `${w.title} — ${siteName()}`,
     description: intro,
     alternates: { canonical: w.href },
-    openGraph: { title: `${w.title} — ${SITE_NAME}`, description: intro, images: [w.gallery[0]] },
+    openGraph: { title: `${w.title} — ${siteName()}`, description: intro, images: [w.gallery[0]] },
   };
 }
 
 export default async function WorkPage({ params }: Props) {
+  await loadContent();
   const i = find((await params).slug);
   if (i < 0) notFound();
   return (

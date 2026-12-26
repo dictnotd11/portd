@@ -1,3 +1,4 @@
+import { fromContent } from "@/lib/contentNow";
 import { Picture } from "@/components/Picture";
 import { bio, services, words } from "@/lib/content";
 
@@ -76,7 +77,7 @@ export const SVC = {
  * into the section's markup so the one piece of motion code that drives this
  * board drives the phone's as well. See lib/track.ts.
  */
-export const SVC_GEO: TrackGeo = {
+export let SVC_GEO: TrackGeo = fromContent(() => ({
   x0: SVC.x0,
   pitch: SVC.pitch,
   home: SVC.home,
@@ -95,10 +96,10 @@ export const SVC_GEO: TrackGeo = {
   lead: SVC.lead,
   tail: SVC.tail,
   read: SVC.read,
-};
+}), (x) => (SVC_GEO = x));
 
 /** How much of the page's scroll the section holds on to. */
-export const SVC_RUN = run(SVC_GEO);
+export let SVC_RUN: number = fromContent(() => run(SVC_GEO), (x) => (SVC_RUN = x));
 
 export default function Services({ top }: { top: number }) {
   return (

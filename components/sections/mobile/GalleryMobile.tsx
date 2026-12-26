@@ -1,5 +1,6 @@
 "use client";
 
+import { fromContent } from "@/lib/contentNow";
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, socials, words, works } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -18,7 +19,7 @@ import { WORKS_NAV } from "../Gallery";
 import { fontsReady } from "@/lib/fonts";
 
 const RUN = tokens.motion.rail.phoneRun;
-export const GALLERY_RUN_PHONE = runOf(RUN, works.length);
+export let GALLERY_RUN_PHONE: number = fromContent(() => runOf(RUN, works.length), (x) => (GALLERY_RUN_PHONE = x));
 
 /** The two rows of links: the frame's slots, which the nav row's flex already draws. */
 const ROW = { left: 92.4, width: 273.6 } as const;

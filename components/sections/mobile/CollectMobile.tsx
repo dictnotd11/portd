@@ -1,5 +1,6 @@
 "use client";
 
+import { fromContent } from "@/lib/contentNow";
 import { useRef, type RefObject } from "react";
 import { collectItems, numberOf, partOf, words } from "@/lib/content";
 import { useColumn } from "@/lib/useColumn";
@@ -21,12 +22,12 @@ import { ARCHIVE_NAV, DEPTH, Lines, Pic, SHAPES, dateOf, picturesOf, useCollectE
  */
 type Piece = "copy" | "poster" | "one" | "two" | "portrait" | "tall" | "three" | "wide" | "story" | "bleed";
 const ALL: Piece[] = ["copy", "poster", "one", "two", "portrait", "tall", "three", "wide", "story", "bleed"];
-const PIECES = collectItems.flatMap((w, i) => ALL.filter((k) => k !== "story" || w.story).map((kind) => ({ kind, i })));
-const SLIDES = PIECES.map((p) => p.i);
-const STARTS = PIECES.flatMap((p, n) => (p.kind === "copy" ? [n] : []));
+let PIECES: { kind: Piece; i: number }[] = fromContent(() => collectItems.flatMap((w, i) => ALL.filter((k) => k !== "story" || w.story).map((kind) => ({ kind, i }))), (x) => (PIECES = x));
+let SLIDES: number[] = fromContent(() => PIECES.map((p) => p.i), (x) => (SLIDES = x));
+let STARTS: number[] = fromContent(() => PIECES.flatMap((p, n) => (p.kind === "copy" ? [n] : [])), (x) => (STARTS = x));
 const FULL = (kind: Piece) => kind === "tall" || kind === "bleed";
 const { enterAt, bleedAt } = tokens.motion.collect;
-const ENTER_AT = PIECES.map((p) => (FULL(p.kind) ? bleedAt : enterAt));
+let ENTER_AT: number[] = fromContent(() => PIECES.map((p) => (FULL(p.kind) ? bleedAt : enterAt)), (x) => (ENTER_AT = x));
 
 const HEADING = { color: "var(--color-heading)" } as const;
 const D = DEPTH.phone;

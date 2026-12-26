@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { liveSha, phaseOf, short, STEPS, stepOf, type Phase } from "../keystatic/notices/github";
+import { liveNow, phaseOf, short, STEPS, stepOf, type Phase } from "../keystatic/notices/github";
 import { applyEdits, keyOf, saveEdits, SignedOut, type Edit, type Prop } from "./save";
 
 // ── Data shapes (design/sections.json, written from design/site.yaml, and design/map.json)
@@ -641,7 +641,7 @@ function SaveBar({
     let stop = false;
     const tick = async () => {
       try {
-        const live = await liveSha();
+        const live = await liveNow();
         if (!live) return;
         const { phase } = await phaseOf(save.sha, live);
         if (stop) return;

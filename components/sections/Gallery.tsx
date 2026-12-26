@@ -1,8 +1,9 @@
 "use client";
 
+import { fromContent } from "@/lib/contentNow";
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, words, worksPhoto } from "@/lib/content";
-import { goTo } from "@/lib/sitemap";
+import { goTo, type GoTo } from "@/lib/sitemap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
@@ -20,10 +21,10 @@ import { fontsReady } from "@/lib/fonts";
 
 const RUN = tokens.motion.rail.desktopRun;
 /** Scroll the page holds while the deck runs through every project. */
-export const GALLERY_RUN = runOf(RUN, works.length);
+export let GALLERY_RUN: number = fromContent(() => runOf(RUN, works.length), (x) => (GALLERY_RUN = x));
 
 /** The Works page's nav: you are on WORKS, so it is the grey one (lib/sitemap.ts). */
-export const WORKS_NAV = goTo("works");
+export let WORKS_NAV: GoTo[] = fromContent(() => goTo("works"), (x) => (WORKS_NAV = x));
 
 /**
  * The Works page as drawn at 1440 (Figma 39:140).

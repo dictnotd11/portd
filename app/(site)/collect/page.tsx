@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { words } from "@/lib/content";
-import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { shareImage, siteName } from "@/lib/site";
+import { loadContent } from "@/lib/contentServer";
 import Collect from "@/components/sections/Collect";
 import CollectMobile from "@/components/sections/mobile/CollectMobile";
 
 // The page has one name everywhere: Archive (docs/SITEMAP.md).
-const { title: TITLE, description: ABOUT } = words.collect.seo;
-
-export const metadata: Metadata = {
-  title: TITLE,
-  description: ABOUT,
-  alternates: { canonical: "/collect" },
-  openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: SITE_NAME, images: [SHARE_IMAGE] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  await loadContent();
+  const { title, description } = words.collect.seo;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/collect" },
+    openGraph: { title, description, type: "website", siteName: siteName(), images: [shareImage()] },
+  };
+}
 
 /** The Collect page (10 · Collect): one strip per board, only one of them shown. */
-export default function CollectPage() {
+export default async function CollectPage() {
+  await loadContent();
   return (
     <main>
       <div className="deskStage">

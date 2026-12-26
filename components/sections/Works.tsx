@@ -1,3 +1,4 @@
+import { fromContent } from "@/lib/contentNow";
 import { tokens } from "@/lib/tokens";
 import { words, works } from "@/lib/content";
 import { canvasOf } from "@/lib/pictures";
@@ -37,7 +38,7 @@ const SLOT = { w: 266.68, h: 148.755 } as const;
 export const WORKS = tokens.motion.reel.desktopRun;
 
 /** How much of the page's scroll the section holds on to. */
-export const WORKS_RUN = reelRun({ ...WORKS, count: works.length } as ReelGeo);
+export let WORKS_RUN: number = fromContent(() => reelRun({ ...WORKS, count: works.length } as ReelGeo), (x) => (WORKS_RUN = x));
 
 /**
  * How the thumbnails arrive, in seconds.
@@ -59,7 +60,7 @@ export const PITCH = 215.232 / 2 + 420 + SLOT.w / 2;
 export const SMALL = 215.232 / SLOT.w;
 
 /** The reel as the score reads it, written into the section's markup. */
-export const WORKS_GEO: ReelGeo = {
+export let WORKS_GEO: ReelGeo = fromContent(() => ({
   pitch: PITCH,
   small: SMALL,
   count: works.length,
@@ -69,7 +70,7 @@ export const WORKS_GEO: ReelGeo = {
   hold: WORKS_IN.hold,
   spread: WORKS_IN.spread,
   stagger: WORKS_IN.stagger,
-};
+}), (x) => (WORKS_GEO = x));
 
 /**
  * The slots the reel draws: every project, plus a wrap-around copy of the last

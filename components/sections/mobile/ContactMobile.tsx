@@ -1,3 +1,4 @@
+import { fromContent } from "@/lib/contentNow";
 import { socials, words } from "@/lib/content";
 import { r } from "@/lib/px";
 import RedButton from "@/components/RedButton";
@@ -7,17 +8,17 @@ import NoteCard, { type Note } from "./NoteCard";
 const CARD: Note = { x: 100, y: 4851, w: 250, h: 260, deg: 3, tone: "var(--color-cream)", from: 21, addr: 60, body: 139, text: 208 };
 
 /** The headline's first line in the phone's two: This could / be a. */
-const FIRST = words.contact.headline.big1.split(/\s+/);
-const COULD = FIRST.slice(0, Math.ceil(FIRST.length / 2)).join(" ");
-const BE_A = FIRST.slice(Math.ceil(FIRST.length / 2)).join(" ");
+let FIRST: string[] = fromContent(() => words.contact.headline.big1.split(/\s+/), (x) => (FIRST = x));
+let COULD: string = fromContent(() => FIRST.slice(0, Math.ceil(FIRST.length / 2)).join(" "), (x) => (COULD = x));
+let BE_A: string = fromContent(() => FIRST.slice(Math.ceil(FIRST.length / 2)).join(" "), (x) => (BE_A = x));
 
 /**
  * GoodBye is Bye here, on the line with "be a" (Figma Port 2028 › Update › Home,
  * 112:825, 2026-12-26). A word with no capital inside it has no short form and
  * stands on a line of its own.
  */
-const GOODBYE = words.contact.headline.big2;
-const BYE = GOODBYE.split(/(?=[A-Z])/).pop() ?? GOODBYE;
+let GOODBYE: string = fromContent(() => words.contact.headline.big2, (x) => (GOODBYE = x));
+let BYE: string = fromContent(() => GOODBYE.split(/(?=[A-Z])/).pop() ?? GOODBYE, (x) => (BYE = x));
 
 export default function ContactMobile({ top }: { top: number }) {
   const y = (v: number) => r(v - 4641.91);

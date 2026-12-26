@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · CMS: a Save shows on the website in seconds, without a build (H34)
+- Changed: **CMS › Lưu**. The website reads the content from GitHub when the CMS saves, instead of being built again (docs/STANDARDS.md › CMS). The notice follows three steps and says đã cập nhật only when the pages themselves carry the save; a file with a wrong field is refused by name, and the website keeps what it had. New pictures show at once as uploaded, their light copies after the build. Vercel builds only for code, tokens, the spec and new pictures.
+- Commits: see this push.
+- Checked (group H: H17 to H33 where the CMS and the pages meet; groups A to K by the comparison), production build, Chromium. Old site against new, and against a build from an older commit that takes today's content from GitHub, at 1440 × 900 and 390 × 844, on Home, Works, Archive, two projects and the 404: same words, places, links, heights, titles, scroll runs; no page errors with motion on. Saves on a real branch: reorder with a name changed and one item fewer on the three pages after 0.9 s, put back after 0.5 s; an empty name refused, the website unchanged. GitHub cut off: pages stay; cut off right after a save: the build's own content, today's again a minute later. The owner's four saves of 2026-12-27 replayed through the skip rule: none would build. Not run: Firefox, WebKit, a save signed in to the live CMS.
+- Effect: + a Save is seen in seconds instead of 42 to 56, and saves in a row no longer queue for Vercel. − the website now depends on GitHub answering at the moment of a save (it keeps the last content if not); code must not keep content in a module constant, which cms:check now stops.
+
 ## 2026-12-26 · Archive: pictures fade in, and drift less (K20, K21)
 - Changed: on the Archive, both boards, every picture fades in over 0.6 s instead of being uncovered by an edge; when each starts is as before. The pictures' parallax is about a third smaller: Ảnh Collect 90 → 60 px, Ảnh Collect 2 60 → 40, the small pictures 30 / 70 → 20 / 46, the pan inside a frame 7% → 5% (phone 6% → 4%). The date and the big text drift as before. New token `motion.collect.enter.fade`; `intro()` takes `figureFade` in its cues, other pages are unchanged.
 - Commits: see this push.
