@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2026-12-27 · Archive: Founder DNA, the owner's pictures from Figma, in the order of the Figma numbers
+- Changed: **Danh sách Collect**. New item 3, Founder DNA, with Ảnh Collect, Ảnh Collect 2 and the seven Ảnh theo khung of the owner's frame (Figma Update › Collect Detail, 117:2864). The order follows the numbers on the frames: Ha An Huy (01), Ngon Dang (04), Founder DNA (05), Phe La (06), UpYouth (07); Medisync (02) and Whine Typeface (03) are not on the site, so the site counts 01 to 05. Phe La's and UpYouth's pictures moved one folder down with them. Ảnh Collect 2 has 16% more background for the pan. The big paragraph is the frame's own sentence, in the English already corrected on the site; intro and note are still the sample copy.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium: every panel of the new item, the end of Ngon Dang and the start of Phe La at 1440 × 800, 390 × 844, 820 × 1180; no sideways overflow, no page errors, no picture missing. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + four projects of the Archive are now real in pictures. − Founder DNA's intro and note wait for the owner, and UpYouth still has its older pictures.
+
 ## 2026-12-27 · CMS: a Save shows on the website in seconds, without a build (H34)
 - Changed: **CMS › Lưu**. The website reads the content from GitHub when the CMS saves, instead of being built again (docs/STANDARDS.md › CMS). The notice follows three steps and says đã cập nhật only when the pages themselves carry the save; a file with a wrong field is refused by name, and the website keeps what it had. New pictures show at once as uploaded, their light copies after the build. Vercel builds only for code, tokens, the spec and new pictures.
 - Commits: 0dce005 (PR 38).
