@@ -9,6 +9,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { useCrossed } from "@/lib/useCrossed";
 import { intro } from "@/lib/reveal";
 import { headAway } from "@/lib/headAway";
+import { pagerHover } from "@/lib/pagerHover";
 import { fontsReady } from "@/lib/fonts";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
@@ -83,6 +84,12 @@ export default function Detail({ index }: { index: number }) {
     const el = section.current;
     if (!el || el.offsetParent === null) return;
     const still = prefersReducedMotion();
+    // Come from another project: the count is standing over the pink already
+    // (lib/coverCount.ts) and stays put, so it has no entrance of its own.
+    if (document.documentElement.classList.contains("arrivingCount")) {
+      el.querySelectorAll("[data-count] [data-reveal]").forEach((n) => n.removeAttribute("data-reveal"));
+      el.querySelectorAll("[data-count] [data-fig]").forEach((n) => n.setAttribute("data-still", ""));
+    }
     let cleanup: (() => void) | undefined;
     let away: (() => void) | undefined;
     let cancelled = false;
@@ -102,6 +109,14 @@ export default function Detail({ index }: { index: number }) {
     };
   }, [crossed]);
 
+  // Over PREV. / NEXT's thumbnail: a still pink circle and the project's name
+  // beside it (lib/pagerHover.ts).
+  useEffect(() => {
+    const el = section.current;
+    if (!el || el.offsetParent === null) return;
+    return pagerHover(el);
+  }, []);
+
   const pager = (which: "prev" | "next") => {
     const j = which === "prev" ? prev : next;
     const o = works[j];
@@ -110,10 +125,11 @@ export default function Detail({ index }: { index: number }) {
       <div
         className="pdPager"
         data-block="pager"
+        data-side={which}
         style={{ left: r(right ? 1281 : 64), bottom: r(PAGER_BOTTOM), width: r(95), alignItems: right ? "flex-end" : "flex-start" }}
       >
         <p className="pdTrim" data-reveal="micro" style={{ textAlign: right ? "right" : "left" }}>
-          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail} block="buttons" field={right ? "detail.next" : "detail.prev"}>
+          <RedButton href={o.href} track={`${right ? "NEXT" : "PREV."} · ${o.title}`} pageName={o.head} pageTail={o.tail} pageCount={numberOf(j)} block="buttons" field={right ? "detail.next" : "detail.prev"}>
             {right ? words.detail.next : words.detail.prev}
           </RedButton>
         </p>
@@ -121,9 +137,10 @@ export default function Detail({ index }: { index: number }) {
           className="pdThumb"
           href={o.href}
           data-fig="up"
-          data-cursor-label={o.title}
+          data-pager-name={o.title}
           data-page-name={o.head}
           data-page-tail={o.tail}
+          data-page-count={numberOf(j)}
           data-click={`${right ? "NEXT" : "PREV."} · ${o.title}`}
           aria-label={`${right ? "Next" : "Previous"} project: ${o.title}`}
           style={{ width: r(95), height: r(53) }}
@@ -143,7 +160,7 @@ export default function Detail({ index }: { index: number }) {
             {words.detail.headline.big2}<span className="sr-only">: {w.title}</span>
           </h1>
 
-          <div className="pdCount" aria-label={`Project ${index + 1} of ${works.length}`} style={{ right: r(63.5), top: r(44), gap: r(13) }}>
+          <div className="pdCount" data-count aria-label={`Project ${index + 1} of ${works.length}`} style={{ right: r(63.5), top: r(44), gap: r(13) }}>
             <p className="pdTrim d160" data-reveal="display" aria-hidden>{numberOf(index)}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/detail-slash.svg" alt="" aria-hidden data-fig style={{ width: r(31.5), height: r(96) }} />

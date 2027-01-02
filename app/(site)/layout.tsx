@@ -112,7 +112,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               "if(typeof o.name==='string')e.style.setProperty('--cover-name',JSON.stringify(o.name));" +
               // A project's name: its second line, in Swear, and the scale it was drawn at.
               "if(typeof o.tail==='string'&&o.tail){e.classList.add('arrivingProject');e.style.setProperty('--cover-tail',JSON.stringify(o.tail));" +
-              "if(typeof o.k==='number'&&o.k>0)e.style.setProperty('--cover-k',String(o.k));}}}}catch(_){}" +
+              "if(typeof o.k==='number'&&o.k>0)e.style.setProperty('--cover-k',String(o.k));}" +
+              // From one project to another: the next number and the total,
+              // drawn over the pink where the count stands (lib/coverCount.ts).
+              "if(typeof o.count==='string'&&typeof o.total==='string'){e.classList.add('arrivingCount');e.style.setProperty('--cover-count',JSON.stringify(o.count));e.style.setProperty('--cover-total',JSON.stringify(o.total));}}}}catch(_){}" +
               // ExtraPoster used to leave the page once passed and noted it
               // here; it stays now (owner, 2026-12-20). Clear an old note.
               "try{sessionStorage.removeItem('portd:flightGone');}catch(_){}" +
