@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · ExtraPoster: a poster keeps one bend all the way across (I14)
+- Changed: on Home, both boards. The frame draws the four posters in turn hollow, arched, hollow, arched, and each poster took the bend of every place it passed, so it was turned over three times on its way across and nodded as the reader scrolled. Now every other poster is hollow and the rest arched, and each stays so from the right edge to the left. In the frame's own places the picture is the frame's. Where a poster passes a place drawn with the other bend it is turned a little (`OTHER_BEND`, `lib/flight.ts`) so neighbours do not touch.
+- Commits: see this push.
+- Checked (group I: I1–I14), production build, Chromium. Trackpad-like swipes, sharpest change of a poster's corners from frame to frame: 10.7 → 5.3 px at 1440 × 900, 9.7 → 3.1 px at 390 × 664. Neighbouring posters overlapping in the window at 61 places of the run: none at 1440 × 900, 390 × 664, 2560 × 1080. Seen frame by frame through the run at 1440 × 900 and 390 × 664. I12's measures (wheel down and up), part-way still, the S at the end, the hold, 7 set-ups with reduced motion among them: right, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real trackpad or iPhone; text:audit, layout:probe (no type or layout changed).
+- Effect: + the posters glide across as one waving ribbon. − a place on the line no longer shows one fixed bend: it alternates with the poster passing it.
+
 ## 2027-01-02 · ExtraPoster: a swipe no longer throws the posters over (I13)
 - Changed: on Home, both boards. The speed of the scroll used to tip and curl every poster on top of the line's own bends, and let them fall back between two swipes. Now a poster's shape depends only on where it is on the line. The Works page and the flutter at the end of the run are untouched.
 - Commits: see this push.

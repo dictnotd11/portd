@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { posters } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { flightPose, type FlightPath } from "./flight";
+import { flightPose, type Bend, type FlightPath } from "./flight";
 import type { Pose } from "./paper3d";
 import { paperMesh } from "./paper3d";
 import { makePainter } from "./railGL";
@@ -117,9 +117,12 @@ export function useFlight(
     ro.observe(el);
 
     const DESIGN = 3;
+    /** Every other poster is arched, and stays so all the way (bug I14); at DESIGN this is the frame. */
+    const bendOf = (m: number): Bend => (((DESIGN - m) % 2 + 2) % 2) as Bend;
+    const BENDS: Bend[] = [0, 1];
     /** A poster's pose at place u, with the size contrast applied (motion.flight.contrast). */
-    const poseOf = (u: number): Pose => {
-      const pose = flightPose(u, path);
+    const poseOf = (u: number, bend: Bend): Pose => {
+      const pose = flightPose(u, path, bend);
       if (!reduced && railTuning.flightContrast > 0) {
         const d = (pose.x - W / 2) / (W / 2);
         pose.s /= 1 + railTuning.flightContrast * d * d;
@@ -144,21 +147,20 @@ export function useFlight(
       const n = path.slots.length;
       let from = -6, to = n + 5;
       for (let u = -6; u <= n + 5; u += 0.01) {
-        if (paperMesh(poseOf(u), focal).x0 > x1) from = u; else break;
+        if (BENDS.every((b) => paperMesh(poseOf(u, b), focal).x0 > x1)) from = u; else break;
       }
       for (let u = n + 5; u >= -6; u -= 0.01) {
-        if (paperMesh(poseOf(u), focal).x1 < x0) to = u; else break;
+        if (BENDS.every((b) => paperMesh(poseOf(u, b), focal).x1 < x0)) to = u; else break;
       }
       // Where a poster is half out past the left edge: its middle on the edge.
       let half = to;
       for (let u = 0; u <= to; u += 0.01) {
-        const m = paperMesh(poseOf(u), focal);
-        if ((m.x0 + m.x1) / 2 < x0) { half = u; break; }
+        if (BENDS.every((b) => { const m = paperMesh(poseOf(u, b), focal); return (m.x0 + m.x1) / 2 < x0; })) { half = u; break; }
       }
       // Where a poster is wholly left of Skills (path.copyLeft).
       let clear = to;
       for (let u = 0; u <= to; u += 0.01) {
-        if (paperMesh(poseOf(u), focal).x1 < path.copyLeft) { clear = u; break; }
+        if (BENDS.every((b) => paperMesh(poseOf(u, b), focal).x1 < path.copyLeft)) { clear = u; break; }
       }
       SPAN = { from, to, half, clear };
       return SPAN;
@@ -340,7 +342,7 @@ export function useFlight(
       for (let m = 0; m < pics_.length; m++) {
         const u = at - m * gap;
         if (u <= SPAN.from || u >= SPAN.to) continue;
-        const pose = poseOf(u);
+        const pose = poseOf(u, bendOf(m));
         if (!reduced) {
           if (still > 0) flutter(pose, turns, m, pose.s / mid, still, railTuning.flightFlutter, I);
         }

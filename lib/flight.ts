@@ -16,8 +16,15 @@
  * the line on straight past its ends until the whole sheet is past the
  * screen's edge. Between slots the centre rides the line (plus each designed
  * sheet's small offset from it, handed smoothly on) and the size, turn and
- * curl pass smoothly from one designed pose to the next, so a sheet standing
- * in a slot is exactly the drawn one.
+ * roll pass smoothly from one designed pose to the next.
+ *
+ * ARCH AND HOLLOW (2027-01-02, bug I14)
+ * The frame draws the four sheets in turn hollow, arched, hollow, arched. A
+ * sheet that took each slot's bend as it came to it was turned over from one
+ * to the other three times on its way across. So a sheet keeps the bend it
+ * comes in with (`bend`: 0 hollow, slots 0 and 2; 1 arched, slots 1 and 3)
+ * and every other sheet has the other one: in the frame's own slots that is
+ * exactly the frame.
  *
  * Nothing fades and nothing is cut mid-page: a sheet comes in past the
  * screen's right edge and goes out past its left edge, and the canvas runs
@@ -62,6 +69,17 @@ const DESK_SLOTS: Pose[] = [
   { x: 437.86, y: 465.41, s: 0.9557, yaw: -0.1063, pitch: 0.3856, roll: -0.3895, cu: 0.7830, cv: -0.2548 },
   // bottom left, half past the board's edge (0.981)
   { x: 83.50, y: 664.45, s: 0.9882, yaw: -0.2790, pitch: -0.5580, roll: -0.5423, cu: 1.0055, cv: -0.4619 },
+];
+
+/**
+ * A slot taken with the other bend than the frame's (`bend`, flightPose):
+ * added to what lies between its two neighbours, found by script so that two
+ * posters side by side never touch on the desktop board, as with the frame's
+ * own bends. Slots 0 and 1, where they are biggest.
+ */
+const OTHER_BEND: Partial<Pose>[] = [
+  { yaw: 0.037, pitch: -0.017, roll: 0.01, cu: 0.09 },
+  { yaw: -0.1, cu: 0.125 },
 ];
 
 // Bigger than the frame draws them (owner, 2026-12-18), each about its own centre.
@@ -162,12 +180,17 @@ function nearestOn(T: Table, x: number, y: number) {
 
 // --- knots ---------------------------------------------------------------------
 
+/** Which way a sheet is bent the whole way across: 0 hollow, 1 arched. */
+export type Bend = 0 | 1;
+
 type Knots = {
   table: Table;
   /** Distance along the line of each knot, u = -1 … K. */
   s: number[];
   /** Pose at each knot; x and y are the offset from the line. */
   pose: Pose[];
+  /** The same knots with the bend of the hollow sheets, and of the arched ones. */
+  bent: [Pose[], Pose[]];
   /** How far a sheet ever reaches above and below the section. */
   rise: number;
   sink: number;
@@ -205,10 +228,34 @@ function knotsOf(path: FlightPath): Knots {
     return { s: end.s + dir * 8000, pose: end.pose };
   };
   const all = [walk(rel[0], -1), ...rel, walk(rel[rel.length - 1], 1)];
+  // A slot drawn with the other bend takes what lies between its neighbours.
+  const bentAs = (b: Bend) => {
+    const at = (i: number) => rel[i]?.pose;
+    const own = rel.map(({ pose }, i) => {
+      if (i % 2 === b) return pose;
+      const p = at(i - 1) ?? at(i + 1) ?? pose, q = at(i + 1) ?? p;
+      const mid = (k: "pitch" | "yaw" | "cu") => (p[k] + q[k]) / 2;
+      const o = OTHER_BEND[i] ?? {};
+      return {
+        ...pose,
+        pitch: mid("pitch") + (o.pitch ?? 0),
+        yaw: mid("yaw") + (o.yaw ?? 0),
+        cu: mid("cu") + (o.cu ?? 0),
+        roll: pose.roll + (o.roll ?? 0),
+      };
+    });
+    own.forEach((p, i) => {
+      const [ax, ay] = pointOn(T, rel[i].s);
+      reach({ ...p, x: ax + p.x, y: ay + p.y });
+    });
+    return [own[0], ...own, own[own.length - 1]];
+  };
+  const bent: [Pose[], Pose[]] = [bentAs(0), bentAs(1)];
   const k: Knots = {
     table: T,
     s: all.map((a) => a.s),
     pose: all.map((a) => a.pose),
+    bent,
     rise: Math.ceil(-top + 24),
     sink: Math.ceil(bottom - path.board.h + 24),
   };
@@ -252,9 +299,10 @@ export const slotsOf = (path: FlightPath) => path.slots.length;
  * The sheet's pose at place u. Past -1 and K (the places just off screen
  * with the designed lens) it carries on along the line at the end knots'
  * pace with the end pose held, so a flatter lens or a bigger sheet can still
- * be taken wholly off the screen.
+ * be taken wholly off the screen. With `bend` the sheet keeps that bend the
+ * whole way; without it, it is each slot's own as the frame draws it.
  */
-export function flightPose(u: number, path: FlightPath): Pose {
+export function flightPose(u: number, path: FlightPath, bend?: Bend): Pose {
   const K = knotsOf(path);
   const n = path.slots.length;
   const x = Math.max(-1, Math.min(n, u)) + 1;
@@ -264,7 +312,8 @@ export function flightPose(u: number, path: FlightPath): Pose {
     : u > n ? K.s[last] + (u - n) * (K.s[last] - K.s[last - 1])
     : monotone(K.s, x);
   const [ax, ay] = pointOn(K.table, s);
-  const pick = (f: (p: Pose) => number) => smooth(K.pose.map(f), x);
+  const poses = bend === undefined ? K.pose : K.bent[bend];
+  const pick = (f: (p: Pose) => number) => smooth(poses.map(f), x);
   return {
     x: ax + pick((p) => p.x),
     y: ay + pick((p) => p.y),
