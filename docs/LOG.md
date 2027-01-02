@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · Archive: Whine Typeface, the owner's pictures and words from Figma
+- Changed: **Danh sách Collect**, new item 3, Whine Typeface, from the owner's frame (Figma Update › Collect Detail, 117:2756), at its Figma number (03), so the site counts 01 to 07 as the frames do. Ngon Dang, Founder DNA, Phe La and UpYouth moved one place and one picture folder down, nothing else in them changed. Designs read whole have 16% more background for the pan (for the sign, more of its own photo above and below). Words are the frame's, with one missing space and two word forms put right.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium: every panel of the item, the end of MediSync and the start of Ngon Dang at 1440 × 800, 390 × 844, 820 × 1180; no sideways overflow, no page errors, no picture missing. Not run: Firefox, WebKit, a real iPhone or iPad, a save in the live CMS.
+- Effect: + all seven projects of the owner's frames are on the site, in their order. − Ảnh Collect of Whine is soft: the Figma file holds only a preview about 300 px wide of it, the original has to come from the owner. Its Chú thích is the sample sentence, as in the frame.
+
 ## 2027-01-02 · ExtraPoster: no jolt as the section comes up (I12)
 - Changed: on Home, both boards. Three causes, each measured. (1) With a mouse or trackpad the smooth scroll moved the page after the posters were drawn, so they stood a frame behind it, by a different amount each frame; it now goes first in the frame, on every page (`components/SmoothScroll.tsx`). (2) The held layer stops dead as it arrives, and every poster lost the page's speed in one frame; they now ease to rest over `motion.flight.arrive` of the layer's height (new token, 0.35). (3) Each poster's picture was decoded and sent to the GPU in the frame it came in; now all are, before the run (`warm` in `lib/railGL.ts`).
 - Commits: see this push.
