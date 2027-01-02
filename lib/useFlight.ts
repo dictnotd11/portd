@@ -202,6 +202,23 @@ export function useFlight(
       const run = q < 1 - E ? pace * q : 1 - (pace * (1 - q) * (1 - q)) / (2 * E);
       return SPAN.from + (endOf(count, gap) - SPAN.from) * run;
     };
+    /**
+     * How far below the layer the posters are drawn as it comes to be held,
+     * window px (2027-01-02, bug I12). The layer rides up with the page and
+     * stops dead; the posters are on it, so all of them lost the page's speed
+     * in one frame, a jolt just as the section arrives. Within `arrive` of
+     * that point, either side, they follow a curve that eases from the page's
+     * speed to rest and meets both ends. By the scroll alone, so the way back
+     * up is the same.
+     */
+    const ease = () => {
+      if (reduced) return 0;
+      const stickTop = parseFloat(getComputedStyle(board).top) || 0;
+      const left = sec.getBoundingClientRect().top - stickTop;
+      const B = tokens.motion.flight.arrive * board.offsetHeight;
+      if (Math.abs(left) >= B) return 0;
+      return ((left + B) * (left + B)) / (4 * B) - Math.max(0, left);
+    };
     /** Places between one poster and the next (motion.flight.spacing). */
     const gapOf = () => (reduced ? 1 : Math.max(0.2, railTuning.flightSpacing)) * path.spacing;
 
@@ -260,6 +277,7 @@ export function useFlight(
       const s = sr.width / W;
       const vx0 = (cr.left - sr.left) / s, vy0 = (cr.top - sr.top) / s;
       const vx1 = vx0 + cr.width / s, vy1 = vy0 + cr.height / s;
+      const low = ease();
       const focal = path.focal * railTuning.perspective;
       spanFor(focal, vx0, vx1);
       target = aim(pics_.length, gap);
@@ -322,7 +340,7 @@ export function useFlight(
       if (still === 0) turns = 0;
       else turns += railTuning.flightFlutterHz * still * dt;
 
-      paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top));
+      paint.begin(dpr * s, dpr * (sr.left - cr.left), dpr * (sr.top - cr.top + low));
       const mid = path.slots[1].s;
 
       // Poster m stands at place u = at − m: the run moves right to left as
@@ -340,7 +358,7 @@ export function useFlight(
           pose.cu += Math.tanh(pose.cu / 0.25) * curlAir * 0.5;
         }
         const mesh = paperMesh(pose, focal);
-        if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 > vy1 || mesh.y1 < vy0) continue;
+        if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 + low / s > vy1 || mesh.y1 + low / s < vy0) continue;
         paint.sheet(mesh, pics_[m], railTuning.shade);
       }
     };
@@ -348,7 +366,16 @@ export function useFlight(
     frame();
     gsap.ticker.add(frame);
     art.forEach((img) => img.decode().then(frame).catch(() => {}));
+    // Every picture is on the GPU before the run needs it, one at a time.
+    let dead = false;
+    void (async () => {
+      for (let i = 0; i < art.length && !dead; i++) {
+        await art[i].decode().catch(() => {});
+        if (!dead) await paint.warm(i);
+      }
+    })();
     return () => {
+      dead = true;
       if (lockedAt >= 0) unlock(LOCK);
       gsap.ticker.remove(frame);
       paint.dispose();

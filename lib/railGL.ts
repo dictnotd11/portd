@@ -44,6 +44,13 @@ export type Painter = {
   begin: (scale: number, offX: number, offY: number) => void;
   /** Draw one sheet with picture i. */
   sheet: (m: Mesh, picture: number, shade: number) => void;
+  /**
+   * Hand picture i to the GPU before it is needed, decoded off the main
+   * thread. Left to its first `sheet`, the browser decodes and uploads it
+   * inside that frame, and the frame is late. Resolves when it is there, or
+   * when it cannot be (then `sheet` still does it).
+   */
+  warm: (picture: number) => Promise<void>;
   dispose: () => void;
 };
 
@@ -109,13 +116,14 @@ export function makePainter(canvas: HTMLCanvasElement, pictures: HTMLImageElemen
 
   // Pictures upload as they decode; until then that sheet is not drawn.
   const tex: (WebGLTexture | null)[] = pictures.map(() => null);
-  const upload = (i: number) => {
+  let gone = false;
+  const upload = (i: number, decoded?: ImageBitmap) => {
     const img = pictures[i];
     if (tex[i] || !img.complete || !img.naturalWidth) return;
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, decoded ?? img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -151,7 +159,18 @@ export function makePainter(canvas: HTMLCanvasElement, pictures: HTMLImageElemen
       gl.uniform1f(uShade, shade);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
     },
+    async warm(picture) {
+      const img = pictures[picture];
+      if (gone || tex[picture] || !img.complete || !img.naturalWidth || typeof createImageBitmap !== "function") return;
+      try {
+        // The same alpha the upload asks for: for a bitmap it is settled here.
+        const decoded = await createImageBitmap(img, { premultiplyAlpha: "premultiply" });
+        if (!gone) upload(picture, decoded);
+        decoded.close();
+      } catch { /* `sheet` uploads it */ }
+    },
     dispose() {
+      gone = true;
       tex.forEach((t) => t && gl.deleteTexture(t));
       gl.deleteBuffer(vbo);
       gl.deleteBuffer(ibo);
@@ -207,6 +226,7 @@ function flatPainter(canvas: HTMLCanvasElement, pictures: HTMLImageElement[], ba
         ctx.restore();
       }
     },
+    async warm() {},
     dispose() {},
   };
 }

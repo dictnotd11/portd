@@ -43,7 +43,12 @@ export default function SmoothScroll() {
       setLenis(lenis);
       const l = lenis;
       const tick = (time: number) => l.raf(time * 1000);
-      gsap.ticker.add(tick);
+      // First in the frame, before anything that draws by the scroll. Added at
+      // the end of the line (it starts after the load, so everything else was
+      // there already), the page moved after the posters were drawn: they
+      // stood one frame behind it, 5 to 20 px, never the same twice, and shook
+      // as ExtraPoster came up (2027-01-02, bug I12).
+      gsap.ticker.add(tick, false, true);
       l.on("scroll", ScrollTrigger.update);
       // The page changes height as sections fold and hold: keep Lenis's end in step.
       const refreshed = () => l.resize();
