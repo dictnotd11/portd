@@ -1,7 +1,6 @@
 import { pictureUrl, words } from "./content";
 
-/** The site's address: link previews, canonical links, robots and sitemap. */
-export const SITE_URL = "https://portd-nu.vercel.app";
+export { SITE_URL } from "./siteUrl";
 
 /** The browser tab, Google and shared links: /keystatic → 00 · Chung → Tab và Google. */
 export const siteTitle = () => words.site.seo.title;
