@@ -5,6 +5,7 @@ import "../globals.css";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import Anchors from "@/components/Anchors";
 import SmoothScroll from "@/components/SmoothScroll";
+import SoundRoom from "@/components/SoundRoom";
 import ClickTracking from "@/components/ClickTracking";
 import Cursor from "@/components/Cursor";
 import OwnerDeployStatus from "@/components/OwnerDeployStatus";
@@ -147,6 +148,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PageTransition />
         <TransitionTuner />
         <Cursor />
+        <SoundRoom />
         <ClickTracking />
         <OwnerDeployStatus />
         <SiteAnalytics />

@@ -197,6 +197,15 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 
 - Owner only (2026-12-17): a tuning panel opens only when `isOwner()` (`lib/owner.ts`) — GitHub says the account signed in to the CMS in this browser can push to the repo, checked once per visit, no request for visitors. No `?tune`, no localStorage flag alone. Drafts apply only when `knownOwner()`. A new owner tool uses the same gate.
 
+### Sound (owner, 2027-01-02)
+- All of it is drawn by code in `lib/sound.ts`: no audio files, no recordings. The mood is bloob bloob: short, soft, clear, one glassy voice and one scale for everything, Pinky too. A sound in another voice or off the scale strays from the site.
+- No swoosh anywhere. No background music.
+- Browsing projects (home Works, `/works`): one note while the posters move, higher going on and lower going back, nothing when they stop. It is the only sound whose note changes.
+- Hover: always the same note, opening to both sides as the cursor spreads, lighter than the page transition. None on the grey tab.
+- Pinky: one pop as she comes out, then it radiates to both sides. No voice, no bouncing ball, and nothing when she lands.
+- Off until the reader turns it on with the Sound button under Go to (words in the CMS, Navigation); the browser remembers it. Nothing is created while it is off. Silent in the CMS preview.
+- A new moment goes through `play()`; do not make a second AudioContext.
+
 ### Smooth scroll
 
 - (owner, 2026-12-22: "smooth scroll cho toàn bộ website mà không ảnh hưởng đến loading hay các hiệu ứng khác") **Lenis** eases the wheel on a mouse or trackpad (`motion.smooth.lerp` 0.1, `motion.smooth.wheel` 1; owner panel group Cuộn mượt, live). It moves the real window scroll — no wrapper, no transform — so sticky holds, ScrollTrigger, the canvases and reload restoration read the scroll as before. GSAP's ScrollSmoother was not used: it moves the page in a transformed wrapper, which breaks `position: sticky` (Services, Works, ExtraPoster) and every fixed layer.

@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { fromContent } from "@/lib/contentNow";
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, socials, words, works } from "@/lib/content";
@@ -76,6 +77,7 @@ export default function GalleryMobile() {
           <p className="mt m90" data-reveal="display" style={{ left: r(24), top: r(139) }} data-field="gallery.headline.big2">{words.gallery.headline.big2}</p>
 
           <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(236.9) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+          <SoundButton style={{ left: r(24), top: r(258) }} />
           <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
             {WORKS_NAV.map((n) => (
               // On the phone the home page's sections are the m- ones.

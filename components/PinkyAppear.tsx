@@ -1,5 +1,6 @@
 "use client";
 
+import { play } from "@/lib/sound";
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ART, BODY, DESIGN_W, RIVE_BODY, markPinkyReady, pinkyReady } from "@/lib/pinky";
@@ -170,6 +171,7 @@ export default function PinkyAppear({
       });
       // The hole is open already (CSS): straight out of it, with the turn.
       tl.addLabel("up", 0);
+      tl.add(() => play("pinky"), 0);
       tl.to(st, { spin: 1, duration: P.spin, ease: "power2.inOut" }, `up+=${P.jump * 0.1}`);
       tl.to(st, { streak: 1, duration: P.spin * 0.8, ease: "sine.inOut" }, `up+=${P.jump * 0.1 + P.spin * 0.1}`);
       tl.to(st, { keyframes: [

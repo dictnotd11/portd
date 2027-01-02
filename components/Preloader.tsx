@@ -1,5 +1,6 @@
 "use client";
 
+import { play } from "@/lib/sound";
 import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { posters, words } from "@/lib/content";
@@ -436,6 +437,7 @@ export default function Preloader({ board = "desk" }: { board?: "desk" | "phone"
       tl2.call(() => void dictReady.then((dict) => dict && tweens.push(gsap.to(dict.shift, { yPercent: 0, duration: DUR.text, ease: EASE.out }))), [], 0);
       tweens.push(tl2);
       tl2.addLabel("up", 0);
+      tl2.add(() => play("pinky"), 0);
       tl2.to(st, v({ keyframes: [
         { x: POSE.jump.x, y: POSE.jump.y, sx: 0.97, sy: 1.05, duration: P.jump * 0.75, ease: "power3.out" },
         { sy: 1, duration: P.jump * 0.25, ease: "sine.out" },

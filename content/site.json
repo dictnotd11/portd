@@ -27,7 +27,9 @@
     "archive": "Archive",
     "works": "Works",
     "about": "About",
-    "others": "(Others)"
+    "others": "(Others)",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off"
   },
   "hola": "(say hola!)",
   "captions": {

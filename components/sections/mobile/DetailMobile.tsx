@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { useEffect, useRef } from "react";
 import { Picture } from "@/components/Picture";
 import { numberOf, words, works } from "@/lib/content";
@@ -70,6 +71,7 @@ export default function DetailMobile({ index }: { index: number }) {
 
       <div className="pdmRow pdmNavRow" data-block="nav" style={{ marginTop: r(32.5) }}>
         <p className="pdTrim mcap11" data-reveal="micro" style={{ width: r(89), flex: "none", marginBottom: r(3) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+        <SoundButton style={{ left: 0, top: "100%", marginTop: r(8) }} />
         <nav className="pdmNav mnav" style={{ gap: r(32) }}>
           {DETAIL_NAV.map((n) => (
             <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} state={n.state} field={n.field} />

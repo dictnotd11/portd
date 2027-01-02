@@ -1,3 +1,4 @@
+import SoundButton from "@/components/SoundButton";
 import { fromContent } from "@/lib/contentNow";
 import type { GoTo } from "@/lib/sitemap";
 import { email, intro, nav, socials, words } from "@/lib/content";
@@ -45,6 +46,7 @@ export default function HeroMobile() {
           nav visibly collapsed and snapped back. Each tab is lifted on its
           own instead, the same way the desktop's are. */}
       <p className="mt mcap11" data-reveal="micro" data-block="nav" style={{ left: r(24), top: r(236.9) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+      <SoundButton style={{ left: r(24), top: r(258) }} />
       <nav className="navRow mnav" data-block="nav" style={{ left: r(ROW.left), top: r(232.8), width: r(ROW.width) }}>
         {PLACES.map((n) => (
           <Tab key={n.label} label={n.label.toUpperCase()} href={n.href} field={n.field} />

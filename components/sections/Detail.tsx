@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { fromContent } from "@/lib/contentNow";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Picture } from "@/components/Picture";
@@ -156,6 +157,7 @@ export default function Detail({ index }: { index: number }) {
           <p className="t up12 pdRise" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }} data-field="site.name.first site.name.last">{words.site.name.first}<br />{words.site.name.last}</p>
 
           <p className="t cap12 pdRise" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(167) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+          <SoundButton className="pdRise" style={{ left: r(285), top: r(190) }} />
           <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(159.5), gap: r(64) }}>
             {DETAIL_NAV.map((n) => (
               <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />

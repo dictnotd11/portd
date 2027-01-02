@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { fontsReady } from "@/lib/fonts";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -59,6 +60,7 @@ export default function NotFound() {
           <p className="t d60 d60i" data-reveal="display" style={{ left: r(64), top: r(41), color: "var(--color-purple)" }} data-field="notFound.headline.small1">{words.notFound.headline.small1}</p>
           <h1 className="t d140" data-reveal="display" style={{ left: r(287), top: r(41) }} data-field="notFound.headline.big1">{words.notFound.headline.big1}</h1>
           <p className="t cap12" data-reveal="micro" style={{ left: r(285), top: r(170.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+          <SoundButton style={{ left: r(285), top: r(193) }} />
           <nav data-block="nav" className="navRow pdNav" style={{ left: r(396), top: r(163), gap: r(64) }}>
             {tabs.map((n) => <Tab key={n.id} label={n.label} href={n.href} field={n.field} />)}
           </nav>
@@ -69,6 +71,7 @@ export default function NotFound() {
           <p className="mt mi37" data-reveal="display" style={{ left: r(20), top: r(24), color: "var(--color-purple)" }} data-field="notFound.headline.small1">{words.notFound.headline.small1}</p>
           <h1 className="mt m78" data-reveal="display" style={{ left: r(20), top: r(76) }} data-field="notFound.headline.big1">{words.notFound.headline.big1}</h1>
           <p className="t mcap11" data-reveal="micro" style={{ left: r(20), top: r(203) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+          <SoundButton style={{ left: r(20), top: r(221) }} />
           <nav data-block="nav" className="navRow pdmNav mnav" style={{ position: "absolute", left: r(90), top: r(196), gap: r(24) }}>
             {tabs.map((n) => <Tab key={n.id} label={n.label.toUpperCase()} href={n.href} field={n.field} />)}
           </nav>

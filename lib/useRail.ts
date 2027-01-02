@@ -1,5 +1,6 @@
 "use client";
 
+import { play } from "@/lib/sound";
 import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { works } from "./content";
@@ -235,6 +236,8 @@ export function useRail(
       jump(scrollFor(target));
     });
 
+    /** Where the strip was asked to be a frame ago. */
+    let before = 0;
     const frame = () => {
       // The other board is showing now, and the scroll is that one's.
       if (sec.offsetParent === null) return;
@@ -251,13 +254,21 @@ export function useRail(
         at -= k;
         guide -= k;
         target -= k;
+        before -= k;
         raw -= k;
         head -= k;
         tail -= k;
       }
       target = raw;
       const shown = ((target % n) + n) % n;
-      if (shown !== shownIndex) { shownIndex = shown; setIndex(shown); }
+      // One sound per project that comes to the middle, its own note; none for
+      // the one the page opens on, and none under the pink.
+      if (shown !== shownIndex) {
+        if (onScreen && enterAt >= 0) play("slide", { index: shown, dir: raw - before });
+        shownIndex = shown;
+        setIndex(shown);
+      }
+      before = raw;
       standing = shown;
       if (!onScreen) return;
 

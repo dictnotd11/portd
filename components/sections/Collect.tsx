@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { fromContent } from "@/lib/contentNow";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
@@ -155,7 +156,7 @@ export function useCollectEntrance(
 
     // Archived first: the first picture runs over its place soonest.
     const pieces = (): LeavePiece[] =>
-      [...top.querySelectorAll<HTMLElement>("h1, p, .tab > a")]
+      [...top.querySelectorAll<HTMLElement>("h1, p, .tab > :is(a, button)")]
         .sort((a, b) => Number(b.matches("h1")) - Number(a.matches("h1")))
         .map((e) => ({ el: e, kind: e.dataset.cut === "letters" ? "letters" : "lift" }));
     let ready = false;
@@ -438,6 +439,7 @@ export default function Collect() {
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(154), top: r(167) }}>/</p>
             <p className="t up12" data-reveal="micro" data-block="headline" style={{ left: r(175), top: r(167) }} data-field="site.name.first site.name.last">{words.site.name.first}<br />{words.site.name.last}</p>
             <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(285), top: r(170.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+            <SoundButton style={{ left: r(285), top: r(193) }} />
             <nav className="navRow pdNav" data-block="nav" style={{ left: r(396), top: r(163), gap: r(64) }}>
               {ARCHIVE_NAV.map((n) => <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />)}
             </nav>

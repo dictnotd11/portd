@@ -149,7 +149,7 @@ export function intro(
   // its link, and a mask moves the tab's contents into one block — which took
   // the link out of the centring and dropped it a few pixels for as long as
   // the lift lasted, then snapped it back.
-  lift(".tab > a", cues.tabs ?? BEAT * M.heroCue.tabs, M.heroCue.tabStagger, DUR.micro);
+  lift(".tab > :is(a, button)", cues.tabs ?? BEAT * M.heroCue.tabs, M.heroCue.tabStagger, DUR.micro);
 
   // Every piece of the hero's type is behind its mask now, so the hero may be
   // painted: until this it was kept off the first paint (app/layout.tsx).

@@ -1,5 +1,6 @@
 "use client";
 
+import { play } from "@/lib/sound";
 import gsap from "gsap";
 import { clearOf, liftOf, maskUp, type Unmask } from "./maskup";
 import { lineSplit } from "./lines";
@@ -1079,6 +1080,15 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     return kept ? goal : at;
   };
 
+  /** One sound per project that comes to the middle while the reel moves (lib/sound.ts). */
+  let sounded = -1;
+  const sound = () => {
+    const k = clampTo(Math.round(shown));
+    if (k === sounded) return;
+    if (sounded >= 0 && ready && mode === "held") play("slide", { index: k, dir: k - sounded });
+    sounded = k;
+  };
+
   const step = () => {
     if (stale) {
       if (stood && mode === "held") stood.at = performance.now();
@@ -1112,6 +1122,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
     }
     place.at = shown;
     render();
+    sound();
   };
 
   /** How far down the section the middle slot's foot is, in CSS pixels. */
@@ -1225,6 +1236,7 @@ function reel(section: HTMLElement, kills: Kill[], instant = false) {
       while (held.trail.length > 2 && t - held.trail[0].t > 80) held.trail.shift();
       place.at = shown;
       render();
+      sound();
     };
     const drop = (e: PointerEvent) => {
       if (!held || e.pointerId !== held.id) return;

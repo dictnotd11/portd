@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, nav, words } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -49,6 +50,7 @@ export default function Hero({ top }: { top: number }) {
       </div>
 
       <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(64), top: r(312.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+      <SoundButton style={{ left: r(64), top: r(335) }} />
       <nav className="navRow" data-block="nav" style={{ left: r(175), top: r(305), width: r(426) }}>
         {nav.map((n) => (
           <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />

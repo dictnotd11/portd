@@ -1,5 +1,6 @@
 "use client";
 
+import { play } from "@/lib/sound";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { words } from "@/lib/content";
@@ -398,6 +399,7 @@ export default function PageTransition() {
      */
     const flood = (from: Shape, said: CoverName, then: () => void) => {
       boil = lensNow.boil;
+      play("pageIn");
       shape = { ...from };
       const R = coverRadius(from.x, from.y);
       const letters = setName(nameHost, said.name, said.tail);
@@ -432,6 +434,7 @@ export default function PageTransition() {
       gsap.ticker.add(tick);
       tween = gsap.timeline({
         delay: P.hold,
+        onStart: () => play("pageOut"),
         onComplete: () => {
           gsap.ticker.remove(tick);
           shape.w = shape.h = 0;

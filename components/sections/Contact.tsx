@@ -1,3 +1,4 @@
+import SoundButton from "@/components/SoundButton";
 import { bio, email, emailLines, nav, socials, words, zalo } from "@/lib/content";
 
 import RedButton from "../RedButton";
@@ -13,6 +14,7 @@ export default function Contact({ top }: { top: number }) {
     <section id="contact" data-section="contact" className="sec" style={{ top: r(top), height: r(HEIGHT), left: r(-1), width: r(1441) }}>
       {/* The menu again at the foot of the page (Figma Port 2028 › Update › Home, 112:486). */}
       <p className="t cap12" data-block="nav" style={{ left: r(65), top: r(75.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+      <SoundButton style={{ left: r(65), top: r(98) }} />
       <nav className="navRow" data-block="nav" style={{ left: r(176), top: r(68), width: r(426) }}>
         {nav.map((n) => <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />)}
       </nav>

@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · Sound for the site, off until the reader turns it on
+- Changed: a Sound button under Go to on every page, both boards (words in the CMS: Navigation). On, the site plays short notes, all drawn by code: hover, press, browsing projects on the home Works section and on `/works`, page transition, and one pop as Pinky comes out. New: `lib/sound.ts`, `components/SoundRoom.tsx`, `components/SoundButton.tsx`.
+- Commits: see this push.
+- Checked (groups A, F, H, J, K), production build with cms:check, Chromium, 1440 × 800 and 390 × 844, 820 × 1180 for the button: which sound fires and when on each moment, no audio created while off, the choice kept after a reload, no page errors, no sideways overflow. Not run: Firefox, Safari, a real iPhone; nobody but the owner can judge how it sounds.
+- Effect: + the site has its own sound, and a reader who does not want it loses nothing. − one more button in the first screen of every page; after a reload a browser may keep the sound silent until the first press.
+
 ## 2027-01-02 · The website's new address, dictnotd.vercel.app (H35)
 - Changed: the owner renamed the domain in Vercel and portd-nu.vercel.app now answers 404. Link previews, canonical links, robots.txt, sitemap.xml and the CMS's links to the website (Xem website, Xem trang) use the new address. The code keeps it in one place, `lib/siteUrl.ts`; it was typed in two. README, CLAUDE.md, STANDARDS and `cms:setup` follow. Older entries here keep the old address, as history.
 - Commits: see this push.

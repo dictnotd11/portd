@@ -1,5 +1,6 @@
 "use client";
 
+import SoundButton from "@/components/SoundButton";
 import { fromContent } from "@/lib/contentNow";
 import { useEffect, useRef } from "react";
 import { email, intro as introCopy, words, worksPhoto } from "@/lib/content";
@@ -79,6 +80,7 @@ export default function Gallery() {
           <p className="t d60 d60i" data-reveal="eyebrow" style={{ left: r(1091), top: r(41), color: "var(--color-ink)" }} data-field="gallery.headline.small2">{words.gallery.headline.small2}</p>
 
           <p className="t cap12" data-reveal="micro" data-block="nav" style={{ left: r(64), top: r(312.5) }} data-field="site.nav.goTo">{words.site.nav.goTo}</p>
+          <SoundButton style={{ left: r(64), top: r(335) }} />
           <nav className="navRow" data-block="nav" style={{ left: r(175), top: r(305), width: r(426) }}>
             {WORKS_NAV.map((n) => (
               <Tab key={n.label} label={n.label} href={n.href} state={n.state} field={n.field} />

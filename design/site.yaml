@@ -129,6 +129,16 @@ global:
       label: Tab About
       hint: "Chỉ có trên điện thoại, trang chủ."
       max: 8
+    nav.soundOn:
+      type: text
+      label: Nút Âm thanh bật
+      hint: "Dưới Nhãn Nav trên mọi trang, lúc đang có tiếng. Trang tự in hoa."
+      max: 12
+    nav.soundOff:
+      type: text
+      label: Nút Âm thanh tắt
+      hint: "Cùng chỗ đó, lúc đang tắt tiếng. Trang tự in hoa."
+      max: 12
     nav.others:
       type: text
       label: Nhãn mạng xã hội

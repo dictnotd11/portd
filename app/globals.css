@@ -96,8 +96,8 @@ a.label:hover:not(:has(.roll)):not([data-cursor="plain"]) { opacity: .55; }
    is 12 to 22 px tall, and WCAG 2.2 asks for 24 (bug H20). Nothing shows, and
    the mouse, whose cursor takes the word's own shape, is left as it was. */
 @media (hover: none) {
-  :where(a.label) { position: relative; }
-  a.label::after { content: ""; position: absolute; inset: -12px -8px; }
+  :where(a.label, button.label) { position: relative; }
+  :is(a, button).label::after { content: ""; position: absolute; inset: -12px -8px; }
 }
 
 /* ---------- the roll ----------
@@ -124,7 +124,7 @@ a.label:hover:not(:has(.roll)):not([data-cursor="plain"]) { opacity: .55; }
    one word, whatever the type does inside it. */
 .rollNext { position: absolute; left: 0; top: 100%; width: 100%; }
 .label:hover .rollIn,
-a.label:focus-visible .rollIn { transform: translateY(-100%); }
+:is(a, button).label:focus-visible .rollIn { transform: translateY(-100%); }
 /* A red button with nowhere to go yet still rolls, but it is not a link. */
 .label[aria-disabled="true"] { cursor: default; }
 
@@ -518,6 +518,9 @@ img { display: block; }
 
 /* ---------- nav tabs ---------- */
 .navRow { position: absolute; z-index: var(--layer-nav); display: flex; gap: 0.625rem; align-items: flex-start; }
+/* SOUND ON / OFF, a line under Go to (components/SoundButton.tsx). */
+.soundTab { position: absolute; z-index: var(--layer-nav); justify-content: flex-start; white-space: nowrap; }
+button.label { padding: 0; border: 0; background: none; cursor: pointer; }
 .tab { flex: 1 0 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 .tabLink { display: inline-block; transition: color var(--motion-duration-react) ease, opacity var(--motion-duration-react) ease; }
 .tabLink[data-state="active"] { color: var(--color-mute); cursor: default; }
@@ -1089,6 +1092,7 @@ a.railHit { cursor: pointer; }
 .pdmHead { position: relative; }
 .pdmCount { position: relative; align-items: flex-start; }
 .pdmRow { display: flex; align-items: flex-start; }
+.pdmNavRow { position: relative; }
 .pdmInfo { position: relative; }
 .pdmMeta { display: grid; align-items: start; }
 .pdmStrip { display: flex; flex-direction: column; }
