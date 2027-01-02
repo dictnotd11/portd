@@ -92,8 +92,15 @@ export function pagerHover(board: HTMLElement): () => void {
       // The name's pink: full size beside the circle, spread from its own middle.
       if (!sized || s.q <= 0.001) { pill.style.visibility = "hidden"; return; }
       const W = nw + 2 * D.pillPadX * u, H = nh + 2 * D.pillPadY * u;
-      const px = right ? t.left - D.pillGap * u - W / 2 : t.right + D.pillGap * u + W / 2;
+      // Beside the circle, only just touching it (owner, 2027-01-02): the
+      // pink is a capsule, so its end nearest the circle is a half circle;
+      // that half circle's centre sits pillTouch inside the two radii apart.
       const py = t.top - D.pillLift * u - H / 2;
+      const R = (D.blob * u) / 2, rr = H / 2;
+      const dy = cy - py;
+      const dx = Math.sqrt(Math.max(0, (R + rr - D.pillTouch * u) ** 2 - dy * dy));
+      const end = right ? cx - dx : cx + dx; // the half circle's centre
+      const px = right ? end + rr - W / 2 : end - rr + W / 2;
       const w = Math.max(1, W * s.q), h = Math.max(1, H * s.q);
       const amp = j * Math.min(1, Math.max(0, Math.min(w, h) - C.size) / 24);
       pill.style.visibility = "visible";

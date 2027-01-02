@@ -4,7 +4,7 @@
 
 Every design decision the portfolio makes, in the Design Tokens Community Group format 2025.10 (designtokens.org/tr/2025.10). This file is the only place these values live: `npm run tokens` writes lib/tokens.ts, app/tokens.css and design/TOKENS.md from it. Lengths in px are design pixels: 16 of them make one rem at any window width.
 
-399 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
+400 tokens. In code: `import { tokens } from "@/lib/tokens"` (durations in seconds, lengths as numbers). In CSS: `var(--color-purple)`, `var(--motion-duration-react)`, and one class per type style.
 
 ### color
 
@@ -621,14 +621,15 @@ The page opening: from the headline down (owner, 2026-12-24). Archived and (coll
 | `motion.detail.home` | 24px | With the smooth scroll heading for the top, the headline comes back once the page is this close to it, not at the glide's last pixel (its tail took about 0.5 s). |
 | `motion.detail.blob` | 250 | Over PREV. / NEXT's thumbnail (owner, 2027-01-02; Figma Hover Next 220:14519, Hover Previous 222:14659): the cursor spreads into a torn pink circle this wide, in board px, round the thumbnail, behind it; it stands still there. |
 | `motion.detail.spread` | 520ms | The circle and the name's pink spreading open (ease.out); closing takes cursor.shapeOut. |
-| `motion.detail.pillGap` | 39 | The project's name on its own torn pink, beside the circle: this far from the thumbnail's side (inwards), in board px. |
+| `motion.detail.pillTouch` | 6 | The project's name on its own torn pink, beside the circle: its corner nearest the circle reaches this far into the circle's edge, in board px, so the two only just touch (owner, 2027-01-02: *chỉ nên chạm mép một xíu thôi không phải lún vào sâu*). |
 | `motion.detail.pillLift` | 6 | The name's pink ends this far above the thumbnail's top, in board px. |
 | `motion.detail.pillSize` | 19 | The name on it, in board px (Moraic, white, lines broken as the cursor's names). |
 | `motion.detail.pillMaxWidth` | 160 | The widest a line of that name runs, in board px. |
 | `motion.detail.pillPadX` | 38 | Room left and right of the name, in board px. |
 | `motion.detail.pillPadY` | 24 | Room above and below the name, in board px. |
 | `motion.detail.pillDelay` | 80ms | The name's pink starts spreading this long after the circle. |
-| `motion.detail.countTint` | 300ms | Going to another project from its page (owner, 2027-01-02; Figma Page 117:3103): the count 01 / 12 stays put over the pink, the number turning white and the slash and total pink-faded as the pink reaches it; back to their own colours once the pink has left it on the next page. The next number pushes the old one up as the preloader's count does (preloader.count, countStagger), with the next project's name. |
+| `motion.detail.countRoll` | 1000ms | Going to another project from its page (owner, 2027-01-02; Figma Page 117:3103): the count 01 / 09 stays put over the pink, in the pink's colours exactly where the pink is (cut by its torn edge, no fade). With the next project's name the next number pushes the old one up, each digit in its own mask, over this long (ease power4.out; owner, 2027-01-02: slower than the preloader's count). |
+| `motion.detail.countStagger` | 120ms | Between one digit of that count and the next. |
 
 ### motion.flight
 

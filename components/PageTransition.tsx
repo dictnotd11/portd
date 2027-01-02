@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { words } from "@/lib/content";
 import { COVER_KEY, markArrived, underCover } from "@/lib/arrival";
 import { r } from "@/lib/px";
-import { covers, layCount, realCount, type Count } from "@/lib/coverCount";
+import { layCount, realCount, type Count } from "@/lib/coverCount";
 import { DESK_MEDIA } from "@/lib/board";
 import { drawnScale } from "@/lib/drawnScale";
 import { blobNow, drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
@@ -53,7 +53,6 @@ const T = tokens.motion.transition;
 const C = tokens.motion.cursor;
 const S = tokens.motion.stagger;
 const E = tokens.motion.ease;
-const D = tokens.motion.detail;
 /** Points round the screen-sized shape: the lens's 120 are too coarse at that size. */
 const POINTS = 240;
 /** Pages with a root layout of their own: no pink waits for the reader there. */
@@ -343,10 +342,9 @@ export default function PageTransition() {
     const nameHost = nameRef.current;
     const countHost = countRef.current;
     if (!el || !nameHost || !countHost) return;
-    // A project's count over the pink (lib/coverCount.ts), and what to do
-    // each frame as the pink's edge passes it.
+    // A project's count over the pink (lib/coverCount.ts): its colours cut
+    // by the pink's edge each frame.
     let count: Count | null = null;
-    let watch: (() => void) | null = null;
     let boil = lensNow.boil;
     let shape: Shape = { x: 0, y: 0, w: 0, h: 0 };
     let tween: gsap.core.Timeline | null = null;
@@ -366,6 +364,7 @@ export default function PageTransition() {
       if (w < 1 || h < 1) {
         el.style.visibility = "hidden";
         if (nameHost) nameHost.style.clipPath = "inset(50%)";
+        count?.mask(null);
         return;
       }
       // Blend from the lens's tear to the screen's as the short side grows.
@@ -380,12 +379,13 @@ export default function PageTransition() {
       el.style.clipPath = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS });
       // The name is seen only where the pink is: it rises half-way through
       // the flood and leaves half-way back, so the shape's edge crosses it.
-      if (nameHost) nameHost.style.clipPath = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS, screen: true });
+      const onScreen = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS, screen: true });
+      if (nameHost) nameHost.style.clipPath = onScreen;
+      count?.mask(onScreen);
     };
     const tick = () => {
       boil += gsap.ticker.deltaRatio(60) / 60 * C.jagSpeed;
       draw();
-      watch?.();
     };
 
     // The owner's draft from the panel (components/TransitionTuner.tsx), if
@@ -535,26 +535,22 @@ export default function PageTransition() {
         const real = countNum ? realCount() : null;
         if (real && countNum) {
           // Laid before the head's stand-in goes, so no frame is without it.
-          count = layCount(countHost, real, countNum, countTotal, !still);
-          const c = count;
-          watch = () => {
-            if (covers(shape, c.centre)) return;
-            watch = null;
-            c.tint(false);
-            gsap.delayedCall(D.countTint, () => { c.remove(); if (count === c) count = null; });
-          };
+          count = layCount(countHost, real, countNum, countTotal);
+          count.mask(shape.w >= 1 ? "inset(0)" : null);
+          draw();
         }
         root.classList.remove("arrivingCount");
         // One frame after the pink is gone, so whatever the page does as its
         // motion wakes, it never holds a blob on screen.
-        const done = () => requestAnimationFrame(() => markArrived());
+        const done = () => requestAnimationFrame(() => {
+          count?.remove();
+          count = null;
+          markArrived();
+        });
         if (still) {
           shape.w = shape.h = 0;
           draw();
           setName(nameHost, "");
-          watch = null;
-          count?.remove();
-          count = null;
           done();
           return;
         }
@@ -663,14 +659,8 @@ export default function PageTransition() {
       if (real && nextNum) {
         const [n, , t] = [...real.children];
         const total = (t?.textContent ?? "").trim();
-        count = layCount(countHost, real, (n?.textContent ?? "").trim(), total, false);
+        count = layCount(countHost, real, (n?.textContent ?? "").trim(), total);
         note = { num: nextNum, total };
-        const c = count;
-        watch = () => {
-          if (!covers(shape, c.centre)) return;
-          watch = null;
-          c.tint(true);
-        };
       }
       const rollCount = note ? () => count?.roll(note!.num) : undefined;
       const go = () => {
@@ -698,7 +688,6 @@ export default function PageTransition() {
       if (tapped) { tapped.mask.remove(); tapped.link.removeAttribute("data-tapped"); tapped = null; }
       named.forEach((m) => m.remove());
       named = [];
-      watch = null;
       count?.remove();
       count = null;
     };
