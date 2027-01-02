@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { posters } from "./content";
 import { prefersReducedMotion } from "./motion";
-import { flightPose, type FlightPath } from "./flight";
+import { flightPose, type Bend, type FlightPath } from "./flight";
 import type { Pose } from "./paper3d";
 import { paperMesh } from "./paper3d";
 import { makePainter } from "./railGL";
@@ -52,16 +52,16 @@ import { flightCopy } from "./flightCopy";
  *
  * SCRUBBED BY THE SCROLL
  * The deck stands exactly where the scroll puts it (owner, 2026-12-18): no
- * spring, so nothing drifts once the reader stops, either way. In flight a
- * sheet tips into the air and the air curls it a little further, both
- * levelling off (tanh). Through the run nothing else moves it: a reader who
+ * spring, so nothing drifts once the reader stops, either way. Its bends are
+ * the line's own, by its place on it, never by how fast the reader scrolls
+ * (2027-01-02). Through the run nothing else moves it: a reader who
  * stops part-way finds the posters standing. Once the run is over (owner,
  * 2026-12-24; motion.flight.idle) the posters left on the line go on flying
  * where they are: a slow wave runs through the paper and bends it in an S
  * (flutter in lib/paperFly.ts), its centre staying put. Scrolling back into
- * the run lets it die down. Lean and curl read the Works rail's live values,
- * the flutter its own (lib/railTuning.ts). Nothing fades: a sheet comes in past the screen's right edge and goes out past its
- * left. Reduced motion holds Frame 5.
+ * the run lets it die down. The flutter has its own live values
+ * (lib/railTuning.ts). Nothing fades: a sheet comes in past the screen's
+ * right edge and goes out past its left. Reduced motion holds Frame 5.
  */
 export function useFlight(
   path: FlightPath,
@@ -117,9 +117,12 @@ export function useFlight(
     ro.observe(el);
 
     const DESIGN = 3;
+    /** Every other poster is arched, and stays so all the way (bug I14); at DESIGN this is the frame. */
+    const bendOf = (m: number): Bend => (((DESIGN - m) % 2 + 2) % 2) as Bend;
+    const BENDS: Bend[] = [0, 1];
     /** A poster's pose at place u, with the size contrast applied (motion.flight.contrast). */
-    const poseOf = (u: number): Pose => {
-      const pose = flightPose(u, path);
+    const poseOf = (u: number, bend: Bend): Pose => {
+      const pose = flightPose(u, path, bend);
       if (!reduced && railTuning.flightContrast > 0) {
         const d = (pose.x - W / 2) / (W / 2);
         pose.s /= 1 + railTuning.flightContrast * d * d;
@@ -144,21 +147,20 @@ export function useFlight(
       const n = path.slots.length;
       let from = -6, to = n + 5;
       for (let u = -6; u <= n + 5; u += 0.01) {
-        if (paperMesh(poseOf(u), focal).x0 > x1) from = u; else break;
+        if (BENDS.every((b) => paperMesh(poseOf(u, b), focal).x0 > x1)) from = u; else break;
       }
       for (let u = n + 5; u >= -6; u -= 0.01) {
-        if (paperMesh(poseOf(u), focal).x1 < x0) to = u; else break;
+        if (BENDS.every((b) => paperMesh(poseOf(u, b), focal).x1 < x0)) to = u; else break;
       }
       // Where a poster is half out past the left edge: its middle on the edge.
       let half = to;
       for (let u = 0; u <= to; u += 0.01) {
-        const m = paperMesh(poseOf(u), focal);
-        if ((m.x0 + m.x1) / 2 < x0) { half = u; break; }
+        if (BENDS.every((b) => { const m = paperMesh(poseOf(u, b), focal); return (m.x0 + m.x1) / 2 < x0; })) { half = u; break; }
       }
       // Where a poster is wholly left of Skills (path.copyLeft).
       let clear = to;
       for (let u = 0; u <= to; u += 0.01) {
-        if (paperMesh(poseOf(u), focal).x1 < path.copyLeft) { clear = u; break; }
+        if (BENDS.every((b) => paperMesh(poseOf(u, b), focal).x1 < path.copyLeft)) { clear = u; break; }
       }
       SPAN = { from, to, half, clear };
       return SPAN;
@@ -178,6 +180,8 @@ export function useFlight(
     // before it may be all but gone.
     const endOf = (count: number, gap: number) =>
       Math.max(SPAN.from + gap, (count - 2) * gap + SPAN.half, (count - 1) * gap + SPAN.clear);
+    /** Scroll the page is given to set off, px: by then the hero has handed its posters on. */
+    const SET_OFF = 8;
     /** How far through the run the scroll is: 0 before it, 1 at its end. */
     let q = 0;
     /** The scroll at which the layer stops being held. */
@@ -190,7 +194,11 @@ export function useFlight(
       // 2026-12-21: one unbroken chain, the posters pushed on from the first
       // scroll). From 2026-12-18 it waited for the layer to be held, and the
       // reader scrolled a whole window with nothing moving.
-      const start = top - window.innerHeight;
+      // Never before the scroll has set off (2027-01-02, bug I15): in a
+      // window taller than the hero the first poster already stood in view at
+      // the top of the page, and the first touch of the scroll, when the hero
+      // says which picture comes first (lib/handoff.ts), changed it on the spot.
+      const start = Math.max(SET_OFF, top - window.innerHeight);
       const end = top + sec.offsetHeight - board.offsetHeight - stickTop;
       holdEnd = end;
       q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
@@ -224,9 +232,7 @@ export function useFlight(
 
     let pics_ = run();
     let target = aim(pics_.length, gapOf());
-    let at = target, speed = 0;
-    let guide = target, guideSpeed = 0;
-    let lean = 0, curlAir = 0;
+    let at = target;
     /** How far the flutter has come up: 0 through the run, 1 once it is over (eased twice, `coming` first, so it sets off and stops without a jolt). */
     let coming = 0, still = 0;
     /** The flutter's clock, in waves: a change of its pace never jumps it. */
@@ -303,21 +309,14 @@ export function useFlight(
       if (!onScreen) return;
 
       if (reduced) {
-        at = guide = target = DESIGN; speed = guideSpeed = 0;
+        at = target = DESIGN;
       } else {
         // Scrubbed (owner, 2026-12-18): the deck stands exactly where the
-        // scroll puts it, every frame. It used to follow through two springs,
-        // and the posters kept drifting after the reader stopped, most of all
-        // on the way back up. Speed is only read, for the lean and curl.
-        const was = at;
-        at = guide = target;
-        guideSpeed = 0;
-        speed = dt > 0 ? (at - was) / dt : 0;
-        const follow = 1 - Math.exp(-dt / tokens.motion.rail.push.leanLag);
-        const tip = 0.35 * Math.tanh((railTuning.pushLean * speed) / 0.35);
-        const wind = 0.45 * Math.tanh((railTuning.pushCurl * Math.abs(speed)) / 0.45);
-        lean += (tip - lean) * follow;
-        curlAir += (wind - curlAir) * follow;
+        // scroll puts it, every frame, and so does each sheet's shape. The
+        // speed of the scroll used to tip and curl the sheets on top of the
+        // line's own bends: each swipe threw all of them over and let them
+        // fall back (2027-01-02, bug I13).
+        at = target;
       }
 
       // Under the page transition it holds the drawn frame; the flutter
@@ -349,13 +348,9 @@ export function useFlight(
       for (let m = 0; m < pics_.length; m++) {
         const u = at - m * gap;
         if (u <= SPAN.from || u >= SPAN.to) continue;
-        const pose = poseOf(u);
+        const pose = poseOf(u, bendOf(m));
         if (!reduced) {
           if (still > 0) flutter(pose, turns, m, pose.s / mid, still, railTuning.flightFlutter, I);
-          pose.pitch += lean;
-          pose.roll += lean * 0.5;
-          pose.cv += Math.tanh(pose.cv / 0.25) * curlAir;
-          pose.cu += Math.tanh(pose.cu / 0.25) * curlAir * 0.5;
         }
         const mesh = paperMesh(pose, focal);
         if (mesh.x0 > vx1 || mesh.x1 < vx0 || mesh.y0 + low / s > vy1 || mesh.y1 + low / s < vy0) continue;

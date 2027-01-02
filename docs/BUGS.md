@@ -38,7 +38,7 @@ Open or waiting (2026-12-26):
 
 | Side | Open |
 |---|---|
-| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I11, I12 (the owner to look at the rows of Skills, and at the posters as the section comes up); F12–F15 (the owner to try the snap in Works › Projects); F16 (the owner to look at the name on the phone); K15 (the owner to look at the Archive on the phone and the tablet); from the 84 test cases, waiting for the owner's call: H25 (email on the phone), H27 (small type), H28 (English copy) |
+| Thiết kế | Typo: C1 (the owner to look on an iPhone); cursor: H7, H8, H12, H13, H15, H16 (the owner to look); D3, E4 (sharper pictures); E1, F9, J9 (real copy and pictures); F2 (the owner to look at the flight on the Works page); I11, I12, I14, I15 (the owner to look at the rows of Skills, and at the posters as the section comes up); F12–F15 (the owner to try the snap in Works › Projects); F16 (the owner to look at the name on the phone); K15 (the owner to look at the Archive on the phone and the tablet); from the 84 test cases, waiting for the owner's call: H25 (email on the phone), H27 (small type), H28 (English copy) |
 
 ## Which group a task belongs to
 
@@ -170,6 +170,9 @@ Open or waiting (2026-12-26):
 | I10 | Kỹ thuật · Cuộn | 2026-12-24 | *Poster khi scroll xong thì bị giật chuyển shape sang quỹ đạo S, cần mượt hơn* | both | Đã sửa, chủ đã duyệt 2026-12-24 (see this push): the time the flutter takes to come up is kept in seconds and was divided as if in milliseconds, so the S came over the sheet in about 0.1 s, at any point of the wave. It now takes about 3 s and grows out of the bow the sheet stands in |
 | I11 | Thiết kế · Element: text | 2026-12-24 | *Hiện tại nó đang hiển thị hơi cùng lúc, cảm giác bị cụt*: the rows of MOST FAVORITE PROJECTS came up almost at once | both | Đã sửa, chờ chủ xem (see this push): rows 0.18 s apart (was 0.05), the caption first, and in a row the number, the title, then the rule |
 | I12 | Kỹ thuật · Cuộn | 2027-01-02 | *Bị giật khi vừa scroll tới section Extra poster* | both | Đã sửa, chờ chủ xem (see this push): the smooth scroll moved the page after the posters were drawn, so they trailed it by an uneven 5 to 20 px; the layer stopped dead under them as it came to be held; each picture was decoded in the frame it came in |
+| I13 | Thiết kế · Element: poster | 2027-01-02 | *Vẫn còn bị giật* (on I12; written before I12 was live) | both | Đã sửa, the owner: *ổn hơn* (69af7f6): each swipe tipped and curled all the posters by its speed, up to 36 px at a corner, and they fell back after it; their shape now follows their place on the line only |
+| I14 | Thiết kế · Element: poster | 2027-01-02 | *Ổn hơn nhưng section này vẫn còn lỗi* (on I13; the owner did not name it, found by looking frame by frame) | both | Đã sửa, chờ chủ xem (see this push): each poster was turned over, arched to hollow and back, three times on its way across; it now keeps one bend all the way |
+| I15 | Thiết kế · Element: poster | 2027-01-02 | *Cái poster thumbnail đầu tiên nó bị giật lúc bắt đầu scroll* | both | Đã sửa, chờ chủ xem (see this push): in a window taller than the Hero, ExtraPoster's first poster was in view before the scroll and changed picture at its first touch; the Hero's posters stopped dead in the same moment |
 
 ## H. Page as a whole
 
