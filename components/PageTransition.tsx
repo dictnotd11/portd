@@ -4,9 +4,11 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { words } from "@/lib/content";
 import { COVER_KEY, markArrived, underCover } from "@/lib/arrival";
+import { r } from "@/lib/px";
+import { layCount, realCount, type Count } from "@/lib/coverCount";
 import { DESK_MEDIA } from "@/lib/board";
 import { drawnScale } from "@/lib/drawnScale";
-import { drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
+import { blobNow, drawnAs, lensNow, tornPolygon, wordBox } from "@/lib/lens";
 import { prefersReducedMotion } from "@/lib/motion";
 import { tokens } from "@/lib/tokens";
 import { fontsReady } from "@/lib/fonts";
@@ -333,11 +335,16 @@ function nameOut(): HTMLElement[] {
 export default function PageTransition() {
   const ref = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLDivElement>(null);
+  const countRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     const nameHost = nameRef.current;
-    if (!el || !nameHost) return;
+    const countHost = countRef.current;
+    if (!el || !nameHost || !countHost) return;
+    // A project's count over the pink (lib/coverCount.ts): its colours cut
+    // by the pink's edge each frame.
+    let count: Count | null = null;
     let boil = lensNow.boil;
     let shape: Shape = { x: 0, y: 0, w: 0, h: 0 };
     let tween: gsap.core.Timeline | null = null;
@@ -357,6 +364,7 @@ export default function PageTransition() {
       if (w < 1 || h < 1) {
         el.style.visibility = "hidden";
         if (nameHost) nameHost.style.clipPath = "inset(50%)";
+        count?.mask(null);
         return;
       }
       // Blend from the lens's tear to the screen's as the short side grows.
@@ -371,7 +379,9 @@ export default function PageTransition() {
       el.style.clipPath = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS });
       // The name is seen only where the pink is: it rises half-way through
       // the flood and leaves half-way back, so the shape's edge crosses it.
-      if (nameHost) nameHost.style.clipPath = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS, screen: true });
+      const onScreen = tornPolygon(x, y, w, h, { pad, amp, grain, boil, points: POINTS, screen: true });
+      if (nameHost) nameHost.style.clipPath = onScreen;
+      count?.mask(onScreen);
     };
     const tick = () => {
       boil += gsap.ticker.deltaRatio(60) / 60 * C.jagSpeed;
@@ -396,7 +406,7 @@ export default function PageTransition() {
      * word by word (seen only where the pink has reached), and once it has stood whole for nameHold
      * `then` runs.
      */
-    const flood = (from: Shape, said: CoverName, then: () => void) => {
+    const flood = (from: Shape, said: CoverName, then: () => void, onName?: () => void) => {
       boil = lensNow.boil;
       shape = { ...from };
       const R = coverRadius(from.x, from.y);
@@ -413,8 +423,9 @@ export default function PageTransition() {
         onUpdate: () => Object.assign(shape, run.at(cover.c)),
         onComplete: () => Object.assign(shape, run.shapeAt(1)),
       }, 0);
+      const share = Math.max(0, (P.nameAt - run.from) / Math.max(1e-6, 1 - run.from));
+      if (onName) tween.call(onName, [], timeAt(Math.min(1, share), P.expand, P.spreadEase));
       if (letters.length) {
-        const share = Math.max(0, (P.nameAt - run.from) / Math.max(1e-6, 1 - run.from));
         tween.to(letters, { yPercent: 0, duration: P.nameIn, ease: P.nameInEase, stagger: isProject(nameHost) ? P.wordInStagger : P.nameInStagger }, timeAt(Math.min(1, share), P.expand, P.spreadEase));
       }
       tween.to({}, { duration: P.nameHold });
@@ -499,6 +510,11 @@ export default function PageTransition() {
       // The stand-ins go first: a project's name is measured for its scale,
       // and the head's copy beside the letters would double its width.
       const root = document.documentElement;
+      const countNum = read("--cover-count");
+      const countTotal = read("--cover-total");
+      // The count's stand-in keeps its note until the live count is laid
+      // over it (below): taken away here, the stand-in stood empty for the
+      // frames until then, and the number blinked out (owner, 2027-01-02).
       root.classList.remove("arriving", "arrivingProject");
       root.style.removeProperty("--cover-name");
       root.style.removeProperty("--cover-tail");
@@ -514,9 +530,26 @@ export default function PageTransition() {
         () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
       );
       ready.then(() => {
+        // The count stands over the pink where the page's own is, in the
+        // pink's colours, and goes back to its own once the pink has drawn
+        // back off it (owner, 2027-01-02).
+        const real = countNum ? realCount() : null;
+        if (real && countNum) {
+          // Laid before the head's stand-in goes, so no frame is without it.
+          count = layCount(countHost, real, countNum, countTotal);
+          count.mask(shape.w >= 1 ? "inset(0)" : null);
+          draw();
+        }
+        root.classList.remove("arrivingCount");
+        root.style.removeProperty("--cover-count");
+        root.style.removeProperty("--cover-total");
         // One frame after the pink is gone, so whatever the page does as its
         // motion wakes, it never holds a blob on screen.
-        const done = () => requestAnimationFrame(() => markArrived());
+        const done = () => requestAnimationFrame(() => {
+          count?.remove();
+          count = null;
+          markArrived();
+        });
         if (still) {
           shape.w = shape.h = 0;
           draw();
@@ -576,7 +609,13 @@ export default function PageTransition() {
       // button's own box, the size the lens would be; else (a card, a rail,
       // a key press) a pointer-sized blob where the press was.
       let from: Shape;
-      if (lensNow.w >= 1 && lensNow.h >= 1) {
+      if (blobNow.w >= 1 && hit.link.classList.contains("pdThumb")) {
+        // A project page's PREV. / NEXT thumbnail: the pink floods out of the
+        // still circle round it, and the name beside it goes up by its masks
+        // (lib/pagerHover.ts; owner, 2027-01-02).
+        from = { x: blobNow.x, y: blobNow.y, w: blobNow.w, h: blobNow.h };
+        named = nameOut();
+      } else if (lensNow.w >= 1 && lensNow.h >= 1) {
         from = { x: lensNow.x, y: lensNow.y, w: lensNow.w, h: lensNow.h };
         // A project's name on the lens leaves up by its masks, as a button's
         // word does (it used to go with the cursor in one frame).
@@ -615,14 +654,26 @@ export default function PageTransition() {
         }
       }
       const said = pageName(hit.link);
+      // From one project to another: its count stays put over the pink and
+      // the next number pushes this one up with the next name (owner, 2027-01-02).
+      const nextNum = hit.link.dataset.pageCount;
+      const real = nextNum ? realCount() : null;
+      let note: { num: string; total: string } | null = null;
+      if (real && nextNum) {
+        const [n, , t] = [...real.children];
+        const total = (t?.textContent ?? "").trim();
+        count = layCount(countHost, real, (n?.textContent ?? "").trim(), total);
+        note = { num: nextNum, total };
+      }
+      const rollCount = note ? () => count?.roll(note!.num) : undefined;
       const go = () => {
         // The scale a project's name was drawn at goes with it, so the next
         // page's stand-in puts it in the same place before its script runs.
         const k = said.tail ? Number(getComputedStyle(nameHost.querySelector(".coverProj")!).getPropertyValue("--k")) || 1 : 1;
-        try { sessionStorage.setItem(COVER_KEY, JSON.stringify({ t: Date.now(), name: said.name, tail: said.tail, k })); } catch { /* private mode: the page opens without the pink */ }
+        try { sessionStorage.setItem(COVER_KEY, JSON.stringify({ t: Date.now(), name: said.name, tail: said.tail, k, ...(note ? { count: note.num, total: note.total } : {}) })); } catch { /* private mode: the page opens without the pink */ }
         location.assign(hit.url.href);
       };
-      flood(from, said, go);
+      flood(from, said, go, rollCount);
     };
 
     // Back to this page from the next one: the browser may hand back the page
@@ -640,6 +691,8 @@ export default function PageTransition() {
       if (tapped) { tapped.mask.remove(); tapped.link.removeAttribute("data-tapped"); tapped = null; }
       named.forEach((m) => m.remove());
       named = [];
+      count?.remove();
+      count = null;
     };
 
     // The owner's panel asks for one run on this page, nowhere to go: the
@@ -672,12 +725,23 @@ export default function PageTransition() {
       window.removeEventListener(PREVIEW_EVENT, preview);
       gsap.ticker.remove(tick);
       tween?.kill();
+      count?.remove();
     };
   }, []);
 
   return (
     <>
       <div ref={ref} className="pageCover" aria-hidden />
+      {/* A project's count over the pink (lib/coverCount.ts). Under
+          arrivingCount the head's note is drawn here, where the page's own
+          count is, before any script runs. */}
+      <div ref={countRef} className="coverCount" aria-hidden>
+        <div className="coverCount__stand" style={{ right: r(63.5), top: r(44), gap: r(13) }}>
+          <p className="pdTrim d160 coverCount__standNum" />
+          <span className="coverCount__slash coverCount__standSlash" style={{ width: r(31.5), height: r(96) }} />
+          <p className="pdTrim d160 coverCount__standTotal" />
+        </div>
+      </div>
       <div ref={nameRef} className="coverName" aria-hidden>
         <span className="coverName__line coverName__desk d160" />
         <span className="coverName__line coverName__phone m90" />

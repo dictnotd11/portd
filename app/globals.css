@@ -309,6 +309,33 @@ html.arriving .coverName__line { display: inline; }
 html.arriving .coverName__line::after { content: var(--cover-name, ""); }
 html.arriving .coverName { animation: coverLetGo 0s 10s forwards; }
 
+/* A project's count over the pink, going from one project to another (owner,
+   2027-01-02; Figma Page 117:3103; lib/coverCount.ts). The number white, the
+   slash and total a paler pink. The script lays its live copy exactly over
+   the page's own count; before it runs, the head's note is drawn here in the
+   count's own layout (Detail's .pdCount), desktop board only. */
+.coverCount { position: fixed; inset: 0; z-index: var(--layer-transition); pointer-events: none; }
+.coverCount__stand { position: absolute; display: none; align-items: center; }
+html.arrivingCount .coverCount:not(.is-live) .coverCount__stand { display: flex; }
+@media (orientation: portrait), (max-width: 1023.98px) and (min-height: 600.02px), (max-width: 559.98px) { .coverCount__stand { display: none !important; } }
+.coverCount__standNum { color: var(--color-bg); }
+.coverCount__standNum::after { content: var(--cover-count, ""); }
+.coverCount__standTotal { color: var(--color-faintOnPink); }
+.coverCount__standTotal::after { content: var(--cover-total, ""); }
+.coverCount__slash {
+  display: block;
+  flex: none;
+  background-color: var(--color-faintOnPink);
+  -webkit-mask: url(/figma/detail-slash.svg) center / 100% 100% no-repeat;
+  mask: url(/figma/detail-slash.svg) center / 100% 100% no-repeat;
+}
+.coverCount__live { position: absolute; inset: 0; }
+.coverCount__live .coverCount__slash { position: absolute; }
+.coverCount__part { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.coverCount__num { position: absolute; display: flex; white-space: nowrap; }
+.coverCount__col { position: relative; display: block; height: 1em; flex: none; }
+.coverCount__digit { position: absolute; left: 0; top: 0; will-change: transform; }
+
 /* A project's name on the pink (Figma Port 2028 › Page Transition to Project
    Detail, 70:594): its first line in Moraic (d140), its second (Dòng 2 của
    tên) a line down and in Swear Cilati (d160), DICT / NGAN NGUYEN in the
@@ -1059,6 +1086,33 @@ a.railHit { cursor: pointer; }
 /* No grey box behind a thumbnail (owner, 2026-12-24): it rises with its picture (data-fig="up"). */
 .pdThumb { display: block; overflow: hidden; }
 .pdThumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Over PREV. / NEXT's thumbnail (owner, 2027-01-02; lib/pagerHover.ts): a
+   still torn pink circle behind the thumbnail and its word, which turns
+   white on it, and the project's name on a torn pink of its own beside it,
+   over the pictures, under the page transition's pink. */
+.pdBlob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--color-pink);
+  will-change: transform, clip-path;
+}
+.pdPager .label { transition: color var(--motion-duration-react) ease, opacity var(--motion-duration-react) ease; }
+.pdPager.is-lit .label { color: var(--color-bg); opacity: 1; }
+.pdPill {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: calc(var(--layer-transition) - 2);
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--color-pink);
+  will-change: transform, clip-path;
+}
+html.leaving .pdPill .cursorLabel { visibility: hidden; }
 .pdStrip {
   position: relative;
   z-index: 2;

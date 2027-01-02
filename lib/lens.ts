@@ -89,6 +89,11 @@ export function drawnAs(el: Element) {
 
 /** Where the cursor's lens is, as it was last drawn: centre, size, boil. */
 export const lensNow = { x: 0, y: 0, w: 0, h: 0, boil: 0 };
+/**
+ * The pink circle standing round a project page's PREV. / NEXT thumbnail
+ * (lib/pagerHover.ts), in screen px: the page transition floods out of it.
+ */
+export const blobNow = { x: 0, y: 0, w: 0, h: 0 };
 
 /**
  * A rounded box (corner = half its short side) with a torn edge, as a CSS

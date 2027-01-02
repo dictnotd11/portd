@@ -25,6 +25,7 @@ export default function RedButton({
   field,
   pageName,
   pageTail,
+  pageCount,
   children,
 }: {
   href?: string;
@@ -41,12 +42,14 @@ export default function RedButton({
   pageName?: string;
   /** a project's name: the second line, set in Swear on the pink (with pageName as the first) */
   pageTail?: string;
+  /** the next project's number, which pushes this project's up on the pink (lib/coverCount.ts) */
+  pageCount?: string;
   children: React.ReactNode;
 }) {
   const cls = `label ${className}`.trim();
   if (href && href !== "#") {
     return (
-      <a className={cls} href={href} style={style} data-click={track} data-block={block} data-field={field} data-page-name={pageName} data-page-tail={pageTail || undefined} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+      <a className={cls} href={href} style={style} data-click={track} data-block={block} data-field={field} data-page-name={pageName} data-page-tail={pageTail || undefined} data-page-count={pageCount} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
         <Roll>{children}</Roll>
       </a>
     );
