@@ -5,6 +5,7 @@ import { DESK_FLIGHT, PHONE_FLIGHT, PHONE_FLIGHT_H, extentOf, type FlightPath } 
 import { useFlight } from "@/lib/useFlight";
 import { FLIGHT_RUN, M_FLIGHT_RUN } from "@/lib/flightRun";
 import { r } from "@/lib/px";
+import { tokens } from "@/lib/tokens";
 import { flight, words } from "@/lib/content";
 
 /**
@@ -126,13 +127,16 @@ function Deck({ path, run, id, top, className, copy, fill }: { path: FlightPath;
   // for the tallest); the desktop's is its board.
   const H = fill ?? B;
   const tall = fill ? `min(${r(fill)}, 100svh)` : r(B);
+  // Room under the posters for how far they are drawn below the layer as it
+  // comes to be held: a quarter of the stretch they ease over (lib/useFlight.ts).
+  const low = `${tall} * ${tokens.motion.flight.arrive / 4}`;
   const deck = (
     <canvas
       ref={canvas}
       className="flightDeck"
       aria-hidden
       data-block="posters"
-      style={{ top: r(-rise), height: r(B + rise + sink) }}
+      style={{ top: r(-rise), height: `calc(${r(B + rise + sink)} + ${low})` }}
     />
   );
   return (

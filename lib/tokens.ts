@@ -363,6 +363,7 @@ export const tokens = {
       contrast: 0,
       desktopStep: 200,
       phoneStep: 150,
+      arrive: 0.35,
       phoneSpacing: 1.35,
       copy: {
         introAt: 4,
