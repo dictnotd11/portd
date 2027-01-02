@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · Archive: Whine Typeface's Ảnh Collect, sharp
+- Changed: **Danh sách Collect**, item 3, Ảnh Collect only (akebar bartender). The owner put the full picture (3872 × 2868) in the Figma frame, where only a preview about 300 px wide stood; the site now has it at 1605 × 2188, with the frame's own crop. K23 set to approved.
+- Commits: see this push.
+- Checked (groups F, J, K), production build with cms:check, Chromium at 1440 × 800, 390 × 844, 820 × 1180, pixel ratio 2: the picture in its place, no picture missing, no sideways overflow, no page errors. Not run: Firefox, WebKit, a real iPhone or Mac.
+- Effect: + the soft picture of the entry below is gone. − the file is 284 KB.
+
 ## 2027-01-02 · Archive: Whine Typeface, the owner's pictures and words from Figma
 - Changed: **Danh sách Collect**, new item 3, Whine Typeface, from the owner's frame (Figma Update › Collect Detail, 117:2756), at its Figma number (03), so the site counts 01 to 07 as the frames do. Ngon Dang, Founder DNA, Phe La and UpYouth moved one place and one picture folder down, nothing else in them changed. Designs read whole have 16% more background for the pan (for the sign, more of its own photo above and below). Words are the frame's, with one missing space and two word forms put right.
 - Commits: see this push.
