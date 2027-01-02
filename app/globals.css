@@ -1122,7 +1122,7 @@ a.railHit { cursor: pointer; }
 }
 .colHead { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
 .colHead :is(p, h1) { margin: 0; }
-.colHead a { pointer-events: auto; }
+.colHead :is(a, button) { pointer-events: auto; }
 /* Over the headline, but only its links and pictures take the pointer, so the Go to row under it can be pressed. */
 .colStrip { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
 .colStrip a, .colPic { pointer-events: auto; }
@@ -1159,7 +1159,7 @@ a.railHit { cursor: pointer; }
 .colcStick { position: sticky; top: 0; z-index: 3; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: clip; pointer-events: none; }
 .colcStick > * { pointer-events: auto; }
 .colcColumn { position: relative; z-index: 1; pointer-events: none; }
-.colcColumn a, .colcColumn .colPic { pointer-events: auto; }
+.colcColumn :is(a, button), .colcColumn .colPic { pointer-events: auto; }
 .colcPanel { position: relative; box-sizing: border-box; width: 100%; padding: 0 1.25rem 3rem; }
 .colc[data-run] .colcPanel { position: absolute; left: 0; top: 0; }
 .colcPanel .colPic { position: relative; }

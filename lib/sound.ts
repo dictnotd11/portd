@@ -10,8 +10,8 @@ import { inCmsPreview } from "./cmsPreview";
  * - Only browsing projects changes its note, one per project, and only while
  *   it moves: nothing sounds when a poster stops.
  * - Over a button one voice opens with the cursor's lens, always on one note.
- * - Pinky comes out with one pop, on a note of the same scale and in the same
- *   glassy voice, that spreads to both sides. She lands in silence.
+ * - Pinky comes out with one short bop, on a note of the same scale, that
+ *   opens to both sides and shuts at once. She lands in silence.
  *
  * A browser lets a page sound only once it has been pressed. Until then, and
  * in the CMS preview, play() does nothing.
@@ -111,35 +111,32 @@ const VOICES: Record<Moment, Voice> = {
   // …down and slowing while it draws back.
   pageOut: (c, o, t) => ([[0, 4, 0.11], [0.1, 3, 0.14], [0.235, 0, 0.26]] as const)
     .forEach(([w, i, d]) => glass(c, o, t + w, note(i), { d, scoop: 1.1 })),
-  // Let go with a pop, in the middle; then the note parts to both sides.
+  // One short bop: it opens, leaps up to the note and shuts at once, no ring; from the middle out to both sides.
   pinky(c, o, t) {
-    const f = note(PINKY);
-    const v = c.createOscillator(), g = c.createGain();
-    v.frequency.setValueAtTime(f * 0.7, t);
-    v.frequency.exponentialRampToValueAtTime(f, t + 0.007);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.42, t + 0.0015);
-    g.gain.setTargetAtTime(0, t + 0.003, 0.009);
-    v.connect(g).connect(o);
-    v.start(t);
-    v.stop(t + 0.08);
-    glass(c, o, t, f, { d: 0.3, scoop: 0.72, by: 0.05 });
+    const d = 0.1, f = note(PINKY);
+    const level = (a: number) => path((x) => {
+      const on = x * d, left = d - on;
+      const open = on < 0.005 ? (1 - Math.cos((Math.PI * on) / 0.005)) / 2 : 1;
+      const shut = left < 0.018 ? (1 - Math.cos((Math.PI * left) / 0.018)) / 2 : 1;
+      return a * open * shut * (1 - 0.25 * x);
+    });
+    const hz = (m: number) => (x: number) => f * m * (0.5 + 0.5 * ease(Math.min(1, x / 0.8)));
+    line(c, o, t, d, hz(1), level(0.5));
+    line(c, o, t, d, hz(2), level(0.08));
     for (const s of [-1, 1]) {
-      const d = 0.5;
       let p = o;
       if (c.createStereoPanner) {
         const pan = c.createStereoPanner();
-        pan.pan.setValueCurveAtTime(path((x) => s * 0.9 * ease(x)), t, d);
+        pan.pan.setValueCurveAtTime(path((x) => s * 0.95 * ease(x)), t, d);
         pan.connect(o);
         p = pan;
       }
-      line(c, p, t, d, () => f * (1 + s * 0.003), round(0.24, 0.22, 3));
-      line(c, p, t + 0.03, d * 0.7, () => f * (s < 0 ? 2 : 3), round(0.035, 0.25, 3.5));
+      line(c, p, t + 0.008, d, hz(1 + s * 0.006), level(0.26));
     }
   },
 };
 /** Levels matched by ear-weighted measurement: page changes and projects lead, hover is the quietest. */
-const LEVEL: Record<Moment, number> = { hover: 0.064, press: 0.186, slide: 0.193, pageIn: 0.254, pageOut: 0.193, pinky: 0.160 };
+const LEVEL: Record<Moment, number> = { hover: 0.064, press: 0.186, slide: 0.193, pageIn: 0.254, pageOut: 0.193, pinky: 0.145 };
 
 // --- on, off, and when the browser lets us ---------------------------------------
 const KEY = "portd:sound";

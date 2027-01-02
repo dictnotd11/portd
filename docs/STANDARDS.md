@@ -203,7 +203,7 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - No swoosh anywhere. No background music.
 - Browsing projects (home Works, `/works`): one note while the posters move, higher going on and lower going back, nothing when they stop. It is the only sound whose note changes.
 - Hover: always the same note, opening to both sides as the cursor spreads, lighter than the page transition. None on the grey tab.
-- Pinky: one pop as she comes out, then it radiates to both sides. No voice, no bouncing ball, and nothing when she lands.
+- Pinky: one short, clean bop as she comes out (about 0.1 s, no ring), opening to both sides. No voice, no cork, no bouncing ball, and nothing when she lands.
 - Off until the reader turns it on with the Sound button under Go to (words in the CMS, Navigation); the browser remembers it. Nothing is created while it is off. Silent in the CMS preview.
 - A new moment goes through `play()`; do not make a second AudioContext.
 
