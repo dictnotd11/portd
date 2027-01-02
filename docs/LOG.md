@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · Detail: Mooni Mobile Application with the owner's 28 slides from Figma
+- Changed: **Danh sách Project**, item 1 (Mooni Mobile Application), Ảnh chi tiết only: 28 pictures from the owner's frame (Figma Update › Project, 117:2548), in the frame's order, in place of the 4 sample ones. Each slide exported whole at 3x, 1938 × 1091 px, WebP 130–294 KB (5.6 MB for all 28 uploads). Words unchanged: the frame's title and categories are the site's, its intro is the sample sentence the site already carries in corrected English. Mooni Website Promotional keeps its own 4 old pictures (J9 half fixed).
+- Commits: see this push.
+- Checked (group J: J2, J3, J4, J9, J12, J13, J14), production build with cms:check, Chromium: 1440 × 800 at 2x, 390 × 844 at 3x, 820 × 1180 at 2x, 1920 × 1080: all 28 pictures 16:9, the first at 279 (phone 734), 80 px apart (phone 24), no sideways overflow, no page errors, no failed request, one file per picture; 10–19 requests at load, the rest as the page is scrolled; copies served 960 / 1440 AVIF, a few 1938 WebP uploads where the build found no lighter copy; text on a slide read sharp at 2x. Headline leaves on scroll and the last picture ends above PREV. / NEXT. Not run: Firefox, WebKit, a real iPhone or Mac.
+- Effect: + the project shows the whole case, sharp on a Retina screen, and a reader downloads only what they scroll to. − the page is long (28 pictures, about 11,900 px at 1440); the counter still reads 01 / 09 against the frame's sample 01 / 12.
+
 ## 2027-01-02 · Archive: Whine Typeface's Ảnh Collect, sharp
 - Changed: **Danh sách Collect**, item 3, Ảnh Collect only (akebar bartender). The owner put the full picture (3872 × 2868) in the Figma frame, where only a preview about 300 px wide stood; the site now has it at 1605 × 2188, with the frame's own crop. K23 set to approved.
 - Commits: see this push.
