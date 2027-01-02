@@ -199,8 +199,8 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - Owner only (2026-12-17): a tuning panel opens only when `isOwner()` (`lib/owner.ts`) — GitHub says the account signed in to the CMS in this browser can push to the repo, checked once per visit, no request for visitors. No `?tune`, no localStorage flag alone. Drafts apply only when `knownOwner()`. A new owner tool uses the same gate.
 
 ### Sound (owner, 2027-01-02)
-- All of it is drawn by code in `lib/sound.ts`: no audio files, no recordings. The mood is bloob bloob: short, soft, clear, one glassy voice and one scale for everything, Pinky too. A sound in another voice or off the scale strays from the site.
-- No swoosh anywhere. No background music.
+- All of it is drawn by code in `lib/sound.ts`: no audio files, no recordings. Direction **Ding**, in the manner of product interface sounds: one small bright bell on one scale for everything, Pinky too, each sound short and shut before it rings. It replaced the water notes, also tried and dropped: real water, a cork, Pinky's voice.
+- Dry: no echo, no reverb, no tail. No swoosh anywhere. No background music.
 - Browsing projects (home Works, `/works`): one note while the posters move, higher going on and lower going back, nothing when they stop. It is the only sound whose note changes.
 - Hover: always the same note, opening to both sides as the cursor spreads, lighter than the page transition. None on the grey tab.
 - Pinky: one short, clean bop as she comes out (about 0.1 s, no ring), opening to both sides. No voice, no cork, no bouncing ball, and nothing when she lands.

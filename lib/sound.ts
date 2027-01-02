@@ -1,22 +1,23 @@
 import { inCmsPreview } from "./cmsPreview";
 
 /**
- * The site's sounds (owner, 2027-01-02, chosen over ten rounds on a listening
- * page). Everything is drawn here with Web Audio: there are no sound files.
+ * The site's sounds (owner, 2027-01-02, chosen over thirteen rounds on a
+ * listening page: direction Ding, in the manner of product interface sounds).
+ * Everything is drawn here with Web Audio: there are no sound files.
  *
  * - Off until the reader turns it on; the choice stays in localStorage.
- * - Notes, short, clear and light (trong, thanh): no swoosh, no real water, no
- *   octave underneath.
+ * - One small bright bell, stopped before it can ring. Dry: no room, no echo,
+ *   no tail, no swoosh.
  * - Only browsing projects changes its note, one per project, and only while
  *   it moves: nothing sounds when a poster stops.
- * - Over a button one voice opens with the cursor's lens, always on one note.
- * - Pinky comes out with one short bop, on a note of the same scale, that
- *   opens to both sides and shuts at once. She lands in silence.
+ * - Over a button the bell opens to both sides with the cursor's lens, always
+ *   on one note.
+ * - Pinky comes out with one short bop in the same bell. She lands in silence.
  *
  * A browser lets a page sound only once it has been pressed. Until then, and
  * in the CMS preview, play() does nothing.
  */
-export type Moment = "hover" | "press" | "slide" | "pageIn" | "pageOut" | "pinky";
+export type Moment = "hover" | "press" | "slide" | "pageIn" | "pageOut" | "pinky" | "on";
 type Say = { index?: number; dir?: number };
 type Voice = (c: AudioContext, o: AudioNode, t: number, s: { index: number; dir: number; fast: number }) => void;
 
@@ -29,114 +30,86 @@ const SCALE = [587.33, 659.26, 739.99, 880, 987.77, 1174.66].map((f) => f * 2 **
 const note = (i: number) => SCALE[((i % 6) + 6) % 6];
 
 // --- drawing a sound ---------------------------------------------------------
-const N = 64;
+const N = 96;
 const path = (f: (x: number) => number) => Float32Array.from({ length: N }, (_, i) => f(i / (N - 1)));
-/** Swells as a half cosine over `at` of its length, then dies away: no edge at either end. */
-const round = (a: number, at: number, k: number) => path((x) =>
-  x < at ? (a * (1 - Math.cos((Math.PI * x) / at))) / 2 : (a * (Math.exp((-k * (x - at)) / (1 - at)) - Math.exp(-k))) / (1 - Math.exp(-k)));
-const ease = (x: number) => 1 - (1 - x) ** 3;
-const smooth = (x: number) => x * x * (3 - 2 * x);
+const ease = (x: number) => 1 - (1 - Math.min(1, x)) ** 3;
+const half = (x: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, x)))) / 2;
+/** Opens in `up` seconds, falls at k and is shut by the end, over the last `shut` seconds: nothing is left after d. */
+const level = (a: number, d: number, up: number, k: number, shut: number) =>
+  path((x) => a * half((x * d) / up) * Math.exp(-k * x) * half((d - x * d) / shut));
 
 /** One sine whose pitch is hz(x), x from 0 to 1 along it. */
-function line(c: AudioContext, o: AudioNode, t: number, d: number, hz: (x: number) => number, level: Float32Array) {
+function line(c: AudioContext, o: AudioNode, t: number, d: number, hz: (x: number) => number, loud: Float32Array) {
   const v = c.createOscillator(), g = c.createGain();
   g.gain.value = 0;
   v.frequency.setValueCurveAtTime(path(hz), t, d);
-  g.gain.setValueCurveAtTime(level, t, d);
+  g.gain.setValueCurveAtTime(loud, t, d);
   v.connect(g).connect(o);
   v.start(t);
   v.stop(t + d);
 }
 
-/** Somewhere between the left ear (-1) and the right (1). Old Safari has no panner: the middle then. */
-function side(c: AudioContext, o: AudioNode, at: number): AudioNode {
-  if (!at || !c.createStereoPanner) return o;
+/** From the left ear (-1) to the right (1) along the way. Old Safari has no panner: the middle then. */
+function across(c: AudioContext, o: AudioNode, t: number, d: number, at: (x: number) => number): AudioNode {
+  if (!c.createStereoPanner) return o;
   const p = c.createStereoPanner();
-  p.pan.value = at;
+  p.pan.setValueCurveAtTime(path(at), t, d);
   p.connect(o);
   return p;
 }
 
-/** A note: a short scoop into it and then the note itself, standing still, with a faint shine on top that goes first. */
-function glass(c: AudioContext, o: AudioNode, t: number, f: number, { a = 0.5, d = 0.22, scoop = 0.84, by = 0.14 } = {}) {
-  const hz = (m: number) => (x: number) => f * m * (scoop + (1 - scoop) * ease(Math.min(1, x / by)));
-  line(c, o, t, d, hz(1), round(a, 0.06, 3.6));
-  line(c, o, t, d * 0.6, (x) => hz(2)(x * 0.6), round(a * 0.1, 0.06, 3.6));
-  for (const s of [-1, 1]) {
-    const p = side(c, o, s * 0.75);
-    line(c, p, t, d, hz(1 + s * 0.003), round(a * 0.22, 0.09, 3.6));
-    line(c, p, t, d * 0.5, hz(s < 0 ? 3 : 4), round(a * (s < 0 ? 0.07 : 0.045), 0.08, 4.5));
-  }
+type Bell = { a?: number; d?: number; k?: number; up?: number; from?: number };
+/** A small bell, its shine gone first, shut before it rings. `from` is where its pitch leaps up from, as a share of f. */
+function ding(c: AudioContext, o: AudioNode, t: number, f: number, { a = 0.45, d = 0.13, k = 3.4, up = 0.002, from = 1 }: Bell = {}) {
+  const v = c.createOscillator(), g = c.createGain(), shine = c.createOscillator(), much = c.createGain();
+  g.gain.value = 0;
+  much.gain.value = 0;
+  v.frequency.setValueCurveAtTime(path((x) => f * (from + (1 - from) * ease(x / 0.2))), t, d);
+  shine.frequency.value = f * 3.01;
+  much.gain.setValueCurveAtTime(path((x) => f * 1.1 * Math.exp(-9 * x)), t, d);
+  shine.connect(much).connect(v.frequency);
+  g.gain.setValueCurveAtTime(level(a, d, up, k, 0.03), t, d);
+  v.connect(g).connect(o);
+  for (const z of [v, shine]) { z.start(t); z.stop(t + d); }
+  line(c, o, t, d * 0.6, () => f * 2, level(a * 0.18, d * 0.6, up, 4, 0.02));
 }
 
-/** Soft noise in `ch` ears; `shape` is its level along the way, `dull` how dull it is. */
-function air(c: BaseAudioContext, ch: number, secs: number, shape: (x: number) => number, dull: (x: number) => number) {
-  const n = Math.floor(c.sampleRate * secs), b = c.createBuffer(ch, n, c.sampleRate);
-  for (let k = 0; k < ch; k++) {
-    const d = b.getChannelData(k);
-    let p = 0;
-    for (let i = 0; i < n; i++) {
-      const x = i / n;
-      p += (Math.random() * 2 - 1 - p) * dull(x);
-      d[i] = p * shape(x);
-    }
-  }
-  return b;
+/** Two voices a hair apart that part from the middle to both sides. */
+function spread(c: AudioContext, o: AudioNode, t: number, d: number, hz: (x: number) => number, loud: Float32Array) {
+  for (const s of [-1, 1]) line(c, across(c, o, t, d, (x) => s * 0.95 * ease(x)), t, d, (x) => hz(x) * (1 + s * 0.005), loud);
 }
 
 // --- the moments ---------------------------------------------------------------
 const VOICES: Record<Moment, Voice> = {
-  // One voice that opens as the lens does.
+  // Opens as the lens does.
   hover(c, o, t) {
-    const d = 0.3, f = note(2), wide = (x: number) => smooth(Math.min(1, x / 0.5));
-    line(c, o, t, d, (x) => f * (0.8 + 0.2 * wide(x)), round(0.5, 0.42, 3.2));
-    line(c, o, t + d * 0.2, d * 0.6, (x) => f * 3 * (0.94 + 0.06 * wide(x)), round(0.05, 0.45, 3.5));
+    const f = note(2), d = 0.11;
+    ding(c, o, t, f, { a: 0.3, d, up: 0.012 });
+    spread(c, o, t, d, () => f, level(0.24, d, 0.025, 2, 0.03));
   },
-  press: (c, o, t) => glass(c, o, t, note(0), { d: 0.11, scoop: 1.2, by: 0.3 }),
+  press: (c, o, t) => ding(c, o, t, note(0), { d: 0.06 }),
   // The project's own note, crossing with the poster.
-  slide(c, o, t, { index, dir, fast }) {
-    let p = o;
-    if (dir && c.createStereoPanner) {
-      const pan = c.createStereoPanner();
-      pan.pan.setValueAtTime(dir * 0.4, t);
-      pan.pan.linearRampToValueAtTime(-dir * 0.4, t + 0.2);
-      pan.connect(o);
-      p = pan;
-    }
-    glass(c, p, t, note(index), { d: 0.24 - 0.07 * fast });
-  },
+  slide: (c, o, t, { index, dir, fast }) =>
+    ding(c, dir ? across(c, o, t, 0.12, (x) => dir * 0.4 * (1 - 2 * x)) : o, t, note(index), { d: 0.14 - 0.045 * fast }),
   // Up and quickening while the pink floods out…
-  pageIn: (c, o, t) => ([[0, 0, 0.14], [0.13, 2, 0.13], [0.24, 3, 0.12], [0.335, 5, 0.25]] as const)
-    .forEach(([w, i, d]) => glass(c, o, t + w, note(i), { d, a: i === 5 ? 0.4 : 0.5 })),
+  pageIn: (c, o, t) => ([[0, 0, 0.08], [0.08, 2, 0.08], [0.15, 3, 0.08], [0.21, 5, 0.17]] as const)
+    .forEach(([w, i, d]) => ding(c, o, t + w, note(i), { d, a: 0.4 })),
   // …down and slowing while it draws back.
-  pageOut: (c, o, t) => ([[0, 4, 0.11], [0.1, 3, 0.14], [0.235, 0, 0.26]] as const)
-    .forEach(([w, i, d]) => glass(c, o, t + w, note(i), { d, scoop: 1.1 })),
-  // One short bop: it opens, leaps up to the note and shuts at once, no ring; from the middle out to both sides.
+  pageOut: (c, o, t) => ([[0, 4, 0.08], [0.08, 3, 0.08], [0.17, 0, 0.15]] as const)
+    .forEach(([w, i, d]) => ding(c, o, t + w, note(i), { d, a: 0.4 })),
+  // One short bop: leaps up to its note and shuts, out to both sides.
   pinky(c, o, t) {
-    const d = 0.1, f = note(PINKY);
-    const level = (a: number) => path((x) => {
-      const on = x * d, left = d - on;
-      const open = on < 0.005 ? (1 - Math.cos((Math.PI * on) / 0.005)) / 2 : 1;
-      const shut = left < 0.018 ? (1 - Math.cos((Math.PI * left) / 0.018)) / 2 : 1;
-      return a * open * shut * (1 - 0.25 * x);
-    });
-    const hz = (m: number) => (x: number) => f * m * (0.5 + 0.5 * ease(Math.min(1, x / 0.8)));
-    line(c, o, t, d, hz(1), level(0.5));
-    line(c, o, t, d, hz(2), level(0.08));
-    for (const s of [-1, 1]) {
-      let p = o;
-      if (c.createStereoPanner) {
-        const pan = c.createStereoPanner();
-        pan.pan.setValueCurveAtTime(path((x) => s * 0.95 * ease(x)), t, d);
-        pan.connect(o);
-        p = pan;
-      }
-      line(c, p, t + 0.008, d, hz(1 + s * 0.006), level(0.26));
-    }
+    const f = note(PINKY), d = 0.1;
+    ding(c, o, t, f, { d, from: 0.5, k: 1.6 });
+    spread(c, o, t, d, (x) => f * (0.5 + 0.5 * ease(x / 0.2)), level(0.24, d, 0.006, 1.4, 0.025));
+  },
+  on(c, o, t) {
+    ding(c, o, t, note(0), { d: 0.09 });
+    ding(c, o, t + 0.1, note(3), { d: 0.15 });
   },
 };
 /** Levels matched by ear-weighted measurement: page changes and projects lead, hover is the quietest. */
-const LEVEL: Record<Moment, number> = { hover: 0.064, press: 0.186, slide: 0.193, pageIn: 0.254, pageOut: 0.193, pinky: 0.145 };
+const LEVEL: Record<Moment, number> = { hover: 0.132, press: 0.427, slide: 0.347, pageIn: 0.269, pageOut: 0.398, pinky: 0.164, on: 0.288 };
 
 // --- on, off, and when the browser lets us ---------------------------------------
 const KEY = "portd:sound";
@@ -153,25 +126,18 @@ export function onSound(f: () => void) { heard.add(f); return () => void heard.d
 
 let ctx: AudioContext | null = null;
 let into: AudioNode | null = null;
-let out: GainNode | null = null;
 function open(): AudioContext | null {
   if (ctx) return ctx;
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return null;
   const c = new Ctx();
-  // sound → a small bright room → volume → a limiter, so nothing ever adds up to a shout.
-  out = c.createGain();
+  // sound → volume → a limiter, so nothing ever adds up to a shout.
+  const out = c.createGain();
   out.gain.value = 2.2;
   const lim = c.createDynamicsCompressor();
   lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.12;
   out.connect(lim).connect(c.destination);
-  const low = c.createBiquadFilter(), room = c.createConvolver(), wet = c.createGain();
-  low.type = "lowpass"; low.frequency.value = 6500; low.Q.value = 0.5;
-  room.buffer = air(c, 2, 0.22, (x) => Math.exp(-6 * x) * Math.min(1, x * 24), () => 0.12);
-  wet.gain.value = 0.28;
-  low.connect(out);
-  low.connect(room).connect(wet).connect(out);
-  into = low;
+  into = out;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) void c.suspend();
     else if (on) void c.resume();
@@ -185,7 +151,7 @@ export function setSound(v: boolean) {
   on = v;
   try { localStorage.setItem(KEY, v ? "1" : "0"); } catch {}
   heard.forEach((f) => f());
-  if (v) play("pinky");
+  if (v) play("on");
   else if (ctx) void ctx.suspend();
 }
 
