@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · ExtraPoster: a swipe no longer throws the posters over (I13)
+- Changed: on Home, both boards. The speed of the scroll used to tip and curl every poster on top of the line's own bends, and let them fall back between two swipes. Now a poster's shape depends only on where it is on the line. The Works page and the flutter at the end of the run are untouched.
+- Commits: see this push.
+- Checked (group I: I1–I13), production build, Chromium. The same scroll places reached at speed and at rest, 1440 × 900: a corner was off its place by up to 36 px; now 0. I12's measures again, 1440 × 900 with a wheel down and up, and 390 × 664: 0 sudden changes of speed. Trackpad-like swipes, sharpest change of a corner against its sheet's middle from frame to frame: 15.6 → 10.7 px at 1440 × 900, 7.9 → 9.7 px at 390 × 664 (a little more on the phone: the tilt used to hide part of the line's own bend). The line itself has no kink (centre and corners sampled along it). Part-way still, the S at the end at 1440 × 900, 1366, 2560, 820, 844, 390 wide, and reduced motion standing: right, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real Mac trackpad or iPhone; text:audit, layout:probe (no type or layout changed).
+- Effect: + the posters keep their shape however the reader swipes. − they no longer react to a fast scroll as paper in the wind.
+
 ## 2027-01-02 · ExtraPoster: no jolt as the section comes up (I12)
 - Changed: on Home, both boards. Three causes, each measured. (1) With a mouse or trackpad the smooth scroll moved the page after the posters were drawn, so they stood a frame behind it, by a different amount each frame; it now goes first in the frame, on every page (`components/SmoothScroll.tsx`). (2) The held layer stops dead as it arrives, and every poster lost the page's speed in one frame; they now ease to rest over `motion.flight.arrive` of the layer's height (new token, 0.35). (3) Each poster's picture was decoded and sent to the GPU in the frame it came in; now all are, before the run (`warm` in `lib/railGL.ts`).
 - Commits: see this push.
