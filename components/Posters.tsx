@@ -6,7 +6,6 @@ import { canvasOf } from "@/lib/pictures";
 import { beforeLanding } from "@/lib/arrival";
 import { loadArt, type Art } from "@/lib/art";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { posters } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import {
@@ -28,8 +27,6 @@ import { useShown } from "@/lib/useShown";
 import { tokens } from "@/lib/tokens";
 import { r } from "@/lib/px";
 import { handOn } from "@/lib/handoff";
-
-gsap.registerPlugin(ScrollTrigger);
 
 
 /**
@@ -58,7 +55,7 @@ gsap.registerPlugin(ScrollTrigger);
  * Nothing fades. A sheet is at full strength wherever it is, and it leaves by
  * going off the board, not by thinning out.
  */
-const LEAVE = { from: "top top", to: "bottom top", sweep: tokens.motion.posters.leaveSweep } as const;
+const LEAVE = { sweep: tokens.motion.posters.leaveSweep } as const;
 
 /**
  * The posters flying through the hero.
@@ -309,16 +306,14 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     let gone = 0;
     let blank = false;
     const section = el.closest<HTMLElement>("[data-section]");
-    const exit = section
-      ? ScrollTrigger.create({
-          trigger: section,
-          start: LEAVE.from,
-          end: LEAVE.to,
-          scrub: true,
-          onUpdate: (self) => { leaving = self.progress; },
-          onRefresh: (self) => { leaving = self.progress; },
-        })
-      : null;
+    // Read off the page in the frame it is drawn. A ScrollTrigger told it some
+    // frames late: the page had already moved on and the deck then caught up
+    // (2027-01-02, bug I15).
+    const readLeaving = () => {
+      if (!section) return;
+      const b = section.getBoundingClientRect();
+      leaving = b.height ? Math.max(0, Math.min(1, -b.top / b.height)) : 0;
+    };
 
     // The deck is running from the moment the canvas is mounted. It is not
     // waiting on the type, because it no longer has an entrance to keep out
@@ -361,8 +356,14 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
      * The paper keeps fluttering by the real clock; back at the top the
      * travel picks up from where it stood.
      */
-    let paused = 0;
-    let frozeAt = -1;
+    let travel = -1;
+    /**
+     * How fast the travel runs, 1 by the clock, 0 standing still. It eases
+     * from one to the other (2027-01-02, bug I15): stopped in one frame, a
+     * deck caught in the middle of a push lost up to 20 px a frame as the
+     * reader touched the scroll, and the posters jerked.
+     */
+    let pace = 1;
 
     const tick = () => {
       if (!onScreen) return;
@@ -376,25 +377,33 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
       // under the edge are in plain sight.
       if (beforeLanding()) {
         // Its flight starts from nothing, also when she jumps a second time.
-        paused = 0;
-        frozeAt = -1;
+        travel = -1;
+        pace = 1;
         return;
       }
       const clock = deckClock();
+      readLeaving();
       const held = leaving > 0.0005 || gone > 0;
-      if (held && frozeAt < 0) frozeAt = clock;
-      else if (!held && frozeAt >= 0) { paused += clock - frozeAt; frozeAt = -1; }
-      const travel = (frozeAt >= 0 ? frozeAt : clock) - paused;
-      const d = pushed(travel);
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
+      // At most a tenth of a second at a time: a deck not drawn for a while
+      // (off the screen, a hidden tab) goes on from where it stood.
+      const span = Math.min(0.1, clock - lastClock);
+      // A clock that starts over takes the travel with it.
+      if (travel < 0 || span < 0) { travel = clock; pace = held ? 0 : 1; }
+      else {
+        pace += ((held ? 0 : 1) - pace) * (1 - Math.exp(-dt / tokens.motion.posters.holdLag));
+        if (held && pace < 0.002) pace = 0;
+        else if (!held && pace > 0.998) pace = 1;
+        travel += span * pace;
+      }
+      const d = pushed(travel);
       // A poster leans into the shove and swings back as it slows: speed
       // above the average tips it forward, the drift after tips it back.
       // While the travel is held it neither leans nor swings.
-      const span = clock - lastClock;
-      const v = held ? 1 : span > 0.0005 ? (d - lastTravel) / span : 1;
+      const v = span > 0.0005 ? (d - lastTravel) / span : pace;
       lastTravel = d;
       lastClock = clock;
-      lean += (P.lean * (v - 1) - lean) * (1 - Math.exp(-dt / P.leanLag));
+      lean += (P.lean * (v - pace) - lean) * (1 - Math.exp(-dt / P.leanLag));
       gone += (leaving - gone) * (1 - Math.exp(-dt / 0.1));
       if (gone < 0.0015) gone = 0;
       if (leaving >= 1 && gone > 0.9985) gone = 1;
@@ -474,7 +483,6 @@ export default function Posters({ path = DESK_PATH, className = "posters" }: { p
     gsap.ticker.add(tick);
     return () => {
       io.disconnect();
-      exit?.kill();
       gsap.ticker.remove(tick);
     };
   }, [path, shown]);

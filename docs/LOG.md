@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · Hero, ExtraPoster: the first poster no longer jerks as the scroll sets off (I15)
+- Changed: on Home, both boards. (1) In a window taller than the Hero, ExtraPoster's first poster already stood in view at the top of the page, and the first touch of the scroll changed its picture on the spot; the run now never starts before the first 8 px of scroll, so the posters are still past the right edge when their order is set (`SET_OFF`, `lib/useFlight.ts`). (2) The Hero's posters stopped dead in one frame as the scroll set off; their own travel now eases to a stand and back (`motion.posters.holdLag`, 220 ms), and the deck reads the scroll in the frame it is drawn, not some frames late through ScrollTrigger (`components/Posters.tsx`).
+- Commits: see this push.
+- Checked (group I: I1–I15; the Hero's posters in E), production build, Chromium. First frames of a scroll from the top: posters changing picture in view at 1512 × 982, 1440 × 1100, 1200 × 1000: 1 to 2 → 0. Hero caught in mid push at 1512 × 860, sharpest change of a poster's speed as the scroll sets off: 19.4 → 7.0 px a frame. Down and back to the top at 1440 × 900 and 1512 × 1050: the Hero's posters come back and fly on. Group I at 1440, 1366, 2560, 820, 844, 390 wide and reduced motion: right, no page errors, no sideways overflow. Not run: Firefox, WebKit, a real trackpad or iPhone; text:audit, layout:probe (no type or layout changed).
+- Effect: + the posters set off with the page. − in a tall window nothing peeks in under the Hero on the right before the scroll starts.
+
 ## 2027-01-02 · ExtraPoster: a poster keeps one bend all the way across (I14)
 - Changed: on Home, both boards. The frame draws the four posters in turn hollow, arched, hollow, arched, and each poster took the bend of every place it passed, so it was turned over three times on its way across and nodded as the reader scrolled. Now every other poster is hollow and the rest arched, and each stays so from the right edge to the left. In the frame's own places the picture is the frame's. Where a poster passes a place drawn with the other bend it is turned a little (`OTHER_BEND`, `lib/flight.ts`) so neighbours do not touch.
 - Commits: see this push.

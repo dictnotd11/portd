@@ -180,6 +180,8 @@ export function useFlight(
     // before it may be all but gone.
     const endOf = (count: number, gap: number) =>
       Math.max(SPAN.from + gap, (count - 2) * gap + SPAN.half, (count - 1) * gap + SPAN.clear);
+    /** Scroll the page is given to set off, px: by then the hero has handed its posters on. */
+    const SET_OFF = 8;
     /** How far through the run the scroll is: 0 before it, 1 at its end. */
     let q = 0;
     /** The scroll at which the layer stops being held. */
@@ -192,7 +194,11 @@ export function useFlight(
       // 2026-12-21: one unbroken chain, the posters pushed on from the first
       // scroll). From 2026-12-18 it waited for the layer to be held, and the
       // reader scrolled a whole window with nothing moving.
-      const start = top - window.innerHeight;
+      // Never before the scroll has set off (2027-01-02, bug I15): in a
+      // window taller than the hero the first poster already stood in view at
+      // the top of the page, and the first touch of the scroll, when the hero
+      // says which picture comes first (lib/handoff.ts), changed it on the spot.
+      const start = Math.max(SET_OFF, top - window.innerHeight);
       const end = top + sec.offsetHeight - board.offsetHeight - stickTop;
       holdEnd = end;
       q = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
