@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · Detail: count blink on arrival, hover circle in the corner
+- Changed: (1) arriving on the next project, the count blinked out for one frame as the pink began to draw back: the head's stand-in lost its note (the CSS variables) before the live count was laid over it; the note now stays until then. (2) The hover circle fills the screen's corner past PREV. / NEXT's thumbnail: on a window taller than the board a sliver of the page showed in the corner; the circle moves towards the corner just enough to cover it, torn edge included.
+- Commits: see this push.
+- Checked (group J: J3, J4, J12, J13, J14, J15; group H cursor rules), production build, Chromium 1440 × 900: arrival captured at every rendered frame (128 frames over 3 s), the count present in each; both corners filled on hover. New review video in the project files.
+- Effect: + no blink, no sliver. − none found.
+
 ## 2027-01-02 · Detail: hover and count, the owner's second round
 - Changed: (1) the project's name on its pink now only just touches the circle round the thumbnail (its capsule end 6 px into the circle's edge, token pillTouch in place of pillGap), where it sank about 35 px in. (2) The count's colours no longer fade: it is drawn twice and the pink's own torn edge cuts between the two each frame, so 01 turns white exactly where the pink passes, and on the next page back where it draws back (token countTint gone). (3) The roll is slower: 1 s a digit, 0.12 s apart (countRoll, countStagger), was 0.65 s / 0.08 s; the digits' masks sit closer to the numbers.
 - Commits: see this push.

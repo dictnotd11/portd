@@ -512,8 +512,9 @@ export default function PageTransition() {
       const root = document.documentElement;
       const countNum = read("--cover-count");
       const countTotal = read("--cover-total");
-      root.style.removeProperty("--cover-count");
-      root.style.removeProperty("--cover-total");
+      // The count's stand-in keeps its note until the live count is laid
+      // over it (below): taken away here, the stand-in stood empty for the
+      // frames until then, and the number blinked out (owner, 2027-01-02).
       root.classList.remove("arriving", "arrivingProject");
       root.style.removeProperty("--cover-name");
       root.style.removeProperty("--cover-tail");
@@ -540,6 +541,8 @@ export default function PageTransition() {
           draw();
         }
         root.classList.remove("arrivingCount");
+        root.style.removeProperty("--cover-count");
+        root.style.removeProperty("--cover-total");
         // One frame after the pink is gone, so whatever the page does as its
         // motion wakes, it never holds a blob on screen.
         const done = () => requestAnimationFrame(() => {

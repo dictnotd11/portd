@@ -77,7 +77,17 @@ export function pagerHover(board: HTMLElement): () => void {
       const u = t.width / 95;
       const j = C.jag;
       // The circle: from the cursor's size at the pointer to D.blob round the thumbnail.
-      const cx = t.left + t.width / 2, cy = t.top + t.height / 2;
+      let cx = t.left + t.width / 2, cy = t.top + t.height / 2;
+      // The circle fills the screen's corner past the thumbnail, torn edge
+      // and all, as the Figma frames run it off the edge (owner, 2027-01-02:
+      // a sliver of the page showed in the corner): if the corner lies
+      // outside it, it is moved towards the corner until it does not.
+      {
+        const kx = right ? window.innerWidth : 0, ky = window.innerHeight;
+        const reach = (D.blob * u) / 2 - 2.5 * j;
+        const d = Math.hypot(kx - cx, ky - cy);
+        if (d > reach) { cx += ((kx - cx) * (d - reach)) / d; cy += ((ky - cy) * (d - reach)) / d; }
+      }
       const size = C.size + (D.blob * u - C.size) * s.p;
       const x = s.fx + (cx - s.fx) * s.p, y = s.fy + (cy - s.fy) * s.p;
       Object.assign(blobNow, over || s.p > 0.02 ? { x, y, w: size, h: size } : { x: 0, y: 0, w: 0, h: 0 });
