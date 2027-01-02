@@ -71,14 +71,14 @@
       ]
     },
     {
-      "title": "Ngon Dang Website",
+      "title": "Whine Typeface",
       "year": "2025",
       "month": "12",
-      "intro": "Event website design, where users can find event information, register, and take a personality test.",
-      "categories": "ui/ux\nwebsite\ncampaign",
+      "intro": "Whine was inspired by typefaces with shaped space cutouts within the characters. Due to this structure, Whine is designed to be used as a display type at large sizes. This helps to reduce the heaviness of the characters at larger sizes and creates a visually appealing aesthetic.",
+      "categories": "ui/ux\nwebsite\npresentation",
       "scope": "ui designer",
       "note": "I am pursuing a Master’s degree in Applied Fine Arts at Van Lang University.",
-      "story": "Ngon Dang Campaign is a communication campaign about the different communication identities of each individual, divided into 5 main personality groups.",
+      "story": "Whine was inspired by typefaces with shaped space cutouts within the characters, designed to be used as a display type at large sizes, reducing the heaviness of the characters at larger sizes and creating a visually appealing aesthetic.",
       "poster": "/content/collect/items/2/poster.webp",
       "portrait": "/content/collect/items/2/portrait.webp",
       "pictures": [
@@ -106,14 +106,14 @@
       ]
     },
     {
-      "title": "Founder DNA",
+      "title": "Ngon Dang Website",
       "year": "2025",
       "month": "12",
-      "intro": "Design 4 characters representing different types of founders, design the website, and deploy it.",
-      "categories": "ui/ux\nwebsite",
-      "scope": "ui designer\nweb development",
+      "intro": "Event website design, where users can find event information, register, and take a personality test.",
+      "categories": "ui/ux\nwebsite\ncampaign",
+      "scope": "ui designer",
       "note": "I am pursuing a Master’s degree in Applied Fine Arts at Van Lang University.",
-      "story": "A growth initiative implemented through a website where young people take a quiz to find the founder type that matches their mindset, thereby attracting many participants to UpYouth’s upcoming program.",
+      "story": "Ngon Dang Campaign is a communication campaign about the different communication identities of each individual, divided into 5 main personality groups.",
       "poster": "/content/collect/items/3/poster.webp",
       "portrait": "/content/collect/items/3/portrait.webp",
       "pictures": [
@@ -141,14 +141,14 @@
       ]
     },
     {
-      "title": "Phe La Website",
+      "title": "Founder DNA",
       "year": "2025",
       "month": "12",
-      "intro": "Redesign of the Phe La website, improving the UI, the navigation, and the information hierarchy.",
+      "intro": "Design 4 characters representing different types of founders, design the website, and deploy it.",
       "categories": "ui/ux\nwebsite",
       "scope": "ui designer\nweb development",
       "note": "I am pursuing a Master’s degree in Applied Fine Arts at Van Lang University.",
-      "story": "Phe La is one of the most popular drink shop chains among Vietnamese youth. The brand invests heavily in a highly polished image, yet another vital channel—its website—fails to leverage this strength.",
+      "story": "A growth initiative implemented through a website where young people take a quiz to find the founder type that matches their mindset, thereby attracting many participants to UpYouth’s upcoming program.",
       "poster": "/content/collect/items/4/poster.webp",
       "portrait": "/content/collect/items/4/portrait.webp",
       "pictures": [
@@ -176,14 +176,14 @@
       ]
     },
     {
-      "title": "UpYouth Website",
+      "title": "Phe La Website",
       "year": "2025",
       "month": "12",
-      "intro": "Redesign the UpYouth website with additional pages and apply the new brand guidelines.",
+      "intro": "Redesign of the Phe La website, improving the UI, the navigation, and the information hierarchy.",
       "categories": "ui/ux\nwebsite",
       "scope": "ui designer\nweb development",
       "note": "I am pursuing a Master’s degree in Applied Fine Arts at Van Lang University.",
-      "story": "UpYouth is a tech ecosystem for Vietnam’s young startup community. Its founder is Brian, a Forbes 30 Under 30 Asia honoree.",
+      "story": "Phe La is one of the most popular drink shop chains among Vietnamese youth. The brand invests heavily in a highly polished image, yet another vital channel—its website—fails to leverage this strength.",
       "poster": "/content/collect/items/5/poster.webp",
       "portrait": "/content/collect/items/5/portrait.webp",
       "pictures": [
@@ -207,6 +207,41 @@
         },
         {
           "image": "/content/collect/items/5/pictures/6/image.webp"
+        }
+      ]
+    },
+    {
+      "title": "UpYouth Website",
+      "year": "2025",
+      "month": "12",
+      "intro": "Redesign the UpYouth website with additional pages and apply the new brand guidelines.",
+      "categories": "ui/ux\nwebsite",
+      "scope": "ui designer\nweb development",
+      "note": "I am pursuing a Master’s degree in Applied Fine Arts at Van Lang University.",
+      "story": "UpYouth is a tech ecosystem for Vietnam’s young startup community. Its founder is Brian, a Forbes 30 Under 30 Asia honoree.",
+      "poster": "/content/collect/items/6/poster.webp",
+      "portrait": "/content/collect/items/6/portrait.webp",
+      "pictures": [
+        {
+          "image": "/content/collect/items/6/pictures/0/image.webp"
+        },
+        {
+          "image": "/content/collect/items/6/pictures/1/image.webp"
+        },
+        {
+          "image": "/content/collect/items/6/pictures/2/image.webp"
+        },
+        {
+          "image": "/content/collect/items/6/pictures/3/image.webp"
+        },
+        {
+          "image": "/content/collect/items/6/pictures/4/image.webp"
+        },
+        {
+          "image": "/content/collect/items/6/pictures/5/image.webp"
+        },
+        {
+          "image": "/content/collect/items/6/pictures/6/image.webp"
         }
       ]
     }
