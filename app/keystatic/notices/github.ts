@@ -5,10 +5,11 @@
 // (the tuning panels, /map) still waits for Vercel.
 
 import type { Published } from "../../../lib/contentServer";
+import { SITE_URL } from "../../../lib/siteUrl";
 
 export const REPO = "dictnotd11/portd";
 export const BRANCH = "main";
-export const SITE = "https://portd-nu.vercel.app";
+export const SITE = SITE_URL;
 /** The Vercel project that serves SITE. The repo also feeds a second project. */
 export const VERCEL_CONTEXT = "Vercel – portd";
 

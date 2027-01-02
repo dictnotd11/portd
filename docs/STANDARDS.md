@@ -5,7 +5,7 @@ down. Read this before any work; a change that breaks one of these rules is a
 regression even if it builds. When the owner settles a new rule or reverses
 one, change it here in the same commit as the code, with the date.
 
-Repo: github.com/dictnotd11/portd · deployed: portd-nu.vercel.app · work log: `docs/LOG.md`.
+Repo: github.com/dictnotd11/portd · deployed: dictnotd.vercel.app · work log: `docs/LOG.md`.
 
 ## Working rules (from the owner)
 
@@ -256,7 +256,8 @@ Owner, 2026-12-22; Figma Port 2028 › Collect (section 64:204): the frame 63:15
 - **Pictures**: one the build has keeps its address and its light copies wherever a reorder moves it (known by git id, `lib/builtFiles.json`); a new one is shown as uploaded from `/new/<id>` until the build that makes its copies is up, about a minute.
 - **What Vercel still builds** (`vercel.json`, `scripts/skip-build.mjs`): any change of code, tokens or `design/site.yaml`, and a save with a new picture. A save of words or order, and a push of docs alone, builds nothing. A change of `design/site.yaml` and the content that goes with it show together, with their build.
 - Save progress: the CMS says đã cập nhật only when `/`, `/works` and `/collect` themselves carry the new commit (`data-content` on `<html>`). The four steps of a build (`STEPS`/`phaseOf` in `app/keystatic/notices/github.ts`) are for what still needs one: the tuning panels and `/map`; `components/OwnerDeployStatus.tsx` shows the same wait on the site, for the owner only.
-- One Vercel project, `portd`, serves portd-nu (a duplicate import was deleted on 2026-12-16: on Hobby only one build runs at a time). A build alone takes ~35 s.
+- **The website's address is `SITE_URL` in `lib/siteUrl.ts`**, nowhere else in the code (2027-01-02). When the domain changes: that line, the docs, and the callback URL of the GitHub App `portfolio-2026-cms` (`https://<domain>/api/keystatic/github/oauth/callback`), or nobody can sign in to the CMS.
+- One Vercel project, `portd`, serves dictnotd.vercel.app (a duplicate import was deleted on 2026-12-16: on Hobby only one build runs at a time). A build alone takes ~35 s.
 
 ## Analytics (2026-12-15)
 

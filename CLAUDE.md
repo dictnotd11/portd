@@ -1,7 +1,7 @@
 # portd — read before any work
 
 Portfolio site of Ngan Nguyen (Dict). Next.js 15, deployed from `main` to
-portd-nu.vercel.app by Vercel.
+dictnotd.vercel.app by Vercel.
 
 1. **`docs/STANDARDS.md`** — every rule the owner has settled (motion
    language, sections and names, tokens, CMS, engineering, verification) and

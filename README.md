@@ -88,7 +88,7 @@ design draws and nothing animates.
 
 Copy and pictures are edited at **`/keystatic`** (Keystatic):
 
-- Live site: `https://portd-nu.vercel.app/keystatic` — sign in with GitHub;
+- Live site: `https://dictnotd.vercel.app/keystatic` — sign in with GitHub;
   every Save is a commit to `main`, and the site shows it in seconds, without a
   build (docs/STANDARDS.md › CMS).
 - Local: `npm run dev`, then `http://localhost:3000/keystatic` — Save writes
@@ -119,7 +119,7 @@ environment variables in Vercel (`KEYSTATIC_GITHUB_CLIENT_ID`,
 `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`,
 `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`). Run `npm run cms:setup` on a
 machine with the repo: it starts the admin locally in GitHub mode and opens
-it. Type `https://portd-nu.vercel.app` into Deployed App URL (that registers
+it. Type `https://dictnotd.vercel.app` into Deployed App URL (that registers
 the live callback URL), create the app and install it on this repo. Keystatic
 writes the variables to `.env` (gitignored); the script copies them to the
 clipboard. Paste them into Vercel → Settings → Environment Variables and

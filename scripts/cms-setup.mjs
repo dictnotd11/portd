@@ -1,7 +1,7 @@
 // One-time setup of the live CMS (Keystatic GitHub mode).
 //
 // Starts the site locally with the admin in GitHub mode and opens it. On the
-// page: type https://portd-nu.vercel.app into "Deployed App URL", create the
+// page: type https://dictnotd.vercel.app into "Deployed App URL", create the
 // GitHub App, install it on dictnotd11/portd. Keystatic then writes four
 // variables to .env; this script waits for them, copies them to the clipboard
 // and tells you to paste them into Vercel.
@@ -38,7 +38,7 @@ setTimeout(() => {
 console.log(`
 ──────────────────────────────────────────────────────────────
  Trên trang vừa mở:
-   1. Ô "Deployed App URL" gõ  https://portd-nu.vercel.app
+   1. Ô "Deployed App URL" gõ  https://dictnotd.vercel.app
    2. Bấm "Create GitHub App" → GitHub → Create
    3. Cài app vào repo dictnotd11/portd → Install
 ──────────────────────────────────────────────────────────────

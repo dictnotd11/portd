@@ -13,6 +13,12 @@ entry first. Every session that pushes adds one entry here in the same push:
 
 Rules that came out of the work go to `docs/STANDARDS.md`, not here.
 
+## 2027-01-02 · The website's new address, dictnotd.vercel.app (H35)
+- Changed: the owner renamed the domain in Vercel and portd-nu.vercel.app now answers 404. Link previews, canonical links, robots.txt, sitemap.xml and the CMS's links to the website (Xem website, Xem trang) use the new address. The code keeps it in one place, `lib/siteUrl.ts`; it was typed in two. README, CLAUDE.md, STANDARDS and `cms:setup` follow. Older entries here keep the old address, as history.
+- Commits: see this push.
+- Checked (group H: H11, H35), production build with cms:check: the head of `/`, `/works`, `/collect` and a project's page, robots.txt and sitemap.xml carry only the new address. Not run: the visual sweep (no layout, style or motion changed), a signed-in CMS.
+- Effect: + shared links and Google point at a page that opens. − the GitHub App `portfolio-2026-cms` needs the new callback URL, which only the owner can add (GitHub asks for their identity); links to the old address shared before are dead unless it is added back in Vercel as a redirect.
+
 ## 2026-12-27 · Archive: spelling and grammar of the words
 - Changed: **Danh sách Collect**, words only. Item 2 is MediSync Medical Magazine (was Medisync … Megazine; MediSync as the magazine prints it). Ha An Huy: the note reads Images provided by Ha An Huy’s creative team; growth initiative and hackathon in lower case. Ngon Dang: find event information. Founder DNA: deploy it; the founder type that matches their mindset. Phe La: one comma. UpYouth: apply the new brand guidelines; a tech ecosystem for Vietnam’s young startup community; Brian, a Forbes 30 Under 30 Asia honoree. One kind of apostrophe (’) everywhere. The Figma frames still carry the old words.
 - Commits: see this push.
